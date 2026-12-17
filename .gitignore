@@ -1,0 +1,13 @@
+/target/
+/.maven-repo/
+/config/openrouter.properties
+.env
+.env.*
+!.env.example
+/src/main/resources/application-local.properties
+/.idea/
+/.vscode/
+*.iml
+*.class
+*.log
+.DS_Store
