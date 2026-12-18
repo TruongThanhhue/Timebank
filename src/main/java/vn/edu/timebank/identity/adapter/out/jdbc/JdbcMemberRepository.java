@@ -1,0 +1,136 @@
+package vn.edu.timebank.identity.adapter.out.jdbc;
+
+import vn.edu.timebank.identity.application.port.out.MemberRepository;
+import vn.edu.timebank.identity.application.port.out.ResetTokenRepository;
+import vn.edu.timebank.identity.domain.Member;
+import vn.edu.timebank.identity.domain.PasswordResetToken;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+import vn.edu.timebank.shared.domain.DomainException;
+
+@Repository
+public class JdbcMemberRepository implements MemberRepository, ResetTokenRepository {
+
+    private static final String MEMBER_COLUMNS =
+            "select id, email, password_hash, active, failed_attempts, locked_until, created_at from tb.account ";
+    private static final String TOKEN_COLUMNS =
+            "select id, member_id, token_hash, expires_at, used_at, created_at from tb.password_reset_token ";
+
+    private static final RowMapper<Member> MEMBER = (rs, n) -> Member.restore(
+            rs.getObject("id", UUID.class),
+            rs.getString("email"),
+            rs.getString("password_hash"),
+            rs.getBoolean("active"),
+            rs.getInt("failed_attempts"),
+            JdbcTime.fromDb(rs, "locked_until"),
+            JdbcTime.fromDb(rs, "created_at"));
+
+    private static final RowMapper<PasswordResetToken> TOKEN = (rs, n) -> PasswordResetToken.restore(
+            rs.getObject("id", UUID.class),
+            rs.getObject("member_id", UUID.class),
+            rs.getString("token_hash"),
+            JdbcTime.fromDb(rs, "expires_at"),
+            JdbcTime.fromDb(rs, "used_at"),
+            JdbcTime.fromDb(rs, "created_at"));
+
+    private final JdbcTemplate jdbc;
+
+    public JdbcMemberRepository(@Qualifier("businessJdbc") JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    // ---- MemberRepository ----
+
+    @Override
+    public Optional<Member> findById(UUID id) {
+        return jdbc.query(MEMBER_COLUMNS + "where id = ?", MEMBER, id).stream().findFirst();
+    }
+
+    @Override
+    public Optional<Member> findByEmail(String normalizedEmail) {
+        return jdbc.query(MEMBER_COLUMNS + "where email = ?", MEMBER, normalizedEmail).stream().findFirst();
+    }
+
+    @Override
+    public Optional<Member> lockByEmail(String normalizedEmail) {
+        return jdbc.query(MEMBER_COLUMNS + "where email = ? for update", MEMBER, normalizedEmail)
+                .stream().findFirst();
+    }
+
+    @Override
+    public Optional<Member> lockById(UUID id) {
+        return jdbc.query(MEMBER_COLUMNS + "where id = ? for update", MEMBER, id).stream().findFirst();
+    }
+
+    @Override
+    public void insert(Member m) {
+        // tb.member là bảng chung (F13 gắn trigger mở ví): chỉ chèn id, không đụng cột khác.
+        jdbc.update("insert into tb.member(id) values (?)", m.id());
+        try {
+            jdbc.update("insert into tb.account(id, email, password_hash, active, failed_attempts, "
+                            + "locked_until, created_at) values (?,?,?,?,?,?,?)",
+                    m.id(), m.email(), m.passwordHash(), m.isActive(), m.failedAttempts(),
+                    JdbcTime.toDb(m.lockedUntil()), JdbcTime.toDb(m.createdAt()));
+        } catch (DuplicateKeyException e) {
+            if (isEmailViolation(e)) {
+                throw DomainException.conflict("EMAIL_TAKEN", "Email đã được đăng ký");
+            }
+            throw e; // vi phạm khác (ví dụ trùng id) không phải lỗi email
+        }
+    }
+
+    /** Chỉ coi là trùng email khi đúng ràng buộc duy nhất của cột email. */
+    static boolean isEmailViolation(DuplicateKeyException e) {
+        return String.valueOf(e.getMostSpecificCause().getMessage()).contains("account_email_key");
+    }
+
+    @Override
+    public void update(Member m) {
+        jdbc.update("update tb.account set password_hash = ?, active = ?, failed_attempts = ?, "
+                        + "locked_until = ? where id = ?",
+                m.passwordHash(), m.isActive(), m.failedAttempts(), JdbcTime.toDb(m.lockedUntil()), m.id());
+    }
+
+    // ---- ResetTokenRepository ----
+
+    @Override
+    public void insert(PasswordResetToken t) {
+        jdbc.update("insert into tb.password_reset_token(id, member_id, token_hash, expires_at, used_at, "
+                        + "created_at) values (?,?,?,?,?,?)",
+                t.id(), t.memberId(), t.tokenHash(), JdbcTime.toDb(t.expiresAt()),
+                JdbcTime.toDb(t.usedAt()), JdbcTime.toDb(t.createdAt()));
+    }
+
+    @Override
+    public Optional<PasswordResetToken> lockByHash(String tokenHash) {
+        return jdbc.query(TOKEN_COLUMNS + "where token_hash = ? for update", TOKEN, tokenHash)
+                .stream().findFirst();
+    }
+
+    @Override
+    public void update(PasswordResetToken t) {
+        jdbc.update("update tb.password_reset_token set used_at = ? where id = ?",
+                JdbcTime.toDb(t.usedAt()), t.id());
+    }
+
+    @Override
+    public void invalidateAllFor(UUID memberId, Instant now) {
+        jdbc.update("update tb.password_reset_token set used_at = ? where member_id = ? and used_at is null",
+                JdbcTime.toDb(now), memberId);
+    }
+
+    @Override
+    public Optional<Instant> lastIssuedAt(UUID memberId) {
+        OffsetDateTime last = jdbc.queryForObject(
+                "select max(created_at) from tb.password_reset_token where member_id = ?",
+                OffsetDateTime.class, memberId);
+        return Optional.ofNullable(JdbcTime.fromDb(last));
+    }
+}

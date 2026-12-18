@@ -1,0 +1,166 @@
+package vn.edu.timebank.identity.application.service;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+import vn.edu.timebank.identity.application.port.in.AuthUseCase;
+import vn.edu.timebank.identity.application.port.out.MailPort;
+import vn.edu.timebank.identity.application.port.out.MemberRepository;
+import vn.edu.timebank.identity.application.port.out.PasswordHasher;
+import vn.edu.timebank.identity.application.port.out.ProfileInitializer;
+import vn.edu.timebank.identity.application.port.out.ResetTokenRepository;
+import vn.edu.timebank.identity.application.port.out.SecureTokens;
+import vn.edu.timebank.identity.application.port.out.SessionIssuer;
+import vn.edu.timebank.identity.domain.Member;
+import vn.edu.timebank.identity.domain.PasswordPolicy;
+import vn.edu.timebank.identity.domain.PasswordResetToken;
+import vn.edu.timebank.shared.domain.DomainException;
+
+/** Nghiệp vụ xác thực. Java thuần: không import Spring hay JDBC. */
+public final class AuthService implements AuthUseCase {
+
+    private static final System.Logger LOG = System.getLogger(AuthService.class.getName());
+    /** Tối thiểu 60 giây giữa hai lần gửi email đặt lại cho cùng một tài khoản. */
+    /** Tên hiển thị tạm cho đến khi người dùng tự đặt ở F09. */
+    public static final String DEFAULT_DISPLAY_NAME = "Thành viên";
+    static final Duration RESET_COOLDOWN = Duration.ofSeconds(60);
+
+    private final MemberRepository members;
+    private final ResetTokenRepository resetTokens;
+    private final ProfileInitializer profiles;
+    private final PasswordHasher hasher;
+    private final SecureTokens secureTokens;
+    private final MailPort mail;
+    private final SessionIssuer sessions;
+    private final Clock clock;
+    /** Băm giả để đăng nhập email không tồn tại cũng tốn thời gian tương đương. */
+    private final String dummyHash;
+
+    public AuthService(MemberRepository members, ResetTokenRepository resetTokens,
+                       ProfileInitializer profiles, PasswordHasher hasher, SecureTokens secureTokens,
+                       MailPort mail, SessionIssuer sessions, Clock clock) {
+        this.members = members;
+        this.resetTokens = resetTokens;
+        this.profiles = profiles;
+        this.hasher = hasher;
+        this.secureTokens = secureTokens;
+        this.mail = mail;
+        this.sessions = sessions;
+        this.clock = clock;
+        this.dummyHash = hasher.encode("timebank-dummy-password-1");
+    }
+
+    @Override
+    public UUID register(String email, String password) {
+        String normalized = Member.normalizeEmail(email);
+        PasswordPolicy.validate(password);
+        if (members.findByEmail(normalized).isPresent()) {
+            throw emailTaken();
+        }
+        Instant now = clock.instant();
+        Member member = Member.register(UUID.randomUUID(), normalized, hasher.encode(password), now);
+        members.insert(member);
+        profiles.createDefault(member.id(), DEFAULT_DISPLAY_NAME, now);
+        return member.id();
+    }
+
+    @Override
+    public Session login(String email, String password) {
+        String normalized;
+        try {
+            normalized = Member.normalizeEmail(email);
+        } catch (DomainException e) {
+            throw loginFailed(); // email sai định dạng cũng trả lỗi chung
+        }
+        if (password == null || !PasswordPolicy.fitsBcrypt(password)) {
+            throw loginFailed();
+        }
+        Optional<Member> found = members.lockByEmail(normalized);
+        if (found.isEmpty()) {
+            hasher.matches(password, dummyHash);
+            throw loginFailed();
+        }
+        Member member = found.get();
+        Instant now = clock.instant();
+        if (member.isLocked(now)) {
+            throw DomainException.tooManyAttempts("ACCOUNT_LOCKED",
+                    "Tài khoản tạm khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau");
+        }
+        if (!hasher.matches(password, member.passwordHash())) {
+            member.recordFailedLogin(now);
+            members.update(member); // giao dịch bao ngoài phải KHÔNG rollback khi ném lỗi này
+            throw loginFailed();
+        }
+        if (!member.isActive()) {
+            throw loginFailed();
+        }
+        if (member.failedAttempts() > 0 || member.lockedUntil() != null) {
+            member.recordSuccessfulLogin();
+            members.update(member);
+        }
+        SessionIssuer.IssuedSession issued = sessions.issue(member.id(), now);
+        return new Session(member.id(), issued.accessToken(), issued.expiresAt());
+    }
+
+    @Override
+    public void requestReset(String email) {
+        String normalized;
+        try {
+            normalized = Member.normalizeEmail(email);
+        } catch (DomainException e) {
+            return;
+        }
+        Optional<Member> found = members.lockByEmail(normalized);
+        if (found.isEmpty() || !found.get().isActive()) {
+            return;
+        }
+        Member member = found.get();
+        Instant now = clock.instant();
+        Optional<Instant> last = resetTokens.lastIssuedAt(member.id());
+        if (last.isPresent() && now.isBefore(last.get().plus(RESET_COOLDOWN))) {
+            return; // chống spam email
+        }
+        resetTokens.invalidateAllFor(member.id(), now);
+        String raw = secureTokens.newToken();
+        resetTokens.insert(PasswordResetToken.issue(
+                UUID.randomUUID(), member.id(), secureTokens.hash(raw), now));
+        try {
+            mail.sendPasswordReset(member.email(), raw);
+        } catch (RuntimeException e) {
+            LOG.log(System.Logger.Level.WARNING, "Không gửi được email đặt lại mật khẩu", e);
+        }
+    }
+
+    @Override
+    public void reset(String token, String newPassword) {
+        if (token == null || token.isBlank()) {
+            throw invalidResetToken();
+        }
+        PasswordPolicy.validate(newPassword); // kiểm tra trước khi tiêu thụ token
+        Instant now = clock.instant();
+        PasswordResetToken stored = resetTokens.lockByHash(secureTokens.hash(token))
+                .orElseThrow(AuthService::invalidResetToken);
+        stored.consume(now);
+        Member member = members.lockById(stored.memberId())
+                .orElseThrow(AuthService::invalidResetToken);
+        member.changePassword(hasher.encode(newPassword));
+        members.update(member);
+        resetTokens.update(stored);
+        resetTokens.invalidateAllFor(member.id(), now);
+    }
+
+    private static DomainException loginFailed() {
+        return DomainException.unauthenticated("INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng");
+    }
+
+    private static DomainException emailTaken() {
+        return DomainException.conflict("EMAIL_TAKEN", "Email đã được đăng ký");
+    }
+
+    private static DomainException invalidResetToken() {
+        return DomainException.invalid("RESET_TOKEN_INVALID",
+                "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn");
+    }
+}
