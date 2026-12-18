@@ -1,0 +1,254 @@
+package vn.edu.timebank.identity;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+import vn.edu.timebank.TimeBankApplication;
+import vn.edu.timebank.identity.application.port.in.MemberQuery;
+import vn.edu.timebank.identity.application.port.out.MailPort;
+import vn.edu.timebank.identity.application.port.out.SecureTokens;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** Chỉ chạy trên PostgreSQL tạm do tools/identity.ps1 cấp. Không gửi thư ra ngoài. */
+@EnabledIfSystemProperty(named = "timebank.test.identity", matches = "true")
+class IdentityHttpTest {
+    private static final HttpClient HTTP = HttpClient.newHttpClient();
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final String PASSWORD = "TrangThai123";
+    private static ServletWebServerApplicationContext app;
+    private static JdbcTemplate db;
+    private static String base;
+    private static volatile String resetToken;
+    private static volatile int deliveries;
+
+    @TestConfiguration
+    static class TestMail {
+        @Bean @Primary
+        MailPort capture(SecureTokens tokens, javax.sql.DataSource source) {
+            return (email, token) -> {
+                // Đọc bằng kết nối khác để xác nhận commit đã hoàn tất.
+                try (var connection = source.getConnection();
+                     var stmt = connection.prepareStatement(
+                             "select count(*) from tb.password_reset_token where token_hash=? and used_at is null")) {
+                    stmt.setString(1, tokens.hash(token));
+                    try (var rows = stmt.executeQuery()) {
+                        assertTrue(rows.next());
+                        assertEquals(1, rows.getInt(1));
+                    }
+                    resetToken = token;
+                    deliveries++;
+                } catch (java.sql.SQLException ex) {
+                    throw new AssertionError(ex);
+                }
+            };
+        }
+    }
+
+    @BeforeAll static void start() {
+        assertEquals("tb_app_test", System.getenv("BUSINESS_DB_USER"));
+        assertTrue(System.getenv("BUSINESS_DB_URL").startsWith("jdbc:postgresql://127.0.0.1:"));
+        app = (ServletWebServerApplicationContext) new SpringApplicationBuilder(TimeBankApplication.class, TestMail.class)
+                .run("--server.port=0", "--logging.level.root=WARN", "--spring.main.banner-mode=off");
+        base = "http://127.0.0.1:" + app.getWebServer().getPort() + "/api/v1/";
+        db = app.getBean("businessJdbc", JdbcTemplate.class);
+        assertEquals("tb_app_test", db.queryForObject("select current_user", String.class));
+    }
+
+    @AfterAll static void close() { if (app != null) app.close(); }
+
+    private static HttpResponse<String> call(String method, String path, String jwt, Object body) throws Exception {
+        var req = HttpRequest.newBuilder(URI.create(base + path)).timeout(Duration.ofSeconds(15));
+        if (jwt != null) req.header("Authorization", "Bearer " + jwt);
+        if (body != null) req.header("Content-Type", "application/json");
+        return HTTP.send(req.method(method, body == null ? HttpRequest.BodyPublishers.noBody()
+                : HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body))).build(),
+                HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static JsonNode expect(int status, String verb, String path, String jwt, Object body) throws Exception {
+        var response = call(verb, path, jwt, body);
+        assertEquals(status, response.statusCode(), verb + " " + path);
+        return JSON.readTree(response.body());
+    }
+
+    private static Map<String,String> account(String email) {
+        return Map.of("email", email, "password", PASSWORD);
+    }
+
+    private static String register(String email) throws Exception {
+        return expect(201, "POST", "auth/register", null, account(email)).get("memberId").asText();
+    }
+
+    private static String login(String email) throws Exception {
+        return expect(200, "POST", "auth/login", null, account(email)).get("accessToken").asText();
+    }
+
+    private static List<Integer> race(Callable<Integer> a, Callable<Integer> b) throws Exception {
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var one = executor.submit(a);
+            var two = executor.submit(b);
+            return List.of(one.get(20, TimeUnit.SECONDS), two.get(20, TimeUnit.SECONDS))
+                    .stream().sorted().toList();
+        }
+    }
+
+    @Test void anonymousUsersCanLoadTheAccountPageAndAssets() throws Exception {
+        for (String path : List.of("/", "/index.html", "/identity.js", "/identity.css", "/preview.js",
+                "/navigation.js", "/assets/tailwind.css", "/assets/fonts.css", "/assets/team-home.jpg",
+                "/assets/leaflet.js", "/assets/lucide.min.js")) {
+            var request = HttpRequest.newBuilder(URI.create(base).resolve(path)).GET().build();
+            var response = HTTP.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            assertEquals(200, response.statusCode(), path);
+            assertTrue(response.body().length > 0, path);
+            if (path.equals("/") || path.equals("/index.html")) {
+                String html = new String(response.body(), java.nio.charset.StandardCharsets.UTF_8);
+                assertTrue(html.contains("id=\"view-profile\""));
+                assertTrue(html.contains("id=\"form-login\""));
+                assertFalse(html.contains("exitAuthToDemo"));
+                assertFalse(html.contains("cdn.tailwindcss.com"));
+            }
+        }
+    }
+
+    @Test void guestViewsDoNotGrantAccessToPrivateProfile() throws Exception {
+        expect(401, "GET", "profile/me", null, null);
+        expect(401, "GET", "profiles/" + UUID.randomUUID(), null, null);
+    }
+
+
+    @Test void registrationCreatesOnlyOneIdentityUnderContention() throws Exception {
+        String email = "same@example.test";
+        Callable<Integer> register = () -> call("POST","auth/register", null, account(email)).statusCode();
+        assertEquals(List.of(201,409), race(register, register));
+        expect(409, "POST","auth/register",null, account("  SAME@example.test "));
+        String jwt = login(email);
+        JsonNode p = expect(200, "GET", "profile/me", jwt, null);
+        assertEquals("Thành viên", p.get("displayName").asText());
+        assertEquals("EITHER", p.get("preferredMode").asText());
+        assertFalse(p.get("showEmployer").asBoolean());
+        assertEquals("ACTIVE", p.get("accountStatus").asText());
+        assertTrue(db.queryForObject("select password_hash like '$2%' from tb.account where email=?",
+                Boolean.class, email));
+        UUID id = UUID.fromString(p.get("memberId").asText());
+        var query = app.getBean(MemberQuery.class);
+        assertTrue(query.isActive(id));
+        assertEquals("Thành viên", query.summary(id).orElseThrow().displayName());
+    }
+
+    @Test void profileFailureRollsBackRegistration() throws Exception {
+        var error = expect(500, "POST", "auth/register", null, account("rollback@example.test"));
+        assertEquals("INTERNAL_ERROR", error.get("code").asText());
+        assertFalse(error.toString().contains("TEST_PROFILE_REJECTED"));
+        assertEquals(0, db.queryForObject("select count(*) from tb.account where email='rollback@example.test'",
+                Integer.class));
+    }
+
+    @Test void resetIsSingleUseAndInvalidatesOldSessions() throws Exception {
+        String email = "reset@example.test";
+        register(email);
+        String jwt = login(email);
+        var unknown = expect(202,"POST","auth/password/forgot",null,Map.of("email","missing@example.test"));
+        assertEquals(0, deliveries);
+        for (int i=0; i<2; i++) {
+            assertEquals(unknown, expect(202,"POST","auth/password/forgot",null,Map.of("email",email)));
+        }
+        assertEquals(1, deliveries);
+        var reset = Map.of("token",resetToken,"password","NewPassword567");
+        Callable<Integer> attempt = () -> call("POST","auth/password/reset",null,reset).statusCode();
+        assertEquals(List.of(204,400), race(attempt, attempt));
+        expect(401, "GET", "profile/me", jwt, null);
+        expect(401, "POST", "auth/login", null, account(email));
+        var logged = expect(200,"POST","auth/login",null,Map.of("email", email,"password","NewPassword567"));
+        expect(200,"GET","profile/me",logged.get("accessToken").asText(),null);
+    }
+
+    @Test void failedLoginsAreCommittedAndLockAtFive() throws Exception {
+        String email = "locked@example.test";
+        register(email);
+        for (int n=0; n<5; n++) {
+            expect(401, "POST", "auth/login", null, Map.of("email",email, "password","notThePassword1"));
+        }
+        assertEquals("ACCOUNT_LOCKED", expect(429,"POST","auth/login",null,account(email)).get("code").asText());
+    }
+
+    @Test void ownerPreferencesAndPublicFieldsStaySeparate() throws Exception {
+        String id = register("owner@example.test");
+        String owner = login("owner@example.test");
+        register("viewer@example.test");
+        String viewer = login("viewer@example.test");
+        expect(401,"GET","profile/me",null,null);
+        expect(401,"GET","skills",null,null);
+        var prefs = Map.of("preferredSkill","JAVA", "showEmployer",true);
+        expect(200,"PUT","profile/me/preferences",owner,prefs);
+        JsonNode p = expect(200,"PUT","profile/me",owner,
+                Map.of("displayName","  Nguyễn Tùng  ","bio","Dạy Java","preferredMode","ONLINE"));
+        assertEquals("java", p.get("preferredSkill").asText());
+        assertTrue(p.get("showEmployer").asBoolean());
+        var profile = expect(200,"GET","profiles/"+id, viewer,null);
+        assertEquals("Nguyễn Tùng",profile.get("displayName").asText());
+        for (String field : List.of("accountStatus","email","passwordHash","preferredSkill","showEmployer")) {
+            assertFalse(profile.has(field));
+        }
+        expect(400,"PUT","profile/me",viewer, Map.of("memberId",id, "displayName","Đổi tên",
+                "bio","","preferredMode","OFFLINE"));
+        assertEquals("Thành viên",expect(200,"GET","profile/me",viewer,null).get("displayName").asText());
+        assertEquals("Nguyễn Tùng",expect(200,"GET","profile/me",owner,null).get("displayName").asText());
+        expect(404,"GET","profiles/11111111-1111-4111-8111-111111111111",viewer,null);
+        expect(404,"GET","profiles/"+UUID.randomUUID(),viewer,null);
+        expect(200,"PUT","profile/me",owner, Map.of("displayName","Tên mới","bio","","preferredMode","EITHER"));
+        assertNull(db.queryForObject("select preferred_mode from tb.member_profile where member_id=?",
+                String.class, UUID.fromString(id)));
+        var clear = JSON.createObjectNode().putNull("preferredSkill").put("showEmployer",false);
+        assertTrue(expect(200,"PUT","profile/me/preferences",owner,clear).get("preferredSkill").isNull());
+    }
+
+    @Test void declarationsDoNotBecomeCredentials() throws Exception {
+        register("tutor@example.test");
+        String jwt = login("tutor@example.test");
+        assertTrue(expect(200,"GET","skills",jwt,null).size() >= 12);
+        String path = "profile/me/skills";
+        expect(400,"POST",path,jwt,Map.of("skillCode","java","level",6));
+        expect(400,"POST",path,jwt,Map.of("skillCode","java","level",2.5));
+        expect(400,"POST",path,jwt,Map.of("skillCode","!","level",1));
+        expect(404,"POST",path,jwt,Map.of("skillCode","unknown","level",1));
+        expect(200,"POST",path,jwt,Map.of("skillCode"," JAVA ","level",1));
+        var skills = expect(200,"POST",path,jwt,Map.of("skillCode","java","level",5)).get("skills");
+        assertEquals(1, skills.size());
+        assertEquals(5,skills.get(0).get("selfDeclaredLevel").asInt());
+        assertTrue(skills.get(0).get("verifiedLevel").isNull());
+        assertTrue(expect(200,"DELETE",path+"/java",jwt,null).get("skills").isEmpty());
+        expect(404,"DELETE",path+"/java",jwt,null);
+    }
+
+    @Test void concurrentSkillDeclarationsCannotExceedThirty() throws Exception {
+        UUID id = UUID.fromString(register("limit@example.test"));
+        String jwt = login("limit@example.test");
+        db.update("insert into tb.member_skill select ?, 'test-'||n, 2 from generate_series(1,29) n", id);
+        String path = "profile/me/skills";
+        assertEquals(List.of(200,409), race(
+                () -> call("POST",path,jwt,Map.of("skillCode","test-30","level",1)).statusCode(),
+                () -> call("POST",path,jwt,Map.of("skillCode","test-31","level",1)).statusCode()));
+        assertEquals(30,expect(200,"POST",path,jwt,Map.of("skillCode","test-1","level",4)).get("skills").size());
+    }
+}

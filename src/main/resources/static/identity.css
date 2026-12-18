@@ -1,0 +1,90 @@
+html, body {
+      font-family: 'Be Vietnam Pro', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Custom thin scrollbar for chat */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .leaflet-container {
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif !important;
+      z-index: 10;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+[hidden]{display:none!important}
+button:disabled{cursor:wait;opacity:.65}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #147376;outline-offset:3px}
+button.nav-btn{color:#475569}
+button.nav-btn:hover{background-color:#f1f5f9;color:#0f172a}
+button.nav-btn[aria-current],#mobile-menu [aria-current],#header-profile-btn[aria-current]{color:#147376;background-color:#eefcfc;font-weight:700;border-color:#76e2e0}
+#edit-profile-modal{width:min(28rem,calc(100% - 2rem));margin:auto;max-height:90dvh;overflow-y:auto}
+#edit-profile-modal::backdrop{background:rgba(15,23,42,.48);backdrop-filter:blur(3px)}
+#prof-headline,#prof-bio,#prof-name,#prof-skills-list,#verified-list,#profile-message{overflow-wrap:anywhere}
+#prof-bio{white-space:pre-wrap}
+#prof-skills-list{font-size:.875rem;color:#64748b}
+.reg-skill-btn{border-color:#e2e8f0;background:#fff;color:#475569}
+.reg-skill-btn:hover{border-color:#35ccca}
+.reg-skill-btn[aria-pressed="true"]{border-color:#139091;background:#eefcfc;color:#147376}
+#auth-screen .bg-brand-500.text-white,#header-login-btn,#ai-widget-wrapper>button{background-color:#147376}
+#auth-screen .bg-brand-500.text-white:hover,#header-login-btn:hover,#ai-widget-wrapper>button:hover{background-color:#165b5e}
+#auth-screen>div>div:first-child{background:linear-gradient(135deg,#147376,#139091 60%,#0f766e)}
+#auth-screen nav button{white-space:nowrap}
+#view-profile .bg-brand-600.text-white{background-color:#147376}
+#view-profile .bg-brand-600.text-white:hover{background-color:#165b5e}
+#home-jobs-grid article, .page-view, .page-view main, .page-view section,.page-view .grid>*{min-width:0}
+#ai-chat-panel{max-height:calc(100dvh - 105px)}
+#view-chat input,.page-view input,.page-view select,.page-view textarea{min-width:0}
+#view-profile #prof-name{max-width:38rem}
+.profile-summary-text{padding-top:3.4rem}
+@media(max-width:1023px){
+  #auth-screen>div>div:first-child{padding:20px 24px}
+  #auth-screen>div>div:first-child h1,#auth-screen>div>div:first-child p,#auth-screen>div>div:first-child .space-y-3{display:none}
+  #auth-screen>div>div:first-child .mb-8{margin-bottom:0}
+  #auth-screen>div>div:first-child .mt-8{margin-top:14px;padding-top:12px}
+  #auth-screen>div{max-width:36rem}
+}
+@media(max-width:639px){
+  #auth-screen{padding:.75rem}
+  #auth-screen>div>div:last-child{padding:1.15rem}
+  #credentials [id^=auth-tab]{font-size:.76rem;padding:.55rem .25rem}
+  #credentials .flex.flex-wrap.items-center.bg-slate-100{gap:.15rem}
+  input,select,textarea{font-size:16px!important}
+  #prof-avatar{width:4.5rem;height:4.5rem;font-size:1.4rem;align-self:flex-start}
+  .profile-summary{align-items:flex-start}
+  .profile-actions{flex-wrap:wrap}
+  #view-profile>div:first-child>div:nth-child(2){padding-inline:1rem}
+  #view-home article .shrink-0{flex-wrap:wrap}
+  #toast-container{right:1rem}
+}
+@media(prefers-reduced-motion:reduce){.fade-in{animation:none}*{scroll-behavior:auto!important;transition:none!important}}

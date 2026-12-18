@@ -13,6 +13,8 @@ import java.time.Clock;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import vn.edu.timebank.shared.domain.DomainException;
 
 /** Bọc AuthService (Java thuần) trong giao dịch. Mỗi lời gọi use case = một giao dịch. */
@@ -24,7 +26,20 @@ public class TransactionalAuth implements AuthUseCase {
     public TransactionalAuth(MemberRepository members, ResetTokenRepository resetTokens,
                              ProfileInitializer profiles, PasswordHasher hasher, SecureTokens secureTokens,
                              MailPort mail, SessionIssuer sessions, Clock clock) {
-        this.core = new AuthService(members, resetTokens, profiles, hasher, secureTokens, mail, sessions, clock);
+        // Chỉ gửi liên kết sau khi token được commit. Lỗi SMTP không làm lộ email đã đăng ký.
+        MailPort afterCommit = (email, token) -> TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override public void afterCommit() {
+                        try {
+                            mail.sendPasswordReset(email, token);
+                        } catch (RuntimeException e) {
+                            System.getLogger(TransactionalAuth.class.getName()).log(
+                                    System.Logger.Level.WARNING, "Không gửi được email đặt lại mật khẩu");
+                        }
+                    }
+                });
+        this.core = new AuthService(members, resetTokens, profiles, hasher, secureTokens,
+                afterCommit, sessions, clock);
     }
 
     @Override

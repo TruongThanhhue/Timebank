@@ -2,11 +2,11 @@
 
 ## Tạo một chức năng
 
-Khi nhóm đã có nhánh `develop`, cập nhật nhánh này và tạo nhánh riêng. Ví dụ bên dưới dành cho F01 trên một bản làm việc sạch.
+Khi nhóm đã có nhánh `develop`, cập nhật nhánh này và tạo nhánh riêng. Ví dụ dưới đây áp dụng cho bản làm việc sạch. Trước khi ghép, đối chiếu các migration của nhánh đích với V1–V9.
 
 ```powershell
 git fetch origin
-git switch -c feature/authentication origin/develop --no-track
+git switch -c feature/my-feature origin/develop --no-track
 ```
 
 1. Tra [bản đồ module](architecture.md). Viết một ví dụ đầu vào, đầu ra và trường hợp từ chối của use case.
@@ -14,7 +14,7 @@ git switch -c feature/authentication origin/develop --no-track
 3. Hiện thực use case ở `application/service`. Truyền cổng ra qua constructor. Dùng fake để kiểm tra nghiệp vụ độc lập.
 4. Thêm adapter vào và ra. Giữ DTO HTTP, SQL và mã SDK trong adapter tương ứng. Nối các đối tượng ở `bootstrap/config`. Nếu cần giao dịch, bọc cổng vào như `TransactionalSkillQuery`.
 5. Soát [quy ước dữ liệu](shared-data.md) trước khi thêm migration. Thống nhất quyền, chủ bảng, mã lỗi và cách các module khác đọc dữ liệu.
-6. Chạy `mvn clean verify` rồi xem `git diff --cached --stat` trước khi commit. Chỉ đưa các tệp thuộc phạm vi PR vào Git.
+6. Chạy `Test_F01_F09.cmd` trên Windows hoặc `mvn clean verify` trong môi trường Maven đã cấu hình rồi xem `git diff --cached --stat` trước khi commit. Chỉ đưa các tệp thuộc phạm vi PR vào Git.
 
 ### Khi đưa các nhánh hiện có vào
 
@@ -24,32 +24,11 @@ git switch -c feature/authentication origin/develop --no-track
 
 ## Kiểm tra PostgreSQL 17
 
-Bài test dùng nhãn `Java (PostgreSQL)` khác với nhãn `Java` trong bộ nhớ. Điều này giúp phát hiện cấu hình chọn nhầm adapter. Bài test chỉ đọc dữ liệu. Tệp SQL tạo dữ liệu dành riêng cho **database thử nghiệm mới và trống**. Tránh chạy nó trên database nhóm.
+Chạy `Test_F01_F09.cmd` từ thư mục gốc. Script gọi `tools/identity.ps1` trong tiến trình PowerShell riêng. Nếu đã có thư viện Maven trong dự án, có thể dùng `powershell.exe -NoProfile -File .\tools\identity.ps1 -Offline`. Xem [cấu hình và cách chạy demo](../README.md).
 
-Tạo một database tạm với tài khoản cục bộ có quyền tạo database. Thay tên người dùng, cổng hoặc tên database bên dưới nếu cần.
+Script tạo database thử riêng cho `example-postgres`, dùng nhãn `Java (PostgreSQL)` để phân biệt với `Java` trong bộ nhớ. Cụm thử cũng có database nghiệp vụ với V1–V9, role `tb_backend` và một tài khoản chỉ để thử. Mọi yêu cầu HTTP của `IdentityHttpTest` đi qua lớp bảo mật và JDBC. Script tạo dữ liệu kiểm tra nâng cấp, mô phỏng một lỗi khi tạo hồ sơ và chạy thử JAR.
 
-```powershell
-createdb -h 127.0.0.1 -p 5432 -U postgres timebank_pr01_test
-psql -X -h 127.0.0.1 -p 5432 -U postgres -d timebank_pr01_test -v ON_ERROR_STOP=1 -f src/test/resources/example-postgres.sql
-```
-
-Dùng tài khoản thử nghiệm có quyền USAGE trên schema `tb` và SELECT trên `tb.skill`. Cung cấp thông tin cho phiên PowerShell hiện tại. Dùng mật khẩu của tài khoản thử nghiệm cục bộ, không lưu trong source.
-
-```powershell
-$env:TB_EXAMPLE_URL = 'jdbc:postgresql://127.0.0.1:5432/timebank_pr01_test'
-$login = Get-Credential -Message 'Tài khoản đọc dữ liệu mẫu'
-$env:TB_EXAMPLE_USER = $login.UserName
-$env:TB_EXAMPLE_PASSWORD = $login.GetNetworkCredential().Password
-try {
-    mvn "-Dtimebank.test.postgres=true" clean verify
-    if ($LASTEXITCODE -ne 0) { throw 'Kiểm thử thất bại' }
-    java -jar target/timebank.jar --spring.profiles.active=example-postgres
-} finally {
-    Remove-Item Env:TB_EXAMPLE_PASSWORD
-}
-```
-
-Gọi `GET /api/v1/examples/skills/java`. Kết quả phải chứa nhãn `Java (PostgreSQL)`. Dừng máy chủ bằng Ctrl+C. Tệp `src/test/resources/example-postgres.sql` không tham gia migration và không đóng gói vào JAR production.
+Không chạy fixture của `tests/` hay `src/test/resources/example-postgres.sql` trên database dùng lâu dài. Cách cài và nâng cấp database nhóm có trong [database.md](database.md).
 
 ## Checklist review
 

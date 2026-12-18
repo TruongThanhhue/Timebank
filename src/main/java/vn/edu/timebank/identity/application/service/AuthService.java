@@ -22,7 +22,6 @@ import vn.edu.timebank.shared.domain.DomainException;
 public final class AuthService implements AuthUseCase {
 
     private static final System.Logger LOG = System.getLogger(AuthService.class.getName());
-    /** Tối thiểu 60 giây giữa hai lần gửi email đặt lại cho cùng một tài khoản. */
     /** Tên hiển thị tạm cho đến khi người dùng tự đặt ở F09. */
     public static final String DEFAULT_DISPLAY_NAME = "Thành viên";
     static final Duration RESET_COOLDOWN = Duration.ofSeconds(60);
@@ -129,7 +128,7 @@ public final class AuthService implements AuthUseCase {
         try {
             mail.sendPasswordReset(member.email(), raw);
         } catch (RuntimeException e) {
-            LOG.log(System.Logger.Level.WARNING, "Không gửi được email đặt lại mật khẩu", e);
+            LOG.log(System.Logger.Level.WARNING, "Không gửi được email đặt lại mật khẩu");
         }
     }
 
@@ -139,12 +138,14 @@ public final class AuthService implements AuthUseCase {
             throw invalidResetToken();
         }
         PasswordPolicy.validate(newPassword); // kiểm tra trước khi tiêu thụ token
+        // Cùng thứ tự khóa với requestReset để tránh hai giao dịch chờ nhau.
+        String hash = secureTokens.hash(token);
+        Member member = resetTokens.findOwner(hash).flatMap(members::lockById)
+                .filter(Member::isActive).orElseThrow(AuthService::invalidResetToken);
+        PasswordResetToken stored = resetTokens.lockByHash(hash)
+                .filter(t -> member.id().equals(t.memberId())).orElseThrow(AuthService::invalidResetToken);
         Instant now = clock.instant();
-        PasswordResetToken stored = resetTokens.lockByHash(secureTokens.hash(token))
-                .orElseThrow(AuthService::invalidResetToken);
         stored.consume(now);
-        Member member = members.lockById(stored.memberId())
-                .orElseThrow(AuthService::invalidResetToken);
         member.changePassword(hasher.encode(newPassword));
         members.update(member);
         resetTokens.update(stored);

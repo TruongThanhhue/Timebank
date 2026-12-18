@@ -1,0 +1,136 @@
+'use strict';
+
+function showToast(message, type = 'info') {
+  const colors = {success:'bg-emerald-700', error:'bg-rose-700', info:'bg-slate-800'};
+  const toast = document.createElement('div');
+  toast.className = 'px-4 py-3 rounded-2xl shadow-lg text-sm text-white font-medium fade-in ' +
+    (colors[type] || colors.info);
+  toast.textContent = state.currentView === 'profile' ? message : 'Mô phỏng · ' + message;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(() => toast.remove(), 3600);
+}
+
+function toggleMobileMenu(force) {
+  const menu = document.getElementById('mobile-menu');
+  menu.classList.toggle('hidden', typeof force === 'boolean' ? !force : !menu.classList.contains('hidden'));
+  document.querySelector('[data-click="toggleMobileMenu"]').setAttribute('aria-expanded', String(!menu.classList.contains('hidden')));
+}
+
+function navigate(view) {
+  if (view === 'profile' && !identity.loggedIn()) {
+    identity.openAuthScreen('login');
+    return;
+  }
+  if (!document.getElementById('view-' + view)) return;
+  toggleMobileMenu(false);
+  state.currentView = view;
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('app-shell').hidden = false;
+  document.getElementById('preview-note').hidden = view === 'profile';
+  document.getElementById('ai-widget-wrapper').hidden = view === 'profile';
+  document.getElementById('ai-chat-panel').classList.add('hidden');
+  document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('hidden',v.id !== 'view-' + view));
+  document.querySelectorAll('header [data-click="navigate"]').forEach(b => {
+    if (b.dataset.arg === view) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+  switch (view) {
+    case 'home': renderHomeJobs(); break;
+    case 'nearby': setTimeout(() => { if (state.currentView === view) initOrUpdateNearbyMap(); },60); break;
+    case 'chat': renderChatList(); renderActiveChat(); break;
+    case 'wallet': renderEscrows(); renderTransactions(); break;
+    case 'events': renderVouchers(); renderEvents(); break;
+    case 'review': renderSubmittedReviews(); renderDisputes(); break;
+  }
+  window.scrollTo({top:0});
+  window.lucide?.createIcons();
+}
+
+// Các thuộc tính data-* chỉ chọn hành động có trong danh sách, không thực thi mã trong HTML.
+const clicks = {
+  navigate, toggleMobileMenu, openJobModal, closeJobModal, startNegotiationFromJob,
+  selectCategory, focusJobOnMap, resetNearbyFilters, selectConversation, sendNegotiationProposal,
+  switchWalletTab, releaseEscrow, openDisputeFromEscrow, confirmTopupPayment, copyVoucherCode,
+  switchReviewTab, toggleAiChat, askAiQuick,
+  acceptProposal: value => {
+    const [id,index] = value.split(',');
+    acceptProposal(id,Number(index));
+  },
+  selectTopupPackage: (value,button) => selectTopupPackage(...value.split(',').map(Number),button),
+  toggleRegisterEvent: value => toggleRegisterEvent(Number(value)),
+  toggleSaveVoucher: value => toggleSaveVoucher(Number(value)),
+  setRating: value => setRating(Number(value)),
+  toggleQuickTag: (_,button) => toggleQuickTag(button),
+  resetPost: () => { document.getElementById('post-job-form').reset(); updatePostPreview(); },
+  joinPreview: () => showToast('Đã tham gia thử thách trong bản xem trước.'),
+  openAuthScreen: identity.openAuthScreen,
+  switchAuthMode: identity.switchAuthMode,
+  openEditProfileModal: identity.edit,
+  closeEditProfileModal: () => document.getElementById('edit-profile-modal').close(),
+  handleLogout: () => identity.logout(),
+  handleMobileAuthClick: () => identity.loggedIn() ? identity.logout() : identity.openAuthScreen(),
+  browseAsGuest: identity.guest,
+  toggleRegSkill: (_,button) => button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true')),
+  togglePasswordVisibility: (id,button) => {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    button.setAttribute('aria-label',input.type === 'password' ? 'Hiện mật khẩu' : 'Ẩn mật khẩu');
+  }
+};
+const submits = {
+  handleLoginSubmit: identity.login, handleRegisterSubmit: identity.register,
+  requestReset: identity.requestReset, completeForgotPassword: identity.resetPassword,
+  saveProfileEdit: identity.saveProfile, savePreferences: identity.savePreferences,
+  handleAddProfileSkill: identity.addSkill,
+  handlePostJobSubmit, handleSendPeerMessage, handleReviewSubmit,
+  handleReportSubmit, handleAiSubmit, handleWithdrawSubmit
+};
+const updates = {renderHomeJobs, renderChatList, renderTransactions, updatePostPreview, updateNearbyFilters};
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-click]');
+  if (!button || button.disabled) return;
+  const action = button.dataset.click;
+  if (Object.hasOwn(clicks,action)) clicks[action](button.dataset.arg,button);
+});
+document.addEventListener('submit', event => {
+  event.preventDefault();
+  const action = event.target.dataset.submit;
+  if (Object.hasOwn(submits,action)) submits[action](event);
+});
+for (const type of ['change','input']) {
+  document.addEventListener(type, event => {
+    const action = event.target.dataset[type];
+    if (Object.hasOwn(updates,action)) updates[action]();
+  });
+}
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  toggleMobileMenu(false);
+  closeJobModal();
+  document.getElementById('ai-chat-panel').classList.add('hidden');
+});
+
+// Làm mới cả nội dung đã nhập trong bản xem trước khi chuyển tài khoản.
+const previewTemplates = Array.from(
+  document.querySelectorAll('.page-view:not(#view-profile),#ai-widget-wrapper,#job-modal'),
+  node => node.cloneNode(true)
+);
+function resetPreview() {
+  document.getElementById('toast-container').replaceChildren();
+  if (nearbyMap) nearbyMap.remove();
+  nearbyMap = nearbyMarkersLayer = nearbyCircle = null;
+  state = structuredClone(initialPreview);
+  for (const template of previewTemplates) {
+    document.getElementById(template.id).replaceWith(template.cloneNode(true));
+  }
+  renderCategoryPills();
+  updatePostPreview();
+  switchWalletTab('escrow');
+  switchReviewTab('review');
+  syncWalletDisplays();
+  renderAiMessages();
+}
+resetPreview();
+identity.start();
+window.lucide?.createIcons();

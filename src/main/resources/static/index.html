@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TimeBank — Nền tảng Trao đổi Thời gian & Kỹ năng</title>
+
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://server.arcgisonline.com; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/leaflet.css">
+  <link rel="stylesheet" href="/assets/tailwind.css">
+  <link rel="stylesheet" href="/identity.css">
+  <script src="/assets/lucide.min.js" defer></script>
+  <script src="/assets/leaflet.js" defer></script>
+  <script src="/preview.js" defer></script>
+  <script src="/identity.js" defer></script>
+  <script src="/navigation.js" defer></script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+  <!-- Toast Container -->
+  <div role="status" id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- AUTH OVERLAY / FULLSCREEN VIEWS (Login, Register, Forgot Password) -->
+  <section id="auth-screen" aria-label="Tài khoản" class="hidden min-h-screen w-full bg-gradient-to-br from-brand-50 via-white to-slate-100 flex flex-col justify-center items-center p-4 sm:p-6">
+    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      <!-- Left Branding Column -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-brand-600 via-brand-500 to-teal-600 text-white p-8 flex flex-col justify-between relative overflow-hidden">
+        <div class="relative z-10">
+          <div class="flex items-center gap-2.5 mb-8">
+            <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
+              <i data-lucide="hourglass" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+              <div class="text-xl font-extrabold tracking-tight leading-none">TimeBank</div>
+              <div class="text-xs text-brand-100 mt-0.5">Ngân hàng Thời gian & Kỹ năng</div>
+            </div>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold leading-snug mb-3">Trao đổi thời gian, nhận lại giá trị xứng đáng.</h1>
+          <p class="text-sm text-brand-50/95 leading-relaxed mb-6">
+          Tìm người hỗ trợ, chia sẻ kỹ năng và kết nối với cộng đồng TimeBank.
+          </p>
+          <div class="space-y-3 text-sm">
+            <div class="flex items-center gap-3 bg-white/10 rounded-xl p-3">
+              <i data-lucide="shield-check" class="w-5 h-5 shrink-0 text-amber-300"></i>
+              <span>Quản lý hồ sơ và kỹ năng trong cùng một tài khoản</span>
+            </div>
+            <div class="flex items-center gap-3 bg-white/10 rounded-xl p-3">
+              <i data-lucide="map-pin" class="w-5 h-5 shrink-0 text-amber-300"></i>
+              <span>Chọn làm việc trực tuyến, trực tiếp hoặc linh hoạt</span>
+            </div>
+            <div class="flex items-center gap-3 bg-white/10 rounded-xl p-3">
+              <i data-lucide="sparkles" class="w-5 h-5 shrink-0 text-amber-300"></i>
+              <span>Chọn kỹ năng bạn muốn ưu tiên khi tìm việc</span>
+            </div>
+          </div>
+        </div>
+        <div class="relative z-10 mt-8 pt-6 border-t border-white/20 flex flex-wrap items-center justify-between gap-2 text-xs text-brand-100">
+          <button type="button" data-click="browseAsGuest" class="underline hover:text-white transition">
+            Xem với tư cách Khách
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Auth Form Column -->
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+        <div id="credentials">
+        <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl mb-6">
+          <button type="button" id="auth-tab-login" data-click="switchAuthMode" data-arg="login" class="flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition">Đăng nhập</button>
+          <button type="button" id="auth-tab-register" data-click="switchAuthMode" data-arg="register" class="flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition">Đăng ký</button>
+          <button type="button" id="auth-tab-forgot" data-click="switchAuthMode" data-arg="forgot" class="flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition">Quên mật khẩu</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="form-login" data-submit="handleLoginSubmit" class="space-y-4 fade-in">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Chào mừng trở lại</h2>
+              <p class="text-sm text-slate-500 mt-1">Đăng nhập để quản lý hồ sơ và kỹ năng của bạn.</p>
+          </div>
+          <div>
+            <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="email" autocomplete="email" id="login-email" required class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500" placeholder="tenban@email.com" />
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="login-password" class="block text-sm font-medium text-slate-700">Mật khẩu</label>
+              <button type="button" data-click="switchAuthMode" data-arg="forgot" class="text-xs font-semibold text-brand-600 hover:underline">Quên mật khẩu?</button>
+            </div>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="password" id="login-password" autocomplete="current-password" required class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500" placeholder="••••••••" />
+              <button type="button" data-click="togglePasswordVisibility" data-arg="login-password" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Hiện mật khẩu">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <span>Đăng nhập ngay</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="form-register" data-submit="handleRegisterSubmit" class="hidden space-y-3.5 fade-in">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Tạo tài khoản TimeBank</h2>
+              <p class="text-sm text-slate-500 mt-1">Bạn có thể chỉnh sửa thông tin và mức kỹ năng sau khi đăng ký.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="reg-name" class="block text-xs font-medium text-slate-700 mb-1">Họ và tên</label>
+              <input type="text" id="reg-name" autocomplete="name" minlength="2" maxlength="80" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Nguyễn Văn A" />
+            </div>
+              <div>
+                <label for="reg-mode" class="block text-xs font-medium text-slate-700 mb-1">Hình thức làm việc</label>
+                <select id="reg-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"><option value="EITHER">Linh hoạt</option><option value="ONLINE">Trực tuyến</option><option value="OFFLINE">Trực tiếp</option></select>
+              </div>
+          </div>
+            <div>
+              <label for="reg-email" class="block text-xs font-medium text-slate-700 mb-1">Email</label>
+              <input type="email" id="reg-email" autocomplete="email" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="ban@email.com" />
+            </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1" for="reg-pass">Mật khẩu</label>
+              <input type="password" id="reg-pass" required minlength="8" autocomplete="new-password" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Ít nhất 8 ký tự, có chữ và số" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1" for="reg-pass2">Xác nhận mật khẩu</label>
+              <input type="password" id="reg-pass2" required minlength="8" autocomplete="new-password" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Nhập lại mật khẩu" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1.5">Kỹ năng bạn có thể trao đổi (chọn nhiều)</label>
+            <div id="reg-skill-chips" class="flex flex-wrap gap-2">
+                <button type="button" class="reg-skill-btn rounded-full border px-3 py-1 text-xs font-medium" aria-pressed="false" data-click="toggleRegSkill" data-code="java">Lập trình Java</button>
+                <button type="button" class="reg-skill-btn rounded-full border px-3 py-1 text-xs font-medium" aria-pressed="false" data-click="toggleRegSkill" data-code="english">Tiếng Anh</button>
+                <button type="button" class="reg-skill-btn rounded-full border px-3 py-1 text-xs font-medium" aria-pressed="false" data-click="toggleRegSkill" data-code="design">Thiết kế đồ họa</button>
+                <button type="button" class="reg-skill-btn rounded-full border px-3 py-1 text-xs font-medium" aria-pressed="false" data-click="toggleRegSkill" data-code="photography">Chụp ảnh</button>
+                <button type="button" class="reg-skill-btn rounded-full border px-3 py-1 text-xs font-medium" aria-pressed="false" data-click="toggleRegSkill" data-code="video">Dựng video</button>
+            </div>
+              <p class="mt-2 text-xs text-slate-500">Kỹ năng đã chọn sẽ có mức tự khai 1/5. Bạn có thể đổi mức trong hồ sơ.</p>
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm transition">
+              Tạo tài khoản
+          </button>
+        </form>
+
+        <!-- FORGOT PASSWORD FORM (3 Steps) -->
+        <div id="form-forgot" class="hidden space-y-4 fade-in">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Khôi phục mật khẩu</h2>
+            <p class="text-sm text-slate-500 mt-1">Hoàn tất 3 bước xác thực để đặt lại mật khẩu an toàn.</p>
+          </div>
+          <!-- Step Indicator -->
+          <div class="flex items-center gap-2 text-xs font-semibold">
+            <div id="fp-badge-1" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-500 text-white">1. Nhập Email</div>
+            <div class="h-px flex-1 bg-slate-200"></div>
+            <div id="fp-badge-2" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">2. Mở liên kết</div>
+            <div class="h-px flex-1 bg-slate-200"></div>
+            <div id="fp-badge-3" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">3. Mật khẩu mới</div>
+          </div>
+
+            <form id="fp-step-1" data-submit="requestReset" class="space-y-3">
+            <div>
+              <label for="fp-email" class="block text-sm font-medium text-slate-700 mb-1.5">Email đã đăng ký</label>
+              <input type="email" id="fp-email" required autocomplete="email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="tenban@email.com" />
+            </div>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">Gửi liên kết đặt lại</button>
+            </form>
+            <div id="fp-step-2" class="hidden space-y-3">
+              <p class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-sm text-brand-800">Nếu email đã đăng ký, hãy mở liên kết trong thư để đặt lại mật khẩu. Liên kết có hiệu lực trong 30 phút.</p>
+              <button type="button" class="text-sm font-semibold text-brand-700" data-click="switchAuthMode" data-arg="forgot">Nhập lại email</button>
+            </div>
+            <form id="fp-step-3" data-submit="completeForgotPassword" class="hidden space-y-3">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5" for="fp-newpass">Mật khẩu mới</label>
+              <input type="password" required autocomplete="new-password" minlength="8" id="fp-newpass" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Ít nhất 8 ký tự, có chữ và số" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1.5" for="fp-newpass2">Xác nhận mật khẩu mới</label>
+              <input type="password" required autocomplete="new-password" minlength="8" id="fp-newpass2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Nhập lại mật khẩu mới" />
+            </div>
+              <button class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">Cập nhật mật khẩu</button>
+            </form>
+          </div>
+          <p id="auth-message" role="status" class="mt-3 text-sm empty:hidden"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" hidden class="flex-1 flex flex-col min-h-screen">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <!-- Brand -->
+        <button type="button" data-click="navigate" data-arg="home" class="flex items-center gap-2.5 shrink-0 text-left">
+          <div class="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="hourglass" class="w-5 h-5"></i>
+          </div>
+          <div class="hidden sm:block">
+            <div class="text-base font-extrabold tracking-tight text-slate-900 leading-none">TimeBank</div>
+            <div class="hidden 2xl:block text-[11px] font-medium text-brand-600">Trao đổi Thời gian</div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation (Single line, crisp) -->
+        <nav class="hidden xl:flex items-center gap-1" aria-label="Điều hướng chính">
+          <button type="button" data-nav="home" data-click="navigate" data-arg="home" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="home" class="w-4 h-4"></i> Trang chủ
+          </button>
+          <button type="button" data-nav="nearby" data-click="navigate" data-arg="nearby" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="map-pin" class="w-4 h-4"></i> Việc ở gần
+          </button>
+          <button type="button" data-nav="post" data-click="navigate" data-arg="post" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Đăng bài
+          </button>
+          <button type="button" data-nav="chat" data-click="navigate" data-arg="chat" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap relative">
+            <i data-lucide="message-square" class="w-4 h-4"></i> Tin nhắn
+          </button>
+          <button type="button" data-nav="wallet" data-click="navigate" data-arg="wallet" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Kí quỹ & Ví
+          </button>
+          <button type="button" data-nav="events" data-click="navigate" data-arg="events" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="gift" class="w-4 h-4"></i> Ưu đãi
+          </button>
+          <button type="button" data-nav="review" data-click="navigate" data-arg="review" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="star" class="w-4 h-4"></i> Đánh giá
+          </button>
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Login / Register Button (only when logged out) -->
+          <button type="button" id="header-login-btn" data-click="openAuthScreen" data-arg="login" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-xs font-semibold text-white shadow-xs transition whitespace-nowrap">
+            <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Đăng nhập / Đăng ký
+          </button>
+
+          <!-- User Profile Avatar Button (only when logged in) -->
+          <button type="button" id="header-profile-btn" hidden aria-label="Hồ sơ của tôi" data-click="navigate" data-arg="profile" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border border-slate-200 hover:border-brand-400 bg-white transition" title="Hồ sơ cá nhân & Đăng xuất">
+            <div class="w-7 h-7 rounded-full bg-brand-500 text-white text-xs font-bold flex items-center justify-center shrink-0" id="header-avatar-initials"></div>
+            <span class="hidden lg:inline text-xs font-semibold text-slate-700 max-w-[140px] truncate" id="header-user-name"></span>
+          </button>
+
+          <!-- Mobile Menu Toggle -->
+          <button type="button" data-click="toggleMobileMenu" class="xl:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Mở menu">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet Collapsible Drawer -->
+      <div id="mobile-menu" class="hidden xl:hidden border-t border-slate-200 bg-white px-4 py-3 shadow-lg">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button type="button" data-click="navigate" data-arg="home" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="home" class="w-4 h-4 text-brand-600"></i> Trang chủ</button>
+          <button type="button" data-click="navigate" data-arg="nearby" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="map-pin" class="w-4 h-4 text-brand-600"></i> Việc ở gần</button>
+          <button type="button" data-click="navigate" data-arg="post" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="plus-circle" class="w-4 h-4 text-brand-600"></i> Đăng bài</button>
+          <button type="button" data-click="navigate" data-arg="chat" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="message-square" class="w-4 h-4 text-brand-600"></i> Tin nhắn</button>
+          <button type="button" data-click="navigate" data-arg="wallet" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="shield-check" class="w-4 h-4 text-brand-600"></i> Kí quỹ & Ví</button>
+          <button type="button" data-click="navigate" data-arg="events" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="gift" class="w-4 h-4 text-brand-600"></i> Sự kiện & Ưu đãi</button>
+          <button type="button" data-click="navigate" data-arg="review" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="star" class="w-4 h-4 text-brand-600"></i> Đánh giá & Tố cáo</button>
+          <button type="button" data-click="navigate" data-arg="profile" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="user" class="w-4 h-4 text-brand-600"></i> Hồ sơ cá nhân</button>
+        </div>
+        <div class="mt-2 pt-2 border-t border-slate-100 flex gap-2">
+          <button type="button" id="mobile-auth-btn" data-click="handleMobileAuthClick" class="flex-1 py-2 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700">Đăng xuất tài khoản</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT VIEWS -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
+      <div id="preview-note" class="mb-4 flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-2.5 text-xs text-amber-900 border border-amber-200">
+        <i data-lucide="info" class="h-4 w-4 shrink-0"></i>
+        <span><strong>Bản xem trước.</strong> Các số liệu và giao dịch trên trang này là dữ liệu mẫu. Thao tác chỉ có hiệu lực trong lần xem này.</span>
+      </div>
+      <!-- ==================== 1. TRANG CHỦ (HOME) ==================== -->
+      <div id="view-home" class="page-view space-y-6 fade-in">
+        <!-- Hero Card -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div class="lg:col-span-7 p-6 sm:p-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold">
+              <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+              Việc làm mẫu tại Tây Hồ, Hà Nội
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+              Trao đổi thời gian & kỹ năng minh bạch cùng <span class="text-brand-600">TimeBank</span>
+            </h1>
+            <p class="text-sm text-slate-600 leading-relaxed max-w-xl">
+              Tìm người hỗ trợ công việc ngắn hạn hoặc dùng kỹ năng của bạn để tích lũy Coin. Mọi giao dịch đều hỗ trợ thương lượng trực tiếp và bảo vệ bằng kí quỹ Escrow.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button type="button" data-click="navigate" data-arg="post" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm transition inline-flex items-center gap-2">
+                <i data-lucide="plus" class="w-4 h-4"></i> Đăng tin thuê / nhận việc
+              </button>
+              <button type="button" data-click="navigate" data-arg="nearby" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition inline-flex items-center gap-2">
+                <i data-lucide="map" class="w-4 h-4 text-brand-600"></i> Bản đồ việc gần đây
+              </button>
+            </div>
+          </div>
+          <div class="lg:col-span-5 p-4 lg:p-6">
+            <div class="aspect-[16/9] w-full rounded-2xl overflow-hidden border border-slate-100 bg-brand-50 shadow-inner">
+              <img src="/assets/team-home.jpg" alt="Minh họa cộng đồng trao đổi thời gian TimeBank" class="w-full h-full object-cover" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick KPI Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="coins" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500 truncate">Số dư khả dụng</div>
+              <div class="text-xl font-extrabold text-slate-900"><span id="home-kpi-coin">480</span> Coin</div>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+              <i data-lucide="lock" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500 truncate">Đang kí quỹ Escrow</div>
+              <div class="text-xl font-extrabold text-slate-900"><span id="home-kpi-escrow">220</span> Coin</div>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500 truncate">Giờ đã trao đổi</div>
+              <div class="text-xl font-extrabold text-slate-900">46.5 giờ</div>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs text-slate-500 truncate">Uy tín cộng đồng</div>
+              <div class="text-xl font-extrabold text-slate-900">4.9 ★ <span class="text-xs font-medium text-slate-400">(28)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Category Filter Bar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+          <div class="flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="home-search-input" data-input="renderHomeJobs" placeholder="Tìm công việc theo kỹ năng, tiêu đề, khu vực (vd: Java, Gia sư, Thiết kế...)" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <select id="home-type-filter" data-change="renderHomeJobs" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="all">Tất cả tin đăng</option>
+              <option value="hire">Cần thuê người</option>
+              <option value="offer">Nhận làm việc</option>
+            </select>
+            <select id="home-sort" data-change="renderHomeJobs" class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="newest">Mới nhất</option>
+              <option value="coin_desc">Coin cao đến thấp</option>
+              <option value="distance">Gần bạn nhất</option>
+            </select>
+          </div>
+          <div id="home-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+
+        <!-- Job Cards Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold text-slate-900">Công việc nổi bật quanh bạn</h2>
+            <span id="home-job-count" class="text-xs font-semibold text-slate-500"></span>
+          </div>
+          <div id="home-jobs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+      </div>
+
+      <!-- ==================== 2. TÌM KIẾM CÔNG VIỆC Ở GẦN (NEARBY) ==================== -->
+      <div id="view-nearby" class="page-view hidden space-y-5 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Tìm kiếm công việc ở gần</h1>
+            <p class="text-sm text-slate-500">Khám phá việc làm trực tiếp quanh khu vực Hà Nội theo bán kính và ngân sách Coin.</p>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">
+            <i data-lucide="navigation" class="w-4 h-4 text-brand-500"></i>
+            Vị trí của bạn: Tây Hồ, Hà Nội
+          </div>
+        </div>
+
+        <!-- Nearby Filters -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Bán kính tìm kiếm: <span id="nearby-radius-label" class="text-brand-600">8 km</span></label>
+            <input type="range" id="nearby-radius" min="2" max="15" value="8" data-input="updateNearbyFilters" class="w-full accent-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Danh mục</label>
+            <select id="nearby-category" data-change="updateNearbyFilters" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Tất cả">Tất cả danh mục</option>
+              <option value="Công nghệ & IT">Công nghệ & IT</option>
+              <option value="Gia sư & Học tập">Gia sư & Học tập</option>
+              <option value="Thiết kế & Media">Thiết kế & Media</option>
+              <option value="Sửa chữa & Gia đình">Sửa chữa & Gia đình</option>
+              <option value="Dịch thuật">Dịch thuật</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mức Coin tối thiểu</label>
+            <select id="nearby-min-coin" data-change="updateNearbyFilters" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="0">Mọi mức Coin</option>
+              <option value="100">Từ 100 Coin trở lên</option>
+              <option value="150">Từ 150 Coin trở lên</option>
+              <option value="200">Từ 200 Coin trở lên</option>
+            </select>
+          </div>
+          <button type="button" data-click="resetNearbyFilters" class="py-2 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">
+            Đặt lại bộ lọc
+          </button>
+        </div>
+
+        <!-- Split Map + List -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Nearby List -->
+          <div class="lg:col-span-5 space-y-3 max-h-[520px] overflow-y-auto thin-scroll pr-1" id="nearby-jobs-list"></div>
+          <!-- Leaflet Map -->
+          <div class="lg:col-span-7 bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div id="nearby-map" class="w-full h-[460px] rounded-xl overflow-hidden bg-slate-100"></div>
+            <p id="map-fallback" hidden class="mt-2 text-xs text-slate-500">Chưa tải được bản đồ nền. Bạn vẫn có thể lọc các việc mẫu trong danh sách.</p>
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-500 inline-block"></span> Điểm công việc quanh bạn</span>
+              <span>Nhấn vào điểm đánh dấu trên bản đồ để xem nhanh và thương lượng</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 3. ĐĂNG BÀI (POST A JOB) ==================== -->
+      <div id="view-post" class="page-view hidden space-y-5 fade-in">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Đăng bài trao đổi công việc</h1>
+          <p class="text-sm text-slate-500">Tạo tin cần thuê người hoặc giới thiệu kỹ năng nhận làm việc của bạn. Xem trước giao diện hiển thị ngay bên phải.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form id="post-job-form" data-submit="handlePostJobSubmit" class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="cursor-pointer">
+                <input type="radio" name="postType" value="hire" checked data-change="updatePostPreview" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-brand-500 peer-checked:bg-brand-50 text-center transition">
+                  <div class="text-sm font-bold text-slate-900">Tôi cần thuê người</div>
+                  <div class="text-xs text-slate-500">Trả Coin qua kí quỹ Escrow</div>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="postType" value="offer" data-change="updatePostPreview" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-brand-500 peer-checked:bg-brand-50 text-center transition">
+                  <div class="text-sm font-bold text-slate-900">Tôi nhận làm việc</div>
+                  <div class="text-xs text-slate-500">Cung cấp kỹ năng kiếm Coin</div>
+                </div>
+              </label>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tiêu đề công việc *</label>
+              <input type="text" id="post-title" required data-input="updatePostPreview" placeholder="Ví dụ: Cần người hướng dẫn đồ án Java Swing trong 3 giờ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Danh mục</label>
+                <select id="post-category" data-change="updatePostPreview" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="Công nghệ & IT">Công nghệ & IT</option>
+                  <option value="Gia sư & Học tập">Gia sư & Học tập</option>
+                  <option value="Thiết kế & Media">Thiết kế & Media</option>
+                  <option value="Sửa chữa & Gia đình">Sửa chữa & Gia đình</option>
+                  <option value="Dịch thuật">Dịch thuật</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Khu vực thực hiện</label>
+                <select id="post-location" data-change="updatePostPreview" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="Tây Hồ, Hà Nội">Tây Hồ, Hà Nội</option>
+                  <option value="Cầu Giấy, Hà Nội">Cầu Giấy, Hà Nội</option>
+                  <option value="Ba Đình, Hà Nội">Ba Đình, Hà Nội</option>
+                  <option value="Hoàn Kiếm, Hà Nội">Hoàn Kiếm, Hà Nội</option>
+                  <option value="Thanh Xuân, Hà Nội">Thanh Xuân, Hà Nội</option>
+                  <option value="Làm việc Online">Làm việc Online</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Thời lượng (giờ)</label>
+                <input type="number" id="post-hours" min="1" max="40" value="3" data-input="updatePostPreview" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Ngân sách (Coin)</label>
+                <input type="number" id="post-coin" min="20" step="10" value="180" data-input="updatePostPreview" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Hình thức</label>
+                <select id="post-mode" data-change="updatePostPreview" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="Trực tiếp">Trực tiếp</option>
+                  <option value="Online">Online</option>
+                  <option value="Linh hoạt">Linh hoạt</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Mô tả chi tiết yêu cầu *</label>
+              <textarea id="post-desc" rows="4" required data-input="updatePostPreview" placeholder="Mô tả rõ đầu việc cần làm, kỹ năng yêu cầu, khung giờ mong muốn..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+            </div>
+
+            <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <div class="text-sm font-semibold text-slate-800">Cho phép thương lượng thời gian & Coin</div>
+                <div class="text-xs text-slate-500">Người nhận việc có thể đề xuất mức Coin mới trong box chat.</div>
+              </div>
+              <input type="checkbox" id="post-negotiable" checked data-change="updatePostPreview" class="w-5 h-5 rounded text-brand-600 focus:ring-brand-500" />
+            </div>
+
+            <div class="flex gap-3 pt-2">
+              <button type="submit" class="flex-1 py-2.5 px-5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm transition">
+                Đăng bài lên TimeBank
+              </button>
+              <button type="button" data-click="resetPost" class="px-5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-semibold text-slate-600 transition">
+                Làm mới
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Preview Card -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Xem trước thẻ bài đăng</div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span id="prev-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700">Cần thuê • Công nghệ & IT</span>
+                <span id="prev-neg" class="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md">Có thương lượng</span>
+              </div>
+              <h3 id="prev-title" class="text-base font-bold text-slate-900 leading-snug">Tiêu đề công việc sẽ hiển thị tại đây</h3>
+              <p id="prev-desc" class="text-sm text-slate-600 leading-relaxed">Mô tả chi tiết yêu cầu của bạn sẽ giúp cộng tác viên hiểu rõ khối lượng công việc và thời gian thực hiện.</p>
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-100 text-center">
+                  <div class="text-[11px] text-amber-700">Ngân sách</div>
+                  <div id="prev-coin" class="text-sm font-extrabold text-amber-800">180 Coin</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
+                  <div class="text-[11px] text-slate-500">Thời lượng</div>
+                  <div id="prev-hours" class="text-sm font-bold text-slate-800">3 giờ</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-center">
+                  <div class="text-[11px] text-slate-500">Hình thức</div>
+                  <div id="prev-mode" class="text-sm font-bold text-slate-800">Trực tiếp</div>
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-500"></i> <span id="prev-loc">Tây Hồ, Hà Nội</span></span>
+                <span class="font-semibold text-slate-700">Đăng bởi: Minh Nguyễn</span>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-brand-50 border border-brand-200/70 text-xs text-brand-800 leading-relaxed">
+              <strong>Mẹo TimeBank:</strong> Mức phổ biến tại Hà Nội là <strong>50 – 80 Coin/giờ</strong> cho gia sư, hỗ trợ học tập và <strong>80 – 120 Coin/giờ</strong> cho kỹ năng lập trình, thiết kế.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 4. BOX CHAT TRAO ĐỔI (NEGOTIATION CHAT) ==================== -->
+      <div id="view-chat" class="page-view hidden fade-in">
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
+          <!-- Conversation List -->
+          <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col">
+            <div class="p-4 border-b border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-extrabold text-slate-900">Trao đổi & Thương lượng</h2>
+                <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">Escrow Ready</span>
+              </div>
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="chat-search" data-input="renderChatList" placeholder="Tìm người thuê / cộng tác viên..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+            </div>
+            <div id="chat-conversation-list" class="flex-1 overflow-y-auto thin-scroll divide-y divide-slate-100 max-h-[260px] lg:max-h-[520px]"></div>
+          </div>
+
+          <!-- Active Chat Window -->
+          <div class="lg:col-span-8 flex flex-col bg-slate-50/50">
+            <!-- Chat Header -->
+            <div id="chat-header" class="p-4 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3"></div>
+
+            <!-- Negotiation Proposal Bar -->
+            <div class="px-4 py-2.5 bg-brand-50/80 border-b border-brand-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 text-brand-800">
+                <i data-lucide="handshake" class="w-4 h-4 text-brand-600 shrink-0"></i>
+                <span>Đề xuất chốt thỏa thuận thời gian & Coin để khóa Kí quỹ Escrow:</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="prop-hours" value="3" min="1" max="24" class="w-14 px-2 py-1 rounded-lg border border-brand-300 bg-white text-center font-semibold text-slate-800" title="Số giờ" />
+                <span class="text-slate-600">giờ</span>
+                <input type="number" id="prop-coin" value="180" min="20" step="10" class="w-20 px-2 py-1 rounded-lg border border-brand-300 bg-white text-center font-semibold text-slate-800" title="Số Coin" />
+                <span class="text-slate-600">Coin</span>
+                <button type="button" data-click="sendNegotiationProposal" class="px-3 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white font-semibold transition">
+                  Gửi đề xuất
+                </button>
+              </div>
+            </div>
+
+            <!-- Messages Stream -->
+            <div id="chat-messages-area" class="flex-1 p-4 space-y-3 overflow-y-auto thin-scroll max-h-[380px] min-h-[300px]"></div>
+
+            <!-- Chat Input -->
+            <form data-submit="handleSendPeerMessage" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+              <input type="text" id="peer-chat-input" placeholder="Nhập tin nhắn trao đổi với đối tác..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm inline-flex items-center gap-1.5 transition shrink-0">
+                <i data-lucide="send" class="w-4 h-4"></i> <span class="hidden sm:inline">Gửi</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 5. KÍ QUỸ, GIAO DỊCH & THANH TOÁN (WALLET & ESCROW) ==================== -->
+      <div id="view-wallet" class="page-view hidden space-y-6 fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Ví Coin, Kí quỹ Escrow & Thanh toán</h1>
+            <p class="text-sm text-slate-500">Quản lý hợp đồng đang tạm giữ Coin, nạp/rút Coin và lịch sử giao dịch minh bạch.</p>
+          </div>
+          <div class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-600">
+            Tỷ giá quy đổi tham khảo: <strong class="text-brand-700">1 Coin = 1.000 VNĐ</strong>
+          </div>
+        </div>
+
+        <!-- Wallet Balance Banner -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-gradient-to-br from-brand-600 to-teal-600 text-white p-5 rounded-2xl shadow-sm">
+            <div class="text-xs text-brand-100 font-medium">Số dư khả dụng</div>
+            <div class="text-3xl font-extrabold mt-1"><span id="wallet-balance-val">480</span> Coin</div>
+            <div class="text-xs text-brand-100 mt-1">≈ <span id="wallet-vnd-val">480.000</span> VNĐ</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium flex items-center gap-1.5"><i data-lucide="shield" class="w-4 h-4 text-brand-500"></i> Đang khóa Kí quỹ (Escrow)</div>
+            <div class="text-3xl font-extrabold text-slate-900 mt-1"><span id="wallet-escrow-val">220</span> Coin</div>
+            <div class="text-xs text-slate-500 mt-1">Được bảo vệ cho đến khi 2 bên xác nhận</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="text-xs text-slate-500 font-medium flex items-center gap-1.5"><i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i> Tổng Coin đã kiếm</div>
+            <div class="text-3xl font-extrabold text-emerald-600 mt-1">1.350 Coin</div>
+            <div class="text-xs text-slate-500 mt-1">Từ 19 công việc hoàn thành</div>
+          </div>
+        </div>
+
+        <!-- Wallet Sub-tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+          <button type="button" id="wtab-escrow" data-click="switchWalletTab" data-arg="escrow" class="wtab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Hợp đồng Kí quỹ (Escrow)</button>
+          <button type="button" id="wtab-payment" data-click="switchWalletTab" data-arg="payment" class="wtab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Nạp / Rút Coin & Thanh toán</button>
+          <button type="button" id="wtab-history" data-click="switchWalletTab" data-arg="history" class="wtab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Lịch sử giao dịch</button>
+        </div>
+
+        <!-- Sub-tab 1: Escrow Contracts -->
+        <div id="wpanel-escrow" class="space-y-4">
+          <div id="escrow-list" class="space-y-4"></div>
+        </div>
+
+        <!-- Sub-tab 2: Topup & Withdraw Payment -->
+        <div id="wpanel-payment" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Top up -->
+          <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Nạp Coin vào ví TimeBank</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Chọn gói Coin và phương thức thanh toán tức thì.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="topup-packages">
+              <button type="button" data-click="selectTopupPackage" data-arg="100, 100000, 0" class="pkg-btn p-3 rounded-xl border-2 border-brand-500 bg-brand-50 text-left transition">
+                <div class="text-base font-extrabold text-slate-900">100 Coin</div>
+                <div class="text-xs text-slate-500">100.000đ</div>
+              </button>
+              <button type="button" data-click="selectTopupPackage" data-arg="200, 200000, 10" class="pkg-btn p-3 rounded-xl border-2 border-slate-200 hover:border-brand-300 text-left transition">
+                <div class="text-base font-extrabold text-slate-900">200 Coin</div>
+                <div class="text-xs text-emerald-600 font-semibold">+10 Coin thưởng</div>
+              </button>
+              <button type="button" data-click="selectTopupPackage" data-arg="500, 500000, 35" class="pkg-btn p-3 rounded-xl border-2 border-slate-200 hover:border-brand-300 text-left transition">
+                <div class="text-base font-extrabold text-slate-900">500 Coin</div>
+                <div class="text-xs text-emerald-600 font-semibold">+35 Coin thưởng</div>
+              </button>
+              <button type="button" data-click="selectTopupPackage" data-arg="1000, 1000000, 90" class="pkg-btn p-3 rounded-xl border-2 border-slate-200 hover:border-brand-300 text-left transition">
+                <div class="text-base font-extrabold text-slate-900">1.000 Coin</div>
+                <div class="text-xs text-emerald-600 font-semibold">+90 Coin thưởng</div>
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-2">Phương thức thanh toán</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                  <input type="radio" name="payMethod" value="VietQR / Chuyển khoản" checked class="text-brand-600 focus:ring-brand-500" />
+                  <div>
+                    <div class="text-sm font-semibold text-slate-800">VietQR Ngân hàng</div>
+                    <div class="text-[11px] text-slate-500">Miễn phí giao dịch • Quét mã 24/7</div>
+                  </div>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                  <input type="radio" name="payMethod" value="Ví MoMo" class="text-brand-600 focus:ring-brand-500" />
+                  <div>
+                    <div class="text-sm font-semibold text-slate-800">Ví điện tử MoMo</div>
+                    <div class="text-[11px] text-slate-500">Xác nhận ngay lập tức</div>
+                  </div>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                  <input type="radio" name="payMethod" value="ZaloPay" class="text-brand-600 focus:ring-brand-500" />
+                  <div>
+                    <div class="text-sm font-semibold text-slate-800">ZaloPay</div>
+                    <div class="text-[11px] text-slate-500">Hỗ trợ mã giảm giá ví</div>
+                  </div>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                  <input type="radio" name="payMethod" value="Thẻ ATM / Visa" class="text-brand-600 focus:ring-brand-500" />
+                  <div>
+                    <div class="text-sm font-semibold text-slate-800">Thẻ ATM / Visa / Mastercard</div>
+                    <div class="text-[11px] text-slate-500">Bảo mật chuẩn 3D-Secure</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-500">Tổng nhận vào ví</div>
+                <div id="topup-summary-coin" class="text-lg font-extrabold text-brand-700">100 Coin</div>
+              </div>
+              <button type="button" data-click="confirmTopupPayment" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm transition">
+                Mô phỏng thanh toán (<span id="topup-summary-vnd">100.000đ</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Withdraw -->
+          <form data-submit="handleWithdrawSubmit" class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Rút Coin về tài khoản ngân hàng</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Tối thiểu 100 Coin/lần. Xử lý trong 15 phút.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Số Coin muốn rút</label>
+              <input type="number" id="withdraw-amount" min="100" step="10" value="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Ngân hàng nhận</label>
+              <select id="withdraw-bank" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Vietcombank">Vietcombank (VCB)</option>
+                <option value="Techcombank">Techcombank (TCB)</option>
+                <option value="MB Bank">MB Bank</option>
+                <option value="BIDV">BIDV</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Số tài khoản</label>
+              <input type="text" id="withdraw-acc" placeholder="Tài khoản minh họa" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+              Tạo lệnh rút tiền
+            </button>
+          </form>
+        </div>
+
+        <!-- Sub-tab 3: Transaction History -->
+        <div id="wpanel-history" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">Biến động số dư Coin</h3>
+            <select id="tx-filter" data-change="renderTransactions" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium bg-white">
+              <option value="all">Tất cả giao dịch</option>
+              <option value="topup">Nạp Coin</option>
+              <option value="escrow">Kí quỹ Escrow</option>
+              <option value="release">Giải ngân / Nhận Coin</option>
+              <option value="withdraw">Rút tiền</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Mã GD</th>
+                  <th class="px-4 py-3 font-semibold">Nội dung</th>
+                  <th class="px-4 py-3 font-semibold">Loại</th>
+                  <th class="px-4 py-3 font-semibold">Thời gian</th>
+                  <th class="px-4 py-3 font-semibold text-right">Số Coin</th>
+                </tr>
+              </thead>
+              <tbody id="tx-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 6. SỰ KIỆN & ƯU ĐÃI (EVENTS & PROMOS) ==================== -->
+      <div id="view-events" class="page-view hidden space-y-6 fade-in">
+        <!-- Featured Event Banner -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div class="lg:col-span-6 p-4 lg:p-6">
+            <div class="aspect-[16/9] w-full rounded-2xl overflow-hidden bg-brand-50">
+              <img src="/assets/team-events.jpg" alt="Sự kiện cộng đồng và ưu đãi TimeBank" class="w-full h-full object-cover" />
+            </div>
+          </div>
+          <div class="lg:col-span-6 p-6 sm:p-8 space-y-3.5">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Sự kiện nổi bật tháng 12/2026
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">Tuần lễ Trao đổi Kỹ năng Sinh viên Hà Nội</h1>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Hoàn thành tối thiểu 2 giao dịch kí quỹ trong tuần lễ này để nhận thưởng trực tiếp <strong>+80 Coin</strong> và huy hiệu <em>Người kết nối tiên phong</em>.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button type="button" data-click="joinPreview" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm transition">
+                Tham gia thử thách ngay
+              </button>
+              <button type="button" data-click="copyVoucherCode" data-arg="TIMEBANK80" class="px-4 py-2.5 rounded-xl border border-brand-300 bg-brand-50 text-brand-700 font-semibold text-sm transition">
+                Sao chép mã TIMEBANK80
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vouchers Grid -->
+        <div class="space-y-3">
+          <h2 class="text-lg font-bold text-slate-900">Kho Ưu đãi & Voucher độc quyền</h2>
+          <div id="vouchers-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Community Events Grid -->
+        <div class="space-y-3">
+          <h2 class="text-lg font-bold text-slate-900">Sự kiện cộng đồng sắp diễn ra</h2>
+          <div id="events-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+        </div>
+      </div>
+
+      <!-- ==================== 7. ĐÁNH GIÁ & TỐ CÁO (REVIEW & REPORT) ==================== -->
+      <div id="view-review" class="page-view hidden space-y-6 fade-in">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Đánh giá & Tố cáo sau khi thuê</h1>
+          <p class="text-sm text-slate-500">Xây dựng cộng đồng TimeBank uy tín bằng đánh giá công tâm hoặc gửi khiếu nại bảo vệ quyền lợi kí quỹ.</p>
+        </div>
+
+        <div class="flex gap-2 border-b border-slate-200 pb-3">
+          <button type="button" id="rtab-review" data-click="switchReviewTab" data-arg="review" class="rtab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Đánh giá đối tác</button>
+          <button type="button" id="rtab-report" data-click="switchReviewTab" data-arg="report" class="rtab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Tố cáo & Khiếu nại</button>
+        </div>
+
+        <!-- Review Panel -->
+        <div id="rpanel-review" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form data-submit="handleReviewSubmit" class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h3 class="text-base font-bold text-slate-900">Gửi đánh giá mới</h3>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Chọn công việc đã hoàn thành</label>
+              <select id="rev-job-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Sửa lỗi Spring Boot & MySQL|Trần Hải Đăng">Sửa lỗi Spring Boot & MySQL — Trần Hải Đăng (200 Coin)</option>
+                <option value="Thiết kế slide thuyết trình nhóm|Lê Thu Hà">Thiết kế slide thuyết trình nhóm — Lê Thu Hà (120 Coin)</option>
+                <option value="Luyện phỏng vấn Tiếng Anh|Phạm Quốc Anh">Luyện phỏng vấn Tiếng Anh — Phạm Quốc Anh (150 Coin)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Chấm điểm trải nghiệm</label>
+              <div class="flex items-center gap-2" id="star-picker">
+                <button type="button" data-click="setRating" data-arg="1" class="star-btn text-2xl text-amber-400">★</button>
+                <button type="button" data-click="setRating" data-arg="2" class="star-btn text-2xl text-amber-400">★</button>
+                <button type="button" data-click="setRating" data-arg="3" class="star-btn text-2xl text-amber-400">★</button>
+                <button type="button" data-click="setRating" data-arg="4" class="star-btn text-2xl text-amber-400">★</button>
+                <button type="button" data-click="setRating" data-arg="5" class="star-btn text-2xl text-amber-400">★</button>
+                <span id="star-label" class="ml-2 text-xs font-semibold text-slate-600">5/5 — Rất hài lòng</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Điểm nổi bật (chọn nhanh)</label>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-click="toggleQuickTag" class="rev-tag px-3 py-1 rounded-full text-xs font-medium border border-brand-500 bg-brand-50 text-brand-700">Đúng giờ</button>
+                <button type="button" data-click="toggleQuickTag" class="rev-tag px-3 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600">Chất lượng tốt</button>
+                <button type="button" data-click="toggleQuickTag" class="rev-tag px-3 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600">Nhiệt tình</button>
+                <button type="button" data-click="toggleQuickTag" class="rev-tag px-3 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600">Giao tiếp rõ ràng</button>
+                <button type="button" data-click="toggleQuickTag" class="rev-tag px-3 py-1 rounded-full text-xs font-medium border border-slate-200 bg-white text-slate-600">Đáng tin cậy</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nhận xét chi tiết *</label>
+              <textarea id="rev-comment" rows="3" required placeholder="Chia sẻ trải nghiệm làm việc của bạn để giúp cộng đồng..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm transition">
+              Gửi đánh giá
+            </button>
+          </form>
+
+          <div class="lg:col-span-6 space-y-3">
+            <h3 class="text-base font-bold text-slate-900">Đánh giá gần đây bạn đã gửi</h3>
+            <div id="submitted-reviews-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Report / Dispute Panel -->
+        <div id="rpanel-report" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form data-submit="handleReportSubmit" class="lg:col-span-7 bg-white p-6 rounded-2xl border border-rose-200/80 shadow-sm space-y-4">
+            <div class="flex items-start gap-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-rose-600"></i>
+              <span>Nếu có tranh chấp trong quá trình thuê, hệ thống sẽ <strong>tạm đóng băng khoản kí quỹ Escrow</strong> và phản hồi phân xử trong vòng 24 giờ dựa trên lịch sử chat và bằng chứng.</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Hợp đồng / Người bị tố cáo</label>
+                <select id="rep-contract" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                  <option value="HD-2026-089 • Trần Hải Đăng">HD-2026-089 • Trần Hải Đăng</option>
+                  <option value="HD-2026-092 • Nguyễn Hoàng Nam">HD-2026-092 • Nguyễn Hoàng Nam</option>
+                  <option value="Tài khoản khác (Spam / Lừa đảo)">Tài khoản khác (Spam / Lừa đảo)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Lý do tố cáo</label>
+                <select id="rep-reason" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                  <option value="Không hoàn thành đúng thời hạn cam kết">Không hoàn thành đúng thời hạn cam kết</option>
+                  <option value="Chất lượng sản phẩm sai thỏa thuận">Chất lượng sản phẩm sai thỏa thuận</option>
+                  <option value="Yêu cầu chuyển tiền / giao dịch ngoài sàn">Yêu cầu chuyển tiền / giao dịch ngoài sàn</option>
+                  <option value="Thái độ thiếu chuẩn mực / Quấy rối">Thái độ thiếu chuẩn mực / Quấy rối</option>
+                  <option value="Dấu hiệu giả mạo / Lừa đảo">Dấu hiệu giả mạo / Lừa đảo</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mô tả chi tiết sự việc *</label>
+              <textarea id="rep-desc" rows="3" required placeholder="Trình bày rõ diễn biến, thời điểm xảy ra vi phạm và yêu cầu xử lý (hoàn Coin / cảnh cáo)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Đính kèm bằng chứng (ảnh chụp tin nhắn, sản phẩm)</label>
+              <input type="file" id="rep-file" disabled title="Chưa hỗ trợ tải minh chứng lên" accept="image/*,.pdf" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200" />
+            </div>
+            <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input type="checkbox" id="rep-freeze" checked class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+              <span>Yêu cầu tạm đóng băng giải ngân Kí quỹ Escrow cho đến khi có kết luận</span>
+            </label>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition">
+              Gửi đơn tố cáo & Mở khiếu nại
+            </button>
+          </form>
+
+          <div class="lg:col-span-5 space-y-3">
+            <h3 class="text-base font-bold text-slate-900">Hồ sơ khiếu nại đang theo dõi</h3>
+            <div id="disputes-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== 8. HỒ SƠ NGƯỜI DÙNG (USER PROFILE) ==================== -->
+      <div id="view-profile" class="page-view hidden space-y-6 fade-in">
+        <!-- Profile Header Card -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="h-28 bg-gradient-to-r from-brand-600 via-brand-500 to-teal-400"></div>
+          <div class="px-6 pb-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 mb-4">
+              <div class="profile-summary flex items-end gap-4 min-w-0">
+                <div class="w-24 h-24 rounded-2xl bg-brand-600 border-4 border-white shadow-md text-white text-3xl font-extrabold flex items-center justify-center shrink-0" id="prof-avatar"></div>
+                <div class="profile-summary-text pb-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h1 id="prof-name" class="break-words text-xl sm:text-2xl font-extrabold text-slate-900"></h1>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+                <i data-lucide="circle-user-round" class="w-3.5 h-3.5"></i><span id="prof-status"></span>
+                    </span>
+                  </div>
+              <p id="prof-headline" class="text-sm text-slate-600 mt-1"></p>
+                </div>
+              </div>
+              <div class="profile-actions flex gap-2">
+                <button type="button" data-click="openEditProfileModal" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Chỉnh sửa hồ sơ
+                </button>
+                <button type="button" data-click="handleLogout" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 inline-flex items-center gap-1.5">
+                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Đăng xuất
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-center sm:text-left">
+            <div><div class="text-xs text-slate-500">Kỹ năng tự khai</div><div id="prof-count" class="mt-1 text-sm font-bold text-slate-900"></div></div>
+            <div><div class="text-xs text-slate-500">Đã xác minh</div><div id="prof-verified" class="mt-1 text-sm font-bold text-slate-900"></div></div>
+            <div><div class="text-xs text-slate-500">Hình thức làm việc</div><div id="prof-mode" class="mt-1 text-sm font-bold text-slate-900"></div></div>
+            <div><div class="text-xs text-slate-500">Kỹ năng ưu tiên</div><div id="prof-preferred" class="mt-1 text-sm font-bold text-slate-900"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Info & Skills -->
+          <div class="lg:col-span-4 space-y-5">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <h3 class="text-sm font-bold text-slate-900">Giới thiệu bản thân</h3>
+              <p id="prof-bio" class="text-sm text-slate-600 leading-relaxed">
+              </p>
+            </div>
+          <form id="preferences-form" data-submit="savePreferences" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Tùy chọn gợi ý</h3>
+            <label for="preferred" class="block text-xs text-slate-600">Ưu tiên công việc theo kỹ năng</label>
+            <select id="preferred" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+            <label class="flex items-start gap-2 text-xs text-slate-600"><input type="checkbox" class="accent-teal-600 mt-0.5" id="showEmployer">Hiện tên tôi trong gợi ý người thuê</label>
+            <button class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">Lưu tùy chọn</button>
+          </form>
+        </div>
+        <div class="lg:col-span-8 space-y-5">
+          <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex justify-between items-center gap-2">
+              <h3 class="text-base font-bold">Kỹ năng trao đổi</h3>
+              <span id="skill-count" class="text-xs font-semibold text-brand-700"></span>
+            </div>
+            <div id="prof-skills-list" class="flex flex-wrap gap-2"></div>
+            <form data-submit="handleAddProfileSkill" id="skills-form" class="grid sm:grid-cols-12 gap-3 items-end border-t border-slate-100 pt-4">
+              <label class="text-xs text-slate-600 sm:col-span-6">Kỹ năng
+                <select id="new-skill-input" required class="mt-2 w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+              </label>
+              <label class="text-xs text-slate-600 sm:col-span-3">Mức tự khai
+                <select id="level" class="mt-2 w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select>
+              </label>
+              <button id="save-skill" class="sm:col-span-3 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">Thêm</button>
+            </form>
+            <p class="text-xs leading-relaxed text-slate-500">Chọn một kỹ năng đã có để cập nhật mức tự khai. Việc chuyên môn cao yêu cầu chứng thực riêng.</p>
+          </section>
+          <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+            <h3 class="text-base font-bold">Kỹ năng đã xác minh</h3>
+            <div id="verified-list" class="flex gap-2 flex-wrap text-sm text-slate-500"></div>
+          </section>
+          <p id="profile-message" role="status" class="text-sm empty:hidden"></p>
+        </div>
+      </div>
+    </div>
+    </main>
+  </div>
+
+  <!-- FLOATING AI SUPPORT CHAT BOX (Always Accessible) -->
+  <div id="ai-widget-wrapper" class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <!-- Expanded AI Chat Box -->
+    <div id="ai-chat-panel" class="hidden mb-3 w-[calc(100vw-2.5rem)] sm:w-96 bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[520px] fade-in">
+      <div class="bg-gradient-to-r from-brand-600 to-teal-500 text-white p-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="text-sm font-bold leading-tight">Trợ lý AI TimeBank</div>
+            <div class="text-[11px] text-brand-100 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Trả lời mẫu, chưa kết nối AI</div>
+          </div>
+        </div>
+        <button type="button" data-click="toggleAiChat" class="p-1.5 rounded-lg hover:bg-white/20 transition" aria-label="Đóng chat AI">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="ai-messages" class="flex-1 p-4 space-y-3 overflow-y-auto thin-scroll bg-slate-50/70 min-h-[240px] max-h-[300px]"></div>
+
+      <!-- Quick AI Prompts -->
+      <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-click="askAiQuick" data-arg="Cơ chế kí quỹ Escrow hoạt động thế nào?" class="shrink-0 px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-[11px] font-semibold hover:bg-brand-100">Kí quỹ Escrow là gì?</button>
+        <button type="button" data-click="askAiQuick" data-arg="Gợi ý mức Coin hợp lý cho gia sư 2 giờ" class="shrink-0 px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-[11px] font-semibold hover:bg-brand-100">Gợi ý giá Coin</button>
+        <button type="button" data-click="askAiQuick" data-arg="Cách tố cáo nếu đối tác bùng việc?" class="shrink-0 px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-[11px] font-semibold hover:bg-brand-100">Cách tố cáo</button>
+      </div>
+
+      <form data-submit="handleAiSubmit" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input type="text" id="ai-chat-input" placeholder="Hỏi AI về TimeBank, giá Coin, việc gần đây..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <button type="submit" class="p-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition" aria-label="Gửi câu hỏi AI">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Floating Trigger Button -->
+    <button type="button" data-click="toggleAiChat" class="group flex items-center gap-2.5 px-4 py-3 rounded-full bg-brand-500 hover:bg-brand-600 text-white shadow-lg shadow-brand-500/30 transition font-semibold text-sm">
+      <i data-lucide="sparkles" class="w-5 h-5"></i>
+      <span>Trợ lý mẫu</span>
+    </button>
+  </div>
+
+  <!-- JOB DETAIL MODAL -->
+  <div id="job-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4 fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="modal-job-cat" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700"></span>
+          <h3 id="modal-job-title" class="text-lg font-extrabold text-slate-900 mt-2"></h3>
+        </div>
+        <button type="button" data-click="closeJobModal" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p id="modal-job-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="grid grid-cols-3 gap-2.5 text-center">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
+          <div class="text-[11px] text-amber-700">Ngân sách</div>
+          <div id="modal-job-coin" class="text-base font-extrabold text-amber-800"></div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] text-slate-500">Thời lượng</div>
+          <div id="modal-job-hours" class="text-base font-bold text-slate-800"></div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[11px] text-slate-500">Khoảng cách</div>
+          <div id="modal-job-dist" class="text-base font-bold text-slate-800"></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+        <div>
+          <div id="modal-job-author" class="font-bold text-slate-900"></div>
+          <div id="modal-job-loc" class="text-slate-500"></div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold">Hồ sơ mẫu</span>
+      </div>
+      <div class="flex gap-3 pt-1">
+        <button type="button" id="modal-negotiate-btn" class="flex-1 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm transition">
+          Thử thương lượng
+        </button>
+        <button type="button" data-click="closeJobModal" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="edit-profile-modal" aria-labelledby="edit-title" class="w-full max-w-md p-0 rounded-3xl shadow-2xl">
+    <form id="edit-form" data-submit="saveProfileEdit" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-title" class="text-lg font-extrabold text-slate-900">Chỉnh sửa hồ sơ</h3>
+        <button type="button" aria-label="Đóng" data-click="closeEditProfileModal" class="p-1.5 rounded-xl hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div>
+        <label for="edit-prof-name" class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên</label>
+        <input type="text" id="edit-prof-name" minlength="2" maxlength="80" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div>
+        <label for="edit-mode" class="block text-xs font-semibold text-slate-700 mb-1">Hình thức làm việc</label>
+        <select id="edit-mode" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"><option value="EITHER">Linh hoạt</option><option value="ONLINE">Trực tuyến</option><option value="OFFLINE">Trực tiếp</option></select>
+      </div>
+      <div>
+        <label for="edit-prof-bio" class="block text-xs font-semibold text-slate-700 mb-1">Giới thiệu ngắn</label>
+        <textarea id="edit-prof-bio" rows="4" maxlength="500" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+      </div>
+      <p role="alert" id="edit-error" class="text-sm text-rose-700 empty:hidden"></p>
+      <div class="flex gap-2 pt-1">
+        <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm">Lưu thay đổi</button>
+        <button type="button" data-click="closeEditProfileModal" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">Hủy</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
