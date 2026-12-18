@@ -1,0 +1,63 @@
+package vn.edu.timebank.support;
+
+import vn.edu.timebank.identity.application.port.out.MemberRepository;
+import vn.edu.timebank.identity.application.port.out.ResetTokenRepository;
+import vn.edu.timebank.identity.domain.Member;
+import vn.edu.timebank.identity.domain.PasswordResetToken;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import vn.edu.timebank.shared.domain.DomainException;
+
+/** Lưu BẢN SAO như database thật, để test bắt được lỗi quên gọi update(). */
+public final class InMemoryMembers implements MemberRepository, ResetTokenRepository {
+    private final Map<UUID, Member> members = new HashMap<>();
+    private final Map<UUID, PasswordResetToken> tokens = new HashMap<>();
+
+    private static Member copy(Member m) {
+        return Member.restore(m.id(), m.email(), m.passwordHash(), m.isActive(),
+                m.failedAttempts(), m.lockedUntil(), m.createdAt());
+    }
+    private static PasswordResetToken copy(PasswordResetToken t) {
+        return PasswordResetToken.restore(t.id(), t.memberId(), t.tokenHash(), t.expiresAt(), t.usedAt(), t.createdAt());
+    }
+
+    @Override public Optional<Member> findById(UUID id) { return Optional.ofNullable(members.get(id)).map(InMemoryMembers::copy); }
+    @Override public Optional<Member> findByEmail(String e) {
+        return members.values().stream().filter(m -> m.email().equals(e)).findFirst().map(InMemoryMembers::copy);
+    }
+    @Override public Optional<Member> lockByEmail(String e) { return findByEmail(e); }
+    @Override public Optional<Member> lockById(UUID id) { return findById(id); }
+    @Override public void insert(Member m) {
+        if (findByEmail(m.email()).isPresent()) throw DomainException.conflict("EMAIL_TAKEN", "dup");
+        members.put(m.id(), copy(m));
+    }
+    @Override public void update(Member m) { members.put(m.id(), copy(m)); }
+
+    @Override public void insert(PasswordResetToken t) { tokens.put(t.id(), copy(t)); }
+    @Override public Optional<PasswordResetToken> lockByHash(String h) {
+        return tokens.values().stream().filter(t -> t.tokenHash().equals(h)).findFirst().map(InMemoryMembers::copy);
+    }
+    @Override public void update(PasswordResetToken t) { tokens.put(t.id(), copy(t)); }
+    @Override public void invalidateAllFor(UUID memberId, Instant now) {
+        for (PasswordResetToken t : new ArrayList<>(tokens.values())) {
+            if (t.memberId().equals(memberId) && t.usedAt() == null) {
+                tokens.put(t.id(), PasswordResetToken.restore(t.id(), t.memberId(), t.tokenHash(),
+                        t.expiresAt(), now, t.createdAt()));
+            }
+        }
+    }
+    @Override public Optional<Instant> lastIssuedAt(UUID memberId) {
+        return tokens.values().stream().filter(t -> t.memberId().equals(memberId))
+                .map(PasswordResetToken::createdAt).max(Instant::compareTo);
+    }
+
+    public int tokenCount() { return tokens.size(); }
+    public List<PasswordResetToken> tokensOf(UUID memberId) {
+        return tokens.values().stream().filter(t -> t.memberId().equals(memberId)).toList();
+    }
+}
