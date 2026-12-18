@@ -1,0 +1,29 @@
+-- Chạy bằng chủ sở hữu migration. Các vai trò NOLOGIN do DBA tạo trước.
+-- Mỗi dịch vụ dùng tài khoản riêng, không là chủ bảng và không được thừa kế vai trò khác.
+GRANT USAGE ON SCHEMA tb TO tb_chatbot,tb_backend,tb_reviewer,tb_chain,tb_judge,tb_timer,tb_indexer;
+GRANT EXECUTE ON FUNCTION tb.search(text,text,text,text,bigint,text,real[],integer) TO tb_chatbot;
+GRANT EXECUTE ON FUNCTION tb.tool_request(text,text),tb.tool_reply(text,jsonb,text,real[]) TO tb_chatbot;
+
+GRANT EXECUTE ON FUNCTION tb.request_proof(uuid,text,integer,uuid,bytea,timestamptz),
+    tb.apply_for_job(uuid,uuid),tb.hold(uuid,uuid,uuid,uuid),
+    tb.progress(uuid,uuid,uuid,text,uuid),tb.finish(uuid,uuid,uuid,text) TO tb_backend;
+GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
+
+GRANT EXECUTE ON FUNCTION tb.review_proof(uuid,uuid,boolean),tb.suspend_proof(uuid,text) TO tb_reviewer;
+GRANT SELECT ON tb.credential,tb.review TO tb_reviewer;
+GRANT SELECT ON tb.pending_anchor,tb.chain_event,tb.registry TO tb_chain;
+GRANT SELECT(id,commitment,registry_id) ON tb.credential TO tb_chain;
+GRANT EXECUTE ON FUNCTION tb.import_receipt(text,text,text,text,jsonb),
+    tb.suspend_proof(uuid,text) TO tb_chain;
+
+GRANT EXECUTE ON FUNCTION tb.arbitrate(uuid,uuid,uuid,uuid,bigint) TO tb_judge;
+GRANT EXECUTE ON FUNCTION tb.release_due() TO tb_timer;
+GRANT SELECT ON tb.embedding_queue TO tb_indexer;
+GRANT EXECUTE ON FUNCTION tb.save_embedding(uuid,uuid,text,real[]) TO tb_indexer;
+
+GRANT EXECUTE ON FUNCTION tb.issue_chat_ticket(uuid) TO tb_backend;
+GRANT SELECT ON tb.skill TO tb_chatbot;
+GRANT EXECUTE ON FUNCTION tb.match_suggestions(uuid,text,jsonb,text,real[]),
+    tb.use_chat_ticket(uuid),tb.chat_home(uuid),tb.chat_read(uuid,uuid),
+    tb.chat_save(uuid,uuid,integer,jsonb,jsonb),tb.chat_delete(uuid,uuid),
+    tb.chat_cleanup(),tb.chat_calendar(uuid,uuid,timestamptz,timestamptz) TO tb_chatbot;

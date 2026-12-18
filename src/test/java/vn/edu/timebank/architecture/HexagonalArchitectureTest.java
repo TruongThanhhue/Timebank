@@ -36,7 +36,7 @@ class HexagonalArchitectureTest {
         classes().that().resideInAPackage(ROOT + "*.domain..")
                 .should().onlyDependOnClassesThat().resideInAnyPackage(
                         "java.lang..", "java.math..", "java.time..", "java.util..",
-                        "java.text..", ROOT + "*.domain..")
+                        "java.text..", "java.nio.charset", ROOT + "*.domain..")
                 .check(CODE);
     }
 
