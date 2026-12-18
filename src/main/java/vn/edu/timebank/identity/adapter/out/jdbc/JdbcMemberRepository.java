@@ -1,6 +1,7 @@
 package vn.edu.timebank.identity.adapter.out.jdbc;
 
 import vn.edu.timebank.identity.application.port.out.MemberRepository;
+import vn.edu.timebank.identity.application.port.out.SessionRegistry;
 import vn.edu.timebank.identity.application.port.out.ResetTokenRepository;
 import vn.edu.timebank.identity.domain.Member;
 import vn.edu.timebank.identity.domain.PasswordResetToken;
@@ -16,7 +17,7 @@ import org.springframework.stereotype.Repository;
 import vn.edu.timebank.shared.domain.DomainException;
 
 @Repository
-public class JdbcMemberRepository implements MemberRepository, ResetTokenRepository {
+public class JdbcMemberRepository implements MemberRepository, ResetTokenRepository, SessionRegistry {
 
     private static final String MEMBER_COLUMNS =
             "select id, email, password_hash, active, failed_attempts, locked_until, created_at from tb.account ";
@@ -44,6 +45,12 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
 
     public JdbcMemberRepository(@Qualifier("businessJdbc") JdbcTemplate jdbc) {
         this.jdbc = jdbc;
+    }
+
+    @Override
+    public Optional<UUID> activeStamp(UUID memberId) {
+        return jdbc.query("select session_stamp from tb.account where id = ? and active",
+                (rs, n) -> rs.getObject(1, UUID.class), memberId).stream().findFirst();
     }
 
     // ---- MemberRepository ----
@@ -74,10 +81,8 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
         // tb.member là bảng chung (F13 gắn trigger mở ví): chỉ chèn id, không đụng cột khác.
         jdbc.update("insert into tb.member(id) values (?)", m.id());
         try {
-            jdbc.update("insert into tb.account(id, email, password_hash, active, failed_attempts, "
-                            + "locked_until, created_at) values (?,?,?,?,?,?,?)",
-                    m.id(), m.email(), m.passwordHash(), m.isActive(), m.failedAttempts(),
-                    JdbcTime.toDb(m.lockedUntil()), JdbcTime.toDb(m.createdAt()));
+            jdbc.update("insert into tb.account(id, email, password_hash, created_at) values (?,?,?,?)",
+                    m.id(), m.email(), m.passwordHash(), JdbcTime.toDb(m.createdAt()));
         } catch (DuplicateKeyException e) {
             if (isEmailViolation(e)) {
                 throw DomainException.conflict("EMAIL_TAKEN", "Email đã được đăng ký");
@@ -93,12 +98,18 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
 
     @Override
     public void update(Member m) {
-        jdbc.update("update tb.account set password_hash = ?, active = ?, failed_attempts = ?, "
+        jdbc.update("update tb.account set password_hash = ?, failed_attempts = ?, "
                         + "locked_until = ? where id = ?",
-                m.passwordHash(), m.isActive(), m.failedAttempts(), JdbcTime.toDb(m.lockedUntil()), m.id());
+                m.passwordHash(), m.failedAttempts(), JdbcTime.toDb(m.lockedUntil()), m.id());
     }
 
     // ---- ResetTokenRepository ----
+    @Override
+    public Optional<UUID> findOwner(String tokenHash) {
+        return jdbc.query("select member_id from tb.password_reset_token where token_hash = ?",
+                (rs, n) -> rs.getObject(1, UUID.class), tokenHash).stream().findFirst();
+    }
+
 
     @Override
     public void insert(PasswordResetToken t) {

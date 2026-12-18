@@ -2,6 +2,10 @@ package vn.edu.timebank.bootstrap.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import org.springframework.security.oauth2.jwt.BadJwtException;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import vn.edu.timebank.identity.application.port.out.SessionRegistry;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,7 +29,7 @@ public class SecurityConfig {
     SecretKey jwtSecretKey(@Value("${timebank.security.jwt-secret}") String secret) {
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 32) {
-            throw new IllegalStateException("JWT_SECRET phải dài tối thiểu 32 ký tự");
+            throw new IllegalStateException("JWT_SECRET phải dài tối thiểu 32 byte");
         }
         return new SecretKeySpec(bytes, "HmacSHA256");
     }
@@ -36,8 +40,24 @@ public class SecurityConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(SecretKey jwtSecretKey) {
-        return NimbusJwtDecoder.withSecretKey(jwtSecretKey).macAlgorithm(MacAlgorithm.HS256).build();
+    JwtDecoder jwtDecoder(SecretKey jwtSecretKey, SessionRegistry sessions) {
+        var signed = NimbusJwtDecoder.withSecretKey(jwtSecretKey).macAlgorithm(MacAlgorithm.HS256).build();
+        signed.setJwtValidator(JwtValidators.createDefaultWithIssuer("timebank"));
+        return token -> {
+            var jwt = signed.decode(token);
+            UUID memberId;
+            try {
+                memberId = UUID.fromString(jwt.getSubject());
+            } catch (IllegalArgumentException | NullPointerException e) {
+                throw new BadJwtException("Thiếu mã thành viên hợp lệ");
+            }
+            if (jwt.getExpiresAt() == null || !memberId.toString().equals(jwt.getSubject())
+                    || sessions.activeStamp(memberId).map(UUID::toString)
+                            .filter(s -> s.equals(jwt.getClaim("stamp"))).isEmpty()) {
+                throw new BadJwtException("Phiên đăng nhập không còn hiệu lực");
+            }
+            return jwt;
+        };
     }
 
     @Bean
@@ -50,7 +70,8 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                         // Trang tĩnh của giao diện (tải trước khi đăng nhập)
                         .requestMatchers(HttpMethod.GET,
-                                "/", "/index.html", "/app.js", "/app.css", "/clock.svg").permitAll()
+                                "/", "/index.html", "/identity.js", "/identity.css",
+                                "/preview.js", "/navigation.js", "/assets/**").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",

@@ -11,3 +11,5 @@
 *.class
 *.log
 .DS_Store
+/.runtime/
+/frontend/node_modules/
