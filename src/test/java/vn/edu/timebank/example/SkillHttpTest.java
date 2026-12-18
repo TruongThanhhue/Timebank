@@ -52,6 +52,20 @@ class SkillHttpTest {
         assertEquals(400, get(app, "123").statusCode());
     }
 
+    private String bearerToken(ServletWebServerApplicationContext app) {
+        var now = java.time.Instant.now();
+        var claims = org.springframework.security.oauth2.jwt.JwtClaimsSet.builder()
+                .subject("skill-http-test")
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(300))
+                .build();
+        var header = org.springframework.security.oauth2.jwt.JwsHeader
+                .with(org.springframework.security.oauth2.jose.jws.MacAlgorithm.HS256).build();
+        return app.getBean(org.springframework.security.oauth2.jwt.JwtEncoder.class)
+                .encode(org.springframework.security.oauth2.jwt.JwtEncoderParameters.from(header, claims))
+                .getTokenValue();
+    }
+
     private ServletWebServerApplicationContext start(String profile) {
         return (ServletWebServerApplicationContext) new SpringApplicationBuilder(TimeBankApplication.class)
                 .run("--spring.profiles.active=" + profile, "--server.port=0", "--server.address=127.0.0.1");
@@ -61,7 +75,7 @@ class SkillHttpTest {
             throws IOException, InterruptedException {
         var uri = URI.create("http://127.0.0.1:" + app.getWebServer().getPort()
                 + "/api/v1/examples/skills/" + code);
-        var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(10)).GET().build();
+        var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(10)).GET().header("Authorization", "Bearer " + bearerToken(app)).build();
         return HTTP.send(request, HttpResponse.BodyHandlers.ofString());
     }
 }

@@ -28,6 +28,7 @@ public class BusinessDataConfiguration {
         config.setPassword(password);
         config.setPoolName("business");
         config.setMaximumPoolSize(10);
+        config.setInitializationFailTimeout(-1);
         return new HikariDataSource(config);
     }
 

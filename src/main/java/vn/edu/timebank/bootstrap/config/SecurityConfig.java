@@ -47,6 +47,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
+                        .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                         // Trang tĩnh của giao diện (tải trước khi đăng nhập)
                         .requestMatchers(HttpMethod.GET,
                                 "/", "/index.html", "/app.js", "/app.css", "/clock.svg").permitAll()
