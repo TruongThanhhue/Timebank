@@ -31,10 +31,13 @@ public class JwtSessionAdapter implements SessionIssuer {
     @Override
     public IssuedSession issue(UUID memberId, Instant now) {
         Instant expiresAt = now.plus(ttl);
+        var session = registry.activeSession(memberId).orElseThrow();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("timebank")
                 .subject(memberId.toString())
-                .claim("stamp", registry.activeStamp(memberId).orElseThrow().toString())
+                .claim("stamp", session.stamp().toString())
+                // Chỉ để giao diện hiển thị; máy chủ luôn lấy lại vai trò từ database ở mỗi yêu cầu.
+                .claim("role", session.role().name())
                 .issuedAt(now)
                 .expiresAt(expiresAt)
                 .build();

@@ -124,7 +124,7 @@ public final class ProfileService implements ProfileUseCase, MemberQuery {
         return new MyProfile(p.memberId(), p.displayName(), p.bio(), p.preferredMode().name(),
                 p.preferredSkill() == null ? null : p.preferredSkill().value(), p.showEmployer(),
                 member.isLocked(clock.instant()) ? "TEMPORARILY_LOCKED" : "ACTIVE",
-                p.updatedAt(), skills(p.memberId()));
+                p.updatedAt(), skills(p.memberId()), member.role().name());
     }
 
     private List<SkillView> skills(UUID id) {

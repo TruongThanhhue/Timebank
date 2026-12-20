@@ -241,10 +241,16 @@
             <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Đăng nhập / Đăng ký
           </button>
 
+          <!-- Chỉ hiện với ADMIN. Ẩn nút chỉ để gọn giao diện: máy chủ vẫn kiểm tra quyền ở mọi API. -->
+          <button type="button" id="header-admin-btn" hidden data-click="navigate" data-arg="admin" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-xs font-semibold text-brand-700 transition whitespace-nowrap">
+            <i data-lucide="shield" class="w-3.5 h-3.5"></i> Trang quản trị
+          </button>
+
           <!-- User Profile Avatar Button (only when logged in) -->
           <button type="button" id="header-profile-btn" hidden aria-label="Hồ sơ của tôi" data-click="navigate" data-arg="profile" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border border-slate-200 hover:border-brand-400 bg-white transition" title="Hồ sơ cá nhân & Đăng xuất">
             <div class="w-7 h-7 rounded-full bg-brand-500 text-white text-xs font-bold flex items-center justify-center shrink-0" id="header-avatar-initials"></div>
             <span class="hidden lg:inline text-xs font-semibold text-slate-700 max-w-[140px] truncate" id="header-user-name"></span>
+            <span id="header-admin-badge" hidden class="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">Quản trị viên</span>
           </button>
 
           <!-- Mobile Menu Toggle -->
@@ -265,6 +271,7 @@
           <button type="button" data-click="navigate" data-arg="events" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="gift" class="w-4 h-4 text-brand-600"></i> Sự kiện & Ưu đãi</button>
           <button type="button" data-click="navigate" data-arg="review" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="star" class="w-4 h-4 text-brand-600"></i> Đánh giá & Tố cáo</button>
           <button type="button" data-click="navigate" data-arg="profile" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="user" class="w-4 h-4 text-brand-600"></i> Hồ sơ cá nhân</button>
+          <button type="button" id="mobile-admin-btn" hidden data-click="navigate" data-arg="admin" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-brand-50 hover:bg-brand-100 text-brand-800"><i data-lucide="shield" class="w-4 h-4 text-brand-600"></i> Trang quản trị</button>
         </div>
         <div class="mt-2 pt-2 border-t border-slate-100 flex gap-2">
           <button type="button" id="mobile-auth-btn" data-click="handleMobileAuthClick" class="flex-1 py-2 rounded-xl border border-rose-200 bg-rose-50 text-xs font-semibold text-rose-700">Đăng xuất tài khoản</button>
@@ -952,6 +959,56 @@
         </div>
       </div>
 
+      <!-- ==================== 9. TRANG QUẢN TRỊ (ADMIN) ==================== -->
+      <div id="view-admin" class="page-view hidden space-y-6 fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Trang quản trị</h1>
+            <p class="text-sm text-slate-500">Dành cho Quản trị viên. Máy chủ kiểm tra lại quyền ở mọi thao tác.</p>
+          </div>
+          <span class="rounded-full bg-brand-600 px-3 py-1 text-xs font-bold text-white">Quản trị viên</span>
+        </div>
+        <p id="admin-message" role="status" class="text-sm"></p>
+        <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Chức năng quản trị">
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="font-bold text-slate-900">Quản lý người dùng</h2>
+            <p class="mt-1 text-sm text-slate-600">Xem danh sách tài khoản và vai trò. Cấp hoặc thu hồi quyền quản trị làm bằng script quản trị cơ sở dữ liệu.</p>
+            <span class="mt-3 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Chỉ xem</span>
+          </article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="font-bold text-slate-900">Xét duyệt chứng chỉ</h2>
+            <p class="mt-1 text-sm text-slate-600">Thẩm định chứng chỉ kỹ năng của thành viên khác.</p>
+            <span class="mt-3 inline-block rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Đang phát triển</span>
+          </article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="font-bold text-slate-900">Xử lý tố cáo</h2>
+            <p class="mt-1 text-sm text-slate-600">Tiếp nhận và xử lý tố cáo từ thành viên.</p>
+            <span class="mt-3 inline-block rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Đang phát triển</span>
+          </article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="font-bold text-slate-900">Quản lý tranh chấp</h2>
+            <p class="mt-1 text-sm text-slate-600">Xem bằng chứng và xử lý tranh chấp, kể cả tranh chấp ký quỹ.</p>
+            <span class="mt-3 inline-block rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Đang phát triển</span>
+          </article>
+          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="font-bold text-slate-900">Giám sát gian lận</h2>
+            <p class="mt-1 text-sm text-slate-600">Xem báo cáo và cảnh báo gian lận.</p>
+            <span class="mt-3 inline-block rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Đang phát triển</span>
+          </article>
+        </section>
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="admin-accounts-title">
+          <h2 id="admin-accounts-title" class="font-bold text-slate-900">Tài khoản (20 mới nhất theo thứ tự tạo)</h2>
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="text-xs uppercase text-slate-500">
+                <tr><th class="py-2 pr-4">Email</th><th class="py-2 pr-4">Vai trò</th><th class="py-2 pr-4">Trạng thái</th><th class="py-2">Ngày tạo</th></tr>
+              </thead>
+              <tbody id="admin-accounts"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
       <!-- ==================== 8. HỒ SƠ NGƯỜI DÙNG (USER PROFILE) ==================== -->
       <div id="view-profile" class="page-view hidden space-y-6 fade-in">
         <!-- Profile Header Card -->
@@ -967,6 +1024,7 @@
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
                 <i data-lucide="circle-user-round" class="w-3.5 h-3.5"></i><span id="prof-status"></span>
                     </span>
+                    <span id="prof-role" hidden class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-600 text-white text-xs font-semibold">Quản trị viên</span>
                   </div>
               <p id="prof-headline" class="text-sm text-slate-600 mt-1"></p>
                 </div>

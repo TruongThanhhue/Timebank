@@ -13,6 +13,8 @@ GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
 GRANT INSERT (id) ON tb.member TO tb_backend;
 GRANT SELECT, INSERT (id,email,password_hash,created_at),
     UPDATE (password_hash,failed_attempts,locked_until) ON tb.account TO tb_backend;
+-- Vai trò (PR07): ứng dụng chỉ ĐỌC tb.account.role (SELECT cả bảng). Không có INSERT/UPDATE cột role
+-- và không có UPDATE session_stamp nên ứng dụng không tự cấp được quyền ADMIN. Dùng ops/promote-admin.sql.
 GRANT SELECT, INSERT, UPDATE (used_at) ON tb.password_reset_token TO tb_backend;
 GRANT SELECT, INSERT (member_id,display_name),
     UPDATE (display_name,bio,preferred_mode,preferred_skill,show_employer,updated_at)

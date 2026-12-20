@@ -111,8 +111,40 @@ async function test() {
       if (name==='nearby') await el('#nearby-map.leaflet-container').waitFor();
       assert.ok(await el('#preview-note').isVisible());
     }
+    // PR07: ADMIN (admin1@example.test do tests/roles.sql tạo) thấy và mở được trang quản trị; USER thì không.
+    const adminUi = async visible => {
+      assert.equal(await el('#header-admin-btn').isVisible(), visible);
+      assert.equal(await el('#header-admin-badge').isVisible(), visible);
+      assert.equal(await el('#prof-role').isVisible(), visible);
+    };
+    await click('#header-login-btn');
+    await el('#login-email').fill('admin1@example.test');
+    await el('#login-password').fill('TrangThai123');
+    await click('#form-login [type=submit]');
+    await el('#view-profile').waitFor();
+    await adminUi(true);
+    await click('#header-admin-btn');
+    await el('#view-admin').waitFor();
+    await el('#admin-accounts tr').first().waitFor();
+    assert.equal(await el('#view-admin article').count(), 5);
+    assert.equal(await el('#view-admin').getByText('Đang phát triển').count(), 4);
+    await screenshot('admin');
+    await page.setViewportSize({width:390,height:844});
+    await click('[data-click="toggleMobileMenu"]');
+    assert.ok(await el('#mobile-admin-btn').isVisible());
+    await screenshot('mobile-admin');
+    await click('#mobile-auth-btn');
+    await el('#login-email').fill(email);
+    await el('#login-password').fill(password);
+    await click('#form-login [type=submit]');
+    await el('#view-profile').waitFor();
+    await adminUi(false);
+    assert.equal(await el('#view-admin').isVisible(), false);
+    await click('[data-click="toggleMobileMenu"]');
+    assert.equal(await el('#mobile-admin-btn').isVisible(), false);
+    await page.setViewportSize({width:1440,height:920});
     assert.deepEqual(errors,[]);
-    console.log('PASS team UI desktop + mobile, real registration, login, profile, skills, preferences, guest, forgot and previews');
+    console.log('PASS team UI desktop + mobile, real registration, login, profile, skills, preferences, guest, forgot, previews, admin and user menus');
   } finally {
     await browser.close();
   }

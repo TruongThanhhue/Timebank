@@ -13,6 +13,8 @@ Mẫu gốc của nhóm là `thiet ke giao dien timebank-test 1st.html`. Tệp n
 | F09 kỹ năng | Chọn kỹ năng từ danh mục, đặt mức 1–5, chọn lại để sửa hoặc bấm × để gỡ | Tối đa 30 kỹ năng tự khai. Mức chứng thực 1–3 lấy riêng từ F11, gỡ mức tự khai không xóa chứng thực |
 | F09 cá nhân hóa | Chọn kỹ năng ưu tiên, bật hoặc tắt hiển thị tên trong gợi ý người thuê | Lưu `preferred_skill`, `preferred_mode` và `show_employer` để các module dùng chung |
 
+Tài khoản `ADMIN` thấy nhãn **Quản trị viên**, nút **Trang quản trị** cạnh avatar (và trong menu di động) cùng trang quản trị cơ bản: danh sách tài khoản chỉ đọc và bốn mục ghi **Đang phát triển**. `USER` và khách không thấy các mục này; việc ẩn chỉ để gọn giao diện, máy chủ vẫn kiểm tra quyền ở mọi API. Mã 403 giữ nguyên phiên và hiện thông báo không đủ quyền; mã 401 đăng xuất kèm thông báo phiên hết hạn. Hiện chưa có menu thả xuống ở avatar, nên nút quản trị đặt cạnh avatar.
+
 Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức khởi đầu được ghi rõ là 1/5. Danh mục đầy đủ do API trả về trong hồ sơ. Các yêu cầu lưu thông tin bổ sung được thực hiện sau giao dịch tạo tài khoản. Nếu một yêu cầu lỗi, tài khoản vẫn tồn tại và trang sẽ báo người dùng kiểm tra lại hồ sơ.
 
 ## Những phần còn thiếu so với mẫu

@@ -99,4 +99,9 @@ class AuthServiceTest {
         codeOf(() -> auth.login("a@example.com", "sai-mat-khau1"));
         assertEquals(1, members.findById(id).orElseThrow().failedAttempts());
     }
+
+    @Test void tc01NewAccountIsUser() {
+        UUID id = auth.register("a@example.com", "matkhau123");
+        assertEquals(vn.edu.timebank.identity.domain.Role.USER, members.findById(id).orElseThrow().role());
+    }
 }

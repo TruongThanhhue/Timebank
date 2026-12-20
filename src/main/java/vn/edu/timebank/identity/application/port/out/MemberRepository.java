@@ -19,4 +19,7 @@ public interface MemberRepository {
     void insert(Member member);
 
     void update(Member member);
+
+    /** Danh sách tài khoản theo thứ tự tạo, dùng cho trang quản trị (chỉ đọc). */
+    java.util.List<Member> findPage(int limit, int offset);
 }

@@ -8,4 +8,4 @@
 | F07 dự kiến | `tb.review` đã thuộc F11. Dành tên `tb.contract_review` cho đánh giá sau hợp đồng. |
 | Hợp đồng | `tb.contract.employer_id` và `worker_id` xác định hai bên. Đề xuất đánh giá sau khi `tb.escrow.state` là RELEASED. |
 
-Giữ lịch sử V1–V7, dùng V8 cho xác thực và V9 cho tích hợp hồ sơ. Tra [hướng dẫn nâng cấp](database.md) trước khi chạy SQL. Module bên ngoài đọc tóm tắt thành viên qua `identity.application.port.in.MemberQuery` từ adapter đầu ra của mình.
+Giữ lịch sử V1–V7, dùng V8 cho xác thực, V9 cho tích hợp hồ sơ và V10 cho vai trò USER/ADMIN. Tra [hướng dẫn nâng cấp](database.md) trước khi chạy SQL. Module bên ngoài đọc tóm tắt thành viên qua `identity.application.port.in.MemberQuery` từ adapter đầu ra của mình.

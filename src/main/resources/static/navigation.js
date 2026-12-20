@@ -5,7 +5,7 @@ function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.className = 'px-4 py-3 rounded-2xl shadow-lg text-sm text-white font-medium fade-in ' +
     (colors[type] || colors.info);
-  toast.textContent = state.currentView === 'profile' ? message : 'Mô phỏng · ' + message;
+  toast.textContent = ['profile','admin'].includes(state.currentView) ? message : 'Mô phỏng · ' + message;
   document.getElementById('toast-container').appendChild(toast);
   setTimeout(() => toast.remove(), 3600);
 }
@@ -21,13 +21,18 @@ function navigate(view) {
     identity.openAuthScreen('login');
     return;
   }
+  if (view === 'admin' && !identity.isAdmin()) {
+    identity.denyAdmin();
+    return;
+  }
   if (!document.getElementById('view-' + view)) return;
   toggleMobileMenu(false);
   state.currentView = view;
   document.getElementById('auth-screen').classList.add('hidden');
   document.getElementById('app-shell').hidden = false;
-  document.getElementById('preview-note').hidden = view === 'profile';
-  document.getElementById('ai-widget-wrapper').hidden = view === 'profile';
+  const realView = view === 'profile' || view === 'admin';
+  document.getElementById('preview-note').hidden = realView;
+  document.getElementById('ai-widget-wrapper').hidden = realView;
   document.getElementById('ai-chat-panel').classList.add('hidden');
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('hidden',v.id !== 'view-' + view));
   document.querySelectorAll('header [data-click="navigate"]').forEach(b => {
@@ -41,6 +46,7 @@ function navigate(view) {
     case 'wallet': renderEscrows(); renderTransactions(); break;
     case 'events': renderVouchers(); renderEvents(); break;
     case 'review': renderSubmittedReviews(); renderDisputes(); break;
+    case 'admin': identity.loadAdmin(); break;
   }
   window.scrollTo({top:0});
   window.lucide?.createIcons();
