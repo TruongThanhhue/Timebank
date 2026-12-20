@@ -1,0 +1,319 @@
+'use strict';
+
+// Dữ liệu F01 và F09 thuộc phiên hiện tại. Bản xem trước không sử dụng token hay hồ sơ này.
+const identity = (() => {
+  const el = id => document.getElementById(id);
+  const modes = {EITHER: 'Linh hoạt', ONLINE: 'Trực tuyến', OFFLINE: 'Trực tiếp'};
+  let token = null;
+  let profile = null;
+  let catalog = [];
+  let busy = false;
+  let resetToken = new URLSearchParams(location.hash.slice(1)).get('reset');
+  if (resetToken) history.replaceState(null, '', location.pathname);
+
+  function notify(id, message = '', error = false) {
+    const target = el(id);
+    target.textContent = message;
+    target.classList.toggle('text-rose-700', error);
+    target.classList.toggle('text-brand-700', !error);
+  }
+
+  function clearSession() {
+    token = profile = resetToken = null;
+    resetPreview();
+    catalog = [];
+    if (el('edit-profile-modal').open) el('edit-profile-modal').close();
+    for (const id of ['form-login','form-register','fp-step-1','fp-step-3','preferences-form','skills-form','edit-form']) {
+      el(id).reset();
+    }
+    for (const id of ['prof-name','prof-avatar','prof-bio','prof-skills-list','verified-list','prof-status',
+        'prof-headline','prof-mode','prof-count','prof-verified','prof-preferred','header-user-name',
+        'header-avatar-initials','preferred','new-skill-input','profile-message','edit-error','skill-count']) {
+      el(id).replaceChildren();
+    }
+    document.querySelectorAll('.reg-skill-btn').forEach(b => b.setAttribute('aria-pressed','false'));
+    syncHeader();
+  }
+
+  function logout(message = 'Đã đăng xuất.') {
+    clearSession();
+    openAuthScreen('login');
+    notify('auth-message', message);
+  }
+
+  async function api(path, method = 'GET', data) {
+    const headers = {};
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (data) headers['Content-Type'] = 'application/json';
+    const response = await fetch('/api/v1/' + path, {
+      method, headers, body: JSON.stringify(data), cache: 'no-store'
+    });
+    const body = response.status === 204 ? null : await response.json().catch(() => null);
+    if (response.status === 401 && token) {
+      logout('Phiên đã hết hạn. Hãy đăng nhập lại.');
+      throw new Error('Phiên đã hết hạn. Hãy đăng nhập lại.');
+    }
+    if (!response.ok) throw new Error(body?.message || 'Không thể xử lý yêu cầu. Vui lòng thử lại.');
+    return body;
+  }
+
+  async function perform(id, task) {
+    if (busy) return;
+    busy = true;
+    notify(id);
+    const buttons = Array.from(document.querySelectorAll('button:not(:disabled)'));
+    buttons.forEach(b => b.disabled = true);
+    try {
+      await task();
+    } catch (error) {
+      const target = !el('auth-screen').classList.contains('hidden') ? 'auth-message'
+        : el('edit-profile-modal').open ? 'edit-error' : 'profile-message';
+      const text = error instanceof TypeError ? 'Không thể kết nối tới máy chủ. Hãy thử lại.' : error.message;
+      notify(target, text, true);
+      if (target === 'profile-message') showToast(text, 'error');
+    } finally {
+      buttons.forEach(b => b.disabled = false);
+      busy = false;
+    }
+  }
+
+  function forgotStep(step) {
+    for (const n of [1,2,3]) {
+      el('fp-step-' + n).classList.toggle('hidden', n !== step);
+      el('fp-badge-' + n).className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full ' +
+        (n <= step ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500');
+    }
+  }
+
+  function switchAuthMode(mode) {
+    for (const id of ['login','register','forgot']) {
+      el('form-' + id).classList.toggle('hidden', id !== mode);
+      const tab = el('auth-tab-' + id);
+      tab.setAttribute('aria-pressed', String(mode === id));
+      tab.className = 'flex-1 py-2 px-3 rounded-lg text-sm font-semibold transition ' +
+        (mode === id ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-800');
+    }
+    notify('auth-message');
+    el('login-password').type = 'password';
+    document.querySelector('[data-click="togglePasswordVisibility"]').setAttribute('aria-label','Hiện mật khẩu');
+    el('login-password').value = '';
+    el('reg-pass').value = el('reg-pass2').value = '';
+    el('fp-step-3').reset();
+    if (mode === 'forgot') {
+      if (!el('fp-email').value) el('fp-email').value = el('login-email').value;
+      forgotStep(resetToken ? 3 : 1);
+    } else {
+      resetToken = null;
+    }
+  }
+
+  function openAuthScreen(mode = 'login') {
+    el('toast-container').replaceChildren();
+    toggleMobileMenu(false);
+    el('app-shell').hidden = true;
+    el('ai-widget-wrapper').hidden = true;
+    el('auth-screen').classList.remove('hidden');
+    switchAuthMode(mode);
+    window.scrollTo({top: 0});
+  }
+
+  function syncHeader() {
+    el('header-login-btn').hidden = !!profile;
+    el('header-profile-btn').hidden = !profile;
+    el('mobile-auth-btn').textContent = profile ? 'Đăng xuất tài khoản' : 'Đăng nhập / Đăng ký';
+    el('mobile-auth-btn').className = 'flex-1 py-2 rounded-xl text-xs font-semibold ' +
+      (profile ? 'border border-rose-200 bg-rose-50 text-rose-700' : 'bg-brand-600 text-white');
+    if (!profile) return;
+    const parts = profile.displayName.split(/\s+/);
+    const initials = Array.from(parts[0])[0] + (parts.length > 1 ? Array.from(parts.at(-1))[0] : '');
+    el('prof-avatar').textContent = el('header-avatar-initials').textContent = initials.toUpperCase();
+    el('prof-name').textContent = el('header-user-name').textContent = profile.displayName;
+  }
+
+  function fillOptions() {
+    el('preferred').replaceChildren(new Option('Không ưu tiên', ''));
+    el('new-skill-input').replaceChildren(new Option('Chọn kỹ năng', ''));
+    for (const skill of catalog) {
+      el('preferred').add(new Option(skill.name, skill.code));
+      el('new-skill-input').add(new Option(skill.name, skill.code));
+    }
+    el('preferred').value = profile.preferredSkill || '';
+    el('showEmployer').checked = profile.showEmployer;
+  }
+
+  function skillSelected() {
+    const s = profile.skills.find(s => s.skillCode === el('new-skill-input').value);
+    el('level').value = String(s?.selfDeclaredLevel || 1);
+    el('save-skill').textContent = s?.selfDeclaredLevel ? 'Cập nhật' : 'Thêm';
+  }
+
+  function badge(skill, verified) {
+    const chip = document.createElement('span');
+    chip.className = 'inline-flex gap-2 items-center rounded-full border px-3 py-1.5 text-xs font-semibold ' +
+      (verified ? 'text-emerald-800 border-emerald-200 bg-emerald-50' : 'text-brand-800 border-brand-200 bg-brand-50');
+    if (verified) {
+      chip.textContent = skill.name + ' · Cấp ' + skill.verifiedLevel + '/3';
+    } else {
+      const select = document.createElement('button');
+      select.textContent = skill.name + ' · ' + skill.selfDeclaredLevel + '/5';
+      select.title = 'Cập nhật mức tự khai';
+      select.addEventListener('click', () => {
+        el('new-skill-input').value = skill.skillCode;
+        skillSelected();
+        el('level').focus();
+      });
+      const remove = document.createElement('button');
+      remove.className = 'text-base leading-none px-1 hover:text-rose-700';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', 'Gỡ mức tự khai ' + skill.name);
+      remove.addEventListener('click', () => changeSkill(skill.skillCode));
+      chip.append(select,remove);
+    }
+    return chip;
+  }
+
+  function render(p) {
+    profile = p;
+    syncHeader();
+    const declared = p.skills.filter(s => s.selfDeclaredLevel != null);
+    const verified = p.skills.filter(s => s.verifiedLevel != null);
+    el('prof-status').textContent = p.accountStatus === 'ACTIVE' ? 'Đang hoạt động' : 'Tạm khóa đăng nhập';
+    el('prof-headline').textContent = p.skills.slice(0,3).map(s => s.name).join(' • ') || 'Thành viên TimeBank';
+    el('prof-count').textContent = declared.length;
+    el('prof-verified').textContent = verified.length;
+    el('prof-mode').textContent = modes[p.preferredMode];
+    el('prof-preferred').textContent = catalog.find(s => s.code === p.preferredSkill)?.name || 'Không ưu tiên';
+    el('prof-bio').textContent = p.bio || 'Hãy giới thiệu ngắn về bản thân để cộng đồng hiểu thêm về bạn.';
+    el('skill-count').textContent = declared.length + '/30';
+    el('prof-skills-list').replaceChildren(...declared.map(s => badge(s, false)));
+    if (!declared.length) el('prof-skills-list').textContent = 'Bạn chưa khai báo kỹ năng nào.';
+    el('verified-list').replaceChildren(...verified.map(s => badge(s, true)));
+    if (!verified.length) el('verified-list').textContent = 'Chưa có chứng thực kỹ năng còn hiệu lực.';
+    skillSelected();
+  }
+
+  async function signIn(credentials, onboarding) {
+    const session = await api('auth/login','POST',credentials);
+    token = session.accessToken;
+    try {
+      catalog = await api('skills');
+      let warning = '';
+      if (onboarding) {
+        try {
+          await api('profile/me','PUT',onboarding.info);
+          for (const skillCode of onboarding.skills) {
+            await api('profile/me/skills','POST',{skillCode,level:1});
+          }
+        } catch {
+          if (!token) throw new Error('Đã tạo tài khoản. Vui lòng đăng nhập lại.');
+          warning = 'Tài khoản đã tạo. Một số thông tin chưa lưu được. Hãy kiểm tra và bổ sung trong hồ sơ.';
+        }
+      }
+      const p = await api('profile/me');
+      if (p.memberId !== session.memberId) throw new Error('Không thể tải hồ sơ tài khoản.');
+      el('form-login').reset();
+      el('form-register').reset();
+      document.querySelectorAll('.reg-skill-btn').forEach(b => b.setAttribute('aria-pressed','false'));
+      resetPreview();
+      render(p);
+      fillOptions();
+      navigate('profile');
+      notify('profile-message',warning,!!warning);
+      showToast(warning || (onboarding ? 'Đã tạo tài khoản.' : 'Đăng nhập thành công.'),warning ? 'error' : 'success');
+    } catch (error) {
+      clearSession();
+      throw error;
+    }
+  }
+
+  function register() {
+    return perform('auth-message', async () => {
+      const password = el('reg-pass').value;
+      if (password !== el('reg-pass2').value) throw new Error('Mật khẩu xác nhận không khớp.');
+      const displayName = el('reg-name').value.trim();
+      if (Array.from(displayName).length < 2) throw new Error('Họ và tên cần ít nhất 2 ký tự.');
+      const credentials = {email:el('reg-email').value.trim(),password};
+      const info = {displayName, bio:'', preferredMode:el('reg-mode').value};
+      const skills = [...document.querySelectorAll('.reg-skill-btn[aria-pressed=true]')].map(b => b.dataset.code);
+      await api('auth/register','POST',credentials);
+      try {
+        await signIn(credentials, {info,skills});
+      } catch {
+        openAuthScreen('login');
+        el('login-email').value = credentials.email;
+        throw new Error('Đã tạo tài khoản. Hãy đăng nhập để kiểm tra hồ sơ và kỹ năng.');
+      }
+    });
+  }
+
+  function changeSkill(removeCode) {
+    return perform('profile-message', async () => {
+      const p = removeCode
+        ? await api('profile/me/skills/' + encodeURIComponent(removeCode),'DELETE')
+        : await api('profile/me/skills','POST',{skillCode:el('new-skill-input').value,level:Number(el('level').value)});
+      render(p);
+      showToast(removeCode ? 'Đã gỡ mức tự khai.' : 'Đã lưu kỹ năng.', 'success');
+    });
+  }
+
+  function edit() {
+    el('edit-prof-name').value = profile.displayName;
+    el('edit-prof-bio').value = profile.bio;
+    el('edit-mode').value = profile.preferredMode;
+    notify('edit-error');
+    el('edit-profile-modal').showModal();
+  }
+
+  function saveProfile() {
+    return perform('edit-error', async () => {
+      render(await api('profile/me','PUT',{
+        displayName:el('edit-prof-name').value, bio:el('edit-prof-bio').value, preferredMode:el('edit-mode').value
+      }));
+      el('edit-profile-modal').close();
+      showToast('Đã cập nhật hồ sơ.','success');
+    });
+  }
+
+  function savePreferences() {
+    return perform('profile-message', async () => {
+      render(await api('profile/me/preferences','PUT',{
+        preferredSkill:el('preferred').value || null, showEmployer:el('showEmployer').checked
+      }));
+      showToast('Đã lưu tùy chọn.','success');
+    });
+  }
+
+  function requestReset() {
+    return perform('auth-message', async () => {
+      await api('auth/password/forgot','POST',{email:el('fp-email').value.trim()});
+      forgotStep(2);
+    });
+  }
+
+  function resetPassword() {
+    return perform('auth-message', async () => {
+      const password = el('fp-newpass').value;
+      if (password !== el('fp-newpass2').value) throw new Error('Mật khẩu xác nhận không khớp.');
+      await api('auth/password/reset','POST',{token:resetToken,password});
+      resetToken = null;
+      switchAuthMode('login');
+      notify('auth-message','Đã đặt lại mật khẩu. Hãy đăng nhập với mật khẩu mới.');
+    });
+  }
+
+  el('new-skill-input').addEventListener('change',skillSelected);
+  el('edit-profile-modal').addEventListener('cancel',e => { if (busy) e.preventDefault(); });
+  window.addEventListener('pagehide', () => { clearSession(); openAuthScreen('login'); });
+  return {
+    openAuthScreen, switchAuthMode, logout, register,
+    guest() { clearSession(); navigate('home'); }, requestReset, resetPassword, edit, saveProfile, savePreferences,
+    login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
+    addSkill: () => changeSkill(),
+    loggedIn: () => !!profile,
+    start() {
+      syncHeader();
+      if (resetToken) openAuthScreen('forgot');
+      else navigate('home');
+    }
+  };
+})();

@@ -1,6 +1,7 @@
 package vn.edu.timebank.identity.adapter.out.security;
 
 import vn.edu.timebank.identity.application.port.out.SessionIssuer;
+import vn.edu.timebank.identity.application.port.out.SessionRegistry;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
@@ -18,10 +19,12 @@ public class JwtSessionAdapter implements SessionIssuer {
 
     private final JwtEncoder encoder;
     private final Duration ttl;
+    private final SessionRegistry registry;
 
-    public JwtSessionAdapter(JwtEncoder encoder,
+    public JwtSessionAdapter(JwtEncoder encoder, SessionRegistry registry,
                              @Value("${timebank.security.jwt-ttl-minutes:60}") long ttlMinutes) {
         this.encoder = encoder;
+        this.registry = registry;
         this.ttl = Duration.ofMinutes(ttlMinutes);
     }
 
@@ -31,6 +34,7 @@ public class JwtSessionAdapter implements SessionIssuer {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("timebank")
                 .subject(memberId.toString())
+                .claim("stamp", registry.activeStamp(memberId).orElseThrow().toString())
                 .issuedAt(now)
                 .expiresAt(expiresAt)
                 .build();

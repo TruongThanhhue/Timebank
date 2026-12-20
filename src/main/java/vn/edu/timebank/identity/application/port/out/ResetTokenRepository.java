@@ -9,6 +9,8 @@ public interface ResetTokenRepository {
 
     void insert(PasswordResetToken token);
 
+    Optional<UUID> findOwner(String tokenHash);
+
     Optional<PasswordResetToken> lockByHash(String tokenHash);
 
     void update(PasswordResetToken token);

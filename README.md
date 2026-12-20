@@ -1,42 +1,42 @@
-# TimeBank · PR01
+# TimeBank · Java Backend
 
-Bộ khung Java 21, Spring Boot 3.5.16 và Maven cho một ứng dụng gồm nhiều module nghiệp vụ. Module `example` minh họa cách tra cứu kỹ năng theo kiến trúc Hexagonal. Cùng một API có thể đọc từ bộ nhớ hoặc PostgreSQL 17.
+Ứng dụng Spring Boot 3.5.16 dùng Java 21, PostgreSQL 17 và Maven 3.9. Module `identity` cung cấp xác thực F01, hồ sơ F09 và trang web tại `/`. JAR dùng chung là `target/timebank.jar`.
 
-## Chạy thử trong hai phút
+## Chạy thử trên Windows
 
-Cần JDK 21 và Maven 3.9.x. Từ thư mục chứa `pom.xml`, chạy trong PowerShell hoặc terminal.
+Mở **Demo_F01_F09.cmd** rồi truy cập [TimeBank](http://127.0.0.1:8080). Script khởi tạo PostgreSQL tạm, tài khoản ứng dụng và khóa JWT ngẫu nhiên. Khi chưa có JAR, script sẽ gọi Maven. Dùng Ctrl+C trong cửa sổ demo để dừng. Dữ liệu demo chỉ tồn tại trong lần chạy đó.
+
+1. Trang chủ mở ở chế độ xem trước theo thiết kế của nhóm. Chọn **Đăng nhập / Đăng ký**, chuyển sang **Đăng ký** rồi dùng email thử. Ứng dụng đưa bạn vào hồ sơ sau khi tạo tài khoản.
+2. Đổi tên hiển thị, thêm giới thiệu và chọn hình thức làm việc. Chọn Java làm kỹ năng ưu tiên, tự khai mức 3 rồi cập nhật lên 4.
+3. Đăng xuất, chọn **Quên mật khẩu**. Mở liên kết ở dòng `[DEV MAIL]` trong cửa sổ demo. Đặt mật khẩu mới rồi đăng nhập lại. Dùng dữ liệu giả vì liên kết hiển thị trên máy chạy demo.
+
+Nếu cổng 8080 đã dùng, có thể chọn cổng khác từ thư mục dự án.
 
 ```powershell
-mvn clean verify
-java -jar target/timebank.jar --spring.profiles.active=example
+powershell.exe -NoProfile -File .\tools\identity.ps1 -Demo -Port 8081
 ```
 
-Mở [tra cứu Java](http://127.0.0.1:8080/api/v1/examples/skills/JAVA) hoặc dùng một terminal khác.
+## Kiểm tra lại
+
+Mở **Test_F01_F09.cmd** hoặc chạy lệnh dưới đây khi máy đã có đủ thư viện Maven. Chạy lại kiểm thử sau khi thay mã để cập nhật JAR dùng cho demo.
 
 ```powershell
-curl.exe -i http://127.0.0.1:8080/api/v1/examples/skills/JAVA
+powershell.exe -NoProfile -File .\tools\identity.ps1 -Offline
 ```
 
-| Mã nhập vào | HTTP | Kết quả với profile `example` |
-|---|---|---|
-| `JAVA` | 200 | `{"code":"java","label":"Java"}` |
-| `python` | 200 | `{"code":"python","label":"Python"}` |
-| `unknown` | 404 | Mã đúng định dạng nhưng chưa có trong danh mục |
-| `123` | 400 | Mã sai định dạng. Service dừng trước khi gọi kho dữ liệu. |
+Script chạy migration V1–V9, kiểm tra dữ liệu chuyển từ V8, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Bài kiểm thử cố ý làm hỏng một lần tạo hồ sơ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này.
 
-Ứng dụng chỉ lắng nghe trên `127.0.0.1`. Khi chạy không bật profile mẫu, đường dẫn trên trả 404. PR01 chưa có giao diện, đăng nhập hay API của F01–F15.
+Script ưu tiên JDK 21 và PostgreSQL 17 đã cài đặt. Maven lấy từ PATH hoặc IntelliJ. Chạy script trong tiến trình PowerShell riêng để cô lập biến môi trường. Thư viện tải về nằm trong `.maven-repo`, dữ liệu tạm nằm trong `.runtime`, kết quả build nằm trong `target`, đều bên trong dự án.
 
-## Đọc mã theo thứ tự nào?
+## Tài liệu
 
-1. [SkillController](src/main/java/vn/edu/timebank/example/adapter/in/web/SkillController.java) nhận yêu cầu HTTP và gọi [GetSkillQuery](src/main/java/vn/edu/timebank/example/application/port/in/GetSkillQuery.java).
-2. [GetSkillService](src/main/java/vn/edu/timebank/example/application/service/GetSkillService.java) chuẩn hóa mã qua [SkillCode](src/main/java/vn/edu/timebank/shared/domain/SkillCode.java), rồi hỏi [SkillCatalog](src/main/java/vn/edu/timebank/example/application/port/out/SkillCatalog.java).
-3. [Cấu hình bộ nhớ](src/main/java/vn/edu/timebank/bootstrap/config/ExampleConfiguration.java) và [cấu hình PostgreSQL](src/main/java/vn/edu/timebank/bootstrap/config/ExamplePostgresConfiguration.java) chọn hai cách hiện thực cổng ra. Việc thay cách lưu trữ không làm thay đổi service hay controller.
+- [Giao diện của nhóm, các màn hình đã kết nối và phần còn thiếu](docs/frontend.md)
+- [API F01 và F09, SMTP và kết nối database lâu dài](docs/identity.md)
+- [Tạo database hoặc nâng cấp từ V7, V8](docs/database.md)
+- [Bản đồ module F01–F15](docs/architecture.md)
+- [Dữ liệu dùng chung](docs/shared-data.md)
+- [Quy trình đóng góp](docs/contributing.md)
 
-## Tài liệu cho nhóm
+Module mẫu `example` hoạt động khi bật profile `example` hoặc `example-postgres`. Endpoint `GET /api/v1/examples/skills/java` đòi hỏi Bearer JWT do F01 cấp.
 
-- [Kiến trúc, sơ đồ luồng và bản đồ F01–F15](docs/architecture.md)
-- [Quy trình thêm chức năng, kiểm thử PostgreSQL và gửi PR](docs/contributing.md)
-- [Đề xuất dữ liệu chung và xử lý trùng migration](docs/shared-data.md)
-- [Quy tắc ArchUnit chạy trong Maven](src/test/java/vn/edu/timebank/architecture/HexagonalArchitectureTest.java)
-
-`mvn clean verify` kiểm tra kiến trúc, domain, service và API dùng bộ nhớ. Bài kiểm thử JDBC chỉ chạy khi bật `-Dtimebank.test.postgres=true` và cung cấp database thử nghiệm. Ứng dụng không tự tạo bảng hay chạy migration.
+Bản chatbot độc lập trên máy này được giữ ở `chatbot-demo/`. Mở `Demo_Web.cmd` hoặc `Demo_Chatbot.cmd` ở thư mục gốc như trước. Bản demo đó dùng database và tài khoản mẫu riêng. Nút trợ lý nổi và phần đánh giá trên giao diện nhóm đang dùng dữ liệu minh họa.

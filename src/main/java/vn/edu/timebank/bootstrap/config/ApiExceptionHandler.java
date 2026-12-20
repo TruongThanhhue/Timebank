@@ -45,7 +45,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(DataAccessException.class)
     ResponseEntity<Map<String, String>> database(DataAccessException e) {
-        LOG.error("Lỗi truy cập dữ liệu", e);
+        LOG.error("Lỗi truy cập dữ liệu ({})", e.getClass().getSimpleName());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(Map.of("code", "INTERNAL_ERROR", "message", "Lỗi hệ thống, vui lòng thử lại sau"));
     }

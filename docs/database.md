@@ -1,43 +1,48 @@
-# TimeBank · PostgreSQL 17
+# PostgreSQL 17 · TimeBank
 
-PR02 dùng psql để nạp V1–V7 theo thứ tự. Chạy từ thư mục chứa pom.xml trong Git Bash, trên cụm PostgreSQL thử nghiệm riêng có sẵn unaccent và pg_trgm. Các lệnh sau tạo role cho toàn cụm và một database trống. Tài khoản postgres chỉ dùng để thiết lập môi trường thử và chạy kịch bản đổi role.
+Bản tích hợp dùng psql cho V1–V9. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
 
-## Khởi tạo
+## Database mới
+
+Chuẩn bị PostgreSQL 17 hỗ trợ `unaccent` và `pg_trgm`. Từ thư mục gốc, dùng Git Bash với tài khoản có quyền tạo database, role và extension. Chỉ tạo bảy nhóm NOLOGIN một lần cho mỗi cụm. Bỏ lệnh chạy `ops/create_groups.sql` nếu đã có đủ nhóm.
 
 ```bash
 export PATH="/c/Program Files/PostgreSQL/17/bin:$PATH"
-db="timebank_pr02_$(date +%Y%m%d%H%M%S)"
+db=timebank
 pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
-createdb -h 127.0.0.1 -U postgres -E UTF8 "$db"
-echo "$db"
-```
-
-Chỉ chạy lệnh dưới đây một lần trên cụm thử mới. Nếu đã có đủ bảy role đúng cấu hình, bỏ qua bước này.
-
-```bash
-psql "${pg[@]}" -f ops/create_groups.sql
-```
-
-## Nạp schema và kiểm thử
-
-Giữ nguyên cửa sổ Git Bash để dùng lại biến pg. Nếu có lỗi, dừng và kiểm tra tệp báo lỗi. Tránh chạy lại migration trên database đã nạp. Không bật Flyway đồng thời và không nạp fixture example-postgres.sql của PR01 vào đây.
-
-```bash
 (
   set -e
-  for file in src/main/resources/db/migration/V[1-7]__*.sql; do
-    psql "${pg[@]}" -f "$file"
+  createdb -h 127.0.0.1 -U postgres -E UTF8 "$db"
+  psql "${pg[@]}" -1 -f ops/create_groups.sql
+  for file in src/main/resources/db/migration/V[1-9]__*.sql; do
+    psql "${pg[@]}" -1 -f "$file"
   done
-  psql "${pg[@]}" -f ops/grants.sql -f tests/scenarios.sql
+  psql "${pg[@]}" -1 -f ops/grants.sql
 )
 ```
 
-V1 tạo thành viên, kỹ năng, tin việc và chứng thực. V2 thêm hợp đồng, ký quỹ và sổ cái. V3–V4 thêm tìm kiếm và công cụ trợ lý. V5 kiểm tra biên nhận EVM. V6–V7 thêm hồ sơ, ghép cặp và phiên chat.
+## Database đã dùng V7 hoặc V8
 
-Kịch bản kiểm thử dùng dữ liệu mô phỏng, in các thông báo PASS rồi ROLLBACK dữ liệu thử. Schema vẫn còn. Để chạy lại riêng kiểm thử, dùng `psql "${pg[@]}" -f tests/scenarios.sql`.
+Sao lưu và đối chiếu phiên bản đã cài. Dùng đúng tài khoản chủ sở hữu schema. Các lệnh giả định đã tạo đủ bảy nhóm và dùng biến `pg` như trên.
 
-## Phân quyền
+- Nếu đã chạy V7, nạp V8 bằng `psql "${pg[@]}" -1 -f src/main/resources/db/migration/V8__authentication.sql`.
+- Khi đã có V8, chạy lệnh bên dưới để cài V9 và cấp quyền trong một giao dịch.
 
-Các role NOLOGIN gồm tb_chatbot (chat), tb_backend (nghiệp vụ), tb_reviewer (duyệt chứng thực), tb_chain (đồng bộ sự kiện), tb_judge (phân xử), tb_timer (giải ngân tự động) và tb_indexer (lập chỉ mục). Xem ops/grants.sql để biết quyền chi tiết. Mỗi dịch vụ dùng tài khoản đăng nhập riêng và chỉ nhận role cần thiết.
+```bash
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V9__identity_profiles.sql -f ops/grants.sql
+```
 
-F01 và F09 sẽ bổ sung quyền sau khi tạo bảng tương ứng. Dự kiến V8 cho xác thực và V9 cho hồ sơ nếu các số này còn trống khi merge.
+V9 thêm dấu phiên, trường giới thiệu, thời điểm sửa hồ sơ, nhóm kỹ năng, danh mục ban đầu và bảng mức tự khai. Hồ sơ đã có được giữ nguyên. Kỹ năng trùng mã giữ nhãn cũ và nhận nhóm tương ứng. Người dùng đăng nhập lại sau nâng cấp. Không nạp V2 hoặc V7 riêng trong bộ ZIP của Tùng vào schema này. Tránh chạy lại migration đã cài.
+
+## Tài khoản ứng dụng
+
+Mở psql với quyền quản trị. Tạo tài khoản ứng dụng một lần nếu chưa có, rồi dùng lệnh tương tác để nhập mật khẩu.
+
+```sql
+CREATE ROLE app LOGIN INHERIT IN ROLE tb_backend;
+\password app
+```
+
+Với tài khoản ứng dụng đã tồn tại, kiểm tra quyền hiện có rồi cấp `GRANT tb_backend TO app;` nếu cần. Tài khoản này chỉ dùng cho nghiệp vụ, không cần quyền chủ schema hoặc superuser. F01 chèn UUID vào `tb.member` để trigger mở ví, ghi `tb.account` và `tb.member_profile` trong cùng giao dịch. Xem [ops/grants.sql](../ops/grants.sql) về quyền theo cột. Sáu vai trò khác phục vụ chatbot, duyệt chứng thực, đồng bộ blockchain, phân xử, giải ngân và lập chỉ mục. Mỗi dịch vụ dùng tài khoản riêng.
+
+Xem [cấu hình chạy Spring Boot](identity.md). Các tệp `tests/before-v9.sql`, `tests/identity*.sql` và `src/test/resources/example-postgres.sql` chỉ dùng với database thử do script tạo.

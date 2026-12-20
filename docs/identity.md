@@ -1,0 +1,48 @@
+# F01 · Xác thực và F09 · Hồ sơ
+
+## Dùng database lâu dài
+
+Làm theo [hướng dẫn PostgreSQL](database.md) rồi đặt các biến môi trường trong IDE hoặc tiến trình chạy ứng dụng. Xem [.env.example](../.env.example) để biết tên biến. Spring Boot không tự nạp tệp `.env`. Giữ bí mật thật ngoài Git. Chạy JAR từ thư mục chứa `pom.xml`.
+
+| Biến | Cách dùng |
+|---|---|
+| `BUSINESS_DB_URL` | Ví dụ `jdbc:postgresql://127.0.0.1:5432/timebank` |
+| `BUSINESS_DB_USER`, `BUSINESS_DB_PASSWORD` | Tài khoản riêng thuộc nhóm `tb_backend` |
+| `JWT_SECRET` | Khóa ngẫu nhiên tối thiểu 32 byte. Giữ ổn định giữa các lần chạy nếu cần duy trì phiên |
+| `APP_BASE_URL` | Địa chỉ giao diện, không có dấu / cuối. Mặc định dùng loopback và cổng web của ứng dụng. Ở môi trường triển khai, dùng địa chỉ HTTPS của mình |
+| `MAIL_MODE` | Mặc định `smtp`. Giá trị `console` chỉ để chạy cục bộ với dữ liệu giả |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `TIMEBANK_MAIL_FROM` | Theo máy chủ SMTP. Cấu hình xác thực và TLS phù hợp nhà cung cấp |
+
+```powershell
+powershell.exe -NoProfile -File .\build.ps1
+java "-Djava.io.tmpdir=$PWD\.runtime\tmp" "-Duser.home=$PWD\.runtime\home" -XX:-UsePerfData -jar target\timebank.jar
+```
+
+Đặt các thông tin bí mật qua môi trường chạy. Chỉ bật console cho demo. Liên kết đổi mật khẩu sử dụng phần fragment của `/index.html#reset=…`. Trang đọc rồi xóa fragment và gửi token qua JSON đến API. Khi gửi thư thất bại, hệ thống ghi cảnh báo chung. Có thể yêu cầu lại sau 60 giây.
+
+## Hợp đồng HTTP
+
+Dùng JSON UTF-8. Đường dẫn bắt đầu bằng `/api/v1`. Sau đăng nhập, gửi `Authorization: Bearer <accessToken>` cho F09. Giao diện nhóm dùng API xác thực và hồ sơ thật. Xem [báo cáo đối chiếu giao diện](frontend.md) về các trang dùng dữ liệu mẫu. Trang demo lưu token trong bộ nhớ của tab. Đăng xuất hoặc tải lại trang sẽ xóa token tại trình duyệt. Đặt lại mật khẩu hoặc thay đổi trạng thái hoạt động của tài khoản làm mất hiệu lực JWT đã cấp.
+
+| Phương thức và đường dẫn | Nội dung JSON | Thành công |
+|---|---|---|
+| POST `/auth/register` | `{"email":"an@example.test","password":"Demo12345"}` | 201, memberId |
+| POST `/auth/login` | Email và mật khẩu giống đăng ký | 200, memberId, accessToken, tokenType, expiresAt |
+| POST `/auth/password/forgot` | `{"email":"an@example.test"}` | 202, thông báo chung |
+| POST `/auth/password/reset` | `{"token":"…","password":"MatKhauMoi123"}` | 204 |
+| GET `/profile/me` | | 200, hồ sơ riêng và trạng thái tài khoản |
+| PUT `/profile/me` | `{"displayName":"Minh An","bio":"Dạy Java","preferredMode":"ONLINE"}` | 200, hồ sơ vừa cập nhật |
+| PUT `/profile/me/preferences` | `{"preferredSkill":"java","showEmployer":false}` | 200, hồ sơ vừa cập nhật |
+| GET `/skills` | | 200, danh mục có code, name, category |
+| POST `/profile/me/skills` | `{"skillCode":"java","level":3}` | 200, thêm hoặc cập nhật |
+| DELETE `/profile/me/skills/java` | | 200, gỡ mức tự khai |
+| GET `/profiles/{memberId}` | | 200, tên, giới thiệu, hình thức làm việc và kỹ năng của thành viên đang hoạt động |
+
+Các thao tác ghi lấy thành viên từ JWT. JSON có thuộc tính lạ bị từ chối. Hồ sơ công khai chỉ dành cho thành viên đã đăng nhập. Các trường email, trạng thái tài khoản, kỹ năng ưu tiên và lựa chọn hiển thị người thuê được giữ riêng. Mặc định tên là “Thành viên”.
+
+- Mật khẩu từ 8 ký tự, gồm chữ và số, tối đa 72 byte UTF-8. Đăng nhập sai 5 lần liên tiếp tạm khóa đăng nhập 15 phút. JWT có thời hạn 60 phút. Mã khôi phục dùng một lần trong 30 phút. Database chỉ lưu giá trị băm mã khôi phục.
+- Tên hiển thị từ 2 đến 80 ký tự. Giới thiệu tối đa 500 ký tự. Các lựa chọn gồm ONLINE, OFFLINE, EITHER. EITHER tương ứng NULL ở cột `preferred_mode`. Đặt `preferredSkill` thành null để bỏ ưu tiên.
+- Dùng mã kỹ năng `tb.skill.code` thay cho UUID ở bản ZIP. Tối đa 30 kỹ năng tự khai. `selfDeclaredLevel` từ 1 đến 5 và `verifiedLevel` từ 1 đến 3 là hai trường độc lập. Mức chứng thực lấy từ `tb.verified_skill` của F11. Chỉ F11 quyết định điều kiện nhận việc chuyên môn.
+- F10 có thể đọc `preferred_skill`, `preferred_mode` và `show_employer` qua hàm ghép cặp trên cùng database. Cổng `MemberQuery` cung cấp `summary` và `isActive` cho các module khác.
+
+Các lỗi nghiệp vụ trả về `code` và `message`. HTTP 400 cho dữ liệu không hợp lệ, 401 cho thông tin đăng nhập hoặc JWT không hợp lệ, 404 cho hồ sơ hoặc kỹ năng không tìm thấy, 409 cho email trùng hoặc vượt giới hạn, 429 cho tài khoản đang tạm khóa. Khi cài V9, phiên đã cấp theo V8 cần đăng nhập lại.

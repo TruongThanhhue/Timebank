@@ -1,0 +1,12 @@
+{
+  "name": "timebank-ui",
+  "private": true,
+  "scripts": { "build": "node build.cjs" },
+  "devDependencies": {
+    "@fontsource/be-vietnam-pro": "5.2.5",
+    "leaflet": "1.9.4",
+    "lucide": "0.460.0",
+    "tailwindcss": "3.4.17",
+    "playwright-core": "1.55.0"
+  }
+}

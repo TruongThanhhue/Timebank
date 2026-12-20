@@ -1,0 +1,103 @@
+# Run in a separate PowerShell process. Uses a disposable PostgreSQL cluster under .runtime.
+param([switch]$Offline, [switch]$Demo, [switch]$WithBrowser, [int]$Port = 8080,
+      [string]$PgBin = 'C:\Program Files\PostgreSQL\17\bin')
+$ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\project-env.ps1"
+if ($Port -lt 1 -or $Port -gt 65535) { throw 'Invalid HTTP port' }
+$base = Join-Path $env:TEMP ('identity-' + [guid]::NewGuid().ToString('N'))
+$data = Join-Path $base 'data'
+$pw = Join-Path $base 'password'
+$listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
+$listener.Start()
+$dbPort = $listener.LocalEndpoint.Port
+$listener.Stop()
+function Invoke-IdentitySql([string]$File) {
+    & "$PgBin\psql.exe" -X -v ON_ERROR_STOP=1 -q -1 -f $File
+    if ($LASTEXITCODE) { throw "Failed to run $File" }
+}
+function Invoke-IdentityStatement([string]$Sql) {
+    $Sql | & "$PgBin\psql.exe" -X -v ON_ERROR_STOP=1 -q
+    if ($LASTEXITCODE) { throw 'Failed to set up or verify the temporary database' }
+}
+
+Push-Location -LiteralPath $project
+$started = $false
+try {
+    $null = New-Item -ItemType Directory -Path $base
+    $env:PGHOSTADDR = $env:PGSERVICE = $env:PGOPTIONS = $null
+    $env:PGHOST = '127.0.0.1'
+    $env:PGPORT = "$dbPort"
+    $env:PGCLIENTENCODING = 'UTF8'
+    $env:PGDATABASE = 'postgres'
+    $env:PGUSER = 'tb_migrator'
+    $env:PGPASSWORD = [guid]::NewGuid().ToString('N')
+    [IO.File]::WriteAllText($pw,$env:PGPASSWORD)
+    & "$PgBin\initdb.exe" --no-locale -E UTF8 -A scram-sha-256 -U $env:PGUSER --pwfile=$pw -D $data --no-sync
+    if ($LASTEXITCODE) { throw 'initdb failed' }
+    Remove-Item -LiteralPath $pw
+    & "$PgBin\pg_ctl.exe" start -D $data -l "$base\server.log" -o "-h 127.0.0.1 -p $dbPort -F" -w -t 25
+    if ($LASTEXITCODE) { throw 'PostgreSQL failed to start' }
+    $started = $true
+    Invoke-IdentitySql 'ops/create_groups.sql'
+    Get-ChildItem -File 'src\main\resources\db\migration\V*.sql' |
+        Sort-Object { [int]($_.Name.Split('_')[0].Substring(1)) } |
+        ForEach-Object {
+            Write-Output $_.Name
+            if (!$Demo -and $_.Name.StartsWith('V9__')) {
+                Invoke-IdentitySql 'tests/before-v9.sql'
+            }
+            Invoke-IdentitySql $_.FullName
+        }
+    Invoke-IdentitySql 'ops/grants.sql'
+    $env:BUSINESS_DB_URL = "jdbc:postgresql://127.0.0.1:$dbPort/postgres"
+    $env:BUSINESS_DB_USER = 'tb_app_test'
+    $env:BUSINESS_DB_PASSWORD = [guid]::NewGuid().ToString('N')
+    $env:JWT_SECRET = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+    $env:MAIL_MODE = 'console'
+    $env:SPRING_PROFILES_ACTIVE = $null
+    $env:SPRING_FLYWAY_ENABLED = 'false'
+    $env:SPRING_SQL_INIT_MODE = 'never'
+    $env:APP_BASE_URL = "http://127.0.0.1:$Port"
+    Invoke-IdentityStatement "CREATE ROLE tb_app_test LOGIN PASSWORD '$env:BUSINESS_DB_PASSWORD' IN ROLE tb_backend;"
+    if (!$Demo) {
+        & "$PgBin\psql.exe" -X -v ON_ERROR_STOP=1 -q -f 'tests/scenarios.sql'
+        if ($LASTEXITCODE) { throw 'Database scenarios failed' }
+        Invoke-IdentitySql 'tests/identity.sql'
+        Invoke-IdentityStatement 'create database example_test;'
+        $env:PGDATABASE = 'example_test'
+        & "$PgBin\psql.exe" -X -q -v ON_ERROR_STOP=1 -f 'src/test/resources/example-postgres.sql'
+        if ($LASTEXITCODE) { throw 'Example setup failed' }
+        Invoke-IdentityStatement 'grant usage on schema tb to tb_app_test; grant select on tb.skill to tb_app_test;'
+        $env:TB_EXAMPLE_URL = "jdbc:postgresql://127.0.0.1:$dbPort/example_test"
+        $env:TB_EXAMPLE_USER = $env:BUSINESS_DB_USER
+        $env:TB_EXAMPLE_PASSWORD = $env:BUSINESS_DB_PASSWORD
+        $env:PGDATABASE = 'postgres'
+    }
+
+    $migratorPassword = $env:PGPASSWORD
+    $env:PGPASSWORD = $null
+    if ($Demo) {
+        if (!(Test-Path 'target\timebank.jar')) { & "$project\build.ps1" -Offline:$Offline }
+        Write-Host "Demo F01/F09  $env:APP_BASE_URL  |  Ctrl+C to stop"
+        & "$env:JAVA_HOME\bin\java.exe" -jar target\timebank.jar "--server.port=$Port"
+        if ($LASTEXITCODE) { throw 'Demo failed' }
+    } else {
+        & "$project\build.ps1" -Offline:$Offline -IdentityTests
+        & "$project\tests\verify-jar.ps1" -LogDir $base -WithBrowser:$WithBrowser
+        $env:PGPASSWORD = $migratorPassword
+        Invoke-IdentitySql 'tests/identity-after.sql'
+    }
+} finally {
+    Pop-Location
+    if ($started) {
+        & "$PgBin\pg_ctl.exe" stop -D $data -m fast -w
+        $started = $LASTEXITCODE -ne 0
+    }
+    $path = (Resolve-Path -LiteralPath $base).Path
+    if (!$started -and $path -eq [IO.Path]::GetFullPath($base) -and
+        (Split-Path $path -Parent) -eq (Resolve-Path -LiteralPath "$project\.runtime\tmp").Path -and
+        (Split-Path $path -Leaf) -match '^identity-[a-f0-9]{32}$' -and
+        !(Test-Path -LiteralPath "$data\postmaster.pid")) {
+        Remove-Item -LiteralPath $path -Recurse -Force
+    }
+}

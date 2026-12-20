@@ -32,7 +32,7 @@ public class MailAdapter implements MailPort {
         message.setSubject("TimeBank - Đặt lại mật khẩu");
         message.setText("Bạn vừa yêu cầu đặt lại mật khẩu TimeBank.\n\n"
                 + "Mở liên kết sau trong 30 phút để đặt mật khẩu mới:\n"
-                + baseUrl + "/reset-password?token=" + rawToken + "\n\n"
+                + baseUrl + "/index.html#reset=" + rawToken + "\n\n"
                 + "Nếu không phải bạn yêu cầu, hãy bỏ qua email này.");
         sender.send(message);
     }

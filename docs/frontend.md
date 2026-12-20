@@ -1,0 +1,62 @@
+# Đối chiếu giao diện TimeBank với backend
+
+Mẫu gốc của nhóm là `thiet ke giao dien timebank-test 1st.html`. Tệp này được giữ nguyên. Trang hoạt động trong Spring Boot là [index.html](../src/main/resources/static/index.html). Chạy [Demo_F01_F09.cmd](../Demo_F01_F09.cmd) rồi mở [trang chủ](http://127.0.0.1:8080/). Mở trực tiếp file HTML trên ổ đĩa sẽ không có kết nối đến API.
+
+## Đã kết nối với PostgreSQL
+
+| Luồng | Cách thử | Dữ liệu thực tế |
+|---|---|---|
+| F01 đăng ký | Chọn **Đăng nhập / Đăng ký**, chuyển sang **Đăng ký**. Nhập họ tên, email, mật khẩu, hình thức làm việc và kỹ năng | API tạo thành viên, tài khoản, hồ sơ mặc định và ví. Giao diện đăng nhập rồi lưu tên, hình thức và các kỹ năng đã chọn |
+| F01 đăng nhập | Dùng email và mật khẩu vừa đăng ký | API cấp JWT trong 60 phút. Token chỉ ở bộ nhớ của tab. Tải lại trang hoặc đăng xuất sẽ xóa token trong tab |
+| F01 khôi phục | Chọn **Quên mật khẩu**, gửi yêu cầu và mở liên kết ở dòng `[DEV MAIL]` của cửa sổ demo | Liên kết dùng một lần trong 30 phút. Sau khi đổi mật khẩu, các JWT cũ mất hiệu lực. SMTP thật cần cấu hình riêng |
+| F09 hồ sơ | Nhấn ảnh đại diện rồi **Chỉnh sửa hồ sơ** | Tên, giới thiệu, hình thức làm việc, trạng thái tài khoản và chữ viết tắt theo tên |
+| F09 kỹ năng | Chọn kỹ năng từ danh mục, đặt mức 1–5, chọn lại để sửa hoặc bấm × để gỡ | Tối đa 30 kỹ năng tự khai. Mức chứng thực 1–3 lấy riêng từ F11, gỡ mức tự khai không xóa chứng thực |
+| F09 cá nhân hóa | Chọn kỹ năng ưu tiên, bật hoặc tắt hiển thị tên trong gợi ý người thuê | Lưu `preferred_skill`, `preferred_mode` và `show_employer` để các module dùng chung |
+
+Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức khởi đầu được ghi rõ là 1/5. Danh mục đầy đủ do API trả về trong hồ sơ. Các yêu cầu lưu thông tin bổ sung được thực hiện sau giao dịch tạo tài khoản. Nếu một yêu cầu lỗi, tài khoản vẫn tồn tại và trang sẽ báo người dùng kiểm tra lại hồ sơ.
+
+## Những phần còn thiếu so với mẫu
+
+| Màn hình | Phần còn thiếu | Hướng xử lý |
+|---|---|---|
+| Đăng nhập | Số điện thoại, Google, đăng nhập qua trường, ghi nhớ dài hạn | Cần quy tắc xác minh số, nhà cung cấp đăng nhập và vòng đời phiên. Hiện dùng email và mật khẩu |
+| Đăng ký | Số điện thoại, khu vực, điều khoản có phiên bản, thưởng 50 Coin | Cần thống nhất thông tin cần thu thập, nội dung điều khoản và nguồn cấp thưởng trong sổ cái. Giao diện không tự cộng Coin |
+| Quên mật khẩu | OTP 6 chữ số trong mẫu | Đã thay bằng liên kết email theo API hiện tại. Không chấp nhận OTP mẫu |
+| Hồ sơ | Khu vực, tiêu đề tùy chọn, xác thực CCCD, huy hiệu, điểm, tỷ lệ hoàn thành, thời gian phản hồi, lịch sử và nhận xét | Tiêu đề đang tổng hợp từ kỹ năng. Các chỉ số cần nguồn dữ liệu và quy tắc từ F03, F07, F14. Chưa có màn xem hồ sơ người khác từ danh sách ứng viên dù API đã có |
+| Trang chủ, việc ở gần, đăng bài | Tìm kiếm, lọc, vị trí, đăng tin, ứng tuyển và lịch thật | Nối F02, F04, F12. Mốc Tây Hồ và tin việc hiện là dữ liệu mẫu. Bản đồ nền cần mạng |
+| Tin nhắn | Trò chuyện giữa hai tài khoản, thương lượng và tạo hợp đồng | Nối F03, F14, kiểm tra thành viên của hội thoại và hợp đồng |
+| Ký quỹ và ví | Số dư, giao dịch, giữ tiền, giải ngân, hoàn tiền và xử lý tranh chấp từ tài khoản thật | Nối API F06, F13, F14. Các thao tác nạp, rút hiện chỉ là mô phỏng, không dùng thông tin ngân hàng thật |
+| Ưu đãi, đánh giá, tố cáo | Đổi ưu đãi, đăng ký sự kiện, đánh giá theo hợp đồng, minh chứng và tiếp nhận khiếu nại | Cần F05, F07, F08 và thông báo F15. Chưa tải tệp lên máy chủ |
+| Trợ lý, xác minh kỹ năng | Trợ lý nổi trả lời theo mẫu, giao diện chưa gửi hồ sơ xác minh | Cần nối F10 theo JWT của F01 và luồng gửi, duyệt, ghi nhận chứng thực F11. Chatbot độc lập vẫn ở `Demo_Web.cmd` |
+
+Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ nhớ của trình duyệt. Thông tin ở đó như số dư, tin nhắn, đối tác và hợp đồng không thuộc tài khoản vừa tạo. Chỉ hồ sơ và xác thực sử dụng API thật trong bản tích hợp này.
+
+## Điểm cần nhóm thống nhất
+
+1. Có bắt buộc OTP sáu số hay tiếp tục dùng liên kết email? Quyết định này ảnh hưởng đến API khôi phục và gửi thư.
+2. Có cần trường số điện thoại, khu vực, tiêu đề hồ sơ riêng và phương thức xác minh danh tính nào không? Xác nhận trường công khai trước khi mở trang hồ sơ thành viên.
+3. Có chính sách cấp 50 Coin và quy đổi Coin sang tiền thật hay chỉ dùng Coin nội bộ? Chỉ hiển thị giao dịch thật khi nghiệp vụ và nguồn tiền đã được nhóm xác nhận.
+
+## Mã nguồn giao diện
+
+- [identity.js](../src/main/resources/static/identity.js) gọi API F01 và F09, xử lý lỗi và phiên.
+- [navigation.js](../src/main/resources/static/navigation.js) chuyển màn hình, menu di động và kiểm tra phiên trước khi mở hồ sơ.
+- [preview.js](../src/main/resources/static/preview.js) giữ logic minh họa của nhóm cho các phần chưa kết nối.
+- [identity.css](../src/main/resources/static/identity.css) điều chỉnh bố cục. Tailwind, Lucide, Leaflet, Be Vietnam Pro và hai ảnh của nhóm được đóng gói cục bộ trong `static/assets`.
+- [frontend/build.cjs](../frontend/build.cjs) dựng lại CSS và tài nguyên khi thay đổi lớp Tailwind. [frontend/verify.cjs](../frontend/verify.cjs) kiểm tra trong trình duyệt riêng trên cụm PostgreSQL tạm. JAR đã đóng gói sẵn các tài nguyên, chạy demo không cần npm.
+
+## Ảnh và kết quả kiểm thử
+
+- Máy tính 1440 × 920 gồm [trang chủ](screenshots/home.png), [đăng nhập](screenshots/login.png), [đăng ký](screenshots/register.png) và [hồ sơ](screenshots/profile.png).
+- Điện thoại mô phỏng 390 × 844 gồm [trang chủ](screenshots/mobile-home.png), [đăng nhập](screenshots/mobile-login.png) và [hồ sơ](screenshots/mobile-profile.png).
+
+Ảnh dùng dữ liệu thử. Nhãn “Java (V8)” minh họa dữ liệu danh mục có sẵn được giữ qua lần nâng cấp V9. Các màn hình được kiểm tra bằng Chrome với PostgreSQL tạm. Đã kiểm tra 53 bài Java, kiểm tra SQL và JAR, thao tác đăng ký, lưu và gỡ kỹ năng, cập nhật hồ sơ, lưu tùy chọn, đăng xuất, đăng nhập lại, gửi yêu cầu khôi phục và điều hướng các trang xem trước. Kiểm tra JAR dùng liên kết đổi mật khẩu trong chế độ console. Chưa thử gửi email thật và tải bản đồ nền từ bên ngoài.
+
+### Chạy lại kiểm thử giao diện khi phát triển
+
+Từ thư mục gốc, chạy trong PowerShell trên máy có Node.js, Chrome hoặc Edge, JDK 21, Maven và PostgreSQL 17. Lệnh đầu cài thư viện phát triển và dựng lại tài nguyên giao diện. Lệnh sau kiểm tra JAR bằng trình duyệt riêng. Cả hai dùng thư mục tạm trong dự án.
+
+```powershell
+powershell.exe -NoProfile -File .\tools\frontend.ps1
+powershell.exe -NoProfile -File .\tools\identity.ps1 -WithBrowser
+```

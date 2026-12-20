@@ -9,6 +9,16 @@ GRANT EXECUTE ON FUNCTION tb.request_proof(uuid,text,integer,uuid,bytea,timestam
     tb.progress(uuid,uuid,uuid,text,uuid),tb.finish(uuid,uuid,uuid,text) TO tb_backend;
 GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
 
+-- F01 và F09 sau V9. Trigger mở ví chạy với quyền chủ sở hữu.
+GRANT INSERT (id) ON tb.member TO tb_backend;
+GRANT SELECT, INSERT (id,email,password_hash,created_at),
+    UPDATE (password_hash,failed_attempts,locked_until) ON tb.account TO tb_backend;
+GRANT SELECT, INSERT, UPDATE (used_at) ON tb.password_reset_token TO tb_backend;
+GRANT SELECT, INSERT (member_id,display_name),
+    UPDATE (display_name,bio,preferred_mode,preferred_skill,show_employer,updated_at)
+    ON tb.member_profile TO tb_backend;
+GRANT SELECT, INSERT, UPDATE (self_declared_level), DELETE ON tb.member_skill TO tb_backend;
+
 GRANT EXECUTE ON FUNCTION tb.review_proof(uuid,uuid,boolean),tb.suspend_proof(uuid,text) TO tb_reviewer;
 GRANT SELECT ON tb.credential,tb.review TO tb_reviewer;
 GRANT SELECT ON tb.pending_anchor,tb.chain_event,tb.registry TO tb_chain;

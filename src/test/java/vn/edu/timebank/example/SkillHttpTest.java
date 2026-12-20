@@ -7,7 +7,14 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import vn.edu.timebank.identity.application.port.out.SessionIssuer;
+import vn.edu.timebank.identity.application.port.out.SessionRegistry;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
@@ -52,22 +59,21 @@ class SkillHttpTest {
         assertEquals(400, get(app, "123").statusCode());
     }
 
+    @TestConfiguration
+    static class ExampleSessions {
+        @Bean @Primary
+        SessionRegistry exampleRegistry() {
+            var stamp = UUID.randomUUID();
+            return id -> Optional.of(stamp);
+        }
+    }
+
     private String bearerToken(ServletWebServerApplicationContext app) {
-        var now = java.time.Instant.now();
-        var claims = org.springframework.security.oauth2.jwt.JwtClaimsSet.builder()
-                .subject("skill-http-test")
-                .issuedAt(now)
-                .expiresAt(now.plusSeconds(300))
-                .build();
-        var header = org.springframework.security.oauth2.jwt.JwsHeader
-                .with(org.springframework.security.oauth2.jose.jws.MacAlgorithm.HS256).build();
-        return app.getBean(org.springframework.security.oauth2.jwt.JwtEncoder.class)
-                .encode(org.springframework.security.oauth2.jwt.JwtEncoderParameters.from(header, claims))
-                .getTokenValue();
+        return app.getBean(SessionIssuer.class).issue(UUID.randomUUID(), java.time.Instant.now()).accessToken();
     }
 
     private ServletWebServerApplicationContext start(String profile) {
-        return (ServletWebServerApplicationContext) new SpringApplicationBuilder(TimeBankApplication.class)
+        return (ServletWebServerApplicationContext) new SpringApplicationBuilder(TimeBankApplication.class, ExampleSessions.class)
                 .run("--spring.profiles.active=" + profile, "--server.port=0", "--server.address=127.0.0.1");
     }
 

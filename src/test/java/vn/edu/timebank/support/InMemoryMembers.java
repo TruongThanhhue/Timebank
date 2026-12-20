@@ -39,6 +39,9 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
     @Override public void update(Member m) { members.put(m.id(), copy(m)); }
 
     @Override public void insert(PasswordResetToken t) { tokens.put(t.id(), copy(t)); }
+    @Override public Optional<UUID> findOwner(String h) {
+        return lockByHash(h).map(PasswordResetToken::memberId);
+    }
     @Override public Optional<PasswordResetToken> lockByHash(String h) {
         return tokens.values().stream().filter(t -> t.tokenHash().equals(h)).findFirst().map(InMemoryMembers::copy);
     }
