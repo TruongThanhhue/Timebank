@@ -36,7 +36,7 @@ Dùng JSON UTF-8. Đường dẫn bắt đầu bằng `/api/v1`. Sau đăng nh�
 | GET `/skills` | | 200, danh mục có code, name, category |
 | POST `/profile/me/skills` | `{"skillCode":"java","level":3}` | 200, thêm hoặc cập nhật |
 | DELETE `/profile/me/skills/java` | | 200, gỡ mức tự khai |
-| GET `/admin/accounts?page=0&size=20` | | 200 danh sách tài khoản (email, vai trò, trạng thái). Chỉ `ADMIN`; khách 401, `USER` 403 |
+| GET `/admin/accounts?page=0&size=20` | | 200 danh sách tài khoản **mới nhất trước** (email, vai trò, `active`, `accountStatus` = `ACTIVE`, `TEMPORARILY_LOCKED` hoặc `INACTIVE`). Chỉ `ADMIN`; khách 401, `USER` 403 |
 | GET `/profiles/{memberId}` | | 200, tên, giới thiệu, hình thức làm việc và kỹ năng của thành viên đang hoạt động |
 
 Các thao tác ghi lấy thành viên từ JWT. JSON có thuộc tính lạ bị từ chối. Hồ sơ công khai chỉ dành cho thành viên đã đăng nhập. Các trường email, trạng thái tài khoản, kỹ năng ưu tiên và lựa chọn hiển thị người thuê được giữ riêng. Mặc định tên là “Thành viên”.

@@ -129,10 +129,25 @@ async function test() {
     assert.equal(await el('#view-admin article').count(), 5);
     assert.equal(await el('#view-admin').getByText('Đang phát triển').count(), 4);
     await screenshot('admin');
-    await page.setViewportSize({width:390,height:844});
+    // Điện thoại nhỏ: nút mở menu phải nằm trong màn hình, nút quản trị ở thanh đầu trang được ẩn,
+    // mục quản trị vẫn dùng được trong menu di động.
+    for (const width of [320, 360, 375, 390]) {
+      await page.setViewportSize({width, height:844});
+      const toggle = await el('[data-click="toggleMobileMenu"]').boundingBox();
+      assert.ok(toggle.x >= 0 && toggle.x + toggle.width <= width, `nút menu nằm ngoài màn hình ở ${width}px`);
+      assert.equal(await el('#header-admin-btn').isVisible(), false);
+      assert.equal(await el('#header-admin-badge').isVisible(), false);
+      await click('[data-click="toggleMobileMenu"]');
+      assert.ok(await el('#mobile-admin-btn').isVisible());
+      if (width === 390) await screenshot('mobile-admin');
+      await click('#mobile-admin-btn');
+      await el('#view-admin').waitFor();
+      assert.equal(await el('#view-profile').isVisible(), false);
+      await page.evaluate(() => navigate('profile'));
+      await el('#view-profile').waitFor();
+      assert.equal(await el('#prof-role').isVisible(), true);
+    }
     await click('[data-click="toggleMobileMenu"]');
-    assert.ok(await el('#mobile-admin-btn').isVisible());
-    await screenshot('mobile-admin');
     await click('#mobile-auth-btn');
     await el('#login-email').fill(email);
     await el('#login-password').fill(password);

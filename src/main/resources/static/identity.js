@@ -306,8 +306,9 @@ const identity = (() => {
       const rows = accounts.map(a => {
         const tr = document.createElement('tr');
         tr.className = 'border-t border-slate-100';
-        const cells = [a.email, a.role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên',
-          a.active ? 'Đang hoạt động' : 'Tạm khóa', formatDate(a.createdAt)];
+        const status = {INACTIVE: 'Đã vô hiệu hóa', TEMPORARILY_LOCKED: 'Tạm khóa đăng nhập', ACTIVE: 'Đang hoạt động'}[a.accountStatus]
+          || (a.active ? 'Đang hoạt động' : 'Đã vô hiệu hóa');
+        const cells = [a.email, a.role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên', status, formatDate(a.createdAt)];
         for (const text of cells) {
           const td = document.createElement('td');
           td.className = 'py-2 pr-4 break-all';

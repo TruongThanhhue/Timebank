@@ -20,6 +20,6 @@ public interface MemberRepository {
 
     void update(Member member);
 
-    /** Danh sách tài khoản theo thứ tự tạo, dùng cho trang quản trị (chỉ đọc). */
+    /** Danh sách tài khoản mới nhất trước (created_at, id giảm dần), dùng cho trang quản trị (chỉ đọc). */
     java.util.List<Member> findPage(int limit, int offset);
 }

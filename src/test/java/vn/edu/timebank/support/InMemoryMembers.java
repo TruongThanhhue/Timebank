@@ -39,7 +39,7 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
     @Override public void update(Member m) { members.put(m.id(), copy(m)); }
     @Override public List<Member> findPage(int limit, int offset) {
         return members.values().stream()
-                .sorted(java.util.Comparator.comparing(Member::createdAt).thenComparing(Member::id))
+                .sorted(java.util.Comparator.comparing(Member::createdAt).thenComparing(Member::id).reversed())
                 .skip(offset).limit(limit).map(InMemoryMembers::copy).toList();
     }
 

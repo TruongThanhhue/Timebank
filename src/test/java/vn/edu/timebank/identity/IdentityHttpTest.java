@@ -370,4 +370,32 @@ class IdentityHttpTest {
         expect(403, "GET", "admin/accounts", forged, null);
         assertEquals("USER", expect(200, "GET", "profile/me", forged, null).get("role").asText());
     }
+
+    @Test void adminListShowsNewestFirstAndTemporaryLockStatus() throws Exception {
+        String admin = login("admin1@example.test");
+        String email = "list-newest-" + UUID.randomUUID().toString().substring(0, 8) + "@example.test";
+        String id = register(email);
+        for (int i = 0; i < 5; i++) {
+            expect(401, "POST", "auth/login", null, Map.of("email", email, "password", "SaiMatKhau123"));
+        }
+        JsonNode first = expect(200, "GET", "admin/accounts?page=0&size=20", admin, null);
+        assertEquals(id, first.get(0).get("memberId").asText());      // tài khoản mới nhất đứng đầu
+        assertEquals("TEMPORARILY_LOCKED", first.get(0).get("accountStatus").asText());
+        assertTrue(first.get(0).get("active").asBoolean());
+        assertEquals("ACTIVE", accountStatusOf(admin, "admin1@example.test"));
+        // Hai trang liên tiếp không trùng nhau
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int page = 0; page < 3; page++) {
+            for (JsonNode a : expect(200, "GET", "admin/accounts?page=" + page + "&size=5", admin, null)) {
+                assertTrue(seen.add(a.get("memberId").asText()));
+            }
+        }
+    }
+
+    private static String accountStatusOf(String adminJwt, String email) throws Exception {
+        for (JsonNode a : expect(200, "GET", "admin/accounts?size=100", adminJwt, null)) {
+            if (email.equals(a.get("email").asText())) return a.get("accountStatus").asText();
+        }
+        throw new AssertionError("không thấy " + email);
+    }
 }

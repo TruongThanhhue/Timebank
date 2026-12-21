@@ -109,7 +109,7 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
 
     @Override
     public java.util.List<Member> findPage(int limit, int offset) {
-        return jdbc.query(MEMBER_COLUMNS + "order by created_at, id limit ? offset ?", MEMBER, limit, offset);
+        return jdbc.query(MEMBER_COLUMNS + "order by created_at desc, id desc limit ? offset ?", MEMBER, limit, offset);
     }
 
     // ---- ResetTokenRepository ----
