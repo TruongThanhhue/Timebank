@@ -30,12 +30,13 @@ Dùng JSON UTF-8. Đường dẫn bắt đầu bằng `/api/v1`. Sau đăng nh�
 | POST `/auth/login` | Email và mật khẩu giống đăng ký | 200, memberId, accessToken, tokenType, expiresAt |
 | POST `/auth/password/forgot` | `{"email":"an@example.test"}` | 202, thông báo chung |
 | POST `/auth/password/reset` | `{"token":"…","password":"MatKhauMoi123"}` | 204 |
-| GET `/profile/me` | | 200, hồ sơ riêng và trạng thái tài khoản |
+| GET `/profile/me` | | 200, hồ sơ riêng, trạng thái tài khoản và `role` (`USER` hoặc `ADMIN`) |
 | PUT `/profile/me` | `{"displayName":"Minh An","bio":"Dạy Java","preferredMode":"ONLINE"}` | 200, hồ sơ vừa cập nhật |
 | PUT `/profile/me/preferences` | `{"preferredSkill":"java","showEmployer":false}` | 200, hồ sơ vừa cập nhật |
 | GET `/skills` | | 200, danh mục có code, name, category |
 | POST `/profile/me/skills` | `{"skillCode":"java","level":3}` | 200, thêm hoặc cập nhật |
 | DELETE `/profile/me/skills/java` | | 200, gỡ mức tự khai |
+| GET `/admin/accounts?page=0&size=20` | | 200 danh sách tài khoản **mới nhất trước** (email, vai trò, `active`, `accountStatus` = `ACTIVE`, `TEMPORARILY_LOCKED` hoặc `INACTIVE`). Chỉ `ADMIN`; khách 401, `USER` 403 |
 | GET `/profiles/{memberId}` | | 200, tên, giới thiệu, hình thức làm việc và kỹ năng của thành viên đang hoạt động |
 
 Các thao tác ghi lấy thành viên từ JWT. JSON có thuộc tính lạ bị từ chối. Hồ sơ công khai chỉ dành cho thành viên đã đăng nhập. Các trường email, trạng thái tài khoản, kỹ năng ưu tiên và lựa chọn hiển thị người thuê được giữ riêng. Mặc định tên là “Thành viên”.
@@ -45,4 +46,13 @@ Các thao tác ghi lấy thành viên từ JWT. JSON có thuộc tính lạ bị
 - Dùng mã kỹ năng `tb.skill.code` thay cho UUID ở bản ZIP. Tối đa 30 kỹ năng tự khai. `selfDeclaredLevel` từ 1 đến 5 và `verifiedLevel` từ 1 đến 3 là hai trường độc lập. Mức chứng thực lấy từ `tb.verified_skill` của F11. Chỉ F11 quyết định điều kiện nhận việc chuyên môn.
 - F10 có thể đọc `preferred_skill`, `preferred_mode` và `show_employer` qua hàm ghép cặp trên cùng database. Cổng `MemberQuery` cung cấp `summary` và `isActive` cho các module khác.
 
-Các lỗi nghiệp vụ trả về `code` và `message`. HTTP 400 cho dữ liệu không hợp lệ, 401 cho thông tin đăng nhập hoặc JWT không hợp lệ, 404 cho hồ sơ hoặc kỹ năng không tìm thấy, 409 cho email trùng hoặc vượt giới hạn, 429 cho tài khoản đang tạm khóa. Khi cài V9, phiên đã cấp theo V8 cần đăng nhập lại.
+Các lỗi nghiệp vụ trả về `code` và `message`. HTTP 400 cho dữ liệu không hợp lệ, 401 cho thông tin đăng nhập hoặc JWT không hợp lệ, 404 cho hồ sơ hoặc kỹ năng không tìm thấy, 409 cho email trùng hoặc vượt giới hạn, 429 cho tài khoản đang tạm khóa. Khi cài V9, phiên đã cấp theo V8 cần đăng nhập lại. 403 là đã xác thực nhưng không đủ quyền.
+
+## Phân quyền USER và ADMIN (PR07)
+
+- Hai vai trò `USER` và `ADMIN`. Người thuê và người nhận việc đều là `USER`; vai trò trong công việc do hợp đồng xác định. Đăng ký luôn tạo `USER`. Không có API chọn hay đổi vai trò; JSON có trường `role` bị từ chối (400) như mọi thuộc tính lạ.
+- JWT giữ `sub`, `iss`, hạn 60 phút và `stamp`, thêm claim `role` chỉ để giao diện hiển thị. Ở **mỗi** yêu cầu, bộ giải mã đối chiếu `stamp` với tài khoản đang hoạt động và lấy lại vai trò từ database bằng cùng một truy vấn, rồi ánh xạ thành `ROLE_USER` hoặc `ROLE_ADMIN`. Token tự ký với `role=ADMIN` nhưng tài khoản là `USER` vẫn chỉ nhận quyền `USER`.
+- Đổi vai trò (bằng `ops/promote-admin.sql`) hoặc đổi mật khẩu làm đổi dấu phiên: token cũ nhận 401, đăng nhập lại nhận quyền mới.
+- `/api/v1/admin/**` chỉ dành cho `ADMIN`, bảo vệ bằng luật đường dẫn và `@PreAuthorize`. Hồ sơ công khai `/profiles/{id}` không trả `role`.
+- Cho module khác (F11, F08, F13, F15): dùng cổng vào `AccessPolicy` và `AccessQuery` từ adapter đầu ra của module mình. `canViewOriginal` cho chủ sở hữu hoặc `ADMIN`; `canApprove` cho `ADMIN` không phải chủ sở hữu; `canEditProfile` chỉ cho chính chủ. Truyền `ownerId` lấy từ dữ liệu máy chủ, không từ request. Vai trò tra theo `actorId` mỗi lần nên admin vừa bị hạ quyền mất quyền ngay.
+- Cấp quyền admin đầu tiên và quyền PostgreSQL: xem [hướng dẫn database](database.md).

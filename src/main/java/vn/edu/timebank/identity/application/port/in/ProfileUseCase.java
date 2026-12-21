@@ -12,7 +12,7 @@ public interface ProfileUseCase {
                          List<SkillView> skills) {}
     record MyProfile(UUID memberId, String displayName, String bio, String preferredMode,
                      String preferredSkill, boolean showEmployer, String accountStatus,
-                     Instant updatedAt, List<SkillView> skills) {}
+                     Instant updatedAt, List<SkillView> skills, String role) {}
 
     MyProfile me(UUID actorId);
     PublicProfile get(UUID memberId);

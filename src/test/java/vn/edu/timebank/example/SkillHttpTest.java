@@ -64,7 +64,8 @@ class SkillHttpTest {
         @Bean @Primary
         SessionRegistry exampleRegistry() {
             var stamp = UUID.randomUUID();
-            return id -> Optional.of(stamp);
+            return id -> Optional.of(new SessionRegistry.ActiveSession(stamp,
+                    vn.edu.timebank.identity.domain.Role.USER));
         }
     }
 

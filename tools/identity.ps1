@@ -63,6 +63,7 @@ try {
         & "$PgBin\psql.exe" -X -v ON_ERROR_STOP=1 -q -f 'tests/scenarios.sql'
         if ($LASTEXITCODE) { throw 'Database scenarios failed' }
         Invoke-IdentitySql 'tests/identity.sql'
+        Invoke-IdentitySql 'tests/roles.sql'
         Invoke-IdentityStatement 'create database example_test;'
         $env:PGDATABASE = 'example_test'
         & "$PgBin\psql.exe" -X -q -v ON_ERROR_STOP=1 -f 'src/test/resources/example-postgres.sql'

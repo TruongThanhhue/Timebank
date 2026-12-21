@@ -20,7 +20,7 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
 
     private static Member copy(Member m) {
         return Member.restore(m.id(), m.email(), m.passwordHash(), m.isActive(),
-                m.failedAttempts(), m.lockedUntil(), m.createdAt());
+                m.failedAttempts(), m.lockedUntil(), m.createdAt(), m.role());
     }
     private static PasswordResetToken copy(PasswordResetToken t) {
         return PasswordResetToken.restore(t.id(), t.memberId(), t.tokenHash(), t.expiresAt(), t.usedAt(), t.createdAt());
@@ -37,6 +37,18 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
         members.put(m.id(), copy(m));
     }
     @Override public void update(Member m) { members.put(m.id(), copy(m)); }
+    @Override public List<Member> findPage(int limit, int offset) {
+        return members.values().stream()
+                .sorted(java.util.Comparator.comparing(Member::createdAt).thenComparing(Member::id).reversed())
+                .skip(offset).limit(limit).map(InMemoryMembers::copy).toList();
+    }
+
+    /** Giả lập ops/promote-admin.sql: vai trò chỉ đổi từ bên ngoài ứng dụng. */
+    public void setRoleLikeAdminScript(UUID id, vn.edu.timebank.identity.domain.Role role) {
+        Member m = members.get(id);
+        members.put(id, Member.restore(m.id(), m.email(), m.passwordHash(), m.isActive(),
+                m.failedAttempts(), m.lockedUntil(), m.createdAt(), role));
+    }
 
     @Override public void insert(PasswordResetToken t) { tokens.put(t.id(), copy(t)); }
     @Override public Optional<UUID> findOwner(String h) {

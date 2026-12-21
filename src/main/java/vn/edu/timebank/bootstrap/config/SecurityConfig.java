@@ -12,7 +12,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import java.util.ArrayList;
+import java.util.Collection;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -23,6 +29,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -51,13 +58,34 @@ public class SecurityConfig {
             } catch (IllegalArgumentException | NullPointerException e) {
                 throw new BadJwtException("Thiếu mã thành viên hợp lệ");
             }
-            if (jwt.getExpiresAt() == null || !memberId.toString().equals(jwt.getSubject())
-                    || sessions.activeStamp(memberId).map(UUID::toString)
-                            .filter(s -> s.equals(jwt.getClaim("stamp"))).isEmpty()) {
+            // Một truy vấn lấy cả dấu phiên và vai trò hiện tại của tài khoản đang hoạt động.
+            var session = sessions.activeSession(memberId)
+                    .filter(a -> a.stamp().toString().equals(jwt.getClaim("stamp"))).orElse(null);
+            if (jwt.getExpiresAt() == null || !memberId.toString().equals(jwt.getSubject()) || session == null) {
                 throw new BadJwtException("Phiên đăng nhập không còn hiệu lực");
             }
-            return jwt;
+            // Vai trò lấy từ database, ghi đè claim "role" trong token: không tin dữ liệu phía client.
+            return Jwt.withTokenValue(jwt.getTokenValue())
+                    .headers(h -> h.putAll(jwt.getHeaders()))
+                    .claims(c -> {
+                        c.putAll(jwt.getClaims());
+                        c.put("role", session.role().name());
+                    }).build();
         };
+    }
+
+    /** ROLE_USER / ROLE_ADMIN từ claim "role" mà decoder vừa đối chiếu với database. */
+    private static JwtAuthenticationConverter roleConverter() {
+        var converter = new JwtAuthenticationConverter();
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            Collection<GrantedAuthority> authorities = new ArrayList<>();
+            String role = jwt.getClaimAsString("role");
+            if (role != null) {
+                authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+            }
+            return authorities;
+        });
+        return converter;
     }
 
     @Bean
@@ -79,9 +107,11 @@ public class SecurityConfig {
                                 "/api/v1/auth/password/reset").permitAll()
                         // Đường đăng nhập tài khoản mẫu của bản demo bị đóng ở bản tích hợp
                         .requestMatchers("/api/chat/login").denyAll()
+                        // Chỉ ADMIN: chưa đăng nhập => 401, USER => 403
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/chat", "/api/chat/**", "/api/v1/**").authenticated()
                         .anyRequest().denyAll())
-                .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
+                .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(roleConverter())))
                 .build();
     }
 }

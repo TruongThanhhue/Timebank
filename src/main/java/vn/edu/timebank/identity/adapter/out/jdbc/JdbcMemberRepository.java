@@ -5,6 +5,7 @@ import vn.edu.timebank.identity.application.port.out.SessionRegistry;
 import vn.edu.timebank.identity.application.port.out.ResetTokenRepository;
 import vn.edu.timebank.identity.domain.Member;
 import vn.edu.timebank.identity.domain.PasswordResetToken;
+import vn.edu.timebank.identity.domain.Role;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -20,7 +21,8 @@ import vn.edu.timebank.shared.domain.DomainException;
 public class JdbcMemberRepository implements MemberRepository, ResetTokenRepository, SessionRegistry {
 
     private static final String MEMBER_COLUMNS =
-            "select id, email, password_hash, active, failed_attempts, locked_until, created_at from tb.account ";
+            "select id, email, password_hash, active, failed_attempts, locked_until, created_at, role "
+                    + "from tb.account ";
     private static final String TOKEN_COLUMNS =
             "select id, member_id, token_hash, expires_at, used_at, created_at from tb.password_reset_token ";
 
@@ -31,7 +33,8 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
             rs.getBoolean("active"),
             rs.getInt("failed_attempts"),
             JdbcTime.fromDb(rs, "locked_until"),
-            JdbcTime.fromDb(rs, "created_at"));
+            JdbcTime.fromDb(rs, "created_at"),
+            Role.valueOf(rs.getString("role")));
 
     private static final RowMapper<PasswordResetToken> TOKEN = (rs, n) -> PasswordResetToken.restore(
             rs.getObject("id", UUID.class),
@@ -48,9 +51,10 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
     }
 
     @Override
-    public Optional<UUID> activeStamp(UUID memberId) {
-        return jdbc.query("select session_stamp from tb.account where id = ? and active",
-                (rs, n) -> rs.getObject(1, UUID.class), memberId).stream().findFirst();
+    public Optional<ActiveSession> activeSession(UUID memberId) {
+        return jdbc.query("select session_stamp, role from tb.account where id = ? and active",
+                (rs, n) -> new ActiveSession(rs.getObject("session_stamp", UUID.class),
+                        Role.valueOf(rs.getString("role"))), memberId).stream().findFirst();
     }
 
     // ---- MemberRepository ----
@@ -101,6 +105,11 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
         jdbc.update("update tb.account set password_hash = ?, failed_attempts = ?, "
                         + "locked_until = ? where id = ?",
                 m.passwordHash(), m.failedAttempts(), JdbcTime.toDb(m.lockedUntil()), m.id());
+    }
+
+    @Override
+    public java.util.List<Member> findPage(int limit, int offset) {
+        return jdbc.query(MEMBER_COLUMNS + "order by created_at desc, id desc limit ? offset ?", MEMBER, limit, offset);
     }
 
     // ---- ResetTokenRepository ----

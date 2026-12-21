@@ -87,4 +87,7 @@ button.nav-btn[aria-current],#mobile-menu [aria-current],#header-profile-btn[ari
   #view-home article .shrink-0{flex-wrap:wrap}
   #toast-container{right:1rem}
 }
+/* Màn hình hẹp: thanh đầu trang không đủ chỗ cho nút và nhãn quản trị (nút mở menu bị đẩy ra ngoài màn hình).
+   Mục quản trị vẫn có trong menu di động, nhãn "Quản trị viên" vẫn có trên trang hồ sơ. */
+@media(max-width:639px){#header-admin-btn,#header-admin-badge{display:none}}
 @media(prefers-reduced-motion:reduce){.fade-in{animation:none}*{scroll-behavior:auto!important;transition:none!important}}

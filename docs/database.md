@@ -1,6 +1,6 @@
 # PostgreSQL 17 · TimeBank
 
-Bản tích hợp dùng psql cho V1–V9. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
+Bản tích hợp dùng psql cho V1–V10. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
 
 ## Database mới
 
@@ -34,6 +34,27 @@ psql "${pg[@]}" -1 -f src/main/resources/db/migration/V9__identity_profiles.sql 
 
 V9 thêm dấu phiên, trường giới thiệu, thời điểm sửa hồ sơ, nhóm kỹ năng, danh mục ban đầu và bảng mức tự khai. Hồ sơ đã có được giữ nguyên. Kỹ năng trùng mã giữ nhãn cũ và nhận nhóm tương ứng. Người dùng đăng nhập lại sau nâng cấp. Không nạp V2 hoặc V7 riêng trong bộ ZIP của Tùng vào schema này. Tránh chạy lại migration đã cài.
 
+## Database đã dùng V9: cài V10 (phân quyền)
+
+Sao lưu trước. Chạy bằng tài khoản chủ sở hữu schema, không phải tài khoản ứng dụng.
+
+```bash
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V10__account_roles.sql -f ops/grants.sql
+```
+
+V10 thêm cột `tb.account.role` (mặc định `USER`, chỉ nhận `USER` hoặc `ADMIN`). Tài khoản đã có giữ nguyên dữ liệu và thành `USER`. Trigger `account_new_must_be_user` chặn tạo tài khoản mới với vai trò khác `USER`. Trigger `invalidate_sessions_on_role_change` dùng lại `tb.rotate_session_stamp()` của V9: khi vai trò thật sự đổi, mọi JWT cũ của tài khoản đó mất hiệu lực. Ứng dụng chỉ **đọc** `role`; không có quyền INSERT hoặc UPDATE cột này. JWT cấp trước V10 vẫn dùng được đến khi hết hạn vì vai trò luôn lấy từ database.
+
+### Tạo admin đầu tiên và đổi vai trò
+
+Tài khoản phải đã đăng ký và đang hoạt động. Chạy bằng tài khoản quản trị CSDL. Không ghi email vào mã nguồn.
+
+```bash
+psql "${pg[@]}" -X -v ON_ERROR_STOP=1 -v email=admin@congty.vn -v role=ADMIN -f ops/promote-admin.sql
+psql "${pg[@]}" -X -v ON_ERROR_STOP=1 -v email=admin@congty.vn -v role=USER  -f ops/promote-admin.sql
+```
+
+Kết quả phải có đúng một dòng. Người được đổi vai trò đăng nhập lại để nhận quyền mới. Hiện chưa có API đổi vai trò trực tuyến.
+
 ## Tài khoản ứng dụng
 
 Mở psql với quyền quản trị. Tạo tài khoản ứng dụng một lần nếu chưa có, rồi dùng lệnh tương tác để nhập mật khẩu.
@@ -45,4 +66,4 @@ CREATE ROLE app LOGIN INHERIT IN ROLE tb_backend;
 
 Với tài khoản ứng dụng đã tồn tại, kiểm tra quyền hiện có rồi cấp `GRANT tb_backend TO app;` nếu cần. Tài khoản này chỉ dùng cho nghiệp vụ, không cần quyền chủ schema hoặc superuser. F01 chèn UUID vào `tb.member` để trigger mở ví, ghi `tb.account` và `tb.member_profile` trong cùng giao dịch. Xem [ops/grants.sql](../ops/grants.sql) về quyền theo cột. Sáu vai trò khác phục vụ chatbot, duyệt chứng thực, đồng bộ blockchain, phân xử, giải ngân và lập chỉ mục. Mỗi dịch vụ dùng tài khoản riêng.
 
-Xem [cấu hình chạy Spring Boot](identity.md). Các tệp `tests/before-v9.sql`, `tests/identity*.sql` và `src/test/resources/example-postgres.sql` chỉ dùng với database thử do script tạo.
+Xem [cấu hình chạy Spring Boot](identity.md). Các tệp `tests/before-v9.sql`, `tests/roles.sql`, `tests/identity*.sql` và `src/test/resources/example-postgres.sql` chỉ dùng với database thử do script tạo.

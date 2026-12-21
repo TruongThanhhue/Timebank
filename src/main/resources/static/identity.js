@@ -8,6 +8,7 @@ const identity = (() => {
   let profile = null;
   let catalog = [];
   let busy = false;
+  const isAdmin = () => profile?.role === 'ADMIN';
   let resetToken = new URLSearchParams(location.hash.slice(1)).get('reset');
   if (resetToken) history.replaceState(null, '', location.pathname);
 
@@ -28,7 +29,8 @@ const identity = (() => {
     }
     for (const id of ['prof-name','prof-avatar','prof-bio','prof-skills-list','verified-list','prof-status',
         'prof-headline','prof-mode','prof-count','prof-verified','prof-preferred','header-user-name',
-        'header-avatar-initials','preferred','new-skill-input','profile-message','edit-error','skill-count']) {
+        'header-avatar-initials','preferred','new-skill-input','profile-message','edit-error','skill-count',
+        'admin-accounts','admin-message']) {
       el(id).replaceChildren();
     }
     document.querySelectorAll('.reg-skill-btn').forEach(b => b.setAttribute('aria-pressed','false'));
@@ -53,6 +55,11 @@ const identity = (() => {
       logout('Phiên đã hết hạn. Hãy đăng nhập lại.');
       throw new Error('Phiên đã hết hạn. Hãy đăng nhập lại.');
     }
+    if (response.status === 403) {
+      // Đã đăng nhập hợp lệ nhưng không đủ quyền: giữ phiên, không đăng xuất.
+      if (!isAdmin() && !el('view-admin').classList.contains('hidden')) navigate('home');
+      throw new Error('Bạn không có quyền thực hiện thao tác này.');
+    }
     if (!response.ok) throw new Error(body?.message || 'Không thể xử lý yêu cầu. Vui lòng thử lại.');
     return body;
   }
@@ -67,10 +74,11 @@ const identity = (() => {
       await task();
     } catch (error) {
       const target = !el('auth-screen').classList.contains('hidden') ? 'auth-message'
-        : el('edit-profile-modal').open ? 'edit-error' : 'profile-message';
+        : el('edit-profile-modal').open ? 'edit-error'
+        : !el('view-admin').classList.contains('hidden') ? 'admin-message' : 'profile-message';
       const text = error instanceof TypeError ? 'Không thể kết nối tới máy chủ. Hãy thử lại.' : error.message;
       notify(target, text, true);
-      if (target === 'profile-message') showToast(text, 'error');
+      if (target === 'profile-message' || target === 'admin-message') showToast(text, 'error');
     } finally {
       buttons.forEach(b => b.disabled = false);
       busy = false;
@@ -120,6 +128,9 @@ const identity = (() => {
   function syncHeader() {
     el('header-login-btn').hidden = !!profile;
     el('header-profile-btn').hidden = !profile;
+    for (const id of ['header-admin-btn','header-admin-badge','mobile-admin-btn','prof-role']) {
+      el(id).hidden = !isAdmin();
+    }
     el('mobile-auth-btn').textContent = profile ? 'Đăng xuất tài khoản' : 'Đăng nhập / Đăng ký';
     el('mobile-auth-btn').className = 'flex-1 py-2 rounded-xl text-xs font-semibold ' +
       (profile ? 'border border-rose-200 bg-rose-50 text-rose-700' : 'bg-brand-600 text-white');
@@ -283,6 +294,42 @@ const identity = (() => {
     });
   }
 
+  function formatDate(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('vi-VN');
+  }
+
+  /** Danh sách tài khoản (chỉ đọc). Dữ liệu đưa vào bảng bằng textContent, không dùng innerHTML. */
+  function loadAdmin() {
+    return perform('admin-message', async () => {
+      const accounts = await api('admin/accounts?page=0&size=20');
+      const rows = accounts.map(a => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-t border-slate-100';
+        const status = {INACTIVE: 'Đã vô hiệu hóa', TEMPORARILY_LOCKED: 'Tạm khóa đăng nhập', ACTIVE: 'Đang hoạt động'}[a.accountStatus]
+          || (a.active ? 'Đang hoạt động' : 'Đã vô hiệu hóa');
+        const cells = [a.email, a.role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên', status, formatDate(a.createdAt)];
+        for (const text of cells) {
+          const td = document.createElement('td');
+          td.className = 'py-2 pr-4 break-all';
+          td.textContent = text;
+          tr.append(td);
+        }
+        return tr;
+      });
+      el('admin-accounts').replaceChildren(...rows);
+    });
+  }
+
+  /** Khách được đưa tới đăng nhập; USER nhận thông báo và ở lại trang hiện tại. */
+  function denyAdmin() {
+    if (!profile) {
+      openAuthScreen('login');
+      return;
+    }
+    showToast('Bạn không có quyền truy cập trang quản trị.', 'error');
+  }
+
   function requestReset() {
     return perform('auth-message', async () => {
       await api('auth/password/forgot','POST',{email:el('fp-email').value.trim()});
@@ -310,6 +357,7 @@ const identity = (() => {
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
     addSkill: () => changeSkill(),
     loggedIn: () => !!profile,
+    isAdmin, loadAdmin, denyAdmin,
     start() {
       syncHeader();
       if (resetToken) openAuthScreen('forgot');

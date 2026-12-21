@@ -251,4 +251,151 @@ class IdentityHttpTest {
                 () -> call("POST",path,jwt,Map.of("skillCode","test-31","level",1)).statusCode()));
         assertEquals(30,expect(200,"POST",path,jwt,Map.of("skillCode","test-1","level",4)).get("skills").size());
     }
+
+    // ---- PR07: phân quyền USER / ADMIN ----------------------------------------------------------------
+    // Tài khoản admin1..admin3@example.test (mật khẩu PASSWORD) do tests/roles.sql tạo bằng chủ sở hữu migration;
+    // tài khoản ứng dụng không có quyền ghi cột role.
+
+    private static JsonNode jwtPayload(String jwt) throws Exception {
+        String body = jwt.split("\\.")[1];
+        return JSON.readTree(java.util.Base64.getUrlDecoder().decode(body));
+    }
+
+    /** Tự ký JWT bằng JWT_SECRET của cụm thử để kiểm tra cách máy chủ xử lý token bất thường. */
+    private static String signedJwt(String sub, String stamp, String role, long expiresAtEpoch) throws Exception {
+        var enc = java.util.Base64.getUrlEncoder().withoutPadding();
+        var utf8 = java.nio.charset.StandardCharsets.UTF_8;
+        String header = enc.encodeToString("{\"alg\":\"HS256\",\"typ\":\"JWT\"}".getBytes(utf8));
+        var claims = JSON.createObjectNode().put("iss", "timebank").put("sub", sub)
+                .put("iat", expiresAtEpoch - 60).put("exp", expiresAtEpoch);
+        if (stamp != null) claims.put("stamp", stamp);
+        if (role != null) claims.put("role", role);
+        String payload = enc.encodeToString(JSON.writeValueAsBytes(claims));
+        var mac = javax.crypto.Mac.getInstance("HmacSHA256");
+        mac.init(new javax.crypto.spec.SecretKeySpec(System.getenv("JWT_SECRET").getBytes(utf8), "HmacSHA256"));
+        return header + "." + payload + "." + enc.encodeToString(mac.doFinal((header + "." + payload).getBytes(utf8)));
+    }
+
+    private static String stampOf(String memberId) {
+        return db.queryForObject("select session_stamp::text from tb.account where id=?",
+                String.class, UUID.fromString(memberId));
+    }
+
+    @Test void tc01To03RegistrationIsUserAndLoginCarriesTheRole() throws Exception {
+        String id = register("plain@example.test");
+        assertEquals("USER", db.queryForObject("select role from tb.account where email=?",
+                String.class, "plain@example.test"));
+        String user = login("plain@example.test");
+        assertEquals("USER", jwtPayload(user).get("role").asText());
+        assertEquals("USER", expect(200, "GET", "profile/me", user, null).get("role").asText());
+
+        String admin = login("admin1@example.test");
+        assertEquals("ADMIN", jwtPayload(admin).get("role").asText());
+        assertEquals("ADMIN", expect(200, "GET", "profile/me", admin, null).get("role").asText());
+        // Hồ sơ công khai không lộ vai trò
+        assertFalse(expect(200, "GET", "profiles/" + id, admin, null).has("role"));
+    }
+
+    @Test void tc04To06AdminApiIsForAdminsOnly() throws Exception {
+        register("member@example.test");
+        String user = login("member@example.test");
+        expect(401, "GET", "admin/accounts", null, null);
+        expect(403, "GET", "admin/accounts", user, null);
+        JsonNode accounts = expect(200, "GET", "admin/accounts?size=100", login("admin1@example.test"), null);
+        assertTrue(accounts.size() >= 3);
+        for (JsonNode account : accounts) {
+            assertFalse(account.has("passwordHash"));
+            assertTrue(List.of("USER", "ADMIN").contains(account.get("role").asText()));
+        }
+        expect(400, "GET", "admin/accounts?size=1000", login("admin1@example.test"), null);
+    }
+
+    @Test void tc07To08UsersOnlySeeOthersPublicFields() throws Exception {
+        String ownerId = register("private-owner@example.test");
+        String owner = login("private-owner@example.test");
+        register("private-other@example.test");
+        String other = login("private-other@example.test");
+        assertEquals("USER", expect(200, "GET", "profile/me", owner, null).get("role").asText());
+        JsonNode seen = expect(200, "GET", "profiles/" + ownerId, other, null);
+        for (String field : List.of("role", "email", "accountStatus", "preferredSkill", "showEmployer")) {
+            assertFalse(seen.has(field), field);
+        }
+    }
+
+    @Test void tc11RegistrationCannotChooseARole() throws Exception {
+        expect(400, "POST", "auth/register", null,
+                Map.of("email", "wannabe@example.test", "password", PASSWORD, "role", "ADMIN"));
+        assertEquals(0, db.queryForObject("select count(*) from tb.account where email='wannabe@example.test'",
+                Integer.class));
+    }
+
+    @Test void tc12ProfileUpdateCannotChangeTheRole() throws Exception {
+        register("stays-user@example.test");
+        String jwt = login("stays-user@example.test");
+        expect(400, "PUT", "profile/me", jwt,
+                Map.of("displayName", "Tên", "bio", "", "preferredMode", "EITHER", "role", "ADMIN"));
+        assertEquals("USER", expect(200, "GET", "profile/me", jwt, null).get("role").asText());
+        assertEquals("USER", db.queryForObject("select role from tb.account where email=?",
+                String.class, "stays-user@example.test"));
+    }
+
+    @Test void tc13DemotionRevokesOldTokensAndLaterLoginGetsForbidden() throws Exception {
+        String email = "admin3@example.test";
+        String old = login(email);
+        expect(200, "GET", "admin/accounts", old, null);
+        try {
+            // Mô phỏng ops/promote-admin.sql ... -v role=USER (hàm chỉ có trong cụm thử, xem tests/roles.sql)
+            assertEquals(1, db.queryForObject("select tb.test_set_role(?, 'USER')", Integer.class, email));
+            expect(401, "GET", "admin/accounts", old, null);
+            expect(401, "GET", "profile/me", old, null);
+            String fresh = login(email);
+            assertEquals("USER", jwtPayload(fresh).get("role").asText());
+            expect(403, "GET", "admin/accounts", fresh, null);
+        } finally {
+            db.queryForObject("select tb.test_set_role(?, 'ADMIN')", Integer.class, email);
+        }
+        expect(200, "GET", "admin/accounts", login(email), null);
+    }
+
+    @Test void tc14ExpiredOrAbnormalTokensAreRejected() throws Exception {
+        String id = register("token-user@example.test");
+        long now = java.time.Instant.now().getEpochSecond();
+        String stamp = stampOf(id);
+        expect(200, "GET", "profile/me", signedJwt(id, stamp, "USER", now + 600), null);
+        expect(401, "GET", "profile/me", signedJwt(id, stamp, "USER", now - 3600), null);            // hết hạn
+        expect(401, "GET", "profile/me", signedJwt(id, null, "USER", now + 600), null);              // thiếu stamp
+        expect(401, "GET", "profile/me", signedJwt(id, UUID.randomUUID().toString(), "USER", now + 600), null);
+        // Token ký đúng nhưng tự ghi role=ADMIN: máy chủ lấy vai trò từ database nên vẫn chỉ là USER
+        String forged = signedJwt(id, stamp, "ADMIN", now + 600);
+        expect(403, "GET", "admin/accounts", forged, null);
+        assertEquals("USER", expect(200, "GET", "profile/me", forged, null).get("role").asText());
+    }
+
+    @Test void adminListShowsNewestFirstAndTemporaryLockStatus() throws Exception {
+        String admin = login("admin1@example.test");
+        String email = "list-newest-" + UUID.randomUUID().toString().substring(0, 8) + "@example.test";
+        String id = register(email);
+        for (int i = 0; i < 5; i++) {
+            expect(401, "POST", "auth/login", null, Map.of("email", email, "password", "SaiMatKhau123"));
+        }
+        JsonNode first = expect(200, "GET", "admin/accounts?page=0&size=20", admin, null);
+        assertEquals(id, first.get(0).get("memberId").asText());      // tài khoản mới nhất đứng đầu
+        assertEquals("TEMPORARILY_LOCKED", first.get(0).get("accountStatus").asText());
+        assertTrue(first.get(0).get("active").asBoolean());
+        assertEquals("ACTIVE", accountStatusOf(admin, "admin1@example.test"));
+        // Hai trang liên tiếp không trùng nhau
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int page = 0; page < 3; page++) {
+            for (JsonNode a : expect(200, "GET", "admin/accounts?page=" + page + "&size=5", admin, null)) {
+                assertTrue(seen.add(a.get("memberId").asText()));
+            }
+        }
+    }
+
+    private static String accountStatusOf(String adminJwt, String email) throws Exception {
+        for (JsonNode a : expect(200, "GET", "admin/accounts?size=100", adminJwt, null)) {
+            if (email.equals(a.get("email").asText())) return a.get("accountStatus").asText();
+        }
+        throw new AssertionError("không thấy " + email);
+    }
 }

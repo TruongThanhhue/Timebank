@@ -23,9 +23,10 @@ public final class Member {
     private int failedAttempts;
     private Instant lockedUntil;
     private final Instant createdAt;
+    private final Role role;
 
     private Member(UUID id, String email, String passwordHash, boolean active,
-                   int failedAttempts, Instant lockedUntil, Instant createdAt) {
+                   int failedAttempts, Instant lockedUntil, Instant createdAt, Role role) {
         this.id = id;
         this.email = email;
         this.passwordHash = passwordHash;
@@ -33,16 +34,19 @@ public final class Member {
         this.failedAttempts = failedAttempts;
         this.lockedUntil = lockedUntil;
         this.createdAt = createdAt;
+        this.role = role;
     }
 
     public static Member register(UUID id, String email, String passwordHash, Instant now) {
-        return new Member(id, normalizeEmail(email), requireHash(passwordHash), true, 0, null, now);
+        // Tài khoản mới luôn là USER: không có tham số vai trò nên không ai chọn được lúc đăng ký.
+        return new Member(id, normalizeEmail(email), requireHash(passwordHash), true, 0, null, now, Role.USER);
     }
 
     /** Dùng cho repository khi đọc từ database; không kiểm tra lại quy tắc đăng ký. */
     public static Member restore(UUID id, String email, String passwordHash, boolean active,
-                                 int failedAttempts, Instant lockedUntil, Instant createdAt) {
-        return new Member(id, email, passwordHash, active, failedAttempts, lockedUntil, createdAt);
+                                 int failedAttempts, Instant lockedUntil, Instant createdAt,
+                                 Role role) {
+        return new Member(id, email, passwordHash, active, failedAttempts, lockedUntil, createdAt, role);
     }
 
     /** Chuẩn hóa email (bỏ khoảng trắng, chữ thường) và kiểm tra định dạng. */
@@ -71,6 +75,8 @@ public final class Member {
     public int failedAttempts() { return failedAttempts; }
     public Instant lockedUntil() { return lockedUntil; }
     public Instant createdAt() { return createdAt; }
+    /** Chỉ đọc. Vai trò chỉ đổi bằng ops/promote-admin.sql; dấu phiên do trigger trong database xoay. */
+    public Role role() { return role; }
 
     public boolean isLocked(Instant now) {
         return lockedUntil != null && now.isBefore(lockedUntil);
