@@ -298,4 +298,5 @@ BEGIN
     RAISE NOTICE 'PASS chatbot permissions';
 END $access$;
 RESET ROLE;
+\ir jobs.sql
 ROLLBACK;

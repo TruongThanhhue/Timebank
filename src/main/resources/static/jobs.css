@@ -1,0 +1,125 @@
+/* F12 uses scoped selectors so the guest preview and F04 keep their own styles. */
+#view-jobs {
+  --jb-teal: #0e706d;
+  --jb-ink: #112f3e;
+  --jb-muted: #566b7c;
+  --jb-border: #dbe5eb;
+  color: var(--jb-ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#view-jobs :is(h1,h2) {letter-spacing: -.025em; font-weight: 800; line-height: 1.35}
+#view-jobs h1 {font-size: 30px}
+#view-jobs h2 {font-size: 18px}
+#view-jobs svg {height: 17px; width: 17px; flex-shrink: 0}
+#view-jobs :is(button, input, select, textarea) {font: inherit; min-width: 0; max-width: 100%; border-radius: 10px}
+#view-jobs button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 40px; padding: 8px 14px; font-size: 13px; font-weight: 650;
+  background: white; border: 1px solid var(--jb-border); transition: .15s;
+}
+#view-jobs button:hover {background: #f1f8fa; border-color: #99bfc4}
+#view-jobs button:disabled {opacity: .55; cursor: default}
+#view-jobs .jb-primary {color: white; border-color: var(--jb-teal); background: var(--jb-teal)}
+#view-jobs .jb-primary:hover {background: #085654}
+#view-jobs .jb-dark {background: var(--jb-ink); color: white}
+#view-jobs .jb-danger {border-color: #ffd6db; color: #b12c45; background: #fff4f5}
+#view-jobs :is(.jb-quiet,.jb-link,.jb-title) {background: transparent; border: none; color: var(--jb-muted)}
+#view-jobs button:is(.jb-link,.jb-title) {min-height: auto; padding: 0; color: var(--jb-teal); text-align: left; border-radius: 2px}
+#view-jobs button.jb-title {font: inherit; color: var(--jb-ink)}
+#view-jobs button:is(.jb-quiet,.jb-link,.jb-title):hover {text-decoration: underline; color: var(--jb-teal)}
+.jb-head,.jb-tools,.jb-actions,.jb-line,#jb-tabs,#jb-pages,.jb-meta,.jb-price,.jb-slots {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+.jb-line,.jb-tools {justify-content: space-between}
+.jb-line > * {min-width: 0}
+.jb-head {gap: 24px; margin-bottom: 22px}
+.jb-head > div:first-child {margin-right: auto}
+.jb-head p,.jb-empty p {color: var(--jb-muted); margin-top: 4px}
+#view-jobs #jb-create {min-height: 46px; padding-inline: 20px; font-size: 14px}
+#jb-quota {font-size: 12px; color: #315668}
+.jb-bars {display: flex; gap: 4px; margin-top: 6px}
+.jb-bars span {flex: 1; min-width: 12px; height: 5px; border-radius: 10px; background: #d7e1e7}
+.jb-bars .jb-left {background: #23978c}
+.jb-tools {border-bottom: 1px solid var(--jb-border); margin-bottom: 19px}
+#jb-tabs {gap: 22px}
+#jb-tabs button {border: none; border-bottom: 3px solid transparent; padding: 10px 1px;
+  border-radius: 0; background: none; color: var(--jb-muted); font-size: 14px}
+#jb-tabs button[aria-pressed=true] {color: var(--jb-teal); border-color: currentColor}
+#jb-filter {display: grid; grid-template-columns: minmax(200px,2fr) 1.2fr 1fr 1.12fr 1fr auto; gap: 9px; margin-bottom: 18px}
+#view-jobs :is(input, select, textarea) {
+  width: 100%; appearance: auto; background-color: white; border: 1px solid #cddae3;
+  min-height: 42px; font-size: 13px; font-weight: 450; padding: 9px 10px; color: var(--jb-ink);
+}
+#view-jobs .jb-search {position: relative}
+#view-jobs .jb-search svg {position: absolute; top: 12px; left: 12px; color: var(--jb-muted)}
+#view-jobs .jb-search input {padding-left: 37px}
+#jb-context, #jb-status:not(:empty) {margin-bottom: 16px}
+#jb-status {color: var(--jb-teal); font-weight: 550}
+#jb-status.jb-failure, #jb-error {color: #b12c45}
+#jb-error:not(:empty) {margin-top: 12px}
+#jb-results {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 17px}
+.jb-card, .jb-empty {background: white; border: 1px solid var(--jb-border); border-radius: 17px; padding: 22px}
+.jb-card {display: flex; flex-direction: column; align-items: stretch; gap: 12px; box-shadow: 0 2px 5px #233e5710}
+.jb-card:hover {border-color: #a8c5cb}
+.jb-tag, .jb-meta span {font-size: 12px; padding: 4px 9px; border-radius: 7px; font-weight: 550; background: #eff4f8; color: #486070}
+.jb-tag {border-radius: 40px; font-weight: 650}
+.jb-OPEN,.jb-ACCEPTED {color: #096453; background: #e1f7ee}
+.jb-FULL,.jb-SUBMITTED {color: #934900; background: #fff3d7}
+.jb-FILLED {color: #34539a; background: #e7efff}
+.jb-REJECTED {color: #ac2d4a; background: #fff0f3}
+.jb-meta {gap: 6px}
+.jb-meta span:first-child {background: #e8f6f7; color: #176867}
+.jb-price {gap: 5px; color: #975300; font-size: 14px; font-weight: 750}
+.jb-price svg {color: #bd7300}
+.jb-dim,.jb-slots {color: var(--jb-muted); font-size: 12px; gap: 5px}
+.jb-excerpt,.jb-text {white-space: pre-line; color: #435669; line-height: 1.7}
+.jb-excerpt {display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 3.4em}
+.jb-actions {justify-content: flex-end; border-top: 1px solid #edf1f4; padding-top: 14px; margin-top: auto}
+.jb-empty {grid-column: 1/-1; text-align: center; padding: 52px 14px; border-style: dashed}
+#view-jobs .jb-empty svg {margin: 0 auto 18px; width: 36px; height: 36px; color: var(--jb-teal)}
+.jb-empty p {margin-bottom: 16px}
+#jb-pages {justify-content: center; margin-top: 20px; font-size: 13px}
+#jb-dialog {margin: auto; padding: 24px; border-radius: 20px; width: min(590px,94vw); max-height: 90dvh;
+  background: white; color: var(--jb-ink); box-shadow: 0 20px 100px #12304233; overflow-y: auto}
+#jb-dialog::backdrop {background: #142b4080; backdrop-filter: blur(3px)}
+#jb-dialog > .jb-line {flex-wrap: nowrap; margin-bottom: 15px}
+#jb-dismiss {flex-shrink: 0}
+#jb-dialog :is(label, #jb-apply, #jb-detail, #jb-post, #jb-confirm) {display: grid; gap: 14px}
+#jb-dialog label {font-size: 13px; font-weight: 650; gap: 6px; min-width: 0}
+#jb-post {grid-template-columns: repeat(2,minmax(0,1fr))}
+.jb-wide {grid-column: 1/-1}
+#jb-apply {margin-top: 20px}
+#jb-detail .jb-tag {justify-self: start}
+.jb-hint {padding: 12px; border-radius: 10px; background: #eff8f8; color: #275959; font-size: 13px; line-height: 1.6}
+@media (max-width: 1080px) {
+  #jb-filter {grid-template-columns: repeat(3,minmax(0,1fr))}
+  .jb-head {gap: 16px}
+}
+@media (max-width: 760px) {
+  #jb-results {grid-template-columns: minmax(0,1fr)}
+  .jb-head > div:first-child {flex-basis: 100%}
+  .jb-head {justify-content: space-between; gap: 12px}
+  .jb-card {padding: 16px}
+  #jb-tabs {gap: 14px}
+  #jb-tabs button {font-size: 13px}
+  #jb-filter {grid-template-columns: repeat(2,minmax(0,1fr))}
+  .jb-search,#jb-filter button {grid-column: 1/-1}
+  #view-jobs #jb-create {font-size: 13px; padding: 8px 12px}
+  #jb-dialog {padding: 16px}
+  #jb-refresh span {display: none}
+  #jb-refresh {padding: 7px}
+}
+@media (max-width: 520px) {
+  #jb-post {grid-template-columns: minmax(0,1fr)}
+  #jb-tabs {gap: 10px}
+  #jb-tabs button {font-size: 12px}
+  #jb-filter select {font-size: 12px; padding: 7px}
+  .jb-tools {gap: 4px}
+}
+@media (max-width: 355px) {
+  #jb-tabs {gap: 7px}
+  #jb-tabs button {font-size: 11px}
+  #view-jobs #jb-create {padding-inline: 8px; font-size: 12px}
+  #jb-quota {font-size: 11px}
+}

@@ -7,6 +7,7 @@
 | Kỹ năng | `tb.skill.code` là mã chung. `tb.member_skill.self_declared_level` của F09 từ 1 đến 5. `tb.verified_skill` của F11 từ 1 đến 3. |
 | F04 | Dùng chung `tb.availability` và `tb.free_time` từ V6. V15 bổ sung `tb.booking`, `tb.booking_event` và khóa theo thành viên. [Quy tắc giữ chỗ](scheduling.md). |
 | F07 dự kiến | `tb.review` đã thuộc F11. Dành tên `tb.contract_review` cho đánh giá sau hợp đồng. |
+| F12 | V16 mở rộng `tb.job` và giữ khóa đôi của `tb.application`. Bảng `tb.job_submission` lưu lời ứng tuyển và trạng thái. Xem [quy tắc ứng tuyển](jobs.md). |
 | Hợp đồng | `tb.contract.employer_id` và `worker_id` xác định hai bên. Đề xuất đánh giá sau khi `tb.escrow.state` là RELEASED. |
 
 Giữ lịch sử V1–V7, dùng V8 cho xác thực, V9 cho tích hợp hồ sơ và V10 cho vai trò USER/ADMIN. [V11](credential-upload.md) lưu chứng chỉ riêng tư. [V12](credential-review.md) thêm xét duyệt từng phiên bản đã che. Tải lên chưa tạo bản ghi trong `tb.credential` và không cấp quyền nhận việc. [V13](credential-signing.md) cấp chứng thực có chữ ký và bảo toàn khóa ngoại từ hợp đồng cũ. Tra [hướng dẫn nâng cấp](database.md) trước khi chạy SQL. Module bên ngoài đọc tóm tắt thành viên qua `identity.application.port.in.MemberQuery` từ adapter đầu ra của mình.

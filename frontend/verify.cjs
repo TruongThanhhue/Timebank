@@ -427,6 +427,7 @@ async function test() {
     assert.equal(await el('#mobile-admin-btn').isVisible(), false);
     await page.setViewportSize({width:1440,height:920});
     assert.deepEqual(errors,[]);
+    await require("./jobs-check.cjs")(browser,origin,runtime);
     console.log('PASS team UI desktop + mobile, real registration, login, profile, skills, preferences, guest, forgot, previews, admin and user menus');
   } finally {
     await browser.close();
