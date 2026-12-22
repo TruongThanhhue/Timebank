@@ -5,7 +5,7 @@ import java.util.UUID;
 import vn.edu.timebank.shared.domain.DomainException;
 
 public record Document(UUID id, UUID ownerId, String ownerName, String title, String skillCode, String skillName,
-                       int level, String status, String mediaType, int byteCount, int pages, Instant createdAt) {
+                       int level, String status, String mediaType, int byteCount, int pages, Instant createdAt, String reviewState) {
 
     public static String checkedTitle(String title) {
         String value = title == null ? "" : title.strip();

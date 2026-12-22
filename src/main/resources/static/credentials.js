@@ -5,6 +5,9 @@ function createCredentialWorkspace(api) {
   const el = id => document.getElementById(id);
   const dialog = el('doc-viewer');
   const form = el('doc-form');
+  const review = createReviewWorkspace(api);
+  const states = {NEW:'Chưa gửi', DRAFT:'Bản nháp', PENDING:'Chờ duyệt',
+    RETURNED:'Cần chỉnh sửa', APPROVED:'Đã duyệt · Chờ cấp chứng thực'};
   const typeLabel = {'image/jpeg':'JPG','image/png':'PNG','application/pdf':'PDF'};
   const sizeLabel = bytes => bytes < 1048576 ? Math.max(1,Math.round(bytes/1024)) + ' KB'
     : (bytes/1048576).toLocaleString('vi-VN',{maximumFractionDigits:1}) + ' MB';
@@ -121,7 +124,7 @@ function createCredentialWorkspace(api) {
 
   function description(item, admin) {
     const parts = [item.skillName, 'Cấp đề nghị ' + item.level + '/3', sizeLabel(item.byteCount),
-      new Date(item.createdAt).toLocaleDateString('vi-VN'), 'Chưa xác minh'];
+      new Date(item.createdAt).toLocaleDateString('vi-VN'), states[item.reviewState]];
     if (admin) parts.unshift(item.ownerName);
     return parts.join(' · ');
   }
@@ -132,8 +135,13 @@ function createCredentialWorkspace(api) {
     info.append(node('strong','',item.title), node('p','doc-note',description(item,admin)));
     const open = button('Xem bản gốc', () => openDocument(item,admin));
     open.setAttribute('aria-label','Xem bản gốc ' + item.title);
+    const actions = node('div','review-actions','');
+    const label = admin ? 'Thẩm định' : item.reviewState === 'NEW' ? 'Che thông tin' : 'Xem xét duyệt';
+    const inspect = button(label, () => review.open(item,() => load(admin)));
+    inspect.className = 'review-open';
+    actions.append(open,inspect);
     line.append(node('span','doc-type',typeLabel[item.mediaType]),info,
-        node('span','doc-private',item.status === 'PRIVATE' ? 'Riêng tư' : 'Chưa công bố'),open);
+        node('span','doc-private',item.status === 'PRIVATE' ? 'Riêng tư' : 'Chưa công bố'),actions);
     return line;
   }
 
@@ -254,6 +262,7 @@ function createCredentialWorkspace(api) {
     },
     reset() {
       session++;
+      review.reset();
       if (dialog.open) dialog.close();
       clearViewer();
       clearFile();

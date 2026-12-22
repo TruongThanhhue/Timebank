@@ -15,6 +15,8 @@
   <script src="/assets/lucide.min.js" defer></script>
   <script src="/assets/leaflet.js" defer></script>
   <script src="/preview.js" defer></script>
+  <link rel="stylesheet" href="/review.css">
+  <script src="/review.js" defer></script>
   <script src="/credentials.js" defer></script>
   <script src="/identity.js" defer></script>
   <script src="/navigation.js" defer></script>
@@ -1000,7 +1002,7 @@
         </section>
         <section hidden class="doc-card" id="admin-doc-panel" aria-labelledby="admin-doc-title">
           <h2 id="admin-doc-title">Chứng chỉ của thành viên</h2>
-          <p class="doc-note">Chỉ quản trị viên và chủ tài liệu được xem bản gốc. Chứng chỉ chưa được xét duyệt.</p>
+          <p class="doc-note">Chỉ quản trị viên và chủ tài liệu được xem bản gốc. Bạn chỉ được duyệt hồ sơ do người khác gửi.</p>
           <div id="admin-doc-list" aria-live="polite"></div>
         </section>
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="admin-accounts-title">
@@ -1234,6 +1236,51 @@
     </div>
   </div>
 
+  <dialog id="rv" aria-labelledby="rv-title">
+    <header>
+      <div><span id="rv-state"></span><h2 id="rv-title"></h2><p id="rv-details"></p></div>
+      <button id="rv-close" aria-label="Đóng cửa sổ xét duyệt" type="button">×</button>
+    </header>
+    <div class="rv-main">
+      <div class="rv-work">
+        <div class="rv-bar">
+          <strong id="rv-mode"></strong>
+          <div><button id="rv-prev" aria-label="Trang trước">‹</button>
+            <span id="rv-count"></span><button id="rv-next" aria-label="Trang sau">›</button></div>
+        </div>
+        <div class="rv-paper"><canvas id="rv-canvas" aria-label="Trang chứng chỉ"></canvas></div>
+        <div class="rv-bar" id="rv-tools" hidden>
+          <button id="rv-hints">Gợi ý vùng che</button><span id="rv-total"></span>
+          <button id="rv-undo">Hoàn tác</button>
+        </div>
+        <button id="rv-toggle" hidden>Đối chiếu bản gốc</button>
+      </div>
+      <aside>
+        <h3 id="rv-heading"></h3>
+        <p id="rv-help"></p>
+        <p id="rv-feedback" hidden></p>
+        <div id="rv-edit" hidden>
+          <p>Kiểm tra họ tên, mã số, QR, ngày sinh, địa chỉ, chữ ký và ảnh cá nhân. Nhận dạng tự động có thể bỏ sót.</p>
+          <button class="rv-primary" id="rv-save">Tạo bản xem trước</button>
+        </div>
+        <div id="rv-confirm" hidden>
+          <label><input type="checkbox" id="rv-checked"> Tôi đã xem tất cả các trang và đồng ý gửi bản này để thẩm định.</label>
+          <button class="rv-primary" id="rv-submit">Gửi xét duyệt</button>
+          <button id="rv-redo">Tạo lại từ bản gốc</button>
+        </div>
+        <form id="rv-decision" hidden>
+          <label>Đơn vị cấp<input id="rv-issuer" maxlength="120" placeholder="Tên trên chứng chỉ"></label>
+          <label>Ngày hết hạn<input id="rv-expiry" type="date"></label>
+          <label><input type="checkbox" id="rv-evidence"> Đã đối chiếu chủ sở hữu, đơn vị cấp, kỹ năng, cấp độ và thời hạn.</label>
+          <label><input type="checkbox" id="rv-image"> Ảnh đã che đủ thông tin cá nhân trên tất cả các trang.</label>
+          <label>Phản hồi cho chủ hồ sơ<textarea id="rv-reason" rows="2" maxlength="500" placeholder="Bắt buộc nếu trả lại. Không ghi dữ liệu nhạy cảm."></textarea></label>
+          <button class="rv-primary" type="submit" id="rv-decide">Trả lại để chỉnh sửa</button>
+        </form>
+        <p id="rv-msg" aria-live="polite" role="status"></p>
+        <small>Riêng tư · Chưa công bố trên hồ sơ</small>
+      </aside>
+    </div>
+  </dialog>
   <dialog id="doc-viewer" aria-labelledby="doc-view-title">
     <div class="doc-heading">
       <h2 id="doc-view-title"></h2>

@@ -10,4 +10,5 @@ import vn.edu.timebank.verification.application.port.out.DocumentAccess;
 public record IdentityDocumentAccess(AccessPolicy policy, AccessQuery users) implements DocumentAccess {
     @Override public boolean canRead(UUID actor, UUID owner) { return policy.canViewOriginal(actor, owner); }
     @Override public boolean isAdmin(UUID actor) { return users.currentUser(actor).isAdmin(); }
+    @Override public boolean canApprove(UUID actor, UUID owner) { return policy.canApprove(actor, owner); }
 }

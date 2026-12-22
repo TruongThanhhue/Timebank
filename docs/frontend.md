@@ -14,7 +14,7 @@ Mẫu gốc của nhóm là `thiet ke giao dien timebank-test 1st.html`. Tệp n
 | F11 chứng chỉ | Mở **Chứng chỉ của tôi** để chọn hoặc kéo thả tệp, xem trước và lưu | Bản gốc mã hóa, danh sách theo tài khoản. Chủ và admin xem từng trang hoặc tải bản gốc. Xem [PR08](credential-upload.md) |
 | F09 cá nhân hóa | Chọn kỹ năng ưu tiên, bật hoặc tắt hiển thị tên trong gợi ý người thuê | Lưu `preferred_skill`, `preferred_mode` và `show_employer` để các module dùng chung |
 
-Tài khoản `ADMIN` thấy nhãn **Quản trị viên**, nút **Trang quản trị** cạnh avatar (và trong menu di động) cùng trang quản trị cơ bản: danh sách tài khoản, hồ sơ chứng chỉ chỉ đọc và ba mục ghi **Đang phát triển**. `USER` và khách không thấy các mục này; việc ẩn chỉ để gọn giao diện, máy chủ vẫn kiểm tra quyền ở mọi API. Mã 403 giữ nguyên phiên và hiện thông báo không đủ quyền; mã 401 đăng xuất kèm thông báo phiên hết hạn. Hiện chưa có menu thả xuống ở avatar, nên nút quản trị đặt cạnh avatar.
+Tài khoản `ADMIN` thấy nhãn **Quản trị viên**, nút **Trang quản trị** cạnh avatar (và trong menu di động) cùng trang quản trị cơ bản: danh sách tài khoản, hồ sơ chứng chỉ có [chức năng thẩm định](credential-review.md) và ba mục ghi **Đang phát triển**. `USER` và khách không thấy các mục này; việc ẩn chỉ để gọn giao diện, máy chủ vẫn kiểm tra quyền ở mọi API. Mã 403 giữ nguyên phiên và hiện thông báo không đủ quyền; mã 401 đăng xuất kèm thông báo phiên hết hạn. Hiện chưa có menu thả xuống ở avatar, nên nút quản trị đặt cạnh avatar.
 
 Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức khởi đầu được ghi rõ là 1/5. Danh mục đầy đủ do API trả về trong hồ sơ. Các yêu cầu lưu thông tin bổ sung được thực hiện sau giao dịch tạo tài khoản. Nếu một yêu cầu lỗi, tài khoản vẫn tồn tại và trang sẽ báo người dùng kiểm tra lại hồ sơ.
 
@@ -30,7 +30,7 @@ Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức k
 | Tin nhắn | Trò chuyện giữa hai tài khoản, thương lượng và tạo hợp đồng | Nối F03, F14, kiểm tra thành viên của hội thoại và hợp đồng |
 | Ký quỹ và ví | Số dư, giao dịch, giữ tiền, giải ngân, hoàn tiền và xử lý tranh chấp từ tài khoản thật | Nối API F06, F13, F14. Các thao tác nạp, rút hiện chỉ là mô phỏng, không dùng thông tin ngân hàng thật |
 | Ưu đãi, đánh giá, tố cáo | Đổi ưu đãi, đăng ký sự kiện, đánh giá theo hợp đồng, minh chứng và tiếp nhận khiếu nại | Cần F05, F07, F08 và thông báo F15. Chưa tải tệp lên máy chủ |
-| Trợ lý, xác minh kỹ năng | Trợ lý nổi trả lời theo mẫu, chứng chỉ đã tải lên còn riêng tư | Cần nối F10 theo JWT của F01 và luồng che thông tin, duyệt, ghi nhận chứng thực F11. Chatbot độc lập vẫn ở `Demo_Web.cmd` |
+| Trợ lý, xác minh kỹ năng | Trợ lý nổi trả lời theo mẫu, chứng chỉ đã tải lên còn riêng tư | Cần nối F10 theo JWT của F01 và luồng ký và cấp chứng thực F11. Chatbot độc lập vẫn ở `Demo_Web.cmd` |
 
 Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ nhớ của trình duyệt. Thông tin ở đó như số dư, tin nhắn, đối tác và hợp đồng không thuộc tài khoản vừa tạo. Chỉ hồ sơ và xác thực sử dụng API thật trong bản tích hợp này.
 

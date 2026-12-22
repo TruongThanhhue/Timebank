@@ -87,6 +87,93 @@ class CredentialHttpTest {
                 .POST(concat(ofString(fields), ofByteArray(file), ofString("\r\n--TbForm--\r\n")));
     }
 
+    private static JsonNode post(String path, String jwt, String payload, int expected) throws Exception {
+        return JSON.readTree(send(request(path, jwt).header("Content-Type", "application/json")
+                .POST(ofString(payload)), expected).body());
+    }
+
+    @Test void reviewRequiresOwnerConfirmationAndAnotherAdmin() throws Exception {
+        byte[] pdf = FileProtectionTest.pdf(2);
+        var item = JSON.readTree(send(upload("credentials", owner, pdf, "review.pdf",
+                "application/pdf", "java", 2, "Hồ sơ hai trang"), 201).body());
+        String path = "credentials/" + item.get("id").asText() + "/review";
+        assertEquals("NEW", get(path,owner).get("state").asText());
+        send(request(path,null),401);
+        send(request(path,other),404);
+        send(request(path+"/hints?page=1",admin),403);
+        String draft = """
+                {"revision":0,"pages":[[{"x":0,"y":0,"right":40,"bottom":40}],[]]}
+                """;
+        post(path+"/draft", other, draft,404);
+        post(path+"/draft", admin, draft,403);
+        post(path+"/draft", owner, draft.replace(",[]",""),400);
+        post(path+"/draft", owner, draft.replace("],[]", "],[{\"x\":-1,\"y\":0,\"right\":40,\"bottom\":40}]"),400);
+        assertEquals(0, get(path,owner).get("revision").asInt());
+        assertEquals("DRAFT",post(path+"/draft",owner,draft,200).get("state").asText());
+        post(path+"/draft",owner,draft,409);
+        String page = path+"/1/pages/";
+        var rendered = send(request(page+1,owner),200);
+        var image = ImageIO.read(new java.io.ByteArrayInputStream(rendered.body()));
+        assertEquals(java.awt.Color.BLACK.getRGB(), image.getRGB(10,10));
+        assertEquals(java.awt.Color.WHITE.getRGB(), image.getRGB(41,41));
+        post(path+"/submit",owner,"{\"revision\":1,\"allPagesChecked\":true}",400);
+        send(request(page+2,owner),200);
+        send(request(page+3,owner),400);
+        send(request(page+1,admin),403);
+        send(request(page+1,other),404);
+        String confirm = "{\"revision\":1,\"allPagesChecked\":true}";
+        post(path+"/submit",owner,confirm.replace("true","false"),400);
+        post(path+"/submit",admin,confirm,403);
+        assertEquals("PENDING",post(path+"/submit",owner,confirm,200).get("state").asText());
+        post(path+"/submit",owner,confirm,409);
+        assertArrayEquals(rendered.body(), send(request(page+1,admin),200).body());
+        assertTrue(get(path,admin).get("canReview").asBoolean());
+        String decision = """
+                {"revision":1,"evidenceOk":true,"imageOk":false,"issuer":"Demo",
+                 "validUntil":"2099-12-31","feedback":"Che mã số"}
+                """;
+        post(path+"/decision",owner,decision,403);
+        post(path+"/decision",admin,decision.replace("Che mã số",""),400);
+        post(path+"/decision",admin,decision.replace("2099","2001"),400);
+        post(path+"/decision",admin,decision,400);
+        for (int i=1; i<=2; i++) {
+            send(request(page+i,admin),200);
+            send(request(page+i+"?original=true",admin),200);
+        }
+        assertEquals("RETURNED",post(path+"/decision",admin,decision,200).get("state").asText());
+        assertEquals("Che mã số",get(path,owner).at("/decision/feedback").asText());
+        post(path+"/draft",owner,draft.replace(":0,",":1,"),200);
+        send(request(page+1,owner),409);
+        post(path+"/submit",owner,confirm.replace(":1,",":2,"),400);
+        send(request(path+"/2/pages/1",owner),200);
+        send(request(path+"/2/pages/2",owner),200);
+        post(path+"/submit",owner,confirm.replace(":1,",":2,"),200);
+        post(path+"/decision",admin,decision,409);
+        String accept = decision.replace("false","true").replace(":1,",":2,").replace("Che mã số","");
+        post(path+"/decision",admin,accept,400);
+        for (int i=1; i<=2; i++) {
+            send(request(path+"/2/pages/"+i,admin),200);
+            send(request(path+"/2/pages/"+i+"?original=true",admin),200);
+        }
+        assertEquals("APPROVED",post(path+"/decision",admin,accept,200).get("state").asText());
+        post(path+"/decision",admin,accept,409);
+        assertEquals("PRIVATE", get("credentials/"+item.get("id").asText(),owner).get("status").asText());
+    }
+
+    @Test void adminCannotApproveOwnEvidence() throws Exception {
+        var item = JSON.readTree(send(upload("credentials", admin, FileProtectionTest.pdf(1),
+                "admin.pdf","application/pdf","java",1,"Hồ sơ quản trị"),201).body());
+        String path = "credentials/" + item.get("id").asText() + "/review";
+        post(path+"/draft",admin,"{\"revision\":0,\"pages\":[[]]}",200);
+        send(request(path+"/1/pages/1",admin),200);
+        post(path+"/submit",admin,"{\"revision\":1,\"allPagesChecked\":true}",200);
+        assertFalse(get(path,admin).get("canReview").asBoolean());
+        post(path+"/decision",admin,"""
+                {"revision":1,"evidenceOk":true,"imageOk":true,"issuer":"Demo",
+                 "validUntil":"2099-12-31","feedback":""}
+                """,403);
+    }
+
     @Test void onlyOwnerAndAdminSeeTheDocument() throws Exception {
         var pdf = FileProtectionTest.pdf(2);
         var item = JSON.readTree(send(upload("credentials", owner, pdf, "private.pdf","application/pdf","java",2), 201).body());

@@ -1,6 +1,6 @@
 # PostgreSQL 17 · TimeBank
 
-Bản tích hợp dùng psql cho V1–V11. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
+Bản tích hợp dùng psql cho V1–V12. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
 
 ## Database mới
 
@@ -14,7 +14,7 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
   set -e
   createdb -h 127.0.0.1 -U postgres -E UTF8 "$db"
   psql "${pg[@]}" -1 -f ops/create_groups.sql
-  for version in {1..11}; do
+  for version in {1..12}; do
     file=(src/main/resources/db/migration/V${version}__*.sql)
     [[ ${#file[@]} == 1 && -f "$file" ]] || exit 1
     psql "${pg[@]}" -1 -f "$file"
@@ -28,7 +28,7 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
 Sao lưu và đối chiếu phiên bản đã cài. Dùng đúng tài khoản chủ sở hữu schema. Các lệnh giả định đã tạo đủ bảy nhóm và dùng biến `pg` như trên.
 
 - Nếu đã chạy V7, nạp V8 bằng `psql "${pg[@]}" -1 -f src/main/resources/db/migration/V8__authentication.sql`.
-- Khi đã có V8, cài V9, sau đó tiếp tục các bước V10 và V11 bên dưới. Chỉ chạy bản mới của `ops/grants.sql` sau V11.
+- Khi đã có V8, cài V9, sau đó tiếp tục các bước V10, V11 và V12 bên dưới. Chỉ chạy bản mới của `ops/grants.sql` sau V12.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V9__identity_profiles.sql
@@ -48,13 +48,23 @@ V10 thêm cột `tb.account.role` (mặc định `USER`, chỉ nhận `USER` ho�
 
 ## Nâng cấp từ V10 lên V11
 
-Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy migration và cấp quyền trong cùng giao dịch.
+Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy tiếp V12 trước khi dùng bộ cấp quyền mới.
 
 ```bash
-psql "${pg[@]}" -1 -f src/main/resources/db/migration/V11__credential_upload.sql -f ops/grants.sql
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V11__credential_upload.sql
 ```
 
-V11 thêm hồ sơ chứng chỉ, tệp mã hóa và nhật ký. Mỗi lần tải tạo hồ sơ mới. Bản gốc ở phiên bản 1. Xem [khóa lưu trữ và dịch vụ quét tệp](credential-upload.md) trước khi nhận tài liệu.
+V11 thêm hồ sơ chứng chỉ, tệp mã hóa và nhật ký.
+
+## Nâng cấp từ V11 lên V12
+
+Sao lưu database, giữ nguyên khóa mã hóa của V11 và dùng biến `pg` ở trên. Chạy bằng chủ schema.
+
+```bash
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V12__credential_review.sql -f ops/grants.sql
+```
+
+V12 bổ sung các phiên bản, ảnh đã che, lần gửi và quyết định duyệt. Tài liệu V11 cũ bắt đầu ở trạng thái xét duyệt NEW. Mỗi lần tải tạo hồ sơ mới. Bản gốc ở phiên bản 1. Xem [khóa lưu trữ và dịch vụ quét tệp](credential-upload.md) trước khi nhận tài liệu.
 
 ### Tạo admin đầu tiên và đổi vai trò
 
