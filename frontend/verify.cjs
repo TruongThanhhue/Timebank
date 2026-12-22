@@ -379,7 +379,43 @@ async function test() {
     await guest('#member-reload').click();
     await guest('#member-status').filter({hasText:'chưa có chứng chỉ'}).waitFor();
     assert.equal(await guest('#member-cards button').count(),0);
+    // F04: cùng hai tài khoản thử. Kiểm tra cả sự kiện sau resetPreview khi đăng nhập.
+    await page.setViewportSize({width:1440,height:920});
+    await click('[data-nav="scheduling"]');
+    await guest('#member-schedule').click();
+    await guest('#sc-skill option[value="java"]').waitFor({state:'attached'});
+    const tomorrow = await page.evaluate(() => {
+      const d = new Date();
+      d.setDate(d.getDate()+1);
+      d.setHours(12,0,0,0);
+      return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+    });
+    for (const screen of [page, visitor]) {
+      await screen.locator('#sc-days button').first().waitFor();
+      await screen.locator('#sc-free-from').fill(tomorrow+'T09:00');
+      await screen.locator('#sc-free-to').fill(tomorrow+'T11:00');
+      await screen.locator('#sc-availability [type=submit]').click();
+      await screen.locator('#sc-availability-list .sc-row').first().waitFor();
+    }
+    await guest('#sc-skill').selectOption('java');
+    await guest('#sc-title').fill('Ôn tập Java OOP');
+    await guest('#sc-preferred').fill(tomorrow+'T10:00');
+    await guest('#sc-suggest [type=submit]').click();
+    await guest('#sc-suggestions button').first().click();
+    await guest('#sc-bookings').getByText('Chờ xác nhận').waitFor();
+    await click('#sc-refresh');
+    await el('#sc-bookings').getByRole('button',{name:'Xác nhận',exact:true}).click();
+    await el('#sc-bookings').getByText('Đã xác nhận').waitFor();
+    await guest('#sc-refresh').click();
+    await guest('#sc-bookings').getByText('Đã xác nhận').waitFor();
+    for (const width of [320,390]) {
+      await visitor.setViewportSize({width,height:844});
+      assert.ok(await guest('#view-scheduling').evaluate(d=>d.scrollWidth<=d.clientWidth+1),'F04 overflow '+width);
+    }
+    await screenshot('scheduling');
+    await click('#header-profile-btn');
     await visitor.close();
+    console.log('PASS F04 profile, availability, invitation, acceptance and mobile');
     console.log('PASS PR11 opt-in, two member sessions, masked image, 320/390px and withdrawal');
     await page.setViewportSize({width:390,height:844});
     console.log('PASS signed proof, suspend, resume, owner verification and mobile');

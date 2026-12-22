@@ -9,7 +9,11 @@ const identity = (() => {
   let catalog = [];
   let busy = false;
   const documents = createCredentialWorkspace(api);
-  const members = createMemberProfile(api,() => profile?.memberId);
+  const scheduling = createSchedulingWorkspace(api,() => profile?.memberId, id => members.open(id));
+  const members = createMemberProfile(api,() => profile?.memberId, id => {
+    navigate('scheduling');
+    scheduling.choosePeer(id);
+  });
   let pendingMember = null;
 
   function followProfileLink() {
@@ -41,6 +45,7 @@ const identity = (() => {
     pendingMember = null;
     members.reset();
     documents.reset();
+    scheduling.reset();
     resetPreview();
     catalog = [];
     if (el('edit-profile-modal').open) el('edit-profile-modal').close();
@@ -387,7 +392,7 @@ const identity = (() => {
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
     addSkill: () => changeSkill(),
     loggedIn: () => !!profile,
-    isAdmin, loadAdmin, denyAdmin,
+    isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load,
     start() {
       syncHeader();
       if (resetToken) openAuthScreen('forgot');

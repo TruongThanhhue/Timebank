@@ -20,6 +20,8 @@
   <script src="/sharing.js" defer></script>
   <script src="/review.js" defer></script>
   <script src="/credentials.js" defer></script>
+  <link rel="stylesheet" href="/scheduling.css">
+  <script src="/scheduling.js" defer></script>
   <script src="/identity.js" defer></script>
   <script src="/navigation.js" defer></script>
 </head>
@@ -229,6 +231,9 @@
           <button type="button" data-nav="chat" data-click="navigate" data-arg="chat" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap relative">
             <i data-lucide="message-square" class="w-4 h-4"></i> Tin nhắn
           </button>
+          <button type="button" data-nav="scheduling" data-click="navigate" data-arg="scheduling" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="calendar" class="w-4 h-4"></i> Đặt lịch
+          </button>
           <button type="button" data-nav="wallet" data-click="navigate" data-arg="wallet" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="shield-check" class="w-4 h-4"></i> Kí quỹ & Ví
           </button>
@@ -273,6 +278,7 @@
           <button type="button" data-click="navigate" data-arg="nearby" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="map-pin" class="w-4 h-4 text-brand-600"></i> Việc ở gần</button>
           <button type="button" data-click="navigate" data-arg="post" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="plus-circle" class="w-4 h-4 text-brand-600"></i> Đăng bài</button>
           <button type="button" data-click="navigate" data-arg="chat" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="message-square" class="w-4 h-4 text-brand-600"></i> Tin nhắn</button>
+          <button type="button" data-click="navigate" data-arg="scheduling" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="calendar" class="w-4 h-4 text-brand-600"></i> Đặt lịch</button>
           <button type="button" data-click="navigate" data-arg="wallet" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="shield-check" class="w-4 h-4 text-brand-600"></i> Kí quỹ & Ví</button>
           <button type="button" data-click="navigate" data-arg="events" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="gift" class="w-4 h-4 text-brand-600"></i> Sự kiện & Ưu đãi</button>
           <button type="button" data-click="navigate" data-arg="review" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="star" class="w-4 h-4 text-brand-600"></i> Đánh giá & Tố cáo</button>
@@ -1020,6 +1026,79 @@
         </section>
       </div>
 
+      <!-- F04 -->
+      <div id="view-scheduling" class="page-view hidden fade-in">
+        <div class="sc-header">
+          <div>
+            <h1>Đặt lịch thông minh</h1>
+            <p id="sc-zone"></p>
+          </div>
+          <div class="sc-actions">
+            <button type="button" id="sc-refresh" class="sc-secondary"><i data-lucide="refresh-cw"></i>Làm mới</button>
+            <button type="button" id="sc-copy" class="sc-primary"><i data-lucide="copy"></i>Sao chép mã của tôi</button>
+          </div>
+        </div>
+        <p id="sc-message" role="status" aria-live="polite"></p>
+        <div class="sc-grid">
+          <section class="sc-card sc-calendar">
+            <div class="sc-header">
+              <h2><i data-lucide="calendar-days"></i>Lịch của tôi</h2>
+              <div class="sc-actions">
+                <button type="button" id="sc-prev" class="sc-secondary" aria-label="Tuần trước"><i data-lucide="chevron-left"></i></button>
+                <input aria-label="Xem tuần từ ngày" type="date" id="sc-calendar-date">
+                <button type="button" id="sc-next" class="sc-secondary" aria-label="Tuần sau"><i data-lucide="chevron-right"></i></button>
+              </div>
+            </div>
+            <div id="sc-days" aria-label="Chọn ngày trong tuần"></div>
+            <div class="sc-header">
+              <h3 id="sc-period">Lịch hẹn trong tuần</h3>
+              <select id="sc-filter" aria-label="Lọc lịch hẹn">
+                <option value="">Tất cả trạng thái</option><option value="PENDING">Chờ xác nhận</option>
+                <option value="CONFIRMED">Đã xác nhận</option><option value="RESCHEDULE_PENDING">Chờ đổi giờ</option>
+                <option value="COMPLETED">Hoàn thành</option><option value="REJECTED">Đã từ chối</option>
+                <option value="CANCELLED">Đã hủy</option><option value="EXPIRED">Hết hạn</option>
+              </select>
+            </div>
+            <div id="sc-bookings" class="sc-list" aria-live="polite"></div>
+            <hr>
+            <h2><i data-lucide="clock-3"></i>Giờ rảnh và giờ bận</h2>
+            <p>Thêm giờ rảnh để nhận lời mời. Các khoảng bận sẽ được trừ tự động.</p>
+            <form id="sc-availability">
+              <label>Bắt đầu <input id="sc-free-from" type="datetime-local" required></label>
+              <label>Kết thúc <input id="sc-free-to" type="datetime-local" required></label>
+              <label>Trạng thái <select id="sc-free-busy"><option value="false">Rảnh</option><option value="true">Bận</option></select></label>
+              <button type="submit" class="sc-secondary"><i data-lucide="plus"></i>Thêm khung giờ</button>
+            </form>
+            <div id="sc-availability-list" class="sc-list" aria-live="polite"></div>
+          </section>
+
+          <section class="sc-card" id="sc-planner">
+            <div class="sc-header"><h2><i data-lucide="sparkles"></i><span id="sc-heading">Tìm giờ chung</span></h2>
+              <button type="button" hidden class="sc-secondary" id="sc-back">Bỏ đổi giờ</button>
+            </div>
+            <p id="sc-explain">Cả hai cùng thêm giờ rảnh, rồi chọn kỹ năng và thời lượng buổi hẹn.</p>
+            <form id="sc-suggest">
+              <label class="sc-full">Mã thành viên hoặc liên kết hồ sơ
+                <input id="sc-peer" required placeholder="Dán mã của người cung cấp kỹ năng" autocomplete="off">
+              </label>
+              <p class="sc-full" id="sc-profile" role="status"></p>
+              <label>Kỹ năng <select id="sc-skill" required><option value="">Nhập mã trước</option></select></label>
+              <label>Hình thức <select id="sc-mode"><option value="ONLINE">Trực tuyến</option><option value="OFFLINE">Trực tiếp</option></select></label>
+              <label class="sc-full">Nội dung buổi hẹn <input id="sc-title" required maxlength="160" placeholder="Ví dụ, ôn thi Java OOP"></label>
+              <label>Tìm từ <input id="sc-find-from" type="datetime-local" required></label>
+              <label>Tìm đến <input id="sc-find-to" type="datetime-local" required></label>
+              <label>Thời lượng (phút) <input id="sc-duration" type="number" min="15" max="480" step="15" value="60" required></label>
+              <label>Giờ ưu tiên (nếu có) <input id="sc-preferred" type="datetime-local"></label>
+              <label class="sc-full">Ghi chú (nếu có) <input id="sc-note" maxlength="500" placeholder="Địa điểm hoặc nội dung cần chuẩn bị"></label>
+              <button class="sc-full sc-primary" type="submit"><i data-lucide="search"></i>Gợi ý khung giờ</button>
+            </form>
+            <div id="sc-suggestions" class="sc-list" aria-live="polite"></div>
+            <p class="sc-note">Lời mời chỉ giữ chỗ khi được xác nhận. Đặt lịch không chuyển Time Credit.</p>
+          </section>
+        </div>
+        <details><summary>Mã thành viên của tôi</summary><code id="sc-own-id"></code></details>
+      </div>
+
       <!-- ==================== 8. HỒ SƠ NGƯỜI DÙNG (USER PROFILE) ==================== -->
       <div id="view-profile" class="page-view hidden space-y-6 fade-in">
         <!-- Profile Header Card -->
@@ -1327,6 +1406,7 @@
         <button id="member-copy" type="button">Sao chép liên kết</button>
         <span id="member-copy-msg" role="status"></span>
       </div>
+      <button type="button" id="member-schedule" class="sc-primary" hidden>Đặt lịch với thành viên này</button>
       <p id="member-bio"></p>
       <div id="member-skills"></div>
       <section aria-labelledby="member-cert-heading">

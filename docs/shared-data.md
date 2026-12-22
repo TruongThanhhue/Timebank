@@ -5,6 +5,7 @@
 | F01 | `tb.member.id` là UUID gốc. `tb.account.id` và JWT `sub` dùng cùng giá trị. F13 tự mở ví khi tạo thành viên. |
 | F09 | `tb.member_profile.member_id` tham chiếu thành viên. F09 ghi hồ sơ. F10 đọc tùy chọn khi dùng cùng database. `EITHER` được lưu thành NULL. |
 | Kỹ năng | `tb.skill.code` là mã chung. `tb.member_skill.self_declared_level` của F09 từ 1 đến 5. `tb.verified_skill` của F11 từ 1 đến 3. |
+| F04 | Dùng chung `tb.availability` và `tb.free_time` từ V6. V15 bổ sung `tb.booking`, `tb.booking_event` và khóa theo thành viên. [Quy tắc giữ chỗ](scheduling.md). |
 | F07 dự kiến | `tb.review` đã thuộc F11. Dành tên `tb.contract_review` cho đánh giá sau hợp đồng. |
 | Hợp đồng | `tb.contract.employer_id` và `worker_id` xác định hai bên. Đề xuất đánh giá sau khi `tb.escrow.state` là RELEASED. |
 
