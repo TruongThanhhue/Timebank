@@ -59,6 +59,15 @@ try {
     try { $rng.GetBytes($keyBytes) } finally { $rng.Dispose() }
     $env:CREDENTIAL_KEY_BASE64 = [Convert]::ToBase64String($keyBytes)
     $env:TIMEBANK_CREDENTIAL_DEMO = 'true'
+    $env:PROOF_DB_USER = 'tb_signer_test'
+    $env:PROOF_DB_PASSWORD = [guid]::NewGuid().ToString('N')
+    Invoke-IdentityStatement "CREATE ROLE tb_signer_test LOGIN PASSWORD '$env:PROOF_DB_PASSWORD' IN ROLE tb_signer;"
+    $env:PROOF_CHECKPOINT_DIR = (New-Item -ItemType Directory -Path "$base\heads").FullName
+    $demoKeys = & "$env:JAVA_HOME\bin\java.exe" tools/DemoProofKey.java
+    if ($LASTEXITCODE -or $demoKeys.Count -ne 2) { throw 'Demo key generation failed' }
+    $env:PROOF_KEY_ID = 'demo-v1'
+    $env:PROOF_PRIVATE_KEY = $demoKeys[0]
+    $env:PROOF_PUBLIC_KEYS = 'demo-v1:' + $demoKeys[1]
     $env:MAIL_MODE = 'console'
     $env:SPRING_PROFILES_ACTIVE = $null
     $env:SPRING_FLYWAY_ENABLED = 'false'

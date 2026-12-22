@@ -9,7 +9,20 @@ BEGIN
         WHERE a.id IS NULL OR p.member_id IS NULL OR w.member_id IS NULL
     );
     ASSERT NOT EXISTS (SELECT FROM tb.member_skill GROUP BY member_id HAVING count(*)>30);
-    ASSERT NOT EXISTS (SELECT FROM tb.verified_skill);
+    ASSERT NOT EXISTS (SELECT FROM tb.verified_skill v LEFT JOIN tb.proof_event e
+        ON v.id=e.proof_id AND e.kind='ISSUE' WHERE e.seq IS NULL);
+    ASSERT NOT EXISTS (SELECT FROM tb.proof_permit);
+    ASSERT EXISTS (SELECT FROM tb.contract c JOIN tb.credential p ON c.credential_id=p.id
+        JOIN tb.proof_event e ON e.proof_id=p.id AND e.kind='REVOKE'
+        WHERE p.review_version IS NOT NULL AND c.required_level=2);
+    ASSERT NOT EXISTS (SELECT FROM tb.verified_skill WHERE member_id=
+        (SELECT id FROM tb.account WHERE email='files-a@example.test'));
+    ASSERT (SELECT count(*)=max(seq) FROM tb.proof_event);
+    ASSERT EXISTS (SELECT FROM tb.contract c JOIN tb.proof_event e ON e.proof_id=c.credential_id
+        JOIN tb.credential p ON c.credential_id=p.id JOIN tb.redaction_version v ON v.id=p.review_version
+        JOIN tb.credential_document d ON d.id=v.document_id
+        WHERE c.required_level=1 AND d.title='Hồ sơ thay thế' AND e.kind='ISSUE');
+    RAISE NOTICE 'PASS F11 signed events, retained contract and closed permits';
     RAISE NOTICE 'PASS F01 + F09, shared UUID and wallet, skill isolation';
     ASSERT NOT has_table_privilege('tb_chatbot','tb.credential_document','SELECT');
     ASSERT NOT has_table_privilege('tb_chatbot','tb.credential_file','SELECT');
@@ -24,7 +37,7 @@ BEGIN
     ASSERT NOT EXISTS (SELECT FROM tb.credential_document d WHERE NOT EXISTS
         (SELECT FROM tb.credential_access_log l WHERE l.document_id=d.id AND l.actor_id=d.owner_id
         AND l.action='UPLOAD' AND l.allowed));
-    RAISE NOTICE 'PASS F11 private files, audit, grants and no skill upgrade';
+    RAISE NOTICE 'PASS F11 private files, audit and grants';
     ASSERT NOT has_table_privilege('tb_chatbot','tb.redaction_page','SELECT');
     ASSERT NOT has_table_privilege('tb_backend','tb.redaction_decision','UPDATE,DELETE');
     ASSERT EXISTS (SELECT FROM tb.redaction_decision WHERE evidence_ok AND image_ok);

@@ -19,6 +19,8 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.dao.DataAccessException;
+import vn.edu.timebank.verification.application.port.in.VerifiedJobs;
 import vn.edu.timebank.TimeBankApplication;
 
 import static java.net.http.HttpRequest.BodyPublishers.*;
@@ -160,6 +162,119 @@ class CredentialHttpTest {
         assertEquals("PRIVATE", get("credentials/"+item.get("id").asText(),owner).get("status").asText());
     }
 
+    private static String proofCommand(long seq, String action, String reason) throws Exception {
+        return JSON.writeValueAsString(Map.of("revision",1,"expectedSequence",seq,"action",action,"reason",reason));
+    }
+
+    private static String approved(String name) throws Exception {
+        var item = JSON.readTree(send(upload("credentials",owner,FileProtectionTest.pdf(1),
+                "sign.pdf","application/pdf","java",2,name),201).body());
+        String path = "credentials/"+item.get("id").asText();
+        post(path+"/proof",admin,proofCommand(0,"ISSUE",""),409);
+        post(path+"/review/draft",owner,"{\"revision\":0,\"pages\":[[]]}",200);
+        send(request(path+"/review/1/pages/1",owner),200);
+        post(path+"/review/submit",owner,"{\"revision\":1,\"allPagesChecked\":true}",200);
+        send(request(path+"/review/1/pages/1",admin),200);
+        send(request(path+"/review/1/pages/1?original=true",admin),200);
+        post(path+"/review/decision",admin,"""
+                {"revision":1,"evidenceOk":true,"imageOk":true,"issuer":"Học viện | Demo",
+                 "validUntil":"2099-12-31","feedback":""}
+                """,200);
+        return path+"/proof";
+    }
+
+    private static void denied(org.junit.jupiter.api.function.Executable attempt) {
+        var error = assertThrows(DataAccessException.class,attempt);
+        assertTrue(error.getMostSpecificCause().getMessage().contains("SKILL_NOT_VERIFIED"), error::getMessage);
+    }
+
+    @Test void signedProofGatesBothApplicationAndHold() throws Exception {
+        var jobs = app.getBean(VerifiedJobs.class);
+        var worker = UUID.fromString(get("profile/me",owner).get("memberId").asText());
+        var buyer = UUID.fromString("aaaaaaaa-0000-4000-8000-000000000001");
+        var job = UUID.fromString("bbbbbbbb-1111-4000-8000-000000000002");
+        var advanced = UUID.fromString("bbbbbbbb-1111-4000-8000-000000000003");
+        var key = UUID.randomUUID();
+        db.update("INSERT INTO tb.member_skill VALUES(?,'java',5)",worker);
+        String path = approved("Hồ sơ ký A");
+        assertEquals("UNISSUED",get(path,owner).get("state").asText());
+        denied(() -> jobs.apply(worker,job));
+        send(request(path,null),401);
+        send(request(path,other),404);
+        var issue = proofCommand(0,"ISSUE","");
+        post(path,owner,issue,403);
+        post(path,admin,issue.replace("\"revision\":1","\"revision\":2"),409);
+        var issued = post(path,admin,issue,200);
+        post(path,admin,issue,409);
+        assertEquals("ACTIVE",issued.get("state").asText());
+        assertEquals("2099-12-31T17:00:00Z",issued.get("expiresAt").asText());
+        assertEquals(64,issued.get("eventHash").asText().length());
+        assertFalse(get(path,owner).get("canManage").asBoolean());
+        assertEquals(issued.get("eventHash"),get(path,owner).get("eventHash"));
+        denied(() -> jobs.apply(worker,advanced));
+        denied(() -> db.queryForObject("SELECT tb.apply_for_job(?,?)",Object.class,worker,job));
+        jobs.apply(worker,job);
+        long seq = issued.get("sequence").asLong();
+        post(path,admin,proofCommand(seq,"SUSPEND",""),400);
+        var suspended = post(path,admin,proofCommand(seq,"SUSPEND","Đối chiếu"),200);
+        assertEquals("SUSPENDED",suspended.get("state").asText());
+        denied(() -> jobs.hold(key,buyer,job,worker));
+        post(path,admin,proofCommand(seq,"REVOKE","Cũ"),409);
+        var active = post(path,admin,proofCommand(suspended.get("sequence").asLong(),"RESUME","Đã kiểm tra"),200);
+        assertEquals("ACTIVE",active.get("state").asText());
+        var revoked = post(path,admin,proofCommand(active.get("sequence").asLong(),"REVOKE","Hủy cấp"),200);
+        assertEquals("REVOKED",revoked.get("state").asText());
+        post(path,admin,proofCommand(revoked.get("sequence").asLong(),"RESUME","Đã kiểm tra"),409);
+        denied(() -> jobs.hold(key,buyer,job,worker));
+        var backup = approved("Hồ sơ ký B");
+        var replacement = post(backup,admin,issue,200);
+        var contract = jobs.hold(key,buyer,job,worker);
+        assertNotNull(contract);
+        assertEquals(contract,jobs.hold(key,buyer,job,worker));
+        post(backup,admin,proofCommand(replacement.get("sequence").asLong(),"REVOKE","Hủy cấp"),200);
+        assertEquals(5,db.queryForObject(
+                "SELECT self_declared_level FROM tb.member_skill WHERE member_id=? AND skill_code='java'",Integer.class,worker));
+    }
+
+    @Test void concurrentIssueAndAlternativeProof() throws Exception {
+        var path = approved("Hồ sơ cấp đồng thời");
+        var issue = proofCommand(0,"ISSUE","");
+        var command = request(path,admin).header("Content-Type","application/json").POST(ofString(issue)).build();
+        var a = HTTP.sendAsync(command,HttpResponse.BodyHandlers.discarding());
+        var b = HTTP.sendAsync(command,HttpResponse.BodyHandlers.discarding());
+        assertEquals(java.util.List.of(200,409),java.util.stream.Stream.of(a.join(),b.join())
+                .map(HttpResponse::statusCode).sorted().toList());
+        var status = get(path,owner);
+        var second = approved("Hồ sơ thay thế");
+        var otherProof = post(second,admin,issue,200);
+        var jobs = app.getBean(VerifiedJobs.class);
+        var worker = UUID.fromString(get("profile/me",owner).get("memberId").asText());
+        var buyer = UUID.fromString("aaaaaaaa-0000-4000-8000-000000000002");
+        var job = UUID.fromString("bbbbbbbb-1111-4000-8000-000000000001");
+        jobs.apply(worker,job);
+        post(path,admin,proofCommand(status.get("sequence").asLong(),"REVOKE","Hủy hồ sơ đầu"),200);
+        assertNotNull(jobs.hold(UUID.randomUUID(),buyer,job,worker));
+        post(second,admin,proofCommand(otherProof.get("sequence").asLong(),"REVOKE","Đã kết thúc"),200);
+    }
+
+    @Test void inconsistentCheckpointStopsReadsWritesAndEligibility() throws Exception {
+        String path = approved("Chờ kiểm tra lại mốc");
+        var jobs = app.getBean(VerifiedJobs.class);
+        var worker = UUID.fromString(get("profile/me",owner).get("memberId").asText());
+        var job = UUID.fromString("bbbbbbbb-1111-4000-8000-000000000003");
+        var directory = java.nio.file.Path.of(System.getenv("PROOF_CHECKPOINT_DIR"));
+        var extra = java.nio.file.Files.createTempFile(directory,"fixture-",".head");
+        try {
+            send(request(path,owner),503);
+            post(path,admin,proofCommand(0,"ISSUE",""),503);
+            var ex = assertThrows(vn.edu.timebank.shared.domain.DomainException.class,() -> jobs.apply(worker,job));
+            assertEquals("PROOF_INTEGRITY",ex.code());
+        } finally {
+            java.nio.file.Files.deleteIfExists(extra);
+        }
+        assertEquals("UNISSUED",get(path,owner).get("state").asText());
+    }
+
     @Test void adminCannotApproveOwnEvidence() throws Exception {
         var item = JSON.readTree(send(upload("credentials", admin, FileProtectionTest.pdf(1),
                 "admin.pdf","application/pdf","java",1,"Hồ sơ quản trị"),201).body());
@@ -168,6 +283,7 @@ class CredentialHttpTest {
         send(request(path+"/1/pages/1",admin),200);
         post(path+"/submit",admin,"{\"revision\":1,\"allPagesChecked\":true}",200);
         assertFalse(get(path,admin).get("canReview").asBoolean());
+        post("credentials/"+item.get("id").asText()+"/proof",admin,proofCommand(0,"ISSUE",""),403);
         post(path+"/decision",admin,"""
                 {"revision":1,"evidenceOk":true,"imageOk":true,"issuer":"Demo",
                  "validUntil":"2099-12-31","feedback":""}

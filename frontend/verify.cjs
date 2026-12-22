@@ -245,8 +245,24 @@ async function test() {
     await screenshot('review-admin');
     await click('#rv-decide');
     await el('#rv-state').filter({hasText:'Đã duyệt'}).waitFor();
+    await click('#rv-issue');
+    await el('#rv-valid').filter({hasText:'Đang có hiệu lực'}).waitFor();
+    await screenshot('proof-admin');
+    await el('#rv-proof-reason').fill('Cần đối chiếu lại');
+    await click('#rv-suspend');
+    await el('#rv-valid').filter({hasText:'Đang đình chỉ'}).waitFor();
+    await el('#rv-proof-reason').fill('Đã xác nhận với đơn vị cấp');
+    await click('#rv-resume');
+    await el('#rv-valid').filter({hasText:'Đang có hiệu lực'}).waitFor();
     await click('#rv-close');
     const pdfRow = el('#admin-doc-list .doc-row').filter({hasText:'PDF'}).filter({hasText:'Chứng chỉ thử'});
+    // Extra F11 fixtures can move the original two-page PDF past the first page.
+    const nextPage = el('#admin-doc-list .doc-pager').getByRole('button',{name:'Sau',exact:true});
+    await el('#admin-doc-list .doc-row').first().waitFor();
+    while (await pdfRow.count() === 0 && await nextPage.isVisible() && await nextPage.isEnabled()) {
+      await nextPage.click();
+      await el('#admin-doc-list .doc-row').first().waitFor();
+    }
     await pdfRow.locator('.doc-button').click();
     await el('#doc-page').waitFor();
     assert.equal(await el('#doc-position').textContent(),'1 / 2');
@@ -287,7 +303,24 @@ async function test() {
     await el('#doc-list .doc-row').waitFor();
     assert.equal(await el('#doc-list .doc-row').count(),1);
     assert.match(await el('#doc-list').textContent(),/Đã duyệt/);
-    assert.equal(await el('#prof-verified').textContent(),'0');
+    assert.equal(await el('#prof-verified').textContent(),'1');
+    await click('#doc-list .review-open');
+    await el('#rv-valid').filter({hasText:'Đang có hiệu lực'}).waitFor();
+    assert.equal(await el('#rv-revoke').isVisible(),false);
+    await click('#rv-recheck');
+    await click('#rv-proof-details summary');
+    await el('#rv-proof-ref').filter({hasText:'demo-v1'}).waitFor();
+    assert.equal(await el('#rv-msg').textContent(),'');
+    await el('#rv-proof-ref').scrollIntoViewIfNeeded();
+    await screenshot('proof-mobile');
+    for (const width of [320,390,1440]) {
+      await page.setViewportSize({width,height:900});
+      assert.ok(await el('#rv').evaluate(d => d.scrollWidth <= d.clientWidth + 1));
+    }
+    await screenshot('proof-owner');
+    await click('#rv-close');
+    await page.setViewportSize({width:390,height:844});
+    console.log('PASS signed proof, suspend, resume, owner verification and mobile');
     console.log('PASS private redaction, pixel check, mobile, submit, admin comparison and approval');
     await click('#overview-tab');
     console.log('PASS F11 upload preview, drag/drop, private list, download, admin, logout and mobile');

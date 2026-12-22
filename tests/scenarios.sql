@@ -105,9 +105,13 @@ BEGIN
         PERFORM import_receipt(tx,'0x7a69','0xf',block_id,jsonb_set(receipt,'{status}','"0x0"'));
         RAISE EXCEPTION 'failed tx accepted';
     EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='INVALID_RECEIPT'; END;
-    SET LOCAL ROLE tb_chain;
+    ASSERT NOT has_function_privilege('tb_chain','tb.import_receipt(text,text,text,text,jsonb)','EXECUTE');
+    ASSERT NOT has_function_privilege('tb_backend','tb.verified_job(bytea,uuid,uuid,uuid,uuid)','EXECUTE');
+    ASSERT NOT has_table_privilege('tb_backend','tb.proof_event','INSERT');
+    ASSERT NOT has_table_privilege('tb_signer','tb.credential_file','SELECT');
+    ASSERT NOT has_table_privilege('tb_signer','tb.proof_permit','INSERT');
+    -- Only the migration owner imports this historical test receipt.
     ASSERT tb.import_receipt(tx,'0x7a69','0xf',block_id,receipt)=proof;
-    RESET ROLE;
     RAISE NOTICE 'PASS EVM fixture, orphaned block and reverted transaction rejected';
     ASSERT confirm_event(digest,'ISSUED',31337,addr,issuer,tx,0,10,block_id,7)=proof;
     ASSERT NOT EXISTS (SELECT FROM pending_anchor WHERE id=proof);
@@ -115,7 +119,14 @@ BEGIN
         PERFORM apply_for_job(worker,j3);
         RAISE EXCEPTION 'insufficient level accepted';
     EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='SKILL_NOT_VERIFIED'; END;
-    PERFORM apply_for_job(worker,j);
+    ASSERT NOT EXISTS (SELECT FROM verified_skill WHERE id=proof);
+    BEGIN
+        PERFORM apply_for_job(worker,j);
+        RAISE EXCEPTION 'legacy receipt accepted';
+    EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='SKILL_NOT_VERIFIED'; END;
+    -- Simulate an application that predates V13.
+    INSERT INTO application(job_id,worker_id,employer_id,price,skill_code,required_level)
+        SELECT id,worker,employer_id,price,skill_code,required_level FROM job WHERE id=j;
     receipt := jsonb_set(receipt,'{logs,0,data}',to_jsonb('0x'||repeat('0',63)||'1'));
     receipt := replace(receipt::text,tx,'0x'||repeat('3',64))::jsonb;
     ASSERT import_receipt('0x'||repeat('3',64),'0x7a69','0xf',block_id,receipt)=proof;
@@ -129,7 +140,13 @@ BEGIN
     PERFORM review_proof(proof,moderator,true);
     SELECT commitment INTO digest FROM credential WHERE id=proof;
     PERFORM confirm_event(digest,'ISSUED',31337,addr,issuer,'0x'||repeat('4',64),0,12,block_id,6);
-    RAISE NOTICE 'PASS issuer, confirmations, approval, level, revocation and sign-time gate';
+    ASSERT NOT EXISTS (SELECT FROM verified_skill WHERE id=proof);
+    RAISE NOTICE 'PASS V13 historical EVM receipts cannot grant or retain eligibility';
+    -- Exercise V2 on a level 0 job. Signed gates are tested over JDBC.
+    UPDATE job SET open=false WHERE id=j;
+    INSERT INTO job(employer_id,title,description,skill_code,required_level,work_mode,price)
+        VALUES(buyer,'Java','Demo','test-java',0,'ONLINE',100) RETURNING id INTO j;
+    PERFORM apply_for_job(worker,j);
 
     PERFORM apply_for_job(worker,j4);
     BEGIN
@@ -138,7 +155,7 @@ BEGIN
     EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='CREDIT_LIMIT'; END;
     c := hold(k,buyer,j,worker);
     ASSERT hold(k,buyer,j,worker)=c;
-    ASSERT (SELECT credential_id FROM contract WHERE id=c)=proof;
+    ASSERT (SELECT credential_id IS NULL FROM contract WHERE id=c);
     ASSERT (SELECT balance FROM wallet WHERE member_id=buyer)=-100;
     ASSERT (SELECT balance FROM wallet WHERE contract_id=c)=100;
     ASSERT NOT EXISTS (SELECT FROM search('Java','JOB','test-java','ONLINE',100));

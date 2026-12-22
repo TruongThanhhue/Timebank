@@ -4,7 +4,14 @@ GRANT USAGE ON SCHEMA tb TO tb_chatbot,tb_backend,tb_reviewer,tb_chain,tb_judge,
 GRANT EXECUTE ON FUNCTION tb.search(text,text,text,text,bigint,text,real[],integer) TO tb_chatbot;
 GRANT EXECUTE ON FUNCTION tb.tool_request(text,text),tb.tool_reply(text,jsonb,text,real[]) TO tb_chatbot;
 
-GRANT EXECUTE ON FUNCTION tb.request_proof(uuid,text,integer,uuid,bytea,timestamptz),
+-- V13. Remove legacy write permissions on upgrades too.
+REVOKE EXECUTE ON FUNCTION tb.request_proof(uuid,text,integer,uuid,bytea,timestamptz) FROM tb_backend;
+GRANT USAGE ON SCHEMA tb TO tb_signer;
+GRANT SELECT ON tb.proof_source,tb.proof_history TO tb_signer;
+GRANT EXECUTE ON FUNCTION tb.append_proof(uuid,uuid,bigint,text,uuid,text,bigint,text,bytea,bytea,bytea),
+    tb.verified_job(bytea,uuid,uuid,uuid,uuid) TO tb_signer;
+
+GRANT EXECUTE ON FUNCTION
     tb.apply_for_job(uuid,uuid),tb.hold(uuid,uuid,uuid,uuid),
     tb.progress(uuid,uuid,uuid,text,uuid),tb.finish(uuid,uuid,uuid,text) TO tb_backend;
 GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
@@ -29,12 +36,12 @@ GRANT SELECT, INSERT (member_id,display_name),
     ON tb.member_profile TO tb_backend;
 GRANT SELECT, INSERT, UPDATE (self_declared_level), DELETE ON tb.member_skill TO tb_backend;
 
-GRANT EXECUTE ON FUNCTION tb.review_proof(uuid,uuid,boolean),tb.suspend_proof(uuid,text) TO tb_reviewer;
-GRANT SELECT ON tb.credential,tb.review TO tb_reviewer;
+REVOKE EXECUTE ON FUNCTION tb.review_proof(uuid,uuid,boolean),tb.suspend_proof(uuid,text) FROM tb_reviewer;
+REVOKE SELECT ON tb.credential,tb.review FROM tb_reviewer;
 GRANT SELECT ON tb.pending_anchor,tb.chain_event,tb.registry TO tb_chain;
-GRANT SELECT(id,commitment,registry_id) ON tb.credential TO tb_chain;
-GRANT EXECUTE ON FUNCTION tb.import_receipt(text,text,text,text,jsonb),
-    tb.suspend_proof(uuid,text) TO tb_chain;
+REVOKE SELECT(id,commitment,registry_id) ON tb.credential FROM tb_chain;
+REVOKE EXECUTE ON FUNCTION tb.import_receipt(text,text,text,text,jsonb),
+    tb.suspend_proof(uuid,text) FROM tb_chain;
 
 GRANT EXECUTE ON FUNCTION tb.arbitrate(uuid,uuid,uuid,uuid,bigint) TO tb_judge;
 GRANT EXECUTE ON FUNCTION tb.release_due() TO tb_timer;

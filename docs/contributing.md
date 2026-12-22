@@ -2,7 +2,7 @@
 
 ## Tạo một chức năng
 
-Khi nhóm đã có nhánh `develop`, cập nhật nhánh này và tạo nhánh riêng. Ví dụ dưới đây áp dụng cho bản làm việc sạch. Trước khi ghép, đối chiếu các migration của nhánh đích với V1–V12.
+Khi nhóm đã có nhánh `develop`, cập nhật nhánh này và tạo nhánh riêng. Ví dụ dưới đây áp dụng cho bản làm việc sạch. Trước khi ghép, đối chiếu các migration của nhánh đích với V1–V13.
 
 ```powershell
 git fetch origin
@@ -19,14 +19,14 @@ git switch -c feature/my-feature origin/develop --no-track
 ### Khi đưa các nhánh hiện có vào
 
 - **Tùng, F01/F09/F07.** Giữ lõi Java thuần. Với phương thức trả trực tiếp `List<Skill>` từ domain riêng, đổi sang DTO danh mục trong cổng vào. Nếu controller nhận `WorkMode` hoặc `PartyRole` từ shared domain, để cổng vào hoặc lớp ánh xạ của application chuyển dữ liệu HTTP sang kiểu nghiệp vụ. Các lớp cấu hình chung nằm ở `bootstrap`.
-- **F10/F11/F13.** Đưa client AI vào `assistant/adapter/out/ai` và xử lý ảnh vào `verification/adapter/out/files`. PR10 dự kiến thêm adapter chữ ký Ed25519 và nhật ký Hash Chain. Chuyển SQL ký quỹ qua cổng ra của `escrow`. Giữ tính nguyên tử, ràng buộc và test SQL hiện có khi tách module.
+- **F10/F11/F13.** Đưa client AI vào `assistant/adapter/out/ai` và xử lý ảnh vào `verification/adapter/out/files`. PR10 có [cổng ký và nhật ký](credential-signing.md). Adapter của F12 và F13 gọi `VerifiedJobs` khi ứng tuyển và giữ tiền cho việc chuyên môn. Chuyển SQL ký quỹ qua cổng ra của `escrow`. Giữ tính nguyên tử, ràng buộc và test SQL hiện có khi tách module.
 - Nếu thay mẫu tra cứu bằng module thực, cập nhật các test cho module mới trước khi xóa `example`. Giữ các luật ArchUnit để bảo vệ toàn dự án.
 
 ## Kiểm tra PostgreSQL 17
 
 Chạy `Test_F01_F09.cmd` từ thư mục gốc. Script gọi `tools/identity.ps1` trong tiến trình PowerShell riêng. Nếu đã có thư viện Maven trong dự án, có thể dùng `powershell.exe -NoProfile -File .\tools\identity.ps1 -Offline`. Xem [cấu hình và cách chạy demo](../README.md).
 
-Script tạo database thử riêng cho `example-postgres`, dùng nhãn `Java (PostgreSQL)` để phân biệt với `Java` trong bộ nhớ. Cụm thử cũng có database nghiệp vụ với V1–V12, role `tb_backend` và một tài khoản chỉ để thử. Mọi yêu cầu HTTP của `IdentityHttpTest` đi qua lớp bảo mật và JDBC. Script tạo dữ liệu kiểm tra nâng cấp, mô phỏng một lỗi khi tạo hồ sơ và chạy thử JAR.
+Script tạo database thử riêng cho `example-postgres`, dùng nhãn `Java (PostgreSQL)` để phân biệt với `Java` trong bộ nhớ. Cụm thử cũng có database nghiệp vụ với V1–V13, hai tài khoản thử riêng cho `tb_backend` và `tb_signer`. Mọi yêu cầu HTTP của `IdentityHttpTest` đi qua lớp bảo mật và JDBC. Script tạo dữ liệu kiểm tra nâng cấp, mô phỏng một lỗi khi tạo hồ sơ và chạy thử JAR.
 
 Không chạy fixture của `tests/` hay `src/test/resources/example-postgres.sql` trên database dùng lâu dài. Cách cài và nâng cấp database nhóm có trong [database.md](database.md).
 

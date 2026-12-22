@@ -1276,6 +1276,24 @@
           <label>Phản hồi cho chủ hồ sơ<textarea id="rv-reason" rows="2" maxlength="500" placeholder="Bắt buộc nếu trả lại. Không ghi dữ liệu nhạy cảm."></textarea></label>
           <button class="rv-primary" type="submit" id="rv-decide">Trả lại để chỉnh sửa</button>
         </form>
+        <div id="rv-proof" hidden>
+          <section id="rv-seal" aria-live="polite">
+            <strong id="rv-valid"></strong>
+            <p id="rv-proof-note"></p>
+            <details id="rv-proof-details">
+              <summary>Thông tin chữ ký Ed25519</summary>
+              <p id="rv-proof-ref"></p>
+            </details>
+          </section>
+          <button id="rv-recheck" type="button">Kiểm tra lại</button>
+          <button id="rv-issue" class="rv-primary" type="button">Ký và cấp chứng thực</button>
+          <label id="rv-proof-label">Lý do thay đổi
+            <textarea id="rv-proof-reason" maxlength="300" rows="2" placeholder="Chủ hồ sơ sẽ thấy lý do này"></textarea>
+          </label>
+          <button id="rv-suspend" type="button">Tạm đình chỉ</button>
+          <button id="rv-resume" class="rv-primary" type="button">Khôi phục hiệu lực</button>
+          <button id="rv-revoke" type="button">Thu hồi vĩnh viễn</button>
+        </div>
         <p id="rv-msg" aria-live="polite" role="status"></p>
         <small>Riêng tư · Chưa công bố trên hồ sơ</small>
       </aside>

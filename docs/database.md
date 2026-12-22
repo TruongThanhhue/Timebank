@@ -1,10 +1,10 @@
 # PostgreSQL 17 · TimeBank
 
-Bản tích hợp dùng psql cho V1–V12. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
+Bản tích hợp dùng psql cho V1–V13. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
 
 ## Database mới
 
-Chuẩn bị PostgreSQL 17 hỗ trợ `unaccent` và `pg_trgm`. Từ thư mục gốc, dùng Git Bash với tài khoản có quyền tạo database, role và extension. Chỉ tạo bảy nhóm NOLOGIN một lần cho mỗi cụm. Bỏ lệnh chạy `ops/create_groups.sql` nếu đã có đủ nhóm.
+Chuẩn bị PostgreSQL 17 hỗ trợ `unaccent` và `pg_trgm`. Từ thư mục gốc, dùng Git Bash với tài khoản có quyền tạo database, role và extension. Chỉ tạo tám nhóm NOLOGIN một lần cho mỗi cụm. Bỏ lệnh chạy `ops/create_groups.sql` nếu đã có đủ nhóm.
 
 ```bash
 export PATH="/c/Program Files/PostgreSQL/17/bin:$PATH"
@@ -14,7 +14,7 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
   set -e
   createdb -h 127.0.0.1 -U postgres -E UTF8 "$db"
   psql "${pg[@]}" -1 -f ops/create_groups.sql
-  for version in {1..12}; do
+  for version in {1..13}; do
     file=(src/main/resources/db/migration/V${version}__*.sql)
     [[ ${#file[@]} == 1 && -f "$file" ]] || exit 1
     psql "${pg[@]}" -1 -f "$file"
@@ -28,7 +28,7 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
 Sao lưu và đối chiếu phiên bản đã cài. Dùng đúng tài khoản chủ sở hữu schema. Các lệnh giả định đã tạo đủ bảy nhóm và dùng biến `pg` như trên.
 
 - Nếu đã chạy V7, nạp V8 bằng `psql "${pg[@]}" -1 -f src/main/resources/db/migration/V8__authentication.sql`.
-- Khi đã có V8, cài V9, sau đó tiếp tục các bước V10, V11 và V12 bên dưới. Chỉ chạy bản mới của `ops/grants.sql` sau V12.
+- Khi đã có V8, cài V9, sau đó tiếp tục các bước V10 đến V13 bên dưới. Chỉ chạy bản mới của `ops/grants.sql` sau V13.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V9__identity_profiles.sql
@@ -48,7 +48,7 @@ V10 thêm cột `tb.account.role` (mặc định `USER`, chỉ nhận `USER` ho�
 
 ## Nâng cấp từ V10 lên V11
 
-Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy tiếp V12 trước khi dùng bộ cấp quyền mới.
+Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy tiếp V12 và V13 trước khi dùng bộ cấp quyền mới.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V11__credential_upload.sql
@@ -61,10 +61,27 @@ V11 thêm hồ sơ chứng chỉ, tệp mã hóa và nhật ký.
 Sao lưu database, giữ nguyên khóa mã hóa của V11 và dùng biến `pg` ở trên. Chạy bằng chủ schema.
 
 ```bash
-psql "${pg[@]}" -1 -f src/main/resources/db/migration/V12__credential_review.sql -f ops/grants.sql
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V12__credential_review.sql
 ```
 
 V12 bổ sung các phiên bản, ảnh đã che, lần gửi và quyết định duyệt. Tài liệu V11 cũ bắt đầu ở trạng thái xét duyệt NEW. Mỗi lần tải tạo hồ sơ mới. Bản gốc ở phiên bản 1. Xem [khóa lưu trữ và dịch vụ quét tệp](credential-upload.md) trước khi nhận tài liệu.
+
+## Nâng cấp từ V12 lên V13
+
+Sao lưu trước. Dừng đồng bộ EVM. Nếu cụm cũ chỉ có bảy nhóm, DBA tạo thêm nhóm `CREATE ROLE tb_signer NOLOGIN;` đúng một lần. Từ Git Bash, dùng chủ schema chạy cả migration và phân quyền trong cùng giao dịch.
+
+```bash
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V13__credential_signing.sql -f ops/grants.sql
+```
+
+V13 giữ chứng thực EVM và liên kết hợp đồng để tra cứu. Các chứng thực cũ hết quyền cho việc mới, kể cả hồ sơ đã ứng tuyển và chưa ký hợp đồng. Cần duyệt và ký theo quy trình mới để đủ điều kiện. Hồ sơ V12 đã duyệt có thể ký ngay khi còn hạn. Tạo tài khoản ký riêng bằng psql nếu chưa có.
+
+```sql
+CREATE ROLE proof_app LOGIN INHERIT IN ROLE tb_signer;
+\password proof_app
+```
+
+Xem [cấu hình ký và lưu mốc đối chiếu](credential-signing.md). Mỗi lần nâng cấp chỉ chạy các phiên bản còn thiếu.
 
 ### Tạo admin đầu tiên và đổi vai trò
 
@@ -86,6 +103,6 @@ CREATE ROLE app LOGIN INHERIT IN ROLE tb_backend;
 \password app
 ```
 
-Với tài khoản ứng dụng đã tồn tại, kiểm tra quyền hiện có rồi cấp `GRANT tb_backend TO app;` nếu cần. Tài khoản này chỉ dùng cho nghiệp vụ, không cần quyền chủ schema hoặc superuser. F01 chèn UUID vào `tb.member` để trigger mở ví, ghi `tb.account` và `tb.member_profile` trong cùng giao dịch. Xem [ops/grants.sql](../ops/grants.sql) về quyền theo cột. Sáu vai trò khác phục vụ chatbot, duyệt chứng thực, đồng bộ blockchain, phân xử, giải ngân và lập chỉ mục. Mỗi dịch vụ dùng tài khoản riêng.
+Với tài khoản ứng dụng đã tồn tại, kiểm tra quyền hiện có rồi cấp `GRANT tb_backend TO app;` nếu cần. Tài khoản này chỉ dùng cho nghiệp vụ, không cần quyền chủ schema hoặc superuser. F01 chèn UUID vào `tb.member` để trigger mở ví, ghi `tb.account` và `tb.member_profile` trong cùng giao dịch. Xem [ops/grants.sql](../ops/grants.sql) về quyền theo cột. V13 tách tài khoản ký khỏi nghiệp vụ, chatbot, phân xử, giải ngân và lập chỉ mục. Hai nhóm cũ `tb_chain`, `tb_reviewer` mất quyền ghi chứng thực. Mỗi dịch vụ dùng tài khoản riêng.
 
 Xem [cấu hình chạy Spring Boot](identity.md). Các tệp `tests/before-v9.sql`, `tests/roles.sql`, `tests/identity*.sql` và `src/test/resources/example-postgres.sql` chỉ dùng với database thử do script tạo.
