@@ -5,7 +5,7 @@ function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.className = 'px-4 py-3 rounded-2xl shadow-lg text-sm text-white font-medium fade-in ' +
     (colors[type] || colors.info);
-  toast.textContent = ['profile','admin'].includes(state.currentView) ? message : 'Mô phỏng · ' + message;
+  toast.textContent = ['profile','admin','scheduling'].includes(state.currentView) ? message : 'Mô phỏng · ' + message;
   document.getElementById('toast-container').appendChild(toast);
   setTimeout(() => toast.remove(), 3600);
 }
@@ -17,7 +17,7 @@ function toggleMobileMenu(force) {
 }
 
 function navigate(view) {
-  if (view === 'profile' && !identity.loggedIn()) {
+  if (['profile','scheduling'].includes(view) && !identity.loggedIn()) {
     identity.openAuthScreen('login');
     return;
   }
@@ -30,7 +30,7 @@ function navigate(view) {
   state.currentView = view;
   document.getElementById('auth-screen').classList.add('hidden');
   document.getElementById('app-shell').hidden = false;
-  const realView = view === 'profile' || view === 'admin';
+  const realView = ['profile','admin','scheduling'].includes(view);
   document.getElementById('preview-note').hidden = realView;
   document.getElementById('ai-widget-wrapper').hidden = realView;
   document.getElementById('ai-chat-panel').classList.add('hidden');
@@ -47,6 +47,7 @@ function navigate(view) {
     case 'events': renderVouchers(); renderEvents(); break;
     case 'review': renderSubmittedReviews(); renderDisputes(); break;
     case 'admin': identity.loadAdmin(); break;
+    case 'scheduling': identity.loadScheduling(); break;
   }
   window.scrollTo({top:0});
   window.lucide?.createIcons();
@@ -119,7 +120,7 @@ document.addEventListener('keydown', event => {
 
 // Làm mới cả nội dung đã nhập trong bản xem trước khi chuyển tài khoản.
 const previewTemplates = Array.from(
-  document.querySelectorAll('.page-view:not(#view-profile),#ai-widget-wrapper,#job-modal'),
+  document.querySelectorAll('.page-view:not(#view-profile):not(#view-scheduling),#ai-widget-wrapper,#job-modal'),
   node => node.cloneNode(true)
 );
 function resetPreview() {

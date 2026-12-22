@@ -58,3 +58,11 @@ GRANT EXECUTE ON FUNCTION tb.match_suggestions(uuid,text,jsonb,text,real[]),
     tb.use_chat_ticket(uuid),tb.chat_home(uuid),tb.chat_read(uuid,uuid),
     tb.chat_save(uuid,uuid,integer,jsonb,jsonb),tb.chat_delete(uuid,uuid),
     tb.chat_cleanup(),tb.chat_calendar(uuid,uuid,timestamptz,timestamptz) TO tb_chatbot;
+
+-- F04: giữ quyền tối thiểu, không cần đọc/ghi bảng contract, escrow.
+GRANT SELECT, INSERT, DELETE ON tb.availability TO tb_backend;
+GRANT SELECT, INSERT, UPDATE(status,starts_at,ends_at,updated_at,version,change_author,change_start,change_end,
+    requester_done,recipient_done) ON tb.booking TO tb_backend;
+GRANT INSERT ON tb.booking_event TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.scheduling_lock(uuid,uuid),
+    tb.scheduling_common_free(uuid,uuid,timestamptz,timestamptz,uuid) TO tb_backend;

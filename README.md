@@ -2,6 +2,10 @@
 
 Ứng dụng Spring Boot 3.5.16 dùng Java 21, PostgreSQL 17 và Maven 3.9. Module `identity` cung cấp xác thực F01, hồ sơ F09 và trang web tại `/`. JAR dùng chung là `target/timebank.jar`.
 
+## F04 · Đặt lịch thông minh
+
+Mở **Demo_F04.cmd** để dựng lại ứng dụng và chạy với PostgreSQL tạm. Tạo hai tài khoản, thêm kỹ năng vào hồ sơ bên cung cấp, rồi vào **Đặt lịch** trên cả hai tài khoản để thêm giờ rảnh. Xem [hướng dẫn thử, API và tích hợp Git](docs/scheduling.md). Nếu chỉ có JDK 21, dùng **Test_F04_Core.cmd** để chạy kiểm tra nghiệp vụ.
+
 ## Chạy thử trên Windows
 
 Mở **Demo_F01_F09.cmd** rồi truy cập [TimeBank](http://127.0.0.1:8080). Script khởi tạo PostgreSQL tạm, tài khoản ứng dụng và khóa JWT ngẫu nhiên. Khi chưa có JAR, script sẽ gọi Maven. Dùng Ctrl+C trong cửa sổ demo để dừng. Dữ liệu demo chỉ tồn tại trong lần chạy đó.
@@ -42,7 +46,7 @@ Mở **Test_F01_F09.cmd** hoặc chạy lệnh dưới đây khi máy đã có �
 powershell.exe -NoProfile -File .\tools\identity.ps1 -Offline
 ```
 
-Script chạy migration V1–V14, kiểm tra dữ liệu chuyển từ V8, vai trò USER/ADMIN, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Hai bài kiểm thử cố ý gây lỗi khi tạo hồ sơ và ghi nhật ký chứng chỉ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này.
+Script chạy migration V1–V15, kiểm tra dữ liệu chuyển từ V8, vai trò USER/ADMIN, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Hai bài kiểm thử cố ý gây lỗi khi tạo hồ sơ và ghi nhật ký chứng chỉ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này.
 
 Script ưu tiên JDK 21 và PostgreSQL 17 đã cài đặt. Maven lấy từ PATH hoặc IntelliJ. Chạy script trong tiến trình PowerShell riêng để cô lập biến môi trường. Thư viện tải về nằm trong `.maven-repo`, dữ liệu tạm nằm trong `.runtime`, kết quả build nằm trong `target`, đều bên trong dự án.
 

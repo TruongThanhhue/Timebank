@@ -1,0 +1,57 @@
+#view-scheduling {max-width:1160px;margin:auto;color:#17263e;--sc-green:#087765}
+#view-scheduling h1 {font-size:clamp(1.48rem,3vw,2rem);font-weight:800;letter-spacing:-.03em}
+#view-scheduling h2 {display:flex;gap:.6rem;align-items:center;font-size:1.12rem;font-weight:750;margin-bottom:.25rem}
+#view-scheduling h2 svg {color:var(--sc-green);width:21px;height:21px}
+#view-scheduling h3 {font-size:.91rem;font-weight:700}
+#view-scheduling p, #view-scheduling details {font-size:.81rem;color:#586b81;line-height:1.6}
+.sc-header,.sc-actions {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.sc-header {justify-content:space-between}
+.sc-grid {display:grid;grid-template-columns:1.09fr 1fr;gap:1.2rem;align-items:start}
+.sc-card {background:white;border:1px solid #dfe7ef;border-radius:1.2rem;padding:1.4rem;box-shadow:0 3px 10px #0f172a05;min-width:0}
+#sc-planner {background:linear-gradient(145deg,#effdf8,white 29%);scroll-margin-top:82px}
+#view-scheduling hr {margin:1.25rem 0;border-color:#e2e8f0}
+#view-scheduling form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.86rem;margin:1.05rem 0;align-items:end}
+#view-scheduling label {display:grid;gap:.42rem;font-size:.79rem;font-weight:600;min-width:0}
+#view-scheduling :is(input,select) {width:100%;min-width:0;height:42px;border:1px solid #cfd9e6;border-radius:.68rem;padding:0 .65rem;font-size:.83rem;font-weight:450;background:white;color:#15253f}
+#view-scheduling .sc-header :is(input,select) {width:auto;max-width:100%;height:35px;font-size:.77rem}
+#view-scheduling :is(button,input,select):focus-visible {outline:3px solid #2dd4bf;outline-offset:2px}
+#view-scheduling [hidden],#member-schedule[hidden],#sc-profile:empty {display:none}
+.sc-full {grid-column:1/-1}
+.sc-primary,.sc-secondary,.sc-danger {display:inline-flex;gap:.5rem;align-items:center;justify-content:center;border-radius:.66rem;font-size:.8rem;font-weight:650;padding:.58rem .85rem;min-height:36px;cursor:pointer;transition:background .15s}
+.sc-primary {background:#087765;color:white}
+.sc-primary:hover {background:#065b4f}
+.sc-secondary {background:#fff;color:#23435b;border:1px solid #dbe4ee}
+.sc-secondary:hover {background:#f1f7fa}
+.sc-danger {color:#b52948;background:#fff1f2;border:1px solid #fecdd3}
+.sc-danger:hover {background:#ffe4e6}
+#view-scheduling button:disabled {opacity:.6;cursor:wait}
+#view-scheduling :is(input,select):disabled {background:#f1f5f9}
+#view-scheduling button svg {width:16px;height:16px}
+#view-scheduling form button {min-height:42px}
+#sc-prev,#sc-next {padding:.45rem}
+#sc-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem;margin:1rem 0 1.25rem}
+#sc-days button {display:grid;justify-items:center;gap:.18rem;background:#f5f8fc;color:#566984;padding:.55rem 0;border-radius:.8rem;font-size:.74rem}
+#sc-days b {font-size:1.03rem;color:#17263e}
+#sc-days button[aria-pressed=true] {background:#087765;color:white}
+#sc-days button[aria-pressed=true] b {color:white}
+#sc-days button:hover {box-shadow:inset 0 0 0 1.5px #087765}
+#sc-days i {height:5px;width:5px;border-radius:50%}
+#sc-days .sc-dot {background:#10b598}
+#sc-days [aria-pressed=true] .sc-dot {background:white}
+.sc-list {display:grid;gap:.6rem;max-height:27rem;overflow:auto;margin-top:.75rem}
+.sc-row {display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;justify-content:space-between;padding:.85rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:.85rem;overflow-wrap:anywhere}
+.sc-row>div:first-child {flex:1;min-width:min(14rem,100%)}
+.sc-row strong {font-size:.88rem}
+.sc-row p {white-space:pre-line;margin:.25rem 0}
+.sc-status {color:#087765;font-weight:700;font-size:.74rem}
+.sc-row[data-state=PENDING] .sc-status,.sc-row[data-state=RESCHEDULE_PENDING] .sc-status {color:#9a5604}
+.sc-empty {text-align:center;border:1px dashed #cfdae7;border-radius:.8rem;padding:1.25rem .6rem}
+#view-scheduling #sc-message {color:#067360;min-height:1.6rem;margin:.2rem 0}
+#view-scheduling :is(#sc-message,#sc-profile).sc-error {color:#b52948}
+#view-scheduling #sc-profile {font-weight:600}
+#view-scheduling .sc-note {margin-top:1rem;font-size:.77rem}
+#view-scheduling details {margin-top:1rem;cursor:pointer;overflow-wrap:anywhere}
+#view-scheduling code {user-select:all}
+@media(min-width:1280px) {#app-shell header nav .nav-btn {padding-inline:.46rem} #app-shell header:has(#header-admin-btn:not([hidden])) nav .nav-btn svg {display:none}}
+@media(max-width:1000px) {.sc-grid {grid-template-columns:1fr}}
+@media(max-width:560px) {#view-scheduling form {grid-template-columns:1fr}.sc-card {padding:1rem}.sc-actions {gap:.36rem} #sc-days {gap:.16rem} #view-scheduling .sc-header button {font-size:.75rem} #view-scheduling #sc-message:empty {min-height:.75rem}}
