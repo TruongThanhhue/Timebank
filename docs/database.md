@@ -1,6 +1,6 @@
 # PostgreSQL 17 · TimeBank
 
-Bản tích hợp dùng psql cho V1–V10. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
+Bản tích hợp dùng psql cho V1–V11. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
 
 ## Database mới
 
@@ -14,7 +14,9 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
   set -e
   createdb -h 127.0.0.1 -U postgres -E UTF8 "$db"
   psql "${pg[@]}" -1 -f ops/create_groups.sql
-  for file in src/main/resources/db/migration/V[1-9]__*.sql; do
+  for version in {1..11}; do
+    file=(src/main/resources/db/migration/V${version}__*.sql)
+    [[ ${#file[@]} == 1 && -f "$file" ]] || exit 1
     psql "${pg[@]}" -1 -f "$file"
   done
   psql "${pg[@]}" -1 -f ops/grants.sql
@@ -26,10 +28,10 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
 Sao lưu và đối chiếu phiên bản đã cài. Dùng đúng tài khoản chủ sở hữu schema. Các lệnh giả định đã tạo đủ bảy nhóm và dùng biến `pg` như trên.
 
 - Nếu đã chạy V7, nạp V8 bằng `psql "${pg[@]}" -1 -f src/main/resources/db/migration/V8__authentication.sql`.
-- Khi đã có V8, chạy lệnh bên dưới để cài V9 và cấp quyền trong một giao dịch.
+- Khi đã có V8, cài V9, sau đó tiếp tục các bước V10 và V11 bên dưới. Chỉ chạy bản mới của `ops/grants.sql` sau V11.
 
 ```bash
-psql "${pg[@]}" -1 -f src/main/resources/db/migration/V9__identity_profiles.sql -f ops/grants.sql
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V9__identity_profiles.sql
 ```
 
 V9 thêm dấu phiên, trường giới thiệu, thời điểm sửa hồ sơ, nhóm kỹ năng, danh mục ban đầu và bảng mức tự khai. Hồ sơ đã có được giữ nguyên. Kỹ năng trùng mã giữ nhãn cũ và nhận nhóm tương ứng. Người dùng đăng nhập lại sau nâng cấp. Không nạp V2 hoặc V7 riêng trong bộ ZIP của Tùng vào schema này. Tránh chạy lại migration đã cài.
@@ -39,10 +41,20 @@ V9 thêm dấu phiên, trường giới thiệu, thời điểm sửa hồ sơ, 
 Sao lưu trước. Chạy bằng tài khoản chủ sở hữu schema, không phải tài khoản ứng dụng.
 
 ```bash
-psql "${pg[@]}" -1 -f src/main/resources/db/migration/V10__account_roles.sql -f ops/grants.sql
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V10__account_roles.sql
 ```
 
 V10 thêm cột `tb.account.role` (mặc định `USER`, chỉ nhận `USER` hoặc `ADMIN`). Tài khoản đã có giữ nguyên dữ liệu và thành `USER`. Trigger `account_new_must_be_user` chặn tạo tài khoản mới với vai trò khác `USER`. Trigger `invalidate_sessions_on_role_change` dùng lại `tb.rotate_session_stamp()` của V9: khi vai trò thật sự đổi, mọi JWT cũ của tài khoản đó mất hiệu lực. Ứng dụng chỉ **đọc** `role`; không có quyền INSERT hoặc UPDATE cột này. JWT cấp trước V10 vẫn dùng được đến khi hết hạn vì vai trò luôn lấy từ database.
+
+## Nâng cấp từ V10 lên V11
+
+Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy migration và cấp quyền trong cùng giao dịch.
+
+```bash
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V11__credential_upload.sql -f ops/grants.sql
+```
+
+V11 thêm hồ sơ chứng chỉ, tệp mã hóa và nhật ký. Mỗi lần tải tạo hồ sơ mới. Bản gốc ở phiên bản 1. Xem [khóa lưu trữ và dịch vụ quét tệp](credential-upload.md) trước khi nhận tài liệu.
 
 ### Tạo admin đầu tiên và đổi vai trò
 

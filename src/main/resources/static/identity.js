@@ -8,6 +8,7 @@ const identity = (() => {
   let profile = null;
   let catalog = [];
   let busy = false;
+  const documents = createCredentialWorkspace(api);
   const isAdmin = () => profile?.role === 'ADMIN';
   let resetToken = new URLSearchParams(location.hash.slice(1)).get('reset');
   if (resetToken) history.replaceState(null, '', location.pathname);
@@ -21,6 +22,7 @@ const identity = (() => {
 
   function clearSession() {
     token = profile = resetToken = null;
+    documents.reset();
     resetPreview();
     catalog = [];
     if (el('edit-profile-modal').open) el('edit-profile-modal').close();
@@ -43,14 +45,18 @@ const identity = (() => {
     notify('auth-message', message);
   }
 
-  async function api(path, method = 'GET', data) {
+  async function api(path, method = 'GET', data, binary = false) {
+    const session = token;
+    const multipart = data instanceof FormData;
     const headers = {};
     if (token) headers.Authorization = 'Bearer ' + token;
-    if (data) headers['Content-Type'] = 'application/json';
+    if (data && !multipart) headers['Content-Type'] = 'application/json';
     const response = await fetch('/api/v1/' + path, {
-      method, headers, body: JSON.stringify(data), cache: 'no-store'
+      method, headers, body: multipart || data == null ? data : JSON.stringify(data), cache: 'no-store'
     });
-    const body = response.status === 204 ? null : await response.json().catch(() => null);
+    const body = binary && response.ok ? await response.blob()
+      : response.status === 204 ? null : await response.json().catch(() => null);
+    if (session !== token) throw new Error('Phiên đăng nhập đã thay đổi.');
     if (response.status === 401 && token) {
       logout('Phiên đã hết hạn. Hãy đăng nhập lại.');
       throw new Error('Phiên đã hết hạn. Hãy đăng nhập lại.');
@@ -142,6 +148,7 @@ const identity = (() => {
   }
 
   function fillOptions() {
+    documents.skills(catalog);
     el('preferred').replaceChildren(new Option('Không ưu tiên', ''));
     el('new-skill-input').replaceChildren(new Option('Chọn kỹ năng', ''));
     for (const skill of catalog) {

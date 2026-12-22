@@ -1,0 +1,21 @@
+package vn.edu.timebank.verification.domain;
+
+import java.time.Instant;
+import java.util.UUID;
+import vn.edu.timebank.shared.domain.DomainException;
+
+public record Document(UUID id, UUID ownerId, String ownerName, String title, String skillCode, String skillName,
+                       int level, String status, String mediaType, int byteCount, int pages, Instant createdAt) {
+
+    public static String checkedTitle(String title) {
+        String value = title == null ? "" : title.strip();
+        if (value.isBlank() || value.codePointCount(0, value.length()) > 120 ||
+                value.codePoints().anyMatch(Character::isISOControl)) {
+            throw DomainException.invalid("INVALID_TITLE", "Tên chứng chỉ cần từ 1 đến 120 ký tự.");
+        }
+        return value;
+    }
+
+    public record SealedFile(byte[] nonce, byte[] ciphertext, byte[] digest) {}
+    public enum Action { UPLOAD, DETAIL, PREVIEW, ORIGINAL, MY_LIST, ADMIN_LIST }
+}

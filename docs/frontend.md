@@ -11,9 +11,10 @@ Mẫu gốc của nhóm là `thiet ke giao dien timebank-test 1st.html`. Tệp n
 | F01 khôi phục | Chọn **Quên mật khẩu**, gửi yêu cầu và mở liên kết ở dòng `[DEV MAIL]` của cửa sổ demo | Liên kết dùng một lần trong 30 phút. Sau khi đổi mật khẩu, các JWT cũ mất hiệu lực. SMTP thật cần cấu hình riêng |
 | F09 hồ sơ | Nhấn ảnh đại diện rồi **Chỉnh sửa hồ sơ** | Tên, giới thiệu, hình thức làm việc, trạng thái tài khoản và chữ viết tắt theo tên |
 | F09 kỹ năng | Chọn kỹ năng từ danh mục, đặt mức 1–5, chọn lại để sửa hoặc bấm × để gỡ | Tối đa 30 kỹ năng tự khai. Mức chứng thực 1–3 lấy riêng từ F11, gỡ mức tự khai không xóa chứng thực |
+| F11 chứng chỉ | Mở **Chứng chỉ của tôi** để chọn hoặc kéo thả tệp, xem trước và lưu | Bản gốc mã hóa, danh sách theo tài khoản. Chủ và admin xem từng trang hoặc tải bản gốc. Xem [PR08](credential-upload.md) |
 | F09 cá nhân hóa | Chọn kỹ năng ưu tiên, bật hoặc tắt hiển thị tên trong gợi ý người thuê | Lưu `preferred_skill`, `preferred_mode` và `show_employer` để các module dùng chung |
 
-Tài khoản `ADMIN` thấy nhãn **Quản trị viên**, nút **Trang quản trị** cạnh avatar (và trong menu di động) cùng trang quản trị cơ bản: danh sách tài khoản chỉ đọc và bốn mục ghi **Đang phát triển**. `USER` và khách không thấy các mục này; việc ẩn chỉ để gọn giao diện, máy chủ vẫn kiểm tra quyền ở mọi API. Mã 403 giữ nguyên phiên và hiện thông báo không đủ quyền; mã 401 đăng xuất kèm thông báo phiên hết hạn. Hiện chưa có menu thả xuống ở avatar, nên nút quản trị đặt cạnh avatar.
+Tài khoản `ADMIN` thấy nhãn **Quản trị viên**, nút **Trang quản trị** cạnh avatar (và trong menu di động) cùng trang quản trị cơ bản: danh sách tài khoản, hồ sơ chứng chỉ chỉ đọc và ba mục ghi **Đang phát triển**. `USER` và khách không thấy các mục này; việc ẩn chỉ để gọn giao diện, máy chủ vẫn kiểm tra quyền ở mọi API. Mã 403 giữ nguyên phiên và hiện thông báo không đủ quyền; mã 401 đăng xuất kèm thông báo phiên hết hạn. Hiện chưa có menu thả xuống ở avatar, nên nút quản trị đặt cạnh avatar.
 
 Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức khởi đầu được ghi rõ là 1/5. Danh mục đầy đủ do API trả về trong hồ sơ. Các yêu cầu lưu thông tin bổ sung được thực hiện sau giao dịch tạo tài khoản. Nếu một yêu cầu lỗi, tài khoản vẫn tồn tại và trang sẽ báo người dùng kiểm tra lại hồ sơ.
 
@@ -29,7 +30,7 @@ Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức k
 | Tin nhắn | Trò chuyện giữa hai tài khoản, thương lượng và tạo hợp đồng | Nối F03, F14, kiểm tra thành viên của hội thoại và hợp đồng |
 | Ký quỹ và ví | Số dư, giao dịch, giữ tiền, giải ngân, hoàn tiền và xử lý tranh chấp từ tài khoản thật | Nối API F06, F13, F14. Các thao tác nạp, rút hiện chỉ là mô phỏng, không dùng thông tin ngân hàng thật |
 | Ưu đãi, đánh giá, tố cáo | Đổi ưu đãi, đăng ký sự kiện, đánh giá theo hợp đồng, minh chứng và tiếp nhận khiếu nại | Cần F05, F07, F08 và thông báo F15. Chưa tải tệp lên máy chủ |
-| Trợ lý, xác minh kỹ năng | Trợ lý nổi trả lời theo mẫu, giao diện chưa gửi hồ sơ xác minh | Cần nối F10 theo JWT của F01 và luồng gửi, duyệt, ghi nhận chứng thực F11. Chatbot độc lập vẫn ở `Demo_Web.cmd` |
+| Trợ lý, xác minh kỹ năng | Trợ lý nổi trả lời theo mẫu, chứng chỉ đã tải lên còn riêng tư | Cần nối F10 theo JWT của F01 và luồng che thông tin, duyệt, ghi nhận chứng thực F11. Chatbot độc lập vẫn ở `Demo_Web.cmd` |
 
 Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ nhớ của trình duyệt. Thông tin ở đó như số dư, tin nhắn, đối tác và hợp đồng không thuộc tài khoản vừa tạo. Chỉ hồ sơ và xác thực sử dụng API thật trong bản tích hợp này.
 
@@ -52,7 +53,7 @@ Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ n
 - Máy tính 1440 × 920 gồm [trang chủ](screenshots/home.png), [đăng nhập](screenshots/login.png), [đăng ký](screenshots/register.png) và [hồ sơ](screenshots/profile.png).
 - Điện thoại mô phỏng 390 × 844 gồm [trang chủ](screenshots/mobile-home.png), [đăng nhập](screenshots/mobile-login.png) và [hồ sơ](screenshots/mobile-profile.png).
 
-Ảnh dùng dữ liệu thử. Nhãn “Java (V8)” minh họa dữ liệu danh mục có sẵn được giữ qua lần nâng cấp V9. Các màn hình được kiểm tra bằng Chrome với PostgreSQL tạm. Đã kiểm tra 53 bài Java, kiểm tra SQL và JAR, thao tác đăng ký, lưu và gỡ kỹ năng, cập nhật hồ sơ, lưu tùy chọn, đăng xuất, đăng nhập lại, gửi yêu cầu khôi phục và điều hướng các trang xem trước. Kiểm tra JAR dùng liên kết đổi mật khẩu trong chế độ console. Chưa thử gửi email thật và tải bản đồ nền từ bên ngoài.
+Ảnh dùng dữ liệu thử. Nhãn “Java (V8)” minh họa dữ liệu danh mục có sẵn được giữ qua lần nâng cấp V9. Các màn hình được kiểm tra bằng Chrome với PostgreSQL tạm. Đã kiểm tra các bài Java, kiểm tra SQL và JAR, thao tác đăng ký, lưu và gỡ kỹ năng, cập nhật hồ sơ, lưu tùy chọn, đăng xuất, đăng nhập lại, gửi yêu cầu khôi phục và điều hướng các trang xem trước. Kiểm tra JAR dùng liên kết đổi mật khẩu trong chế độ console. Chưa thử gửi email thật và tải bản đồ nền từ bên ngoài.
 
 ### Chạy lại kiểm thử giao diện khi phát triển
 

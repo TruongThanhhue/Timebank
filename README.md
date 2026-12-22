@@ -16,6 +16,12 @@ Nếu cổng 8080 đã dùng, có thể chọn cổng khác từ thư mục dự
 powershell.exe -NoProfile -File .\tools\identity.ps1 -Demo -Port 8081
 ```
 
+### Thử tải chứng chỉ
+
+Chỉ dùng tệp mẫu trong demo. Mở **Hồ sơ → Chứng chỉ của tôi**, chọn PDF, PNG hoặc JPG, nhập tên, kỹ năng và cấp đề nghị rồi bấm **Lưu chứng chỉ**. Mở **Xem bản gốc** để xem từng trang hoặc tải lại. Dữ liệu thử và khóa mã hóa biến mất khi dừng demo. Chế độ này bỏ qua ClamAV.
+
+Xem [hướng dẫn PR08](docs/credential-upload.md) để thiết lập lưu trữ lâu dài, quyền admin và kiểm thử trình duyệt.
+
 ## Kiểm tra lại
 
 Mở **Test_F01_F09.cmd** hoặc chạy lệnh dưới đây khi máy đã có đủ thư viện Maven. Chạy lại kiểm thử sau khi thay mã để cập nhật JAR dùng cho demo.
@@ -24,7 +30,7 @@ Mở **Test_F01_F09.cmd** hoặc chạy lệnh dưới đây khi máy đã có �
 powershell.exe -NoProfile -File .\tools\identity.ps1 -Offline
 ```
 
-Script chạy migration V1–V10, kiểm tra dữ liệu chuyển từ V8, vai trò USER/ADMIN, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Bài kiểm thử cố ý làm hỏng một lần tạo hồ sơ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này.
+Script chạy migration V1–V11, kiểm tra dữ liệu chuyển từ V8, vai trò USER/ADMIN, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Hai bài kiểm thử cố ý gây lỗi khi tạo hồ sơ và ghi nhật ký chứng chỉ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này.
 
 Script ưu tiên JDK 21 và PostgreSQL 17 đã cài đặt. Maven lấy từ PATH hoặc IntelliJ. Chạy script trong tiến trình PowerShell riêng để cô lập biến môi trường. Thư viện tải về nằm trong `.maven-repo`, dữ liệu tạm nằm trong `.runtime`, kết quả build nằm trong `target`, đều bên trong dự án.
 
