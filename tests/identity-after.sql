@@ -48,4 +48,14 @@ BEGIN
         JOIN tb.credential_file f ON f.document_id=v.document_id AND f.version=1
         WHERE f.page_count<>(SELECT count(*) FROM tb.redaction_page p WHERE p.version_id=v.id));
     RAISE NOTICE 'PASS F11 private review, distinct reviewer, complete pages and grants';
+    ASSERT NOT has_table_privilege('tb_chatbot','tb.shared_credential','SELECT');
+    ASSERT NOT has_table_privilege('tb_backend','tb.profile_consent','UPDATE,DELETE');
+    ASSERT NOT has_table_privilege('tb_signer','tb.profile_consent','INSERT,SELECT');
+    ASSERT EXISTS (SELECT FROM tb.profile_consent WHERE NOT enabled);
+    ASSERT NOT EXISTS (SELECT FROM tb.profile_consent c JOIN tb.credential_document d
+        ON d.id=c.document_id WHERE d.owner_id<>c.owner_id);
+    ASSERT NOT EXISTS (SELECT FROM tb.shared_credential);
+    ASSERT EXISTS (SELECT FROM tb.credential_access_log l JOIN tb.account a ON a.id=l.actor_id
+        WHERE a.email='files-b@example.test' AND l.allowed AND l.action='PREVIEW');
+    RAISE NOTICE 'PASS F11 consent history, private defaults, profile reads and withdrawal';
 END $test$;

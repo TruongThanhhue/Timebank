@@ -1,0 +1,57 @@
+#member-sheet, #member-viewer {
+  background:#fff; color:#173347; margin:auto; padding:0; border:0;
+  border-radius:1.3rem; width:min(42rem,94vw); max-height:92dvh;
+  box-shadow:0 20px 64px #09223440; font-size:.9rem; overflow-wrap:anywhere;
+}
+#member-sheet::backdrop, #member-viewer::backdrop { background:#102c41a6; backdrop-filter:blur(4px) }
+#member-sheet [hidden], #member-viewer [hidden], #rv-sharing[hidden] { display:none!important }
+#member-sheet header, #member-viewer header, .member-title-row, .member-list-heading,
+.member-controls, #member-pager, .member-cert, .member-preview {
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+}
+#member-sheet header, #member-viewer header { padding:1.25rem 1.5rem; background:#ecf8f6 }
+#member-sheet small, #member-viewer small { color:#106960; font-weight:700; letter-spacing:.1em; font-size:.66rem }
+#member-sheet h2, #member-viewer h2 { font-size:1.3rem; line-height:1.35; font-weight:750 }
+#member-initial {
+  width:3rem; height:3rem; flex:none; display:grid; place-items:center;
+  background:#0d766f; color:white; border-radius:1rem; font-size:1.35rem; font-weight:750;
+}
+#member-sheet button, #member-viewer button, .member-preview button {
+  border:1px solid #bed8d8; padding:.55rem .9rem; border-radius:.7rem;
+  font-weight:650; color:#115b5a; background:white; font-size:.82rem; flex:none;
+}
+#member-sheet button:hover, #member-viewer button:hover, .member-preview button:hover {background:#ecf8f6}
+#member-sheet button:disabled, #member-viewer button:disabled { opacity:.45; cursor:default }
+#member-sheet #member-close, #member-viewer #member-exit { padding:.25rem .7rem; font-size:1.25rem }
+#member-body { padding:1.4rem; display:grid; gap:1rem; grid-template-columns:minmax(0,1fr) }
+#member-copy-box { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap }
+#member-copy-msg:not(:empty) { width:100%; font-size:.8rem; color:#0b7068 }
+#member-link { flex:1; min-width:8rem; background:#f4f7f9; border-radius:.55rem; padding:.6rem; font-size:.8rem }
+#member-sheet p, .member-preview p { font-size:.83rem; line-height:1.55; color:#52647a }
+.member-preview { padding-top:.9rem; border-top:1px solid #e3ecee; font-size:.88rem; flex-wrap:wrap }
+.member-preview p { margin-top:.2rem }
+#member-skills { display:flex; flex-wrap:wrap; gap:.45rem }
+#member-bio:empty, #member-skills:empty, #member-image-msg:empty {display:none}
+#member-skills span { padding:.35rem .7rem; border-radius:1rem; background:#eef3f7; color:#435a73; font-size:.78rem }
+#member-sheet h3 { font-weight:750; font-size:1.03rem }
+#member-sheet #member-status { margin:.4rem 0; color:#106960 }
+.member-cert { margin-top:.85rem; padding:1rem; border:1px solid #cde5df; border-radius:1rem; flex-wrap:wrap }
+.member-cert strong { display:block; color:#0b6259; margin-bottom:.3rem }
+#member-sheet .member-cert button { color:white; background:#0b726b; border-color:#0b726b }
+#member-sheet .member-cert button:hover { background:#095851 }
+#member-pager { margin-top:1rem }
+#member-viewer {width:min(58rem,95vw)}
+.member-paper { display:grid; place-items:center; background:#eff4f7; padding:1rem; min-height:9rem }
+.member-paper img { max-width:100%; max-height:61dvh; object-fit:contain; box-shadow:0 2px 8px #1733471a }
+.member-controls { padding:1rem 1.4rem; font-size:.82rem }
+#rv-sharing { display:grid; gap:.65rem; border-top:1px solid #dce7ec; padding-top:1rem }
+#rv-sharing label { font-size:.82rem; line-height:1.55 }
+#rv-sharing button { width:100% }
+@media (max-width:530px) {
+  #member-body, #member-sheet header, #member-viewer header, .member-controls { padding:.95rem }
+  #member-sheet h2, #member-viewer h2 { font-size:1.1rem }
+  .member-title-row, .member-list-heading, .member-controls { gap:.5rem }
+  #member-sheet button, #member-viewer button { font-size:.77rem; padding:.5rem .6rem }
+  #member-sheet .member-cert button, .member-preview button, #member-copy, #member-link { width:100%; flex:auto }
+  #member-initial { width:2.4rem; height:2.4rem; border-radius:.75rem }
+}

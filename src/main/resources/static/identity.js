@@ -9,6 +9,22 @@ const identity = (() => {
   let catalog = [];
   let busy = false;
   const documents = createCredentialWorkspace(api);
+  const members = createMemberProfile(api,() => profile?.memberId);
+  let pendingMember = null;
+
+  function followProfileLink() {
+    const match = /^#member=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(location.hash);
+    if (!match) return false;
+    history.replaceState(null,'',location.pathname);
+    if (profile) {
+      members.open(match[1]);
+    } else {
+      pendingMember = match[1];
+      openAuthScreen('login');
+      notify('auth-message','Đăng nhập để xem hồ sơ thành viên.');
+    }
+    return true;
+  }
   const isAdmin = () => profile?.role === 'ADMIN';
   let resetToken = new URLSearchParams(location.hash.slice(1)).get('reset');
   if (resetToken) history.replaceState(null, '', location.pathname);
@@ -22,6 +38,8 @@ const identity = (() => {
 
   function clearSession() {
     token = profile = resetToken = null;
+    pendingMember = null;
+    members.reset();
     documents.reset();
     resetPreview();
     catalog = [];
@@ -236,6 +254,10 @@ const identity = (() => {
       render(p);
       fillOptions();
       navigate('profile');
+      if (pendingMember) {
+        members.open(pendingMember);
+        pendingMember = null;
+      }
       notify('profile-message',warning,!!warning);
       showToast(warning || (onboarding ? 'Đã tạo tài khoản.' : 'Đăng nhập thành công.'),warning ? 'error' : 'success');
     } catch (error) {
@@ -357,6 +379,7 @@ const identity = (() => {
 
   el('new-skill-input').addEventListener('change',skillSelected);
   el('edit-profile-modal').addEventListener('cancel',e => { if (busy) e.preventDefault(); });
+  window.addEventListener('hashchange',followProfileLink);
   window.addEventListener('pagehide', () => { clearSession(); openAuthScreen('login'); });
   return {
     openAuthScreen, switchAuthMode, logout, register,
@@ -368,7 +391,7 @@ const identity = (() => {
     start() {
       syncHeader();
       if (resetToken) openAuthScreen('forgot');
-      else navigate('home');
+      else if (!followProfileLink()) navigate('home');
     }
   };
 })();

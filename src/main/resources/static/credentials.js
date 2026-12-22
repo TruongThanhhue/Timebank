@@ -141,7 +141,7 @@ function createCredentialWorkspace(api) {
     inspect.className = 'review-open';
     actions.append(open,inspect);
     line.append(node('span','doc-type',typeLabel[item.mediaType]),info,
-        node('span','doc-private',item.status === 'PRIVATE' ? 'Riêng tư' : 'Chưa công bố'),actions);
+        node('span','doc-private','Bản gốc riêng tư'),actions);
     return line;
   }
 

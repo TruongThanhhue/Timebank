@@ -159,7 +159,28 @@ class CredentialHttpTest {
         }
         assertEquals("APPROVED",post(path+"/decision",admin,accept,200).get("state").asText());
         post(path+"/decision",admin,accept,409);
-        assertEquals("PRIVATE", get("credentials/"+item.get("id").asText(),owner).get("status").asText());
+        String doc = "credentials/"+item.get("id").asText();
+        assertEquals("PRIVATE",get(doc,owner).get("status").asText());
+        var proof = post(doc+"/proof",admin,proofCommand(0,"ISSUE","").replace("\"revision\":1","\"revision\":2"),200);
+        publish(doc,owner,proof,1,0,409);
+        publish(doc,owner,proof,2,0,200);
+        String list = "profiles/"+item.get("ownerId").asText()+"/credentials";
+        var card = get(list,other).at("/items/0");
+        String publicPage = list+"/"+card.get("shareId").asText()+"/pages/";
+        assertEquals(2,card.get("pages").asInt());
+        for (int i=1;i<=2;i++) {
+            var bytes = send(request(publicPage+i,other),200);
+            assertArrayEquals(send(request(path+"/2/pages/"+i,owner),200).body(),bytes.body());
+            assertEquals("image/png",bytes.headers().firstValue("Content-Type").orElseThrow());
+            assertTrue(bytes.headers().firstValue("Cache-Control").orElseThrow().contains("no-store"));
+        }
+        send(request(publicPage+3,other),404);
+        send(request(path+"/2/pages/1?original=true",other),404);
+        send(request(doc+"/original",other),404);
+        send(request(doc+"/sharing",owner).DELETE(),200);
+        send(request(publicPage+1,other),404);
+        post(doc+"/proof",admin,proofCommand(proof.get("sequence").asLong(),"REVOKE","Kết thúc thử")
+                .replace("\"revision\":1","\"revision\":2"),200);
     }
 
     private static String proofCommand(long seq, String action, String reason) throws Exception {
@@ -181,6 +202,84 @@ class CredentialHttpTest {
                  "validUntil":"2099-12-31","feedback":""}
                 """,200);
         return path+"/proof";
+    }
+
+    private static JsonNode publish(String doc, String actor, JsonNode proof, int revision,
+                                    long change, int expected) throws Exception {
+        var payload = JSON.writeValueAsString(Map.of("credentialId",proof.get("credentialId").asText(),
+                "revision",revision,"expectedSequence",proof.get("sequence").asLong(),"expectedChange",change));
+        var response = send(request(doc+"/sharing",actor).header("Content-Type","application/json")
+                .PUT(ofString(payload)),expected);
+        return JSON.readTree(response.body());
+    }
+
+    @Test void onlyOwnerCanPublishAndOldLinksNeverReopen() throws Exception {
+        String path = approved("Tiêu đề riêng tư"), doc = path.replace("/proof","");
+        var member = get("profile/me",owner).get("memberId").asText();
+        var profile = "profiles/"+member+"/credentials";
+        var issued = post(path,admin,proofCommand(0,"ISSUE",""),200);
+        send(request(profile,null),401);
+        send(request(profile+"?page=-1",other),400);
+        assertTrue(get(profile,other).get("items").isEmpty());
+        assertFalse(get(doc+"/sharing",owner).get("enabled").asBoolean());
+        send(request(doc+"/sharing",admin),404);
+        publish(doc,other,issued,1,0,404);
+        publish(doc,admin,issued,1,0,404);
+        assertTrue(publish(doc,owner,issued,1,0,200).get("enabled").asBoolean());
+        publish(doc,owner,issued,1,0,409);
+        var card = get(profile,other).at("/items/0");
+        assertEquals(7,card.size());
+        assertEquals("java",card.get("skillCode").asText());
+        assertEquals("2099-12-31",card.get("validUntil").asText());
+        assertFalse(card.toString().contains("Tiêu đề riêng tư"));
+        String suffix = "/"+card.get("shareId").asText()+"/pages/1";
+        send(request(profile+suffix,null),401);
+        send(request(profile+suffix,other),200);
+        send(request("profiles/"+UUID.randomUUID()+"/credentials"+suffix,other),404);
+        send(request(doc+"/sharing",other).DELETE(),404);
+        send(request(doc+"/sharing",admin).DELETE(),404);
+        send(request(doc+"/sharing",owner).DELETE(),200);
+        send(request(doc+"/sharing",owner).DELETE(),200);
+        assertTrue(get(profile,other).get("items").isEmpty());
+        assertEquals("ACTIVE",get(path,owner).get("state").asText());
+        assertEquals("PRIVATE",get(doc,owner).get("status").asText());
+        publish(doc,owner,issued,1,0,409);
+        publish(doc,owner,issued,1,2,200);
+        send(request(profile+suffix,other),404);
+        String second = profile+"/"+get(profile,other).at("/items/0/shareId").asText()+"/pages/1";
+        var suspended = post(path,admin,proofCommand(issued.get("sequence").asLong(),"SUSPEND","Xem lại"),200);
+        send(request(second,other),404);
+        assertTrue(get(profile,other).get("items").isEmpty());
+        publish(doc,owner,suspended,1,3,409);
+        var resumed = post(path,admin,proofCommand(suspended.get("sequence").asLong(),"RESUME","Đủ điều kiện"),200);
+        send(request(second,other),404);
+        publish(doc,owner,issued,1,3,409);
+        publish(doc,owner,resumed,1,3,200);
+        String third = profile+"/"+get(profile,other).at("/items/0/shareId").asText()+"/pages/1";
+        send(request(third,other),200);
+        post(path,admin,proofCommand(resumed.get("sequence").asLong(),"REVOKE","Thu hồi"),200);
+        send(request(third,other),404);
+        assertTrue(get(profile,other).get("items").isEmpty());
+    }
+
+    @Test void ownerCanWithdrawEvenIfProofVerificationIsUnavailable() throws Exception {
+        String path = approved("Dừng chia sẻ"), doc = path.replace("/proof","");
+        var issued = post(path,admin,proofCommand(0,"ISSUE",""),200);
+        publish(doc,owner,issued,1,0,200);
+        var profile = "profiles/"+get("profile/me",owner).get("memberId").asText()+"/credentials";
+        var image = profile+"/"+get(profile,other).at("/items/0/shareId").asText()+"/pages/1";
+        var dir = java.nio.file.Path.of(System.getenv("PROOF_CHECKPOINT_DIR"));
+        var extra = java.nio.file.Files.createTempFile(dir,"sharing-",".head");
+        try {
+            send(request(profile,other),503);
+            send(request(image,other),503);
+            send(request(doc+"/sharing",owner).DELETE(),200);
+            publish(doc,owner,issued,1,2,503);
+        } finally {
+            java.nio.file.Files.deleteIfExists(extra);
+        }
+        send(request(image,other),404);
+        post(path,admin,proofCommand(issued.get("sequence").asLong(),"REVOKE","Kết thúc thử"),200);
     }
 
     private static void denied(org.junit.jupiter.api.function.Executable attempt) {
