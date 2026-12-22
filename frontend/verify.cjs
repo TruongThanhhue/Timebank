@@ -318,7 +318,69 @@ async function test() {
       assert.ok(await el('#rv').evaluate(d => d.scrollWidth <= d.clientWidth + 1));
     }
     await screenshot('proof-owner');
+    await click('#rv-proof-details summary');
+    assert.ok(await el('#rv-publish').isDisabled());
+    await el('#rv-consent').check();
+    await el('#rv-publish').scrollIntoViewIfNeeded();
+    await screenshot('sharing-consent');
+    await click('#rv-publish');
+    await el('#rv-visibility').filter({hasText:'Đang chia sẻ'}).waitFor();
     await click('#rv-close');
+    await click('#overview-tab');
+    await click('#member-preview');
+    await el('#member-cards button').waitFor();
+    const link = await el('#member-link').inputValue();
+    assert.ok(link.startsWith(origin+'/#member='));
+    await screenshot('sharing-owner');
+    await click('#member-close');
+
+    // A second logged-in member follows the profile link. No original document URL is needed.
+    const visitor = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+    visitor.setDefaultTimeout(15000);
+    visitor.on('pageerror',e => errors.push(e.message));
+    visitor.on('response',r => {
+      if (r.status()>=400 || r.url().includes('/api/v1/credentials/')) errors.push(new URL(r.url()).pathname);
+    });
+    await visitor.route('**/*',route => route.request().url().startsWith(origin+'/') ?
+        route.continue() : route.abort());
+    const guest = selector => visitor.locator(selector);
+    await visitor.goto(link);
+    await guest('#form-login').waitFor();
+    assert.equal(await guest('#member-sheet').isVisible(),false);
+    await guest('#login-email').fill('files-b@example.test');
+    await guest('#login-password').fill('TrangThai123');
+    await guest('#form-login [type=submit]').click();
+    await guest('#member-cards button').waitFor();
+    assert.equal(await guest('#member-copy-box').isVisible(),false);
+    assert.match(await guest('#member-title').textContent(),/Nguyễn Thanh An/);
+    assert.match(await guest('#member-cards').textContent(),/Cấp 2\/3/);
+    assert.match(await guest('#member-skills').textContent(),/4\/5/);
+    await guest('#toast-container>div').first().waitFor({state:'hidden'});
+    const capture = name => visitor.screenshot({path:path.join(runtime,'ui-sharing-'+name+'.png')});
+    await capture('visitor');
+    for (const width of [320,390]) {
+      await visitor.setViewportSize({width,height:844});
+      assert.ok(await guest('#member-sheet').evaluate(d => d.scrollWidth<=d.clientWidth+1));
+      if (width===390) await capture('mobile');
+      await guest('#member-cards button').click();
+      await guest('#member-image').waitFor();
+      assert.ok(await guest('#member-viewer').evaluate(d => d.scrollWidth<=d.clientWidth+1));
+      assert.equal(await guest('#member-position').textContent(),'1 / 1');
+      if (width===390) await capture('redacted');
+      await guest('#member-exit').click();
+      assert.equal(await guest('#member-image').getAttribute('src'),null);
+    }
+
+    await click('#credentials-tab');
+    await click('#doc-list .review-open');
+    await click('#rv-unshare');
+    await el('#rv-msg').filter({hasText:'Đã ngừng chia sẻ'}).waitFor();
+    await click('#rv-close');
+    await guest('#member-reload').click();
+    await guest('#member-status').filter({hasText:'chưa có chứng chỉ'}).waitFor();
+    assert.equal(await guest('#member-cards button').count(),0);
+    await visitor.close();
+    console.log('PASS PR11 opt-in, two member sessions, masked image, 320/390px and withdrawal');
     await page.setViewportSize({width:390,height:844});
     console.log('PASS signed proof, suspend, resume, owner verification and mobile');
     console.log('PASS private redaction, pixel check, mobile, submit, admin comparison and approval');

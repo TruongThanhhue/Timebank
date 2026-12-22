@@ -28,26 +28,9 @@ public final class ProofService implements ProofUseCase, VerifiedJobs {
         this.clock = clock;
     }
 
-    private record Chain(long sequence, String head, Map<UUID,Signed> latest) {}
-
-    private Chain replay(boolean writing) {
+    private ProofHistory replay(boolean writing) {
         ledger.lock(writing);
-        var events = ledger.history();
-        long seq = 0;
-        String head = Proof.GENESIS;
-        Map<UUID,Signed> latest = new HashMap<>();
-        for (var event : events) {
-            var entry = event.entry();
-            var source = entry.source();
-            var last = latest.put(source.version(),event);
-            if (entry.seq()!=++seq || !head.equals(entry.previous()) ||
-                    !Proof.allowed(last,entry.action()) || source.owner().equals(entry.actor()) ||
-                    (last!=null && !last.entry().id().equals(entry.id())) || !signatures.verify(event))
-                throw Proof.invalidLedger();
-            head = event.hash();
-        }
-        checkpoints.compare(events);
-        return new Chain(seq,head,latest);
+        return ProofHistory.verify(ledger,signatures,checkpoints);
     }
 
     private boolean permission(UUID actor, UUID id) {

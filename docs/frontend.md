@@ -12,6 +12,7 @@ Mẫu gốc của nhóm là `thiet ke giao dien timebank-test 1st.html`. Tệp n
 | F09 hồ sơ | Nhấn ảnh đại diện rồi **Chỉnh sửa hồ sơ** | Tên, giới thiệu, hình thức làm việc, trạng thái tài khoản và chữ viết tắt theo tên |
 | F09 kỹ năng | Chọn kỹ năng từ danh mục, đặt mức 1–5, chọn lại để sửa hoặc bấm × để gỡ | Tối đa 30 kỹ năng tự khai. Mức chứng thực 1–3 lấy riêng từ F11, gỡ mức tự khai không xóa chứng thực |
 | F11 chứng chỉ | Mở **Chứng chỉ của tôi** để chọn hoặc kéo thả tệp, xem trước và lưu | Bản gốc mã hóa, danh sách theo tài khoản. Chủ và admin xem từng trang hoặc tải bản gốc. Xem [PR08](credential-upload.md) |
+| F09 và F11 chia sẻ | Sau khi cấp chứng thực, mở **Xem chứng thực**, xác nhận và chọn **Chia sẻ trên hồ sơ**. Trong **Tổng quan**, mở **Xem trước hồ sơ** | [PR11](credential-profile.md) kiểm tra lại chứng thực cho mỗi trang ảnh. Liên kết hồ sơ yêu cầu đăng nhập |
 | F09 cá nhân hóa | Chọn kỹ năng ưu tiên, bật hoặc tắt hiển thị tên trong gợi ý người thuê | Lưu `preferred_skill`, `preferred_mode` và `show_employer` để các module dùng chung |
 
 Tài khoản `ADMIN` thấy nhãn **Quản trị viên**, nút **Trang quản trị** cạnh avatar (và trong menu di động) cùng trang quản trị cơ bản: danh sách tài khoản, hồ sơ chứng chỉ có [chức năng thẩm định](credential-review.md) và ba mục ghi **Đang phát triển**. `USER` và khách không thấy các mục này; việc ẩn chỉ để gọn giao diện, máy chủ vẫn kiểm tra quyền ở mọi API. Mã 403 giữ nguyên phiên và hiện thông báo không đủ quyền; mã 401 đăng xuất kèm thông báo phiên hết hạn. Hiện chưa có menu thả xuống ở avatar, nên nút quản trị đặt cạnh avatar.
@@ -37,7 +38,7 @@ Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ n
 ## Điểm cần nhóm thống nhất
 
 1. Có bắt buộc OTP sáu số hay tiếp tục dùng liên kết email? Quyết định này ảnh hưởng đến API khôi phục và gửi thư.
-2. Có cần trường số điện thoại, khu vực, tiêu đề hồ sơ riêng và phương thức xác minh danh tính nào không? Xác nhận trường công khai trước khi mở trang hồ sơ thành viên.
+2. Có cần trường số điện thoại, khu vực, tiêu đề hồ sơ riêng và phương thức xác minh danh tính nào không? Trang hồ sơ thành viên hiện dùng tên hiển thị, giới thiệu, kỹ năng tự khai và các chứng chỉ được chia sẻ.
 3. Có chính sách cấp 50 Coin và quy đổi Coin sang tiền thật hay chỉ dùng Coin nội bộ? Chỉ hiển thị giao dịch thật khi nghiệp vụ và nguồn tiền đã được nhóm xác nhận.
 
 ## Mã nguồn giao diện

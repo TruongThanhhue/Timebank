@@ -1,6 +1,6 @@
 # PostgreSQL 17 · TimeBank
 
-Bản tích hợp dùng psql cho V1–V13. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
+Bản tích hợp dùng psql cho V1–V14. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
 
 ## Database mới
 
@@ -14,7 +14,7 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
   set -e
   createdb -h 127.0.0.1 -U postgres -E UTF8 "$db"
   psql "${pg[@]}" -1 -f ops/create_groups.sql
-  for version in {1..13}; do
+  for version in {1..14}; do
     file=(src/main/resources/db/migration/V${version}__*.sql)
     [[ ${#file[@]} == 1 && -f "$file" ]] || exit 1
     psql "${pg[@]}" -1 -f "$file"
@@ -28,7 +28,7 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
 Sao lưu và đối chiếu phiên bản đã cài. Dùng đúng tài khoản chủ sở hữu schema. Các lệnh giả định đã tạo đủ bảy nhóm và dùng biến `pg` như trên.
 
 - Nếu đã chạy V7, nạp V8 bằng `psql "${pg[@]}" -1 -f src/main/resources/db/migration/V8__authentication.sql`.
-- Khi đã có V8, cài V9, sau đó tiếp tục các bước V10 đến V13 bên dưới. Chỉ chạy bản mới của `ops/grants.sql` sau V13.
+- Khi đã có V8, cài V9, sau đó tiếp tục các bước V10 đến V14 bên dưới. Chỉ chạy bản mới của `ops/grants.sql` sau V14.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V9__identity_profiles.sql
@@ -48,7 +48,7 @@ V10 thêm cột `tb.account.role` (mặc định `USER`, chỉ nhận `USER` ho�
 
 ## Nâng cấp từ V10 lên V11
 
-Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy tiếp V12 và V13 trước khi dùng bộ cấp quyền mới.
+Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy tiếp V12 đến V14 trước khi dùng bộ cấp quyền mới.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V11__credential_upload.sql
@@ -68,10 +68,10 @@ V12 bổ sung các phiên bản, ảnh đã che, lần gửi và quyết định
 
 ## Nâng cấp từ V12 lên V13
 
-Sao lưu trước. Dừng đồng bộ EVM. Nếu cụm cũ chỉ có bảy nhóm, DBA tạo thêm nhóm `CREATE ROLE tb_signer NOLOGIN;` đúng một lần. Từ Git Bash, dùng chủ schema chạy cả migration và phân quyền trong cùng giao dịch.
+Sao lưu trước. Dừng đồng bộ EVM. Nếu cụm cũ chỉ có bảy nhóm, DBA tạo thêm nhóm `CREATE ROLE tb_signer NOLOGIN;` đúng một lần. Từ Git Bash, dùng chủ schema chạy V13 rồi V14 và bộ quyền tương ứng trước khi khởi động ứng dụng.
 
 ```bash
-psql "${pg[@]}" -1 -f src/main/resources/db/migration/V13__credential_signing.sql -f ops/grants.sql
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V13__credential_signing.sql
 ```
 
 V13 giữ chứng thực EVM và liên kết hợp đồng để tra cứu. Các chứng thực cũ hết quyền cho việc mới, kể cả hồ sơ đã ứng tuyển và chưa ký hợp đồng. Cần duyệt và ký theo quy trình mới để đủ điều kiện. Hồ sơ V12 đã duyệt có thể ký ngay khi còn hạn. Tạo tài khoản ký riêng bằng psql nếu chưa có.
@@ -82,6 +82,16 @@ CREATE ROLE proof_app LOGIN INHERIT IN ROLE tb_signer;
 ```
 
 Xem [cấu hình ký và lưu mốc đối chiếu](credential-signing.md). Mỗi lần nâng cấp chỉ chạy các phiên bản còn thiếu.
+
+## Nâng cấp từ V13 lên V14
+
+Sao lưu database, giữ nguyên khóa mã hóa, khóa ký và mốc đối chiếu. Với tài khoản chủ schema, dùng biến `pg` ở trên và chạy một lần từ Git Bash.
+
+```bash
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V14__credential_profile.sql -f ops/grants.sql
+```
+
+Mọi hồ sơ cũ mặc định không chia sẻ ảnh. Bảng `tb.profile_consent` lưu lịch sử lựa chọn của chủ. View `tb.shared_credential` lọc các ứng viên còn hiệu lực trước khi Java kiểm tra chữ ký và mốc đối chiếu. Xem [quy tắc chia sẻ PR11](credential-profile.md). V14 không cần thêm tài khoản database.
 
 ### Tạo admin đầu tiên và đổi vai trò
 

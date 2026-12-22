@@ -21,6 +21,10 @@ GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
 GRANT SELECT, INSERT (id,owner_id,title,skill_code,requested_level) ON tb.credential_document TO tb_backend;
 GRANT SELECT, INSERT ON tb.credential_file TO tb_backend;
 GRANT SELECT ON tb.latest_redaction TO tb_backend;
+-- V14. Only the backend can append consent. Withdrawal never overwrites history.
+GRANT SELECT ON tb.profile_consent,tb.shared_credential TO tb_backend;
+GRANT INSERT(document_id,owner_id,version_id,proof_id,proof_seq,change_no,enabled)
+    ON tb.profile_consent TO tb_backend;
 GRANT SELECT, INSERT ON tb.redaction_version,tb.redaction_page,tb.redaction_seen,
     tb.redaction_submission,tb.redaction_decision TO tb_backend;
 GRANT INSERT (actor_id,document_id,action,allowed) ON tb.credential_access_log TO tb_backend;

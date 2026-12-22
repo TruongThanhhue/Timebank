@@ -72,7 +72,7 @@ public final class ReviewService implements ReviewUseCase {
                 .map(b -> new Box(b.x(), b.y(), b.right(), b.bottom())).toList());
     }
 
-    private String pageContext(UUID doc, int number) {
+    static String pageContext(UUID doc, int number) {
         return "redacted/" + doc + "/" + number + "/image/png";
     }
 

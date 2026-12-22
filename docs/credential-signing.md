@@ -8,7 +8,7 @@
 2. Trên hệ thống đã cấu hình, chủ hồ sơ gửi [bản che](credential-review.md). ADMIN khác chủ đối chiếu đủ các trang, xác nhận cả hai tiêu chí, ghi đơn vị cấp và ngày hết hạn.
 3. Sau khi duyệt, ADMIN chọn **Ký và cấp chứng thực**. Có thể mở lại hồ sơ đã duyệt ở **Xem chứng thực**. Chủ sở hữu có thể kiểm tra hiệu lực, mã chứng thực, phiên bản khóa, số thứ tự sự kiện, thời gian và mã băm.
 4. ADMIN ghi lý do khi đình chỉ, khôi phục hoặc thu hồi. Chủ hồ sơ thấy lý do gần nhất, tránh ghi thông tin cá nhân. Thu hồi là quyết định cuối cùng. Muốn cấp lại phải thẩm định hồ sơ mới.
-5. Ảnh đã che và bản gốc vẫn riêng tư. F09 sử dụng mức cao nhất còn hiệu lực từ `tb.verified_skill` khi đọc hồ sơ, tách khỏi mức tự khai 1–5. PR11 sẽ xử lý sự đồng ý chia sẻ ảnh.
+5. Ảnh đã che mặc định riêng tư. Bản gốc chỉ dành cho chủ và ADMIN. F09 sử dụng mức cao nhất còn hiệu lực từ `tb.verified_skill` khi đọc hồ sơ, tách khỏi mức tự khai 1–5. [PR11](credential-profile.md) cho chủ chọn chia sẻ ảnh đã che.
 
 | Trạng thái | Cho phép nhận việc phù hợp | Thao tác tiếp |
 |---|---|---|

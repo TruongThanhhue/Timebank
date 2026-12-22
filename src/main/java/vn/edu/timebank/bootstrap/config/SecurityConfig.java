@@ -100,7 +100,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/", "/index.html", "/identity.js", "/identity.css",
                                 "/preview.js", "/navigation.js", "/credentials.js", "/credentials.css",
-                                "/review.js", "/review.css", "/assets/**").permitAll()
+                                "/review.js", "/review.css", "/sharing.js", "/sharing.css", "/assets/**").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",

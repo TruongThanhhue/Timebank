@@ -16,6 +16,8 @@
   <script src="/assets/leaflet.js" defer></script>
   <script src="/preview.js" defer></script>
   <link rel="stylesheet" href="/review.css">
+  <link rel="stylesheet" href="/sharing.css">
+  <script src="/sharing.js" defer></script>
   <script src="/review.js" defer></script>
   <script src="/credentials.js" defer></script>
   <script src="/identity.js" defer></script>
@@ -1144,6 +1146,11 @@
           <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
             <h3 class="text-base font-bold">Kỹ năng đã xác minh</h3>
             <div id="verified-list" class="flex gap-2 flex-wrap text-sm text-slate-500"></div>
+            <div class="member-preview">
+              <div><strong>Hồ sơ dành cho thành viên</strong>
+                <p>Kiểm tra những gì người khác có thể xem và sao chép liên kết hồ sơ.</p></div>
+              <button type="button" id="member-preview">Xem trước hồ sơ</button>
+            </div>
           </section>
           <p id="profile-message" role="status" class="text-sm empty:hidden"></p>
         </div>
@@ -1295,8 +1302,59 @@
           <button id="rv-revoke" type="button">Thu hồi vĩnh viễn</button>
         </div>
         <p id="rv-msg" aria-live="polite" role="status"></p>
-        <small>Riêng tư · Chưa công bố trên hồ sơ</small>
+        <section id="rv-sharing" hidden aria-label="Chia sẻ trên hồ sơ">
+          <strong id="rv-visibility"></strong>
+          <p id="rv-sharing-note"></p>
+          <label id="rv-opt-in" hidden><input type="checkbox" id="rv-consent"> Tôi đồng ý chia sẻ tất cả các trang đã che, đơn vị cấp và thời hạn với thành viên đã đăng nhập.</label>
+          <button type="button" id="rv-publish" class="rv-primary" hidden disabled>Chia sẻ trên hồ sơ</button>
+          <button type="button" id="rv-unshare" hidden>Ngừng chia sẻ</button>
+        </section>
+        <small>Bản gốc chỉ dành cho chủ hồ sơ và quản trị viên.</small>
       </aside>
+    </div>
+  </dialog>
+  <dialog id="member-sheet" aria-labelledby="member-title">
+    <header>
+      <div class="member-title-row">
+        <span id="member-initial" aria-hidden="true"></span>
+        <div><small>HỒ SƠ THÀNH VIÊN</small><h2 id="member-title"></h2></div>
+      </div>
+      <button type="button" id="member-close" aria-label="Đóng hồ sơ">×</button>
+    </header>
+    <div id="member-body">
+      <div id="member-copy-box" hidden>
+        <input id="member-link" readonly aria-label="Liên kết hồ sơ thành viên">
+        <button id="member-copy" type="button">Sao chép liên kết</button>
+        <span id="member-copy-msg" role="status"></span>
+      </div>
+      <p id="member-bio"></p>
+      <div id="member-skills"></div>
+      <section aria-labelledby="member-cert-heading">
+        <div class="member-list-heading">
+          <h3 id="member-cert-heading">Chứng chỉ được chia sẻ</h3>
+          <button id="member-reload" type="button">Làm mới</button>
+        </div>
+        <p id="member-status" role="status"></p>
+        <div id="member-cards"></div>
+        <div id="member-pager" hidden>
+          <button type="button" id="member-back">Trước</button>
+          <span id="member-count"></span>
+          <button type="button" id="member-more">Sau</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="member-viewer" aria-labelledby="member-caption">
+    <header><div><small>ẢNH ĐÃ CHE THÔNG TIN</small><h2 id="member-caption"></h2></div>
+      <button type="button" id="member-exit" aria-label="Đóng ảnh">×</button></header>
+    <div class="member-paper">
+      <span role="status" id="member-image-msg"></span>
+      <img id="member-image" hidden alt="Trang chứng chỉ đã che thông tin">
+    </div>
+    <div class="member-controls">
+      <button type="button" id="member-prev">Trang trước</button>
+      <span id="member-position" aria-live="polite"></span>
+      <button type="button" id="member-next">Trang sau</button>
     </div>
   </dialog>
   <dialog id="doc-viewer" aria-labelledby="doc-view-title">
