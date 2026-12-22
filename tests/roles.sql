@@ -16,6 +16,13 @@ INSERT INTO tb.member_profile(member_id, display_name) VALUES
     ('aaaaaaaa-0000-4000-8000-000000000002','Quản trị 2'),
     ('aaaaaaaa-0000-4000-8000-000000000003','Quản trị 3');
 
+-- Stable jobs for the signed skill HTTP/JDBC tests.
+INSERT INTO tb.job(id,employer_id,title,description,skill_code,required_level,work_mode,price)
+    SELECT ('bbbbbbbb-1111-4000-8000-00000000000'||n)::uuid,
+        CASE WHEN n=1 THEN 'aaaaaaaa-0000-4000-8000-000000000002'::uuid
+             ELSE 'aaaaaaaa-0000-4000-8000-000000000001'::uuid END,'PR10','Demo','java',n,'ONLINE',10
+    FROM generate_series(1,3) n;
+
 -- CHỈ CHO CỤM THỬ (không nằm trong migration): để IdentityHttpTest mô phỏng ops/promote-admin.sql
 -- giữa chừng (TC13) mà không phải cấp cho tài khoản ứng dụng quyền UPDATE cột role.
 CREATE FUNCTION tb.test_set_role(p_email text, p_role text) RETURNS integer

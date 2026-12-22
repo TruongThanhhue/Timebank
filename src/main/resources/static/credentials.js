@@ -7,7 +7,7 @@ function createCredentialWorkspace(api) {
   const form = el('doc-form');
   const review = createReviewWorkspace(api);
   const states = {NEW:'Chưa gửi', DRAFT:'Bản nháp', PENDING:'Chờ duyệt',
-    RETURNED:'Cần chỉnh sửa', APPROVED:'Đã duyệt · Chờ cấp chứng thực'};
+    RETURNED:'Cần chỉnh sửa', APPROVED:'Đã duyệt'};
   const typeLabel = {'image/jpeg':'JPG','image/png':'PNG','application/pdf':'PDF'};
   const sizeLabel = bytes => bytes < 1048576 ? Math.max(1,Math.round(bytes/1024)) + ' KB'
     : (bytes/1048576).toLocaleString('vi-VN',{maximumFractionDigits:1}) + ' MB';
@@ -136,7 +136,7 @@ function createCredentialWorkspace(api) {
     const open = button('Xem bản gốc', () => openDocument(item,admin));
     open.setAttribute('aria-label','Xem bản gốc ' + item.title);
     const actions = node('div','review-actions','');
-    const label = admin ? 'Thẩm định' : item.reviewState === 'NEW' ? 'Che thông tin' : 'Xem xét duyệt';
+    const label = item.reviewState === 'APPROVED' ? 'Xem chứng thực' : admin ? 'Thẩm định' : item.reviewState === 'NEW' ? 'Che thông tin' : 'Xem xét duyệt';
     const inspect = button(label, () => review.open(item,() => load(admin)));
     inspect.className = 'review-open';
     actions.append(open,inspect);

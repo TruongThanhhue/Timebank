@@ -21,7 +21,7 @@ Khi các thư viện đã có trong cache có thể thêm `-Offline`. Demo thư�
 2. Kiểm tra từng trang, gồm số hiệu, mã tra cứu, giấy tờ, liên hệ, QR, chữ ký, khuôn mặt và họ tên. OCR chỉ chọn một số dòng theo từ khóa và chữ số. ZXing chỉ đánh dấu mã nhận diện được. Chúng có thể đánh dấu thừa hoặc bỏ sót. Ảnh cá nhân và chữ ký viết tay cần rà soát thủ công.
 3. Chọn **Tạo bản xem trước**. Máy chủ kết xuất từng trang từ bản gốc, tô đen điểm ảnh rồi ghi PNG mới đã mã hóa. Mở từng trang của đúng phiên bản, chọn ô xác nhận rồi **Gửi xét duyệt**. Tạo lại sẽ thay phiên bản đang thao tác. Nếu đóng cửa sổ, vùng vẽ chưa lưu sẽ mất. Bản nháp đã tạo vẫn có thể xem lại.
 4. ADMIN khác chủ mở **Trang quản trị → Xem chứng chỉ → Thẩm định**. Kiểm tra từng trang ảnh đã che và bản gốc. Đối chiếu thông tin với đơn vị cấp. Đánh giá minh chứng và ảnh riêng biệt. Khi công nhận minh chứng, nhập đơn vị cấp và ngày hết hạn sau ngày hiện tại theo giờ Việt Nam. Phiên bản này giả định chứng thực có hạn.
-5. Hai mục cùng đạt thì duyệt. Nếu một mục chưa đạt, ghi lý do trước khi trả lại. Chủ hồ sơ có thể tạo và gửi phiên bản mới từ bản gốc. Cần thay tệp gốc thì tạo hồ sơ khác. Sau khi duyệt, giao diện hiển thị **Đã duyệt · Chờ cấp chứng thực**. Tài liệu vẫn riêng tư.
+5. Hai mục cùng đạt thì duyệt. Nếu một mục chưa đạt, ghi lý do trước khi trả lại. Chủ hồ sơ có thể tạo và gửi phiên bản mới từ bản gốc. Cần thay tệp gốc thì tạo hồ sơ khác. Sau khi duyệt, giao diện hiển thị **Đã duyệt**. Mở **Xem chứng thực** để [kiểm tra trạng thái cấp](credential-signing.md). Tài liệu vẫn riêng tư.
 
 ## Hợp đồng API
 

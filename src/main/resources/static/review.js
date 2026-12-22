@@ -5,7 +5,7 @@ function createReviewWorkspace(api) {
   const $ = name => document.getElementById('rv' + (name ? '-' + name : ''));
   const dialog = $(''), canvas = $('canvas'), ctx = canvas.getContext('2d');
   const states = {NEW:'Chưa gửi', DRAFT:'Bản nháp', PENDING:'Chờ duyệt',
-    RETURNED:'Cần chỉnh sửa', APPROVED:'Đã duyệt · Chờ cấp chứng thực'};
+    RETURNED:'Cần chỉnh sửa', APPROVED:'Đã duyệt'};
   let task = null;
 
   function clearImage() {
@@ -20,6 +20,9 @@ function createReviewWorkspace(api) {
     task = null;
     if (dialog.open) dialog.close();
     $('decision').reset();
+    $('proof').hidden = true;
+    $('proof-details').open = false;
+    $('proof-reason').value = $('proof-note').textContent = $('proof-ref').textContent = $('valid').textContent = '';
     $('checked').checked = false;
     for (const name of ['details','feedback','state','msg','title','heading','count','mode','help','total']) {
       $(name).textContent = '';
@@ -40,6 +43,7 @@ function createReviewWorkspace(api) {
     $('undo').disabled = blocked || !t.boxes[t.page-1].length;
     $('hints').disabled = blocked;
     $('toggle').disabled = t.busy;
+    for (const button of $('proof').querySelectorAll('button')) button.disabled = t.busy;
     $('redo').disabled = t.busy;
     $('save').disabled = blocked || !full;
     $('checked').disabled = blocked || !full;
@@ -59,7 +63,12 @@ function createReviewWorkspace(api) {
     message('Đang xử lý…');
     update(t);
     try { await action(t); }
-    catch (error) { if (task === t) message(error.message,true); }
+    catch (error) {
+      if (task === t) {
+        const retry = t.status?.state === 'APPROVED' && $('proof').hidden;
+        message(error.message + (retry ? ' Mở lại hồ sơ để kiểm tra trạng thái.' : ''),true);
+      }
+    }
     finally {
       if (task === t) {
         t.busy = false;
@@ -119,13 +128,14 @@ function createReviewWorkspace(api) {
     if (status.decision) {
       const d = status.decision;
       $('feedback').textContent = ['Minh chứng ' + (d.evidenceOk?'đạt':'chưa đạt'),
-        'Ảnh chia sẻ ' + (d.imageOk?'đạt':'chưa đạt'),d.issuer,d.validUntil,d.feedback].filter(Boolean).join('\n');
+        'Ảnh đã che ' + (d.imageOk?'đạt':'chưa đạt'),d.issuer,
+        d.validUntil && 'Có giá trị đến hết ' + d.validUntil.split('-').reverse().join('/'),d.feedback].filter(Boolean).join('\n');
     }
     const headings = {
       NEW:['Chưa gửi thẩm định','Chỉ chủ hồ sơ được tạo bản che.'],
       DRAFT:['Bản nháp riêng tư','Chủ hồ sơ chưa xác nhận phiên bản này.'],
       PENDING:['Đã gửi xét duyệt','Ảnh đã gửi được giữ nguyên trong khi chờ một quản trị viên khác xét duyệt.'],
-      APPROVED:['Đã duyệt hồ sơ','Chưa cấp chứng thực và chưa được dùng để nhận việc chuyên môn.'],
+      APPROVED:['Chứng thực kỹ năng','Tài liệu vẫn riêng tư. Hiệu lực được kiểm tra khi ứng tuyển và trước khi giữ tiền.'],
       RETURNED:['Đã trả lại','Chờ chủ hồ sơ tạo lại bản đã che.']
     };
     const [heading,help] = t.editing ?
@@ -136,6 +146,53 @@ function createReviewWorkspace(api) {
     $('heading').textContent = heading;
     $('help').textContent = help;
     await show(t,1,originalOnly);
+    if (task === t && status.state === 'APPROVED') await verifyProof(t);
+  }
+
+  function renderProof(t, proof) {
+    if (task !== t) return;
+    t.proof = proof;
+    message('');
+    const labels = {UNISSUED:'Chờ cấp chứng thực', ACTIVE:'Đang có hiệu lực',
+      SUSPENDED:'Đang đình chỉ', REVOKED:'Đã thu hồi', EXPIRED:'Đã hết hạn'};
+    const {state,canManage,credentialId,sequence} = proof;
+    const live = canManage && ['ACTIVE','SUSPENDED'].includes(state);
+    $('valid').textContent = labels[state];
+    $('seal').dataset.state = state;
+    $('proof-note').textContent = [credentialId ? 'Đã kiểm tra chữ ký và chuỗi sự kiện.' :
+      'Quyết định duyệt chưa cấp quyền nhận việc.',proof.reason].filter(Boolean).join('\n');
+    $('proof-details').hidden = !credentialId;
+    $('proof-details').open = false;
+    $('proof-ref').textContent = credentialId ? [
+      'Mã chứng thực ' + credentialId, 'Khóa ' + proof.keyId + ' · Sự kiện #' + sequence,
+      new Date(proof.changedAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}) + ' (giờ Việt Nam)',
+      'SHA-256',proof.eventHash].join('\n') : '';
+    $('issue').hidden = !canManage || state !== 'UNISSUED';
+    $('suspend').hidden = !live || state !== 'ACTIVE';
+    $('resume').hidden = !live || state !== 'SUSPENDED';
+    $('proof-label').hidden = $('revoke').hidden = !live;
+    $('proof-reason').value = '';
+    $('proof').hidden = false;
+  }
+
+  async function verifyProof(t) {
+    $('proof').hidden = true;
+    renderProof(t,await api(t.url + '/proof'));
+  }
+
+  $('recheck').onclick = () => run(verifyProof);
+  for (const action of ['issue','suspend','resume','revoke']) {
+    $(action).onclick = () => run(async t => {
+      const reason = $('proof-reason').value.trim();
+      if (action !== 'issue' && !reason) return message('Vui lòng ghi lý do thay đổi.',true);
+      if (action === 'revoke' && !window.confirm('Thu hồi vĩnh viễn chứng thực này? Không thể khôi phục sau khi thu hồi.'))
+        return message('');
+      $('proof').hidden = true;
+      const proof = await api(t.url + '/proof','POST',{revision:t.status.revision,
+        expectedSequence:t.proof.sequence,action:action.toUpperCase(),reason});
+      renderProof(t,proof);
+      if (task === t) message('');
+    });
   }
 
   function open(item, refresh) {

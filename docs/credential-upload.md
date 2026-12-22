@@ -40,7 +40,7 @@ Máy chủ lấy ID chủ từ phiên khi tải lên, lấy chủ hiện tại t
 - `tb.credential_document` lưu chủ, tiêu đề, kỹ năng, cấp đề nghị và trạng thái. Đây là metadata có thể truy vấn. Không nhập mã số văn bằng vào tiêu đề.
 - `tb.credential_file` lưu bản gốc đã mã hóa AES-256-GCM trong PostgreSQL. Mỗi tệp dùng nonce ngẫu nhiên riêng. ID hồ sơ, ID chủ, loại tệp và phiên bản gắn với dữ liệu xác thực. SHA-256 dùng để đối chiếu nội dung sau giải mã. Không lưu tên tệp gốc hay tạo URL công khai.
 - `tb.credential_access_log` lưu người thao tác, tài liệu, hành động, thời gian và kết quả cho phép. Ghi cả lần từ chối đọc tài liệu có thật. Lưu hồ sơ, tệp và nhật ký tải lên trong cùng giao dịch. Vai trò ứng dụng chỉ ghi thêm vào nhật ký.
-- [PR09](credential-review.md) thêm che thông tin, xác nhận và xét duyệt. PR10 dự kiến dùng Ed25519 và Hash Chain với SHA-256. PR08 không công bố ảnh hay gửi tệp cho chatbot.
+- [PR09](credential-review.md) thêm che thông tin, xác nhận và xét duyệt. [PR10](credential-signing.md) dùng Ed25519 và Hash Chain với SHA-256. PR08 không công bố ảnh hay gửi tệp cho chatbot.
 
 ## Kiểm thử
 

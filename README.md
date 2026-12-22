@@ -24,6 +24,10 @@ Chỉ dùng tệp mẫu trong demo. Mở **Hồ sơ → Chứng chỉ của tôi
 
 Sau khi tải lên, chọn **Che thông tin**, rà soát từng trang, tạo bản xem trước rồi xác nhận gửi. ADMIN khác chủ chọn **Thẩm định** để đối chiếu và duyệt hoặc trả lại. Xem [hướng dẫn PR09](docs/credential-review.md). Quyết định duyệt chưa cấp kỹ năng.
 
+### Cấp chứng thực
+
+ADMIN chọn **Ký và cấp chứng thực**. Chủ hồ sơ mở **Xem chứng thực → Kiểm tra lại**. ADMIN có thể đình chỉ, khôi phục hoặc thu hồi, kèm lý do. Xem [hướng dẫn PR10](docs/credential-signing.md) về Ed25519, chuỗi SHA-256, mốc đối chiếu và cấu hình cho database lâu dài.
+
 Xem [hướng dẫn PR08](docs/credential-upload.md) để thiết lập lưu trữ lâu dài, quyền admin và kiểm thử trình duyệt.
 
 ## Kiểm tra lại
@@ -34,7 +38,7 @@ Mở **Test_F01_F09.cmd** hoặc chạy lệnh dưới đây khi máy đã có �
 powershell.exe -NoProfile -File .\tools\identity.ps1 -Offline
 ```
 
-Script chạy migration V1–V12, kiểm tra dữ liệu chuyển từ V8, vai trò USER/ADMIN, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Hai bài kiểm thử cố ý gây lỗi khi tạo hồ sơ và ghi nhật ký chứng chỉ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này.
+Script chạy migration V1–V13, kiểm tra dữ liệu chuyển từ V8, vai trò USER/ADMIN, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Hai bài kiểm thử cố ý gây lỗi khi tạo hồ sơ và ghi nhật ký chứng chỉ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này.
 
 Script ưu tiên JDK 21 và PostgreSQL 17 đã cài đặt. Maven lấy từ PATH hoặc IntelliJ. Chạy script trong tiến trình PowerShell riêng để cô lập biến môi trường. Thư viện tải về nằm trong `.maven-repo`, dữ liệu tạm nằm trong `.runtime`, kết quả build nằm trong `target`, đều bên trong dự án.
 
