@@ -25,4 +25,14 @@ BEGIN
         (SELECT FROM tb.credential_access_log l WHERE l.document_id=d.id AND l.actor_id=d.owner_id
         AND l.action='UPLOAD' AND l.allowed));
     RAISE NOTICE 'PASS F11 private files, audit, grants and no skill upgrade';
+    ASSERT NOT has_table_privilege('tb_chatbot','tb.redaction_page','SELECT');
+    ASSERT NOT has_table_privilege('tb_backend','tb.redaction_decision','UPDATE,DELETE');
+    ASSERT EXISTS (SELECT FROM tb.redaction_decision WHERE evidence_ok AND image_ok);
+    ASSERT NOT EXISTS (SELECT FROM tb.redaction_decision r
+        JOIN tb.redaction_version v ON v.id=r.version_id
+        JOIN tb.credential_document d ON d.id=v.document_id WHERE d.owner_id=r.reviewer_id);
+    ASSERT NOT EXISTS (SELECT FROM tb.redaction_version v
+        JOIN tb.credential_file f ON f.document_id=v.document_id AND f.version=1
+        WHERE f.page_count<>(SELECT count(*) FROM tb.redaction_page p WHERE p.version_id=v.id));
+    RAISE NOTICE 'PASS F11 private review, distinct reviewer, complete pages and grants';
 END $test$;

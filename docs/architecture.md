@@ -64,7 +64,7 @@ Trong giai đoạn chưa có API F14, nếu phải đọc SQL dùng chung, cô l
 | F07 | `trust` | Đánh giá và uy tín |
 | F08 | `dispute` | Tố cáo, xử lý tranh chấp |
 | F10 | `assistant` | Chatbot, gợi ý theo tài khoản |
-| F11 | `verification` | Xác minh kỹ năng và bằng chứng blockchain |
+| F11 | `verification` | [Bản che và xét duyệt](credential-review.md). Dự kiến ký Ed25519 và lưu chuỗi băm ở PR10 |
 | F12 | `job` | Tin việc và ứng tuyển |
 | F13 | `escrow` | Ký quỹ, hoàn tiền và quyết toán |
 | F14 | `contract` | Hợp đồng và nghiệm thu |

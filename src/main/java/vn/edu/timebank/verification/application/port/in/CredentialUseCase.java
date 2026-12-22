@@ -7,7 +7,7 @@ import java.util.UUID;
 public interface CredentialUseCase {
     record Upload(String title, String skillCode, int level, String mediaType, byte[] bytes) {}
     record Item(UUID id, UUID ownerId, String ownerName, String title, String skillCode, String skillName,
-                int level, String status, String mediaType, int byteCount, int pages, Instant createdAt) {}
+                int level, String status, String mediaType, int byteCount, int pages, Instant createdAt, String reviewState) {}
     record Page(List<Item> items, boolean hasNext) {}
     record Content(String mediaType, byte[] bytes) {}
 

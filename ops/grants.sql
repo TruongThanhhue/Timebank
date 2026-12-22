@@ -13,6 +13,9 @@ GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
 -- F11. Chỉ backend truy cập bản gốc đã mã hóa. Nhật ký chỉ được ghi thêm.
 GRANT SELECT, INSERT (id,owner_id,title,skill_code,requested_level) ON tb.credential_document TO tb_backend;
 GRANT SELECT, INSERT ON tb.credential_file TO tb_backend;
+GRANT SELECT ON tb.latest_redaction TO tb_backend;
+GRANT SELECT, INSERT ON tb.redaction_version,tb.redaction_page,tb.redaction_seen,
+    tb.redaction_submission,tb.redaction_decision TO tb_backend;
 GRANT INSERT (actor_id,document_id,action,allowed) ON tb.credential_access_log TO tb_backend;
 
 GRANT INSERT (id) ON tb.member TO tb_backend;

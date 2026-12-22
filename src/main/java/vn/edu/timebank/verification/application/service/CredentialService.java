@@ -94,6 +94,6 @@ public class CredentialService implements CredentialUseCase {
 
     private static Item item(Document d) {
         return new Item(d.id(), d.ownerId(), d.ownerName(), d.title(), d.skillCode(), d.skillName(), d.level(),
-                d.status(), d.mediaType(), d.byteCount(), d.pages(), d.createdAt());
+                d.status(), d.mediaType(), d.byteCount(), d.pages(), d.createdAt(), d.reviewState());
     }
 }

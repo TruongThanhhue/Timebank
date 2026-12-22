@@ -99,7 +99,8 @@ public class SecurityConfig {
                         // Trang tĩnh của giao diện (tải trước khi đăng nhập)
                         .requestMatchers(HttpMethod.GET,
                                 "/", "/index.html", "/identity.js", "/identity.css",
-                                "/preview.js", "/navigation.js", "/credentials.js", "/credentials.css", "/assets/**").permitAll()
+                                "/preview.js", "/navigation.js", "/credentials.js", "/credentials.css",
+                                "/review.js", "/review.css", "/assets/**").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",

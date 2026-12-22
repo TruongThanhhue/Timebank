@@ -21,17 +21,19 @@ public class JdbcDocumentRepository implements DocumentRepository {
 
     private static final String SELECT = """
             SELECT d.id, d.owner_id, p.display_name, d.title, d.skill_code, s.label,
-                   d.requested_level, d.status, f.media_type, f.byte_count, f.page_count, d.created_at
+                   d.requested_level, d.status, f.media_type, f.byte_count, f.page_count, d.created_at,
+                   COALESCE(rv.review_state,'NEW') AS review_state
             FROM tb.credential_document d
             JOIN tb.credential_file f ON f.document_id=d.id AND f.version=1
             JOIN tb.member_profile p ON p.member_id=d.owner_id
             JOIN tb.skill s ON s.code=d.skill_code
+            LEFT JOIN tb.latest_redaction rv ON rv.document_id=d.id
             """;
     private static final RowMapper<Document> ROW = (r, n) -> new Document(
             r.getObject("id", UUID.class), r.getObject("owner_id", UUID.class), r.getString("display_name"),
             r.getString("title"), r.getString("skill_code"), r.getString("label"), r.getInt("requested_level"),
             r.getString("status"), r.getString("media_type"), r.getInt("byte_count"), r.getInt("page_count"),
-            r.getTimestamp("created_at").toInstant());
+            r.getTimestamp("created_at").toInstant(), r.getString("review_state"));
 
     @Override public boolean hasSkill(String skill) {
         return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT FROM tb.skill WHERE code=?)",

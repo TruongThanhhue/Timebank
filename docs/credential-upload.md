@@ -8,7 +8,7 @@ Thành viên tải lên chứng chỉ để chuẩn bị xác minh kỹ năng. M
 2. Đăng ký tài khoản A, vào **Hồ sơ → Chứng chỉ của tôi**. Chọn một PDF không khóa, PNG hoặc JPEG, tối đa 5 MiB và 10 trang. Ảnh tối đa 16 triệu điểm ảnh, mỗi chiều không quá 10.000 px. Giao diện gửi tệp đến máy chủ để tạo ảnh xem trước trang đầu trong bộ nhớ.
 3. Nhập tên, chọn kỹ năng và cấp đề nghị. Bấm **Lưu chứng chỉ**. Kiểm tra mục **Đã xác minh** vẫn giữ số cũ. Mở **Xem bản gốc**, chuyển trang PDF hoặc chọn **Tải bản gốc**.
 4. Đăng xuất rồi đăng ký tài khoản B. Danh sách của B trống. Đăng nhập lại A để xem tệp của A trong cùng lần chạy.
-5. Với tài khoản đã được cấp vai trò ADMIN, vào **Trang quản trị → Quản lý chứng chỉ → Xem chứng chỉ**. Màn hình chỉ cho đọc. Demo thông thường không tạo sẵn admin. Bài kiểm thử trình duyệt bên dưới tự tạo dữ liệu thử và kiểm tra cả vai trò này.
+5. Với tài khoản đã được cấp vai trò ADMIN, vào **Trang quản trị → Quản lý chứng chỉ → Xem chứng chỉ**. Chọn **Thẩm định** để xem phiên bản đã gửi của thành viên khác. Demo thông thường không tạo sẵn admin. Bài kiểm thử trình duyệt bên dưới tự tạo dữ liệu thử và kiểm tra cả vai trò này.
 
 Script demo và kiểm thử tạo PostgreSQL tạm cùng khóa ngẫu nhiên, chỉ phục vụ trên 127.0.0.1 và bỏ qua quét virus. Chỉ dùng dữ liệu giả. Khi dừng demo, cụm tạm bị xóa. Bản đã tải về trên máy vẫn do người dùng quản lý.
 
@@ -40,7 +40,7 @@ Máy chủ lấy ID chủ từ phiên khi tải lên, lấy chủ hiện tại t
 - `tb.credential_document` lưu chủ, tiêu đề, kỹ năng, cấp đề nghị và trạng thái. Đây là metadata có thể truy vấn. Không nhập mã số văn bằng vào tiêu đề.
 - `tb.credential_file` lưu bản gốc đã mã hóa AES-256-GCM trong PostgreSQL. Mỗi tệp dùng nonce ngẫu nhiên riêng. ID hồ sơ, ID chủ, loại tệp và phiên bản gắn với dữ liệu xác thực. SHA-256 dùng để đối chiếu nội dung sau giải mã. Không lưu tên tệp gốc hay tạo URL công khai.
 - `tb.credential_access_log` lưu người thao tác, tài liệu, hành động, thời gian và kết quả cho phép. Ghi cả lần từ chối đọc tài liệu có thật. Lưu hồ sơ, tệp và nhật ký tải lên trong cùng giao dịch. Vai trò ứng dụng chỉ ghi thêm vào nhật ký.
-- PR09 dự kiến xử lý che thông tin, xác nhận bản chia sẻ và xét duyệt. PR10 dự kiến gắn chứng thực với registry và giao dịch blockchain. PR08 không công bố ảnh hay gửi tệp cho chatbot.
+- [PR09](credential-review.md) thêm che thông tin, xác nhận và xét duyệt. PR10 dự kiến dùng Ed25519 và Hash Chain với SHA-256. PR08 không công bố ảnh hay gửi tệp cho chatbot.
 
 ## Kiểm thử
 

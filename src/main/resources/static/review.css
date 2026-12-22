@@ -1,0 +1,36 @@
+.review-actions { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; justify-content:flex-end }
+.review-open, #rv button.rv-primary { background:#106f70; color:white; border:1px solid #106f70; border-radius:.7rem; font-size:.84rem; font-weight:650; padding:.6rem .9rem }
+.review-open:hover, #rv button.rv-primary:hover { background:#11585b }
+#rv { color:#173347; width:min(68rem,96vw); max-height:94dvh; margin:auto; border:0; border-radius:1.25rem; font-size:.875rem; overflow:auto; background:#fff; box-shadow:0 16px 60px #0d233344 }
+#rv::backdrop { background:#0f2333a3; backdrop-filter:blur(3px) }
+#rv [hidden] { display:none!important }
+#rv header,.rv-bar,.rv-bar>div { display:flex; justify-content:space-between; align-items:center; gap:.6rem; flex-wrap:wrap }
+#rv header { align-items:flex-start; padding:1.15rem 1.4rem; border-bottom:1px solid #dce7ed; flex-wrap:nowrap }
+#rv header>div { min-width:0; overflow-wrap:anywhere }
+#rv-state { font-size:.74rem; color:#096967; background:#d9f6ef; border-radius:2rem; padding:.18rem .6rem; font-weight:700 }
+#rv h2 { margin-top:.4rem; font-size:1.15rem; font-weight:750 }
+#rv h3 { font-size:1.05rem; font-weight:700 }
+#rv p, #rv small { color:#52647a; line-height:1.55; overflow-wrap:anywhere }
+#rv small { color:#137574; font-size:.76rem }
+#rv button { border:1px solid #c7dadf; background:white; padding:.4rem .75rem; border-radius:.6rem; color:#145c60; font-weight:600 }
+#rv button:disabled { opacity:.5; cursor:not-allowed }
+#rv-close, #rv-prev, #rv-next { font-size:1.35rem; line-height:1; min-width:2.25rem; min-height:2.25rem }
+.rv-main { display:grid; grid-template-columns:minmax(0,1fr) minmax(17rem,32%); align-items:start }
+.rv-work { padding:1rem 1.25rem; background:#f1f6f8; display:grid; gap:.8rem; align-self:stretch; align-content:start; min-width:0 }
+.rv-paper { display:grid; min-height:10rem; place-items:center; min-width:0; background:#e3ebef; border-radius:.6rem; overflow:hidden }
+#rv-canvas { max-width:100%; max-height:56dvh; width:auto; height:auto; display:block; margin:auto; box-shadow:0 2px 8px #14354a24 }
+#rv-canvas.edit { touch-action:none; cursor:crosshair }
+#rv aside, #rv aside>div, #rv form { display:grid; gap:.8rem; padding:1.2rem; align-content:start; min-width:0 }
+#rv aside>div,#rv form { padding:0 }
+#rv input:not([type=checkbox]), #rv textarea { display:block; width:100%; border:1px solid #c7dadf; padding:.5rem; margin-top:.25rem; border-radius:.5rem; color:#173347 }
+#rv input[type=checkbox] { accent-color:#10736c; width:1rem; height:1rem; margin-right:.3rem; vertical-align:middle }
+#rv-feedback, #rv-msg:not(:empty) { padding:.65rem; border-radius:.5rem; background:#eff8f7; color:#0c6564; white-space:pre-line }
+#rv-msg.error:not(:empty) { color:#a12042; background:#fff2f5 }
+@media(max-width:850px) {
+  .rv-main { grid-template-columns:minmax(0,1fr) }
+  .review-actions { grid-column:1/-1; justify-content:flex-start }
+  .review-open { font-size:.78rem; padding:.55rem .7rem }
+  #rv header, .rv-work, #rv aside { padding:.85rem }
+  #rv-canvas { max-height:48dvh }
+  #rv { font-size:.83rem }
+}
