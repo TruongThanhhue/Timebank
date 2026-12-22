@@ -22,4 +22,17 @@ END $$;
 CREATE TRIGGER test_reject_profile BEFORE INSERT ON tb.member_profile
     FOR EACH ROW EXECUTE FUNCTION tb.test_reject_profile();
 
+-- Kiểm tra tệp và bản ghi cùng hoàn tác nếu bước ghi nhật ký không thành công.
+CREATE FUNCTION tb.test_reject_file_audit() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NEW.action = 'UPLOAD' AND EXISTS (
+        SELECT FROM tb.credential_document WHERE id = NEW.document_id AND title = 'TEST_AUDIT_ROLLBACK'
+    ) THEN
+        RAISE EXCEPTION 'TEST_AUDIT_REJECTED';
+    END IF;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER test_reject_file_audit BEFORE INSERT ON tb.credential_access_log
+    FOR EACH ROW EXECUTE FUNCTION tb.test_reject_file_audit();
+
 INSERT INTO tb.skill(code,label) SELECT 'test-'||n,'Kỹ năng '||n FROM generate_series(1,31) n;

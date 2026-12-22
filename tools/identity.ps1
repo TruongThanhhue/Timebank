@@ -53,6 +53,12 @@ try {
     $env:BUSINESS_DB_USER = 'tb_app_test'
     $env:BUSINESS_DB_PASSWORD = [guid]::NewGuid().ToString('N')
     $env:JWT_SECRET = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
+    # Disposable database only. Never reuse the signing key for document encryption.
+    $keyBytes = New-Object byte[] 32
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($keyBytes) } finally { $rng.Dispose() }
+    $env:CREDENTIAL_KEY_BASE64 = [Convert]::ToBase64String($keyBytes)
+    $env:TIMEBANK_CREDENTIAL_DEMO = 'true'
     $env:MAIL_MODE = 'console'
     $env:SPRING_PROFILES_ACTIVE = $null
     $env:SPRING_FLYWAY_ENABLED = 'false'

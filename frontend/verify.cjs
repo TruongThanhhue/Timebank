@@ -72,6 +72,70 @@ async function test() {
     await el('#prof-count').getByText('2').waitFor();
     await el('#toast-container>div').first().waitFor({state:'hidden'});
     await screenshot('profile');
+
+    // F11: tạo chứng chỉ giả trong bộ nhớ, không đọc tài liệu cá nhân từ đĩa.
+    const sample = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 520;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0,0,800,520);
+      ctx.strokeStyle = '#139091';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(20,20,760,480);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#147376';
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText('TIMEBANK   /   DỮ LIỆU THỬ',400,126);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 45px serif';
+      ctx.fillText('Lập trình Java',400,223);
+      ctx.font = '30px sans-serif';
+      ctx.fillText('Nguyễn Thanh An',400,305);
+      ctx.font = '22px sans-serif';
+      ctx.fillText('Mẫu minh họa · Không có giá trị chứng nhận',400,400);
+      return canvas.toDataURL().split(',')[1];
+    });
+    await click('#credentials-tab');
+    await el('#doc-list .doc-empty').waitFor();
+    const sampleFile = {name:'mau-java.png',mimeType:'image/png',buffer:Buffer.from(sample,'base64')};
+    fs.writeFileSync(path.join(runtime,'PR08-chung-chi-mau.png'),sampleFile.buffer);
+    await el('#doc-file').setInputFiles(sampleFile);
+    await el('#doc-thumb').waitFor();
+    await click('#doc-remove');
+    assert.ok(await el('#doc-save').isDisabled());
+    await page.evaluate(data => {
+      const file = new File([Uint8Array.from(atob(data),ch => ch.charCodeAt(0))], 'mau-java.png',{type:'image/png'});
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      document.getElementById('doc-drop').dispatchEvent(new DragEvent('drop',{dataTransfer:transfer,bubbles:true}));
+    },sample);
+    await el('#doc-thumb').waitFor();
+    await el('#doc-title').fill('Chứng chỉ lập trình Java');
+    await el('#doc-skill').selectOption('java');
+    await el('#doc-level').selectOption('2');
+    await page.evaluate(() => window.scrollTo(0,0));
+    await screenshot('credential-upload');
+    await click('#doc-save');
+    await el('#doc-list .doc-row').waitFor();
+    assert.equal(await el('#prof-verified').textContent(),'0');
+    await click('#doc-list .doc-button');
+    await el('#doc-page').waitFor();
+    await page.waitForFunction(() => document.getElementById('doc-page').naturalWidth === 800);
+    await screenshot('credential-preview');
+    const [download] = await Promise.all([page.waitForEvent('download'), click('#doc-download')]);
+    assert.equal(download.suggestedFilename(),'chung-chi.png');
+    assert.deepEqual(fs.readFileSync(await download.path()),sampleFile.buffer);
+    await download.delete();
+    await click('#doc-close');
+    for (const width of [320,360,375,390]) {
+      await page.setViewportSize({width,height:844});
+      assert.ok(await el('#profile-documents').evaluate(e => e.scrollWidth <= e.clientWidth+1), 'F11 overflow '+width);
+    }
+    await el('#profile-documents').evaluate(e=>window.scrollTo(0,e.offsetTop-130));
+    await screenshot('credential-mobile');
+    await click('#overview-tab');
     await page.setViewportSize({width:390,height:844});
     await screenshot('mobile-profile');
     await el('#prof-skills-list [aria-label*="Python"]').click();
@@ -79,6 +143,8 @@ async function test() {
     await click('[data-click="handleLogout"]');
     assert.equal(await el('#toast-container>div').count(),0);
     assert.equal(await el('#home-search-input').inputValue(),'');
+    assert.equal(await el('#doc-list .doc-row').count(),0);
+    assert.equal(await el('#doc-page').getAttribute('src'),null);
     await el('#login-email').fill(email);
     await el('#login-password').fill(password);
     await click('#form-login [type=submit]');
@@ -127,8 +193,28 @@ async function test() {
     await el('#view-admin').waitFor();
     await el('#admin-accounts tr').first().waitFor();
     assert.equal(await el('#view-admin article').count(), 5);
-    assert.equal(await el('#view-admin').getByText('Đang phát triển').count(), 4);
+    assert.equal(await el('#view-admin').getByText('Đang phát triển').count(), 3);
     await screenshot('admin');
+    await click('#admin-doc-open');
+    const doc = el('#admin-doc-list .doc-row').filter({hasText:'Chứng chỉ lập trình Java'});
+    await doc.waitFor();
+    await el('#toast-container>div').first().waitFor({state:'hidden'});
+    await screenshot('credential-admin');
+    await doc.locator('button').click();
+    await el('#doc-page').waitFor();
+    assert.match(await el('#doc-view-summary').textContent(),/Nguyễn Thanh An/);
+    await click('#doc-close');
+    const pdfRow = el('#admin-doc-list .doc-row').filter({hasText:'PDF'});
+    await pdfRow.locator('button').click();
+    await el('#doc-page').waitFor();
+    assert.equal(await el('#doc-position').textContent(),'1 / 2');
+    await click('#doc-next');
+    await el('#doc-page').waitFor();
+    assert.equal(await el('#doc-position').textContent(),'2 / 2');
+    assert.ok(await el('#doc-next').isDisabled());
+    await click('#doc-prev');
+    await el('#doc-page').waitFor();
+    await click('#doc-close');
     // Điện thoại nhỏ: nút mở menu phải nằm trong màn hình, nút quản trị ở thanh đầu trang được ẩn,
     // mục quản trị vẫn dùng được trong menu di động.
     for (const width of [320, 360, 375, 390]) {
@@ -154,6 +240,12 @@ async function test() {
     await click('#form-login [type=submit]');
     await el('#view-profile').waitFor();
     await adminUi(false);
+    assert.equal(await el('#admin-doc-list .doc-row').count(),0);
+    await click('#credentials-tab');
+    await el('#doc-list .doc-row').waitFor();
+    assert.equal(await el('#doc-list .doc-row').count(),1);
+    await click('#overview-tab');
+    console.log('PASS F11 upload preview, drag/drop, private list, download, admin, logout and mobile');
     assert.equal(await el('#view-admin').isVisible(), false);
     await click('[data-click="toggleMobileMenu"]');
     assert.equal(await el('#mobile-admin-btn').isVisible(), false);

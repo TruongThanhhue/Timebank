@@ -26,9 +26,22 @@ public class ApiExceptionHandler {
             case FORBIDDEN -> HttpStatus.FORBIDDEN;
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
             case CONFLICT -> HttpStatus.CONFLICT;
+            case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
             case TOO_MANY_ATTEMPTS -> HttpStatus.TOO_MANY_REQUESTS;
         };
         return ResponseEntity.status(status).body(Map.of("code", e.code(), "message", e.getMessage()));
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<Map<String, String>> tooLarge() {
+        return ResponseEntity.status(413)
+                .body(Map.of("code", "FILE_TOO_LARGE", "message", "Tệp vượt quá giới hạn 5 MB."));
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MultipartException.class)
+    ResponseEntity<Map<String, String>> badUpload() {
+        return ResponseEntity.badRequest()
+                .body(Map.of("code", "INVALID_UPLOAD", "message", "Không thể đọc tệp tải lên."));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

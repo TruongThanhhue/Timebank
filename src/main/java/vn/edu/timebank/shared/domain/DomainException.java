@@ -6,7 +6,7 @@ package vn.edu.timebank.shared.domain;
  */
 public class DomainException extends RuntimeException {
 
-    public enum Kind { INVALID, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, TOO_MANY_ATTEMPTS }
+    public enum Kind { INVALID, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, TOO_MANY_ATTEMPTS, UNAVAILABLE }
 
     private final Kind kind;
     private final String code;
@@ -36,6 +36,9 @@ public class DomainException extends RuntimeException {
     }
     public static DomainException conflict(String code, String message) {
         return new DomainException(Kind.CONFLICT, code, message);
+    }
+    public static DomainException unavailable(String code, String message) {
+        return new DomainException(Kind.UNAVAILABLE, code, message);
     }
     public static DomainException tooManyAttempts(String code, String message) {
         return new DomainException(Kind.TOO_MANY_ATTEMPTS, code, message);

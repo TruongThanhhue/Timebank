@@ -10,6 +10,11 @@ GRANT EXECUTE ON FUNCTION tb.request_proof(uuid,text,integer,uuid,bytea,timestam
 GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
 
 -- F01 và F09 sau V9. Trigger mở ví chạy với quyền chủ sở hữu.
+-- F11. Chỉ backend truy cập bản gốc đã mã hóa. Nhật ký chỉ được ghi thêm.
+GRANT SELECT, INSERT (id,owner_id,title,skill_code,requested_level) ON tb.credential_document TO tb_backend;
+GRANT SELECT, INSERT ON tb.credential_file TO tb_backend;
+GRANT INSERT (actor_id,document_id,action,allowed) ON tb.credential_access_log TO tb_backend;
+
 GRANT INSERT (id) ON tb.member TO tb_backend;
 GRANT SELECT, INSERT (id,email,password_hash,created_at),
     UPDATE (password_hash,failed_attempts,locked_until) ON tb.account TO tb_backend;
