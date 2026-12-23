@@ -1,6 +1,6 @@
 # PostgreSQL 17 · TimeBank
 
-Bản tích hợp dùng psql cho V1–V15. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
+Bản tích hợp dùng psql cho V1–V17. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
 
 ## Database mới
 
@@ -14,7 +14,7 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
   set -e
   createdb -h 127.0.0.1 -U postgres -E UTF8 "$db"
   psql "${pg[@]}" -1 -f ops/create_groups.sql
-  for version in {1..15}; do
+  for version in {1..17}; do
     file=(src/main/resources/db/migration/V${version}__*.sql)
     [[ ${#file[@]} == 1 && -f "$file" ]] || exit 1
     psql "${pg[@]}" -1 -f "$file"
@@ -28,7 +28,7 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
 Sao lưu và đối chiếu phiên bản đã cài. Dùng đúng tài khoản chủ sở hữu schema. Các lệnh giả định đã tạo đủ bảy nhóm và dùng biến `pg` như trên.
 
 - Nếu đã chạy V7, nạp V8 bằng `psql "${pg[@]}" -1 -f src/main/resources/db/migration/V8__authentication.sql`.
-- Khi đã có V8, cài V9, sau đó tiếp tục các bước V10 đến V15 bên dưới. Chỉ chạy bản mới của `ops/grants.sql` sau V15.
+- Khi đã có V8, cài V9, sau đó tiếp tục các bước V10 đến V17 bên dưới. Chỉ chạy bản mới của `ops/grants.sql` sau V17.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V9__identity_profiles.sql
@@ -48,7 +48,7 @@ V10 thêm cột `tb.account.role` (mặc định `USER`, chỉ nhận `USER` ho�
 
 ## Nâng cấp từ V10 lên V11
 
-Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy tiếp V12 đến V15 trước khi dùng bộ cấp quyền mới.
+Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy tiếp V12 đến V17 trước khi dùng bộ cấp quyền mới.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V11__credential_upload.sql
@@ -68,7 +68,7 @@ V12 bổ sung các phiên bản, ảnh đã che, lần gửi và quyết định
 
 ## Nâng cấp từ V12 lên V13
 
-Sao lưu trước. Dừng đồng bộ EVM. Nếu cụm cũ chỉ có bảy nhóm, DBA tạo thêm nhóm `CREATE ROLE tb_signer NOLOGIN;` đúng một lần. Từ Git Bash, dùng chủ schema chạy V13, V14, V15 và bộ quyền tương ứng trước khi khởi động ứng dụng.
+Sao lưu trước. Dừng đồng bộ EVM. Nếu cụm cũ chỉ có bảy nhóm, DBA tạo thêm nhóm `CREATE ROLE tb_signer NOLOGIN;` đúng một lần. Từ Git Bash, dùng chủ schema chạy V13, V14, V15, V16, V17 và bộ quyền tương ứng trước khi khởi động ứng dụng.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V13__credential_signing.sql
@@ -95,13 +95,33 @@ Mọi hồ sơ cũ mặc định không chia sẻ ảnh. Bảng `tb.profile_cons
 
 ## Nâng cấp từ V14 lên V15
 
-Trước khi nâng cấp, sao lưu database và kiểm tra số V15 còn trống. Dùng tài khoản chủ schema. Chạy một lần, trong cùng giao dịch với bộ quyền mới.
+Trước khi nâng cấp, sao lưu database và kiểm tra số V15 còn trống. Dùng tài khoản chủ schema. Chạy một lần rồi tiếp tục với V16 và V17.
 
 ```bash
-psql "${pg[@]}" -1 -f src/main/resources/db/migration/V15__smart_scheduling.sql -f ops/grants.sql
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V15__smart_scheduling.sql
 ```
 
 F04 thêm lịch hẹn và nhật ký, mở rộng cách tính giờ rảnh của V6 và đồng bộ thao tác cập nhật lịch rảnh với F10. Xem [hướng dẫn F04](scheduling.md). Không chạy lại migration cũ trên database đã có dữ liệu.
+
+## Nâng cấp từ V15 lên V16
+
+Sao lưu trước và xác nhận V16 chưa được sử dụng. Dùng chủ schema với biến `pg` ở phần database mới.
+
+```bash
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V16__job_applications.sql
+```
+
+V16 mở rộng tin V1 và thêm dữ liệu xét đơn cho F12. Tin cũ giữ hạn trống và tiếp tục dùng luồng trước đó. Cả hai vai trò `tb_backend` và `tb_signer` cần quyền gọi hàm giữ suất. Xem [API và chính sách F12](jobs.md). Khi dùng demo, script tự thực hiện các bước này trong database tạm.
+
+## Nâng cấp từ V16 lên V17
+
+Sao lưu và chạy một lần bằng chủ schema với biến `pg` ở trên. Nếu đã có V16, giữ nguyên dữ liệu và các migration trước đó.
+
+```bash
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V17__exclude_expired_job_suggestions.sql -f ops/grants.sql
+```
+
+V17 lọc hạn ứng tuyển ngay khi truy vấn. Tin đã hết hạn biến mất khỏi kết quả gợi ý mới mà không cần lập lại chỉ mục. Các đơn đã gửi vẫn được giữ để chủ tin xét duyệt.
 
 ### Tạo admin đầu tiên và đổi vai trò
 

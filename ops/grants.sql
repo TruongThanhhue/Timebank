@@ -66,3 +66,12 @@ GRANT SELECT, INSERT, UPDATE(status,starts_at,ends_at,updated_at,version,change_
 GRANT INSERT ON tb.booking_event TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.scheduling_lock(uuid,uuid),
     tb.scheduling_common_free(uuid,uuid,timestamptz,timestamptz,uuid) TO tb_backend;
+
+-- F12. Chỉ tạo đơn qua hàm giữ suất và cổng V1 hoặc V13 trong cùng giao dịch.
+GRANT SELECT ON tb.job_board,tb.job_submission TO tb_backend;
+GRANT INSERT(id,employer_id,title,description,skill_code,required_level,work_mode,price,max_applicants,deadline),
+      UPDATE(title,description,skill_code,required_level,work_mode,price,max_applicants,deadline,open,revision)
+      ON tb.job TO tb_backend;
+GRANT UPDATE(status) ON tb.job_submission TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.job_daily_limit(),tb.job_search_key(text) TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.reserve_job_application(uuid,uuid,integer,text) TO tb_backend,tb_signer;

@@ -6,6 +6,7 @@ Mẫu gốc của nhóm là `thiet ke giao dien timebank-test 1st.html`. Tệp n
 
 | Luồng | Cách thử | Dữ liệu thực tế |
 |---|---|---|
+| F12 việc làm | Đăng nhập rồi chọn **Việc làm** trên menu chính hoặc di động | Xem [tìm tin, đăng nhu cầu, ứng tuyển và xét đơn](jobs.md). Khách vẫn thấy bản mẫu. |
 | F01 đăng ký | Chọn **Đăng nhập / Đăng ký**, chuyển sang **Đăng ký**. Nhập họ tên, email, mật khẩu, hình thức làm việc và kỹ năng | API tạo thành viên, tài khoản, hồ sơ mặc định và ví. Giao diện đăng nhập rồi lưu tên, hình thức và các kỹ năng đã chọn |
 | F01 đăng nhập | Dùng email và mật khẩu vừa đăng ký | API cấp JWT trong 60 phút. Token chỉ ở bộ nhớ của tab. Tải lại trang hoặc đăng xuất sẽ xóa token trong tab |
 | F01 khôi phục | Chọn **Quên mật khẩu**, gửi yêu cầu và mở liên kết ở dòng `[DEV MAIL]` của cửa sổ demo | Liên kết dùng một lần trong 30 phút. Sau khi đổi mật khẩu, các JWT cũ mất hiệu lực. SMTP thật cần cấu hình riêng |
@@ -26,8 +27,8 @@ Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức k
 | Đăng nhập | Số điện thoại, Google, đăng nhập qua trường, ghi nhớ dài hạn | Cần quy tắc xác minh số, nhà cung cấp đăng nhập và vòng đời phiên. Hiện dùng email và mật khẩu |
 | Đăng ký | Số điện thoại, khu vực, điều khoản có phiên bản, thưởng 50 Coin | Cần thống nhất thông tin cần thu thập, nội dung điều khoản và nguồn cấp thưởng trong sổ cái. Giao diện không tự cộng Coin |
 | Quên mật khẩu | OTP 6 chữ số trong mẫu | Đã thay bằng liên kết email theo API hiện tại. Không chấp nhận OTP mẫu |
-| Hồ sơ | Khu vực, tiêu đề tùy chọn, xác thực CCCD, huy hiệu, điểm, tỷ lệ hoàn thành, thời gian phản hồi, lịch sử và nhận xét | Tiêu đề đang tổng hợp từ kỹ năng. Các chỉ số cần nguồn dữ liệu và quy tắc từ F03, F07, F14. Chưa có màn xem hồ sơ người khác từ danh sách ứng viên dù API đã có |
-| Trang chủ, việc ở gần, đăng bài | Tìm kiếm, lọc, vị trí, đăng tin, ứng tuyển và lịch thật | Nối F02, F04, F12. Mốc Tây Hồ và tin việc hiện là dữ liệu mẫu. Bản đồ nền cần mạng |
+| Hồ sơ | Khu vực, tiêu đề tùy chọn, xác thực CCCD, huy hiệu, điểm, tỷ lệ hoàn thành, thời gian phản hồi, lịch sử và nhận xét | Tiêu đề đang tổng hợp từ kỹ năng. Các chỉ số cần nguồn dữ liệu và quy tắc từ F03, F07, F14. Có thể mở hồ sơ từ tên ứng viên trong F12 |
+| Trang chủ và việc ở gần | Các tin mẫu trên trang chủ và bản đồ | Mở **Việc làm** sau khi đăng nhập để xem tin thật của F12. Bản đồ nền cần mạng |
 | Tin nhắn | Trò chuyện giữa hai tài khoản, thương lượng và tạo hợp đồng | Nối F03, F14, kiểm tra thành viên của hội thoại và hợp đồng |
 | Ký quỹ và ví | Số dư, giao dịch, giữ tiền, giải ngân, hoàn tiền và xử lý tranh chấp từ tài khoản thật | Nối API F06, F13, F14. Các thao tác nạp, rút hiện chỉ là mô phỏng, không dùng thông tin ngân hàng thật |
 | Ưu đãi, đánh giá, tố cáo | Đổi ưu đãi, đăng ký sự kiện, đánh giá theo hợp đồng, minh chứng và tiếp nhận khiếu nại | Cần F05, F07, F08 và thông báo F15. Chưa tải tệp lên máy chủ |

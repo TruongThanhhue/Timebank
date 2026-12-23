@@ -9,6 +9,7 @@ const identity = (() => {
   let catalog = [];
   let busy = false;
   const documents = createCredentialWorkspace(api);
+  const jobs = createJobsWorkspace(api,() => profile?.memberId,() => catalog,id => members.open(id));
   const scheduling = createSchedulingWorkspace(api,() => profile?.memberId, id => members.open(id));
   const members = createMemberProfile(api,() => profile?.memberId, id => {
     navigate('scheduling');
@@ -46,6 +47,7 @@ const identity = (() => {
     members.reset();
     documents.reset();
     scheduling.reset();
+    jobs.reset();
     resetPreview();
     catalog = [];
     if (el('edit-profile-modal').open) el('edit-profile-modal').close();
@@ -87,6 +89,7 @@ const identity = (() => {
     if (response.status === 403) {
       // Đã đăng nhập hợp lệ nhưng không đủ quyền: giữ phiên, không đăng xuất.
       if (!isAdmin() && !el('view-admin').classList.contains('hidden')) navigate('home');
+      if (body?.code === 'SKILL_NOT_VERIFIED') throw new Error(body.message);
       throw new Error('Bạn không có quyền thực hiện thao tác này.');
     }
     if (!response.ok) throw new Error(body?.message || 'Không thể xử lý yêu cầu. Vui lòng thử lại.');
@@ -392,7 +395,7 @@ const identity = (() => {
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
     addSkill: () => changeSkill(),
     loggedIn: () => !!profile,
-    isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load,
+    isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load, loadJobs: jobs.load,
     start() {
       syncHeader();
       if (resetToken) openAuthScreen('forgot');

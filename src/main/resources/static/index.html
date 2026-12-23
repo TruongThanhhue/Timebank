@@ -22,6 +22,8 @@
   <script src="/credentials.js" defer></script>
   <link rel="stylesheet" href="/scheduling.css">
   <script src="/scheduling.js" defer></script>
+  <link rel="stylesheet" href="/jobs.css">
+  <script src="/jobs.js" defer></script>
   <script src="/identity.js" defer></script>
   <script src="/navigation.js" defer></script>
 </head>
@@ -226,7 +228,7 @@
             <i data-lucide="map-pin" class="w-4 h-4"></i> Việc ở gần
           </button>
           <button type="button" data-nav="post" data-click="navigate" data-arg="post" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i> Đăng bài
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Việc làm
           </button>
           <button type="button" data-nav="chat" data-click="navigate" data-arg="chat" class="nav-btn px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition flex items-center gap-1.5 whitespace-nowrap relative">
             <i data-lucide="message-square" class="w-4 h-4"></i> Tin nhắn
@@ -276,7 +278,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button type="button" data-click="navigate" data-arg="home" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="home" class="w-4 h-4 text-brand-600"></i> Trang chủ</button>
           <button type="button" data-click="navigate" data-arg="nearby" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="map-pin" class="w-4 h-4 text-brand-600"></i> Việc ở gần</button>
-          <button type="button" data-click="navigate" data-arg="post" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="plus-circle" class="w-4 h-4 text-brand-600"></i> Đăng bài</button>
+          <button type="button" data-click="navigate" data-arg="post" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="plus-circle" class="w-4 h-4 text-brand-600"></i> Việc làm</button>
           <button type="button" data-click="navigate" data-arg="chat" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="message-square" class="w-4 h-4 text-brand-600"></i> Tin nhắn</button>
           <button type="button" data-click="navigate" data-arg="scheduling" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="calendar" class="w-4 h-4 text-brand-600"></i> Đặt lịch</button>
           <button type="button" data-click="navigate" data-arg="wallet" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="shield-check" class="w-4 h-4 text-brand-600"></i> Kí quỹ & Ví</button>
@@ -314,7 +316,7 @@
             </p>
             <div class="flex flex-wrap gap-3 pt-1">
               <button type="button" data-click="navigate" data-arg="post" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm transition inline-flex items-center gap-2">
-                <i data-lucide="plus" class="w-4 h-4"></i> Đăng tin thuê / nhận việc
+                <i data-lucide="plus" class="w-4 h-4"></i> Tìm việc và đăng nhu cầu
               </button>
               <button type="button" data-click="navigate" data-arg="nearby" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm transition inline-flex items-center gap-2">
                 <i data-lucide="map" class="w-4 h-4 text-brand-600"></i> Bản đồ việc gần đây
@@ -459,10 +461,87 @@
         </div>
       </div>
 
+      <section id="view-jobs" class="page-view hidden fade-in" aria-labelledby="jb-title">
+        <div class="jb-head">
+          <div>
+            <h1 id="jb-title">Việc làm</h1>
+            <p>Tìm người hỗ trợ hoặc dùng kỹ năng của bạn để nhận việc.</p>
+          </div>
+          <div id="jb-quota" aria-live="polite"></div>
+          <button type="button" id="jb-create" class="jb-primary"><i data-lucide="plus"></i>Đăng nhu cầu</button>
+        </div>
+        <div class="jb-tools">
+          <nav aria-label="Việc làm" id="jb-tabs">
+            <button type="button" data-tab="board" aria-pressed="true">Tìm việc</button>
+            <button type="button" data-tab="posts" aria-pressed="false">Tin của tôi</button>
+            <button type="button" data-tab="sent" aria-pressed="false">Đơn đã gửi</button>
+          </nav>
+          <button type="button" id="jb-refresh" class="jb-quiet" aria-label="Làm mới"><i data-lucide="refresh-cw"></i><span>Làm mới</span></button>
+        </div>
+        <form id="jb-filter" role="search">
+          <label class="jb-search"><i data-lucide="search"></i>
+            <input name="keyword" type="search" maxlength="100" placeholder="Tìm theo công việc, kỹ năng…" aria-label="Từ khóa">
+          </label>
+          <select name="skillCode" aria-label="Lọc kỹ năng"></select>
+          <select name="mode" aria-label="Lọc hình thức">
+            <option value="">Mọi hình thức</option><option value="ONLINE">Trực tuyến</option><option value="OFFLINE">Trực tiếp</option>
+          </select>
+          <select name="state" aria-label="Lọc trạng thái">
+            <option value="OPEN">Đang nhận đơn</option><option value="ALL">Mọi trạng thái</option>
+            <option value="FULL">Hết suất</option><option value="FILLED">Đã chọn người</option>
+            <option value="CLOSED">Đã đóng</option><option value="EXPIRED">Hết hạn</option>
+          </select>
+          <select name="sort" aria-label="Sắp xếp"><option value="recent">Mới nhất</option><option value="deadline">Sắp hết hạn</option></select>
+          <button type="submit" class="jb-dark">Tìm kiếm</button>
+        </form>
+        <div id="jb-context" hidden></div>
+        <p id="jb-status" role="status"></p>
+        <div id="jb-results" aria-busy="false"></div>
+        <div id="jb-pages" hidden>
+          <button type="button" id="jb-prev">Trang trước</button><span id="jb-page"></span>
+          <button type="button" id="jb-next">Trang sau</button>
+        </div>
+        <dialog id="jb-dialog" aria-labelledby="jb-heading">
+          <div class="jb-line">
+            <h2 id="jb-heading"></h2>
+            <button type="button" id="jb-dismiss" class="jb-quiet" aria-label="Đóng cửa sổ"><i data-lucide="x"></i></button>
+          </div>
+          <form id="jb-post" hidden>
+            <label class="jb-wide">Tiêu đề<input name="title" required maxlength="160" placeholder="Ví dụ, cần người ôn Java OOP"></label>
+            <label class="jb-wide">Mô tả nhu cầu<textarea name="description" rows="4" required maxlength="3000" placeholder="Cần làm gì, kết quả mong muốn và thời gian dự kiến"></textarea></label>
+            <label>Kỹ năng<select name="skillCode" required></select></label>
+            <label>Hình thức<select name="workMode"><option value="ONLINE">Trực tuyến</option><option value="OFFLINE">Trực tiếp</option></select></label>
+            <label>Thù lao (TimeCoin)<input type="number" name="price" min="1" max="1000000000" step="1" required placeholder="30"></label>
+            <label>Chứng thực kỹ năng<select name="requiredLevel">
+              <option value="0">Phổ thông</option><option value="1">Từ cấp 1</option><option value="2">Từ cấp 2</option><option value="3">Cấp 3</option>
+            </select></label>
+            <label>Suất chờ xét (1–50)<input type="number" name="maxApplicants" min="1" max="50" step="1" value="5" required></label>
+            <label>Hạn ứng tuyển<input name="deadline" type="datetime-local" required></label>
+            <p class="jb-wide jb-hint">Bạn có thể xét nhiều đơn và chọn một người. Sau đơn đầu tiên, bạn chỉ có thể xét đơn hoặc đóng tin.</p>
+            <button class="jb-primary jb-wide" id="jb-save" type="submit">Đăng tin</button>
+          </form>
+          <div id="jb-detail" hidden></div>
+          <form id="jb-apply" hidden>
+            <label>Lời ứng tuyển<textarea name="message" maxlength="1000" rows="4" required placeholder="Bạn có thể hỗ trợ thế nào?"></textarea></label>
+            <p class="jb-hint">Mỗi tin chỉ nhận một đơn từ bạn. Rút đơn không hoàn lượt và bạn không thể nộp lại.</p>
+            <button class="jb-primary" type="submit">Gửi đơn</button>
+          </form>
+          <div id="jb-confirm" hidden>
+            <p id="jb-warning"></p>
+            <div class="jb-actions">
+              <button type="button" id="jb-cancel">Quay lại</button>
+              <button type="button" id="jb-proceed" class="jb-primary"></button>
+            </div>
+          </div>
+          <p id="jb-error" role="alert"></p>
+        </dialog>
+      </section>
+
       <!-- ==================== 3. ĐĂNG BÀI (POST A JOB) ==================== -->
       <div id="view-post" class="page-view hidden space-y-5 fade-in">
         <div>
           <h1 class="text-2xl font-extrabold text-slate-900">Đăng bài trao đổi công việc</h1>
+          <button type="button" data-click="navigate" data-arg="jobs" class="text-sm font-bold text-brand-700">Đăng nhập để xem tin thật và ứng tuyển</button>
           <p class="text-sm text-slate-500">Tạo tin cần thuê người hoặc giới thiệu kỹ năng nhận làm việc của bạn. Xem trước giao diện hiển thị ngay bên phải.</p>
         </div>
 

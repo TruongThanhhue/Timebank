@@ -313,6 +313,16 @@ class CredentialHttpTest {
         denied(() -> jobs.apply(worker,advanced));
         denied(() -> db.queryForObject("SELECT tb.apply_for_job(?,?)",Object.class,worker,job));
         jobs.apply(worker,job);
+        // F12 must be able to commit an actual specialist application through the V13 signer.
+        var specialist = post("jobs",admin,"""
+                {"title":"Java F12","description":"Ôn Java","skillCode":"java","workMode":"ONLINE",
+                 "requiredLevel":2,"price":30,"maxApplicants":1,"deadline":"2099-06-01T00:00:00Z"}
+                """,201);
+        var listing = "jobs/"+specialist.get("id").asText();
+        post(listing+"/applications",owner,"""
+                {"revision":0,"message":"Chứng thực còn hiệu lực"}
+                """,201);
+        assertEquals("FULL",get(listing,admin).get("state").asText());
         long seq = issued.get("sequence").asLong();
         post(path,admin,proofCommand(seq,"SUSPEND",""),400);
         var suspended = post(path,admin,proofCommand(seq,"SUSPEND","Đối chiếu"),200);
