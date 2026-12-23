@@ -9,7 +9,7 @@ powershell.exe -NoProfile -File ./build.ps1 &&
 powershell.exe -NoProfile -File ./tools/identity.ps1 -Demo
 ```
 
-Mở [TimeBank](http://127.0.0.1:8080). Giữ cửa sổ server mở. Thông báo Demo F01/F09 là tên cũ. Kiểm tra có V16__job_applications.sql trong log. Nếu bận cổng, thêm `-Port 8081` vào lệnh thứ hai và đổi cổng trên trình duyệt. Thêm `-PgBin 'D:\PostgreSQL\17\bin'` nếu PostgreSQL nằm ở đó. Khi đổi code phải build lại JAR. Nhấn Ctrl+C sẽ dừng và dọn database demo. Xem [nâng cấp database lưu lâu dài](database.md) khi có nhu cầu.
+Mở [TimeBank](http://127.0.0.1:8080). Giữ cửa sổ server mở. Thông báo Demo F01/F09 là tên cũ. Kiểm tra có V16__job_applications.sql và V17__exclude_expired_job_suggestions.sql trong log. Nếu bận cổng, thêm `-Port 8081` vào lệnh thứ hai và đổi cổng trên trình duyệt. Thêm `-PgBin 'D:\PostgreSQL\17\bin'` nếu PostgreSQL nằm ở đó. Khi đổi code phải build lại JAR. Nhấn Ctrl+C sẽ dừng và dọn database demo. Xem [nâng cấp database lưu lâu dài](database.md) khi có nhu cầu.
 
 ## Thử bằng ba tài khoản
 
@@ -42,7 +42,7 @@ Mở [TimeBank](http://127.0.0.1:8080). Giữ cửa sổ server mở. Thông bá
 
 Hàm tb.reserve_job_application khóa theo thành viên rồi khóa hàng tin bằng FOR UPDATE. Trong READ COMMITTED, hàm kiểm tra lại revision, hạn, đơn trùng, số suất và hạn mức trước khi thêm tb.job_submission. Khóa ngoại trì hoãn bắt buộc phải có dòng tb.application tương ứng khi commit. Tin phổ thông dùng businessTx với tb.apply_for_job. Tin cấp 1–3 dùng proofTx và VerifiedJobs.apply trong cùng giao dịch để kiểm tra chứng thực. Tự khai kỹ năng không thay thế được F11.
 
-Trạng thái tuyển dụng lấy từ tb.job_board. Trường open của V1 còn được V2 dùng để giữ tiền. Tin đã chọn người bị ẩn khỏi tìm kiếm qua search_doc.published, giữ open cho đến lúc ký quỹ. Chỉ tin có deadline mới đi qua F12. Trạng thái hết hạn được tính tại thời điểm truy vấn. Nếu mở rộng F02/F10, cần lọc deadline khi đọc các gợi ý dùng chỉ mục cũ. Bảng tb.job_application_event ghi lịch sử phục vụ tích hợp F15 về sau. Chưa có thông báo thời gian thực.
+Trạng thái tuyển dụng lấy từ tb.job_board. Trường open của V1 còn được V2 dùng để giữ tiền. Tin đã chọn người bị ẩn khỏi tìm kiếm qua search_doc.published, giữ open cho đến lúc ký quỹ. Chỉ tin có deadline mới đi qua F12. Trạng thái hết hạn được tính tại thời điểm truy vấn. Từ V17, tìm kiếm và gợi ý F02/F10 dùng `tb.discoverable_job` trước khi xếp hạng, chọn chủ tin và phân trang. Ngay khi `deadline <= statement_timestamp()`, tin bị loại khỏi kết quả mới kể cả khi chỉ mục vẫn đánh dấu đã đăng. Tin cũ chưa có hạn tiếp tục theo quy tắc V1. Bảng tb.job_application_event ghi lịch sử phục vụ tích hợp F15 về sau. Chưa có thông báo thời gian thực.
 
 ## API
 
