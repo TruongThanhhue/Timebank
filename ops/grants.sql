@@ -98,3 +98,6 @@ GRANT SELECT ON tb.offer TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.offer_price(uuid,uuid,uuid,bigint),tb.accept_offer(uuid,uuid,uuid,bigint),
     tb.set_fixed(uuid,uuid) TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.reverse_command(uuid,uuid,uuid,text),tb.member_summary(uuid) TO tb_backend;
+-- F03. Nội dung tin nhắn không được sửa, chỉ trạng thái đề xuất được cập nhật.
+GRANT SELECT, INSERT(room_id,sender_id,body,hours,price,starts_at,status), UPDATE(status)
+    ON tb.negotiation_message TO tb_backend;

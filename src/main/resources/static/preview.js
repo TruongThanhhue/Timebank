@@ -334,6 +334,7 @@ function closeJobModal() {
 }
 
 function startNegotiationFromJob(jobId) {
+  if (identity.loggedIn()) { navigate('jobs'); return; } // đã đăng nhập thì ứng tuyển tin thật
   const j = state.jobs.find(x => x.id === jobId);
   if (!j) return;
   let existing = state.conversations.find(c => c.partner === j.author);

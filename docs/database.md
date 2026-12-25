@@ -127,7 +127,7 @@ V17 lọc hạn ứng tuyển ngay khi truy vấn. Tin đã hết hạn biến m
 
 ## Nâng cấp từ V17 trở lên
 
-Sao lưu trước, dùng chủ schema với biến `pg` ở phần database mới. V18–V26 là gói F06.
+Sao lưu trước, dùng chủ schema với biến `pg` ở phần database mới. V18–V26 là gói F06, V27 là [F03](negotiation.md).
 
 Đặt `from` là số migration lớn nhất đã cài, ví dụ 17 với bản sau PR #13. Đoạn lệnh chạy lần lượt các migration còn lại, lỗi ở đâu dừng ở đó và chỉ cấp quyền khi tất cả đã xong.
 
