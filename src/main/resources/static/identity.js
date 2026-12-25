@@ -11,6 +11,7 @@ const identity = (() => {
   const documents = createCredentialWorkspace(api);
   const jobs = createJobsWorkspace(api,() => profile?.memberId,() => catalog,id => members.open(id));
   const scheduling = createSchedulingWorkspace(api,() => profile?.memberId, id => members.open(id));
+  const negotiation = createNegotiationWorkspace(api,() => profile?.memberId);
   const members = createMemberProfile(api,() => profile?.memberId, id => {
     navigate('scheduling');
     scheduling.choosePeer(id);
@@ -48,6 +49,7 @@ const identity = (() => {
     documents.reset();
     scheduling.reset();
     jobs.reset();
+    negotiation.reset();
     resetPreview();
     catalog = [];
     if (el('edit-profile-modal').open) el('edit-profile-modal').close();
@@ -424,7 +426,7 @@ const identity = (() => {
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
     addSkill: () => changeSkill(),
     loggedIn: () => !!profile,
-    isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load, loadJobs: jobs.load,
+    isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load, loadJobs: jobs.load, loadNegotiation: negotiation.load,
     start() {
       syncHeader();
       if (resetToken) openAuthScreen('forgot');
