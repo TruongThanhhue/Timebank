@@ -75,10 +75,10 @@ try {
     $env:APP_BASE_URL = "http://127.0.0.1:$Port"
     Invoke-IdentityStatement "CREATE ROLE tb_app_test LOGIN PASSWORD '$env:BUSINESS_DB_PASSWORD' IN ROLE tb_backend;"
     if (!$Demo) {
-        & "$PgBin\psql.exe" -X -v ON_ERROR_STOP=1 -q -f 'tests/scenarios.sql'
-        if ($LASTEXITCODE) { throw 'scenarios failed' }
-        & "$PgBin\psql.exe" -X -v ON_ERROR_STOP=1 -q -f 'tests/ledger.sql'
-        if ($LASTEXITCODE) { throw 'Database scenarios failed' }
+        foreach ($name in 'scenarios','ledger','trust','review','slot','v37','accept','community','dispute','flow') {
+            & "$PgBin\psql.exe" -X -v ON_ERROR_STOP=1 -q -f "tests/$name.sql"
+            if ($LASTEXITCODE) { throw "$name failed" }
+        }
         Invoke-IdentitySql 'tests/identity.sql'
         Invoke-IdentitySql 'tests/roles.sql'
         Invoke-IdentityStatement 'create database example_test;'

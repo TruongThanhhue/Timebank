@@ -36,3 +36,34 @@ CREATE TRIGGER test_reject_file_audit BEFORE INSERT ON tb.credential_access_log
     FOR EACH ROW EXECUTE FUNCTION tb.test_reject_file_audit();
 
 INSERT INTO tb.skill(code,label) SELECT 'test-'||n,'Kỹ năng '||n FROM generate_series(1,31) n;
+
+-- Quà cho EscrowHttpTest thử đổi và đảo đồng thời. App không có quyền tạo quà.
+INSERT INTO tb.reward(name,cost,stock) VALUES('Quà thử 1',10,5),('Quà thử 2',20,5);
+
+-- V36 chỉ cho bắt đầu từ giờ đã chốt. Hàm này dời lịch về hiện tại để EscrowHttpTest không phải chờ.
+CREATE FUNCTION tb.test_arrive(p_contract uuid) RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog,tb,pg_temp AS $$
+    UPDATE job_schedule SET starts_at=now()-interval '1 second',ends_at=now()+interval '1 hour'
+    WHERE job_id=(SELECT job_id FROM contract WHERE id=p_contract)
+$$;
+-- Nhiều đơn đã được chọn, cứ 50 đơn trùng một thời điểm nộp, để thử phân trang.
+CREATE FUNCTION tb.test_many_rooms(p_employer uuid,p_worker uuid,p_count integer) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog,tb,pg_temp AS $$
+DECLARE j uuid;
+BEGIN
+    FOR i IN 1..p_count LOOP
+        INSERT INTO job(employer_id,title,description,skill_code,work_mode,required_level,price)
+            VALUES(p_employer,'Việc '||i,'Mô tả','java','ONLINE',0,1) RETURNING id INTO j;
+        PERFORM apply_for_job(p_worker,j);
+        INSERT INTO job_submission(job_id,worker_id,message,status,submitted_at)
+            VALUES(j,p_worker,'Nhận','ACCEPTED',now()+(i/50)*interval '1 second');
+    END LOOP;
+END $$;
+-- V37 chỉ cho bắt đầu trong khung giờ. Hàm này cho khung giờ vừa kết thúc.
+CREATE FUNCTION tb.test_slot_over(p_contract uuid) RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog,tb,pg_temp AS $$
+    UPDATE job_schedule SET starts_at=now()-interval '3 hours',ends_at=now()-interval '1 hour'
+    WHERE job_id=(SELECT job_id FROM contract WHERE id=p_contract)
+$$;
+REVOKE ALL ON FUNCTION tb.test_arrive(uuid),tb.test_many_rooms(uuid,uuid,integer),tb.test_slot_over(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION tb.test_arrive(uuid),tb.test_many_rooms(uuid,uuid,integer),tb.test_slot_over(uuid) TO tb_app_test;

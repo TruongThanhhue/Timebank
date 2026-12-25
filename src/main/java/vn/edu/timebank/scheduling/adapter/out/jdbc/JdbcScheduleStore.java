@@ -73,7 +73,8 @@ public class JdbcScheduleStore implements ScheduleStore {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
             select exists(select 1 from tb.booking where ? in (requester_id,recipient_id)
             and status in ('CONFIRMED','RESCHEDULE_PENDING') and starts_at<? and ends_at>?)
-            """,Boolean.class,member,db(r.end()),db(r.start())));
+            or tb.contract_busy(?,?,?)
+            """,Boolean.class,member,db(r.end()),db(r.start()),member,db(r.start()),db(r.end())));
     }
     @Override public boolean hasPendingDuplicate(Booking b) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""

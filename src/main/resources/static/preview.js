@@ -24,7 +24,6 @@ const initialPreview = {
   selectedCategory: 'Tất cả',
   walletCoin: 480,
   escrowCoin: 220,
-  selectedTopup: { coin: 100, vnd: 100000, bonus: 0 },
   selectedRating: 5,
 user: { name: 'Minh Nguyễn', initials: 'MN' },
   jobs: [
@@ -187,10 +186,8 @@ user: { name: 'Minh Nguyễn', initials: 'MN' },
     }
   ],
   transactions: [
-    { id: 'GD-9041', desc: 'Kí quỹ Escrow hợp đồng HD-2026-089 (Lê Thu Hà)', type: 'escrow', time: '17/12/2026 10:04', amount: -120 },
-    { id: 'GD-9038', desc: 'Nhận giải ngân hoàn thành: Sửa bug Java Swing', type: 'release', time: '15/12/2026 20:30', amount: +210 },
-    { id: 'GD-9025', desc: 'Nạp gói 200 Coin qua VietQR (+10 Coin thưởng)', type: 'topup', time: '12/12/2026 09:15', amount: +210 },
-    { id: 'GD-9019', desc: 'Rút Coin về Vietcombank (*5012)', type: 'withdraw', time: '09/12/2026 16:40', amount: -150 }
+    { id: 'GD-9041', desc: 'Kí quỹ Escrow hợp đồng HD-2026-089 (Lê Thu Hà)', type: 'HOLD', time: '17/12/2026 10:04', amount: -120 },
+    { id: 'GD-9038', desc: 'Nhận giải ngân hoàn thành: Sửa bug Java Swing', type: 'PAYOUT', time: '15/12/2026 20:30', amount: +210 }
   ],
   vouchers: [
     { code: 'TIMEBANK50', title: 'Miễn 100% phí kí quỹ Escrow', desc: 'Áp dụng cho hợp đồng có giá trị từ 100 Coin trở lên.', exp: '31/12/2026', saved: false },
@@ -225,8 +222,6 @@ function syncWalletDisplays() {
   if (homeEscrow) homeEscrow.textContent = state.escrowCoin;
   const wBal = document.getElementById('wallet-balance-val');
   if (wBal) wBal.textContent = state.walletCoin;
-  const wVnd = document.getElementById('wallet-vnd-val');
-  if (wVnd) wVnd.textContent = (state.walletCoin * 1000).toLocaleString('vi-VN');
   const wEsc = document.getElementById('wallet-escrow-val');
   if (wEsc) wEsc.textContent = state.escrowCoin;
 }
@@ -651,7 +646,7 @@ function acceptProposal(convId, msgIdx) {
   const prop = conv.messages[msgIdx];
   if (!prop || prop.status === 'accepted') return;
   if (state.walletCoin < prop.coin) {
-    showToast('Số dư Coin không đủ để kí quỹ! Vui lòng nạp thêm Coin.', 'error');
+    showToast('Số dư Coin không đủ để kí quỹ!', 'error');
     return;
   }
   prop.status = 'accepted';
@@ -673,7 +668,7 @@ function acceptProposal(convId, msgIdx) {
   state.transactions.unshift({
     id: 'GD-' + Math.floor(9100 + Math.random() * 899),
     desc: `Khóa Kí quỹ Escrow ${newId} (${asText(conv.partner)})`,
-    type: 'escrow',
+    type: 'HOLD',
     time: 'Vừa xong',
     amount: -prop.coin
   });
@@ -683,9 +678,9 @@ function acceptProposal(convId, msgIdx) {
   showToast(`Đã khóa ${prop.coin} Coin vào hợp đồng Kí quỹ ${newId}!`, 'success');
 }
 
-// ==================== 5. WALLET, ESCROW & PAYMENT ====================
+// ==================== 5. WALLET & ESCROW ====================
 function switchWalletTab(tab) {
-  ['escrow', 'payment', 'history'].forEach(t => {
+  ['escrow', 'history'].forEach(t => {
     document.getElementById('wpanel-' + t).classList.toggle('hidden', t !== tab);
     const btn = document.getElementById('wtab-' + t);
     btn.className = t === tab
@@ -757,7 +752,7 @@ function releaseEscrow(id) {
   state.transactions.unshift({
     id: 'GD-' + Math.floor(9200 + Math.random() * 799),
     desc: `Giải ngân hoàn tất hợp đồng ${es.id} (${asText(es.partner)})`,
-    type: 'release',
+    type: 'PAYOUT',
     time: 'Vừa xong',
     amount: es.role === 'Bạn nhận việc' ? +es.coin : 0
   });
@@ -773,59 +768,12 @@ function openDisputeFromEscrow(id) {
   showToast(`Đã chuyển sang mục Khiếu nại cho hợp đồng ${id}.`, 'info');
 }
 
-function selectTopupPackage(coin, vnd, bonus, btn) {
-  state.selectedTopup = { coin, vnd, bonus };
-  document.querySelectorAll('.pkg-btn').forEach(b => {
-    b.className = 'pkg-btn p-3 rounded-xl border-2 border-slate-200 hover:border-brand-300 text-left transition';
-  });
-  btn.className = 'pkg-btn p-3 rounded-xl border-2 border-brand-500 bg-brand-50 text-left transition';
-  document.getElementById('topup-summary-coin').textContent = `${coin + bonus} Coin${bonus ? ` (gồm +${bonus} thưởng)` : ''}`;
-  document.getElementById('topup-summary-vnd').textContent = vnd.toLocaleString('vi-VN') + 'đ';
-}
-
-function confirmTopupPayment() {
-  const method = document.querySelector('input[name="payMethod"]:checked')?.value || 'VietQR';
-  const total = state.selectedTopup.coin + state.selectedTopup.bonus;
-  state.walletCoin += total;
-  state.transactions.unshift({
-    id: 'GD-' + Math.floor(9300 + Math.random() * 699),
-    desc: `Nạp ${state.selectedTopup.coin} Coin qua ${method}${state.selectedTopup.bonus ? ` (+${state.selectedTopup.bonus} thưởng)` : ''}`,
-    type: 'topup',
-    time: 'Vừa xong',
-    amount: +total
-  });
-  syncWalletDisplays();
-  renderTransactions();
-  showToast(`Ví mẫu tăng ${total} Coin. Không có thanh toán thực.`, 'success');
-}
-
-function handleWithdrawSubmit(e) {
-  e.preventDefault();
-  const amount = Number(document.getElementById('withdraw-amount').value);
-  const bank = document.getElementById('withdraw-bank').value;
-  if (amount > state.walletCoin) {
-    showToast('Số dư khả dụng không đủ để rút!', 'error');
-    return;
-  }
-  state.walletCoin -= amount;
-  state.transactions.unshift({
-    id: 'GD-' + Math.floor(9400 + Math.random() * 599),
-    desc: `Rút ${amount} Coin về ngân hàng ${bank}`,
-    type: 'withdraw',
-    time: 'Vừa xong',
-    amount: -amount
-  });
-  syncWalletDisplays();
-  renderTransactions();
-  showToast(`Rút thử ${amount} Coin (${(amount * 1000).toLocaleString('vi-VN')}đ) về ${bank}.`, 'success');
-}
-
 function renderTransactions() {
   const filter = document.getElementById('tx-filter')?.value || 'all';
   const tbody = document.getElementById('tx-table-body');
-  const labels = { topup: 'Nạp Coin', escrow: 'Kí quỹ', release: 'Giải ngân', withdraw: 'Rút tiền', refund: 'Hoàn tiền', penalty: 'Tiền phạt', fee: 'Phí' };
+  const labels = { WELCOME: 'Quà chào mừng', HOLD: 'Kí quỹ', PAYOUT: 'Giải ngân', REDEEM: 'Đổi quà', REFUND: 'Hoàn tiền', PENALTY: 'Tiền phạt', FEE: 'Phí', REVERSAL: 'Đảo giao dịch' };
   const rows = state.transactions.filter(t => filter === 'all' || t.type === filter);
-  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-slate-500">Chưa có giao dịch.</td></tr>'; return; }
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-slate-500">' + asText(state.txNote || 'Chưa có giao dịch.') + '</td></tr>'; return; }
   tbody.innerHTML = rows.map(t => `
     <tr class="hover:bg-slate-50/70">
       <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-600">${t.id}</td>

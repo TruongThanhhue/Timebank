@@ -11,6 +11,7 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -89,7 +90,7 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
                     m.id(), m.email(), m.passwordHash(), JdbcTime.toDb(m.createdAt()));
         } catch (DuplicateKeyException e) {
             if (isEmailViolation(e)) {
-                throw DomainException.conflict("EMAIL_TAKEN", "Email đã được đăng ký");
+                throw DomainException.conflict("EMAIL_TAKEN", "Email đã được đăng ký. Nếu bạn từng hủy tài khoản, hãy dùng Quên mật khẩu để mở lại");
             }
             throw e; // vi phạm khác (ví dụ trùng id) không phải lỗi email
         }
@@ -105,6 +106,39 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
         jdbc.update("update tb.account set password_hash = ?, failed_attempts = ?, "
                         + "locked_until = ? where id = ?",
                 m.passwordHash(), m.failedAttempts(), JdbcTime.toDb(m.lockedUntil()), m.id());
+    }
+
+    @Override
+    public boolean emailVerified(UUID id) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "select email_verified_at is not null from tb.account where id = ?", Boolean.class, id));
+    }
+
+    @Override
+    public boolean isClosed(UUID id) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+                "select closed_at is not null from tb.account where id = ?", Boolean.class, id));
+    }
+
+    @Override
+    public void confirmEmail(UUID id) {
+        jdbc.queryForList("select tb.confirm_email(?)", id);
+    }
+
+    @Override
+    public void close(UUID id) {
+        try {
+            jdbc.queryForList("select tb.close_account(?)", id);
+        } catch (DataAccessException e) {
+            String cause = String.valueOf(e.getMostSpecificCause().getMessage());
+            if (cause.contains("DEBT_OPEN")) {
+                throw DomainException.conflict("DEBT_OPEN", "Ví đang âm. Hãy trả hết nợ trước khi hủy tài khoản.");
+            }
+            if (cause.contains("ESCROW_OPEN")) {
+                throw DomainException.conflict("ESCROW_OPEN", "Còn hợp đồng đang ký quỹ. Hãy hoàn tất trước khi hủy tài khoản.");
+            }
+            throw e;
+        }
     }
 
     @Override

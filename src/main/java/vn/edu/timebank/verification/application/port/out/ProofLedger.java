@@ -9,5 +9,5 @@ public interface ProofLedger {
     Source approved(UUID document);
     List<Signed> history();
     void append(Signed event);
-    UUID verifiedJob(String head, UUID job, UUID worker, UUID request, UUID employer);
+    UUID verifiedJob(String head, UUID job, UUID worker, UUID request, UUID employer, String seenTerms);
 }

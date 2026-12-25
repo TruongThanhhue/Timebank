@@ -127,9 +127,9 @@ V17 lọc hạn ứng tuyển ngay khi truy vấn. Tin đã hết hạn biến m
 
 ## Nâng cấp từ V17 trở lên
 
-Sao lưu trước, dùng chủ schema với biến `pg` ở phần database mới. V18–V26 là gói F06, V27 là [F03](negotiation.md).
+Sao lưu trước, dùng chủ schema với biến `pg` ở phần database mới. V18–V26 là gói F06, V27 là [F03](negotiation.md), V28 là [F13](escrow.md), V29 bỏ chat, trả giá và nạp xu của gói F06 rồi cho tiền phạt trừ vào ví âm. V29 chuyển `tb.message` và `tb.offer` vào `tb.negotiation_message` rồi xóa hai bảng đó. Nếu báo `OLD_AGREEMENT_OPEN`, hãy ký quỹ các đơn đã chốt giá cũ rồi chạy lại. V30 thêm hạn mức nợ phải kiếm được, coin chào mừng và hủy tài khoản. V31 sửa theo góp ý: ký quỹ đúng giá đã thấy, chỉ nộp khi có bằng chứng. Hợp đồng cũ đã nộp mà không có bằng chứng sẽ chờ người thuê duyệt, không tự giải ngân. V32 chụp điều khoản đã chốt kèm mã băm và siết OTP; hợp đồng có trước V32 không có mã băm. V33 trả lại nhãn tranh chấp cho đơn tạo ở V31 và thống nhất thứ tự khóa ví. V34 giữ lịch cùng lúc ký quỹ, thỏa thuận chưa có giờ bắt đầu thì phải chốt lại. V35 sửa hai lỗi khi chạy đồng thời: gửi lại cùng khóa sát giờ bắt đầu, và đổi quà gặp lệnh đảo. V36 chỉ cho bắt đầu làm từ giờ đã chốt. V37 chốt luật ký quỹ: chỉ bắt đầu trong khung giờ, người thuê không tự hủy sau khi bắt đầu, mất lịch thì không tự giải ngân, báo cho hai bên.
 
-Đặt `from` là số migration lớn nhất đã cài, ví dụ 17 với bản sau PR #13. Đoạn lệnh chạy lần lượt các migration còn lại, lỗi ở đâu dừng ở đó và chỉ cấp quyền khi tất cả đã xong.
+Đặt `from` là số migration lớn nhất đã cài, ví dụ 17 với bản sau PR #13 hoặc 36 với bản V36. Đoạn lệnh chạy lần lượt các migration còn lại, lỗi ở đâu dừng ở đó và chỉ cấp quyền khi tất cả đã xong.
 
 ```bash
 from=17   # số migration lớn nhất đã cài
@@ -145,6 +145,8 @@ from=17   # số migration lớn nhất đã cài
   echo "Đã nâng cấp từ V$from lên V${#files[@]} và cấp quyền"
 )
 ```
+
+Kiểm tra bằng tài khoản ứng dụng: `GET /api/v1/escrows` phải trả 200.
 
 ### Tạo admin đầu tiên và đổi vai trò
 

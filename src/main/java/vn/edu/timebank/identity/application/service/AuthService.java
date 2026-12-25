@@ -112,7 +112,7 @@ public final class AuthService implements AuthUseCase {
             return;
         }
         Optional<Member> found = members.lockByEmail(normalized);
-        if (found.isEmpty() || !found.get().isActive()) {
+        if (found.isEmpty() || !canReset(found.get())) {
             return;
         }
         Member member = found.get();
@@ -141,7 +141,7 @@ public final class AuthService implements AuthUseCase {
         // Cùng thứ tự khóa với requestReset để tránh hai giao dịch chờ nhau.
         String hash = secureTokens.hash(token);
         Member member = resetTokens.findOwner(hash).flatMap(members::lockById)
-                .filter(Member::isActive).orElseThrow(AuthService::invalidResetToken);
+                .filter(this::canReset).orElseThrow(AuthService::invalidResetToken);
         PasswordResetToken stored = resetTokens.lockByHash(hash)
                 .filter(t -> member.id().equals(t.memberId())).orElseThrow(AuthService::invalidResetToken);
         Instant now = clock.instant();
@@ -150,6 +150,12 @@ public final class AuthService implements AuthUseCase {
         members.update(member);
         resetTokens.update(stored);
         resetTokens.invalidateAllFor(member.id(), now);
+        members.confirmEmail(member.id()); // có mã trong thư nghĩa là đúng chủ email
+    }
+
+    /** Tài khoản tự hủy được mở lại bằng email. Tài khoản bị vô hiệu hóa thì không. */
+    private boolean canReset(Member member) {
+        return member.isActive() || members.isClosed(member.id());
     }
 
     private static DomainException loginFailed() {
@@ -157,7 +163,7 @@ public final class AuthService implements AuthUseCase {
     }
 
     private static DomainException emailTaken() {
-        return DomainException.conflict("EMAIL_TAKEN", "Email đã được đăng ký");
+        return DomainException.conflict("EMAIL_TAKEN", "Email đã được đăng ký. Nếu bạn từng hủy tài khoản, hãy dùng Quên mật khẩu để mở lại");
     }
 
     private static DomainException invalidResetToken() {

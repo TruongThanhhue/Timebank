@@ -20,6 +20,17 @@ public interface MemberRepository {
 
     void update(Member member);
 
+    boolean emailVerified(UUID id);
+
+    /** Chủ tài khoản đã tự hủy, khác với bị quản trị vô hiệu hóa. */
+    boolean isClosed(UUID id);
+
+    /** Đã chứng minh đọc được email: đánh dấu, mở lại tài khoản đã hủy, tặng coin một lần. */
+    void confirmEmail(UUID id);
+
+    /** Ném DomainException.conflict nếu còn nợ hoặc còn ký quỹ. */
+    void close(UUID id);
+
     /** Danh sách tài khoản mới nhất trước (created_at, id giảm dần), dùng cho trang quản trị (chỉ đọc). */
     java.util.List<Member> findPage(int limit, int offset);
 }

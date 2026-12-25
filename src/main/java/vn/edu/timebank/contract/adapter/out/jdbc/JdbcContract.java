@@ -13,21 +13,27 @@ public class JdbcContract implements ContractUseCase {
     private final JdbcTemplate db;
     public JdbcContract(@Qualifier("businessJdbc") JdbcTemplate db) { this.db = db; }
 
-    @Override public UUID hold(UUID key, UUID employer, UUID job, UUID worker) {
-        return call("SELECT tb.hold(?,?,?,?)", key, employer, job, worker);
+    @Override public void start(UUID key, UUID actor, UUID contract) {
+        call("SELECT tb.progress(?,?,?,'START')", key, actor, contract);
     }
-    @Override public void progress(UUID key, UUID actor, UUID contract, String action, UUID evidence) {
-        call("SELECT tb.progress(?,?,?,?,?::uuid)", key, actor, contract, action, evidence);
-    }
-    @Override public void finish(UUID key, UUID actor, UUID contract, String action) {
-        call("SELECT tb.finish(?,?,?,?)", key, actor, contract, action);
+    @Override public void dispute(UUID key, UUID actor, UUID contract, String reason) {
+        String text = reason == null ? "" : reason.strip();
+        if (text.length() < 10 || text.length() > 1000)
+            throw DomainException.invalid("INVALID_REASON", "Lý do cần từ 10 đến 1000 ký tự.");
+        call("SELECT tb.open_dispute(?,?,?,?)", key, actor, contract, text);
     }
     private UUID call(String sql, Object... args) {
         try { return db.queryForObject(sql, UUID.class, args); }
         catch (DataAccessException e) {
-            var cause = String.valueOf(e.getMostSpecificCause().getMessage());
-            if (cause.contains("REPAY_BEFORE_HIRING"))
-                throw DomainException.conflict("REPAY_BEFORE_HIRING", "Cần trả hết nợ TimeCoin trước khi thuê tiếp.");
+            String text = String.valueOf(e.getMostSpecificCause().getMessage());
+            if (text.contains("TOO_EARLY"))
+                throw DomainException.conflict("TOO_EARLY", "Chưa tới giờ hẹn nên chưa bắt đầu được.");
+            if (text.contains("SLOT_OVER"))
+                throw DomainException.conflict("SLOT_OVER", "Đã qua khung giờ đã chốt nên không bắt đầu được.");
+            if (text.contains("SLOT_REQUIRED"))
+                throw DomainException.conflict("SLOT_REQUIRED", "Thiếu lịch đã ký quỹ. Hãy liên hệ quản trị viên.");
+            if (text.contains("IDEMPOTENCY_CONFLICT"))
+                throw DomainException.conflict("IDEMPOTENCY_CONFLICT", "Yêu cầu trước đã được ghi nhận, nội dung mới chưa được lưu.");
             throw DomainException.conflict("CONTRACT_REJECTED", "Thao tác không hợp lệ ở trạng thái hiện tại.");
         }
     }

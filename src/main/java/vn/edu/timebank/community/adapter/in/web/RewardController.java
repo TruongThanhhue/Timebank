@@ -13,12 +13,6 @@ public class RewardController {
     public RewardController(RewardUseCase app) { this.app = app; }
     private static UUID actor(Principal user) { return UUID.fromString(user.getName()); }
 
-    public record TopUp(UUID memberId, long amount) {}
-    // Admin cộng xu sau khi đã xác nhận nhận tiền ngoài hệ thống.
-    @PostMapping("/admin/topups")
-    public void topUp(Principal u, @RequestHeader("Idempotency-Key") UUID key, @RequestBody TopUp t) {
-        app.topUp(key, actor(u), t.memberId(), t.amount());
-    }
     public record Reversal(UUID transactionId, String reason) {}
     @PostMapping("/admin/reversals")
     public void reverse(Principal u, @RequestHeader("Idempotency-Key") UUID key, @RequestBody Reversal r) {

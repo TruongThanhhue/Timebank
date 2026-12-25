@@ -101,12 +101,13 @@ public class SecurityConfig {
                                 "/", "/index.html", "/identity.js", "/identity.css",
                                 "/preview.js", "/navigation.js", "/credentials.js", "/credentials.css",
                                 "/review.js", "/review.css", "/sharing.js", "/sharing.css", "/scheduling.js", "/scheduling.css",
-                                "/jobs.js", "/jobs.css", "/wallet.html", "/wallet.js", "/negotiation.js", "/assets/**").permitAll()
+                                "/jobs.js", "/jobs.css", "/wallet.html", "/wallet.js", "/negotiation.js", "/escrow.js", "/assets/**").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/password/forgot",
-                                "/api/v1/auth/password/reset").permitAll()
+                                "/api/v1/auth/password/reset",
+                                "/api/v1/auth/email/verify").permitAll()
                         // Đường đăng nhập tài khoản mẫu của bản demo bị đóng ở bản tích hợp
                         .requestMatchers("/api/chat/login").denyAll()
                         // Chỉ ADMIN: chưa đăng nhập => 401, USER => 403

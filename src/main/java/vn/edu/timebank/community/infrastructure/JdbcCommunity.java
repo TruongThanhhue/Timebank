@@ -20,34 +20,6 @@ public class JdbcCommunity implements CommunityUseCase {
             WHERE j.open AND j.deadline>clock_timestamp() AND j.employer_id<>s.member_id
             ORDER BY s.self_declared_level DESC,j.posted_at DESC LIMIT 20""", member);
     }
-    public List<Map<String, Object>> messages(UUID actor, UUID job, UUID worker) {
-        return db.queryForList("""
-            SELECT m.sender_id,m.body,m.created_at::text AS at FROM tb.message m
-            JOIN tb.application a USING (job_id,worker_id)
-            WHERE m.job_id=? AND m.worker_id=? AND ? IN (a.worker_id,a.employer_id)
-            ORDER BY m.id LIMIT 200""", job, worker, actor);
-    }
-    public void send(UUID actor, UUID job, UUID worker, String body) {
-        write(() -> db.update("""
-            INSERT INTO tb.message(job_id,worker_id,sender_id,body)
-            SELECT job_id,worker_id,?,? FROM tb.application
-            WHERE job_id=? AND worker_id=? AND ? IN (worker_id,employer_id)""",
-            actor, body, job, worker, actor));
-    }
-    public List<Map<String, Object>> offer(UUID actor, UUID job, UUID worker) {
-        return db.queryForList("""
-            SELECT o.price,o.proposed_by,o.accepted FROM tb.offer o JOIN tb.application a USING (job_id,worker_id)
-            WHERE o.job_id=? AND o.worker_id=? AND ? IN (a.worker_id,a.employer_id)""", job, worker, actor);
-    }
-    public void propose(UUID actor, UUID job, UUID worker, long price) {
-        write(() -> { db.queryForList("SELECT tb.offer_price(?,?,?,?)", job, worker, actor, price); return 1; });
-    }
-    public void accept(UUID actor, UUID job, UUID worker, long price) {
-        write(() -> { db.queryForList("SELECT tb.accept_offer(?,?,?,?)", job, worker, actor, price); return 1; });
-    }
-    public void fix(UUID employer, UUID job) {
-        write(() -> { db.queryForList("SELECT tb.set_fixed(?,?)", job, employer); return 1; });
-    }
     public void rate(UUID actor, UUID contract, int stars) {
         write(() -> { db.queryForList("SELECT tb.rate(?,?,?)", contract, actor, stars); return 1; });
     }

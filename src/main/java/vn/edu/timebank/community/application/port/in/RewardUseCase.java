@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.UUID;
 
 public interface RewardUseCase {
-    void topUp(UUID key, UUID admin, UUID member, long amount);
     void reverse(UUID key, UUID admin, UUID original, String reason);
     Map<String, Object> summary(UUID member);
     List<Map<String, Object>> rewards();

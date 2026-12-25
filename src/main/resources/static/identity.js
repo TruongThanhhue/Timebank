@@ -12,6 +12,7 @@ const identity = (() => {
   const jobs = createJobsWorkspace(api,() => profile?.memberId,() => catalog,id => members.open(id));
   const scheduling = createSchedulingWorkspace(api,() => profile?.memberId, id => members.open(id));
   const negotiation = createNegotiationWorkspace(api,() => profile?.memberId);
+  const escrow = createEscrowWorkspace(api,() => loadWallet());
   const members = createMemberProfile(api,() => profile?.memberId, id => {
     navigate('scheduling');
     scheduling.choosePeer(id);
@@ -33,7 +34,8 @@ const identity = (() => {
   }
   const isAdmin = () => profile?.role === 'ADMIN';
   let resetToken = new URLSearchParams(location.hash.slice(1)).get('reset');
-  if (resetToken) history.replaceState(null, '', location.pathname);
+  const verifyToken = new URLSearchParams(location.hash.slice(1)).get('verify');
+  if (resetToken || verifyToken) history.replaceState(null, '', location.pathname);
 
   function notify(id, message = '', error = false) {
     const target = el(id);
@@ -50,6 +52,9 @@ const identity = (() => {
     scheduling.reset();
     jobs.reset();
     negotiation.reset();
+    escrow.reset();
+    walletRun++;
+    walletQuery = null;
     resetPreview();
     catalog = [];
     if (el('edit-profile-modal').open) el('edit-profile-modal').close();
@@ -72,14 +77,15 @@ const identity = (() => {
     notify('auth-message', message);
   }
 
-  async function api(path, method = 'GET', data, binary = false) {
+  async function api(path, method = 'GET', data, binary = false, extraHeaders = {}) {
     const session = token;
     const multipart = data instanceof FormData;
-    const headers = {};
+    const file = data instanceof Blob;
+    const headers = {...extraHeaders};
     if (token) headers.Authorization = 'Bearer ' + token;
-    if (data && !multipart) headers['Content-Type'] = 'application/json';
+    if (data && !multipart) headers['Content-Type'] = file ? 'application/octet-stream' : 'application/json';
     const response = await fetch('/api/v1/' + path, {
-      method, headers, body: multipart || data == null ? data : JSON.stringify(data), cache: 'no-store'
+      method, headers, body: multipart || file || data == null ? data : JSON.stringify(data), cache: 'no-store'
     });
     const body = binary && response.ok ? await response.blob()
       : response.status === 204 ? null : await response.json().catch(() => null);
@@ -94,7 +100,7 @@ const identity = (() => {
       if (body?.code === 'SKILL_NOT_VERIFIED') throw new Error(body.message);
       throw new Error('Bạn không có quyền thực hiện thao tác này.');
     }
-    if (!response.ok) throw new Error(body?.message || 'Không thể xử lý yêu cầu. Vui lòng thử lại.');
+    if (!response.ok) throw Object.assign(new Error(body?.message || 'Không thể xử lý yêu cầu. Vui lòng thử lại.'),{status:response.status});
     return body;
   }
 
@@ -187,6 +193,38 @@ const identity = (() => {
     el('showEmployer').checked = profile.showEmployer;
   }
 
+  // Luật chống bỏ tài khoản: xác minh email mới có coin chào mừng, hủy tài khoản phải hết nợ.
+  async function showAccount() {
+    const verified = (await api('account')).emailVerified;
+    el('verify-email').hidden = verified;
+    el('email-state').textContent = verified ? 'Email đã xác minh.' : 'Xác minh email để nhận 50 coin chào mừng.';
+    el('close-account').textContent = 'Hủy tài khoản';
+  }
+  function sendVerification() {
+    return perform('profile-message', async () => {
+      await api('account/verification','POST');
+      notify('profile-message','Đã gửi liên kết xác minh. Hãy mở email trong 30 phút.');
+    });
+  }
+  function verifyEmail() {
+    return perform('auth-message', async () => {
+      await api('auth/email/verify','POST',{token:verifyToken});
+      notify('auth-message','Đã xác minh email. Đăng nhập để xem ví.');
+    });
+  }
+  function closeAccount() {
+    const button = el('close-account');
+    if (button.textContent === 'Hủy tài khoản') { // bấm lần hai mới hủy
+      button.textContent = 'Bấm lần nữa để hủy';
+      notify('profile-message','Hủy rồi vẫn mở lại được bằng Quên mật khẩu. Ví và lịch sử giữ nguyên.');
+      return;
+    }
+    return perform('profile-message', async () => {
+      await api('account/close','POST');
+      logout('Đã hủy tài khoản. Muốn quay lại, hãy dùng Quên mật khẩu.');
+    });
+  }
+
   function skillSelected() {
     const s = profile.skills.find(s => s.skillCode === el('new-skill-input').value);
     el('level').value = String(s?.selfDeclaredLevel || 1);
@@ -264,6 +302,7 @@ const identity = (() => {
       render(p);
       fillOptions();
       navigate('profile');
+      showAccount().catch(() => {});
       loadWallet().catch(() => showToast('Không tải được ví. Hãy đăng nhập lại để thử.', 'error'));
       if (pendingMember) {
         members.open(pendingMember);
@@ -277,32 +316,87 @@ const identity = (() => {
     }
   }
 
-  // F06: dữ liệu thật cho màn Ký quỹ & Ví. Số đang khóa và tổng đã kiếm thuộc F13, để trống.
-  async function loadWallet(beforeId) {
-    const names = {HOLD:['escrow','Giữ TimeCoin ký quỹ'], PAYOUT:['release','Nhận thanh toán'],
-      REFUND:['refund','Hoàn ký quỹ'], PENALTY:['penalty','Phạt / bồi thường'], FEE:['fee','Phí nền tảng'], TOPUP:['topup','Nạp TimeCoin'], REDEEM:['withdraw','Đổi quà'], REVERSAL:['refund','Đảo giao dịch']};
-    if (!beforeId) { state.transactions = []; state.escrowCoin = '—'; renderTransactions(); }
-    const wallet = await api('me/wallet');
-    const page = await api('me/statement?limit=100' + (beforeId ? '&beforeId=' + beforeId : ''));
-    state.walletCoin = wallet.balance;
-    state.transactions.push(...page.entries.map(e => {
-      const [type, desc] = names[e.reason] || [e.reason, e.reason];
-      return {id:e.postingId, type, amount:e.delta, time:new Date(e.postedAt).toLocaleString('vi-VN'),
-        desc:desc + ' · số dư sau: ' + e.balanceAfter};
-    }));
-    const summary = await api('me/summary');
-    state.escrowCoin = summary.held;
-    const earned = el('wallet-earned-val');
-    if (earned) earned.textContent = summary.earned + ' Coin';
-    syncWalletDisplays();
-    renderTransactions();
-    let more = el('tx-more');
-    if (!more) {
-      more = Object.assign(document.createElement('button'), {id:'tx-more', type:'button', textContent:'Tải thêm giao dịch'});
-      el('tx-table-body').closest('table').after(more);
+  // F06: dữ liệu thật cho màn Ký quỹ & Ví.
+  let walletRun = 0, walletQuery = null; // walletQuery: bộ lọc và mốc sổ của bảng đang hiện, dùng chung cho trang sau và CSV
+  function walletPeriod() { // ngày trên màn hình là giờ máy người xem; "đến ngày" tính hết ngày đó
+    const query = new URLSearchParams(), from = el('tx-from').value, to = el('tx-to').value;
+    if (from) query.set('from',new Date(from + 'T00:00').toISOString());
+    if (to) {
+      const end = new Date(to + 'T00:00');
+      end.setDate(end.getDate() + 1);
+      query.set('to',end.toISOString());
     }
-    more.hidden = !page.nextBeforeId;
-    more.onclick = () => loadWallet(page.nextBeforeId).catch(() => showToast('Không tải được trang tiếp.', 'error'));
+    if (el('tx-filter').value !== 'all') query.set('reason',el('tx-filter').value);
+    return query;
+  }
+  async function loadWallet(beforeId) {
+    const run = ++walletRun, more = el('tx-more'); // chỉ lần tải mới nhất được ghi lên màn hình
+    const again = (text, id, note = '') => {
+      el('tx-note').textContent = note;
+      more.textContent = text;
+      more.hidden = !text;
+      more.onclick = () => loadWallet(id).catch(() => {});
+    };
+    if (!beforeId) { // xóa số của bản xem trước, để tải lỗi thì hiện '—' chứ không hiện số mẫu
+      state.transactions = [];
+      state.walletCoin = state.escrowCoin = '—';
+      state.txNote = 'Đang tải…';
+      walletQuery = null;
+      el('wallet-earned-val').textContent = el('tx-balance').textContent = '—';
+      el('tx-tools').classList.remove('hidden');
+      syncWalletDisplays();
+      renderTransactions();
+    }
+    again('');
+    el('tx-status').textContent = '';
+    // Số dư và tiền đang khóa tải riêng, nên sao kê lỗi (ví dụ chọn ngày sai) không làm mất số dư.
+    const totals = Promise.all([api('me/wallet'),api('me/summary')]).then(([wallet, summary]) => {
+      if (run !== walletRun) return;
+      state.walletCoin = wallet.balance;
+      state.escrowCoin = summary.held;
+      el('wallet-earned-val').textContent = summary.earned + ' Coin';
+      syncWalletDisplays();
+    });
+    const from = el('tx-from').value, to = el('tx-to').value;
+    if (!beforeId && from && to && from > to) {
+      state.txNote = 'Chọn lại ngày.';
+      el('tx-status').textContent = '"Từ ngày" phải trước hoặc bằng "Đến ngày".';
+      renderTransactions();
+      return totals;
+    }
+    try {
+      const period = walletQuery || walletPeriod(), query = new URLSearchParams(period);
+      query.set('limit',100);
+      if (beforeId) query.set('beforeId',beforeId);
+      const page = await api('me/statement?' + query);
+      if (run !== walletRun) return;
+      period.set('snapshotId',page.snapshotId);
+      walletQuery = period;
+      state.txNote = 'Không có giao dịch phù hợp.';
+      state.transactions = state.transactions.concat(page.entries.map(e => ({id:e.postingId, type:e.reason, amount:e.delta,
+        time:new Date(e.postedAt).toLocaleString('vi-VN'), desc:'Số dư sau: ' + e.balanceAfter})));
+      el('tx-balance').textContent = 'Đầu kỳ ' + page.openingBalance + ' • Cuối kỳ ' + page.closingBalance;
+      again(page.nextBeforeId ? 'Tải thêm giao dịch' : '',page.nextBeforeId);
+    } catch (error) {
+      if (run !== walletRun) return;
+      state.txNote = 'Không tải được giao dịch. ' + (error instanceof TypeError ? 'Mất kết nối.' : error.message);
+      again('Thử lại',beforeId,beforeId ? state.txNote : ''); // bảng trống thì lý do hiện trong bảng
+      el('tx-status').textContent = state.txNote;
+      throw error;
+    } finally {
+      if (run === walletRun) { syncWalletDisplays(); renderTransactions(); }
+      await totals.catch(() => {}); // lỗi số dư đã hiện dấu '—'
+    }
+  }
+  async function downloadStatement() {
+    if (!walletQuery) return showToast('Chưa tải xong sao kê, hãy thử lại.','error');
+    try {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await api('me/statement.csv?' + walletQuery,'GET',null,true));
+      link.download = 'sao-ke.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href),1000);
+    } catch (error) { showToast(error instanceof TypeError ? 'Mất kết nối, chưa tải được CSV.' : error.message,'error'); }
   }
 
   function register() {
@@ -422,14 +516,16 @@ const identity = (() => {
   window.addEventListener('pagehide', () => { clearSession(); openAuthScreen('login'); });
   return {
     openAuthScreen, switchAuthMode, logout, register,
-    guest() { clearSession(); navigate('home'); }, requestReset, resetPassword, edit, saveProfile, savePreferences,
+    guest() { clearSession(); navigate('home'); }, requestReset, resetPassword, sendVerification, closeAccount, edit, saveProfile, savePreferences,
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
     addSkill: () => changeSkill(),
     loggedIn: () => !!profile,
     isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load, loadJobs: jobs.load, loadNegotiation: negotiation.load,
+    loadWallet, downloadStatement, reloadEscrow: () => escrow.load(), loadEscrow: () => { escrow.load(); loadWallet().catch(() => showToast('Không tải được ví.', 'error')); },
     start() {
       syncHeader();
       if (resetToken) openAuthScreen('forgot');
+      else if (verifyToken) { openAuthScreen('login'); verifyEmail(); }
       else if (!followProfileLink()) navigate('home');
     }
   };
