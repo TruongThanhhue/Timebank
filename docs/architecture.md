@@ -56,7 +56,7 @@ Trong giai đoạn chưa có API F14, nếu phải đọc SQL dùng chung, cô l
 | Mã | Package | Phạm vi |
 |---|---|---|
 | F01, F09 | `identity` | Tài khoản, xác thực và hồ sơ thành viên |
-| F02 | `matching` | Tìm kiếm, ghép cặp |
+| F02 | `matching` | [Tìm kiếm, ghép cặp](matching.md) |
 | F03 | `negotiation` | Chat thương lượng |
 | F04 | `scheduling` | Lịch rảnh và đặt lịch |
 | F05 | `reward` | Ưu đãi, quà tặng |

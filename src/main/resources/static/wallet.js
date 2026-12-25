@@ -3,7 +3,7 @@
 const OPS = [
     ['Hỏi trợ lý', 'POST', 'assistant', ['question']],
     ['Số dư', 'GET', 'me/wallet'], ['Sao kê', 'GET', 'me/statement'],
-    ['Thông báo', 'GET', 'me/notifications'], ['Việc gợi ý', 'GET', 'me/matches'],
+    ['Thông báo', 'GET', 'me/notifications'], ['Việc hợp với tôi', 'GET', 'matching/jobs'],
     ['Bắt đầu làm', 'POST', 'contracts/{contractId}/start'],
     ['Mở tranh chấp', 'POST', 'contracts/{contractId}/dispute', ['reason']],
     ['Tạo mã OTP', 'POST', 'contracts/{contractId}/otp'],

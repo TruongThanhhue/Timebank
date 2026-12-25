@@ -1,0 +1,16 @@
+/* F02 nằm trong #view-jobs nên dùng lại thẻ, nút và màu của jobs.css. */
+#mt-panel > * {margin-bottom: 16px}
+.mt-grid {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 17px}
+.mt-search {display: flex; gap: 9px}
+.mt-search button {flex-shrink: 0}
+.mt-open {display: flex; gap: 11px; padding: 13px 16px; background: white; border: 1px solid var(--jb-border); border-radius: 14px; cursor: pointer}
+.mt-open strong {font-weight: 650}
+.mt-open .jb-dim {display: block; margin-top: 3px; line-height: 1.6}
+#view-jobs .mt-open input {width: 17px; min-height: 17px; height: 17px; flex-shrink: 0; margin-top: 2px; padding: 0}
+.mt-status {color: var(--jb-teal); font-weight: 550}
+.mt-status:empty {display: none}
+.mt-why {display: grid; gap: 4px; color: var(--jb-muted); font-size: 13px}
+.mt-why li::before {content: '·'; display: inline-block; width: 15px; font-weight: 800}
+.mt-why .mt-good {color: #096453}
+.mt-why .mt-good::before {content: '✓'}
+@media (max-width: 760px) {.mt-grid {grid-template-columns: minmax(0,1fr)}}

@@ -10,6 +10,10 @@ Mở **Demo_F04.cmd** để dựng lại ứng dụng và chạy với PostgreSQ
 
 Dựng lại bằng `powershell.exe -NoProfile -File ./build.ps1`, sau đó chạy demo như bên dưới. Đăng nhập, mở **Việc làm → Đăng nhu cầu**. Dùng tài khoản khác để gửi đơn. Xem [hướng dẫn thử, giới hạn và API](docs/jobs.md).
 
+## F02 · Tìm kiếm và ghép cặp
+
+Mở **Việc làm → Hợp với tôi** để xem việc hợp với mình kèm lý do, hoặc **Tin của tôi → Gợi ý người** để tìm và mời người làm. Xem [cách chấm điểm, quyền riêng tư và API](docs/matching.md).
+
 ## Chạy thử trên Windows
 
 Mở **Demo_F01_F09.cmd** rồi truy cập [TimeBank](http://127.0.0.1:8080). Script khởi tạo PostgreSQL tạm, tài khoản ứng dụng và khóa JWT ngẫu nhiên. Khi chưa có JAR, script sẽ gọi Maven. Dùng Ctrl+C trong cửa sổ demo để dừng. Dữ liệu demo chỉ tồn tại trong lần chạy đó.
