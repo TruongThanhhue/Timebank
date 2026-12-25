@@ -2,7 +2,7 @@
 
 ## Tạo một chức năng
 
-Khi nhóm đã có nhánh `develop`, cập nhật nhánh này và tạo nhánh riêng. Ví dụ dưới đây áp dụng cho bản làm việc sạch. Trước khi ghép, đối chiếu các migration của nhánh đích với V1–V17.
+Khi nhóm đã có nhánh `develop`, cập nhật nhánh này và tạo nhánh riêng. Ví dụ dưới đây áp dụng cho bản làm việc sạch. Trước khi ghép, kiểm tra số migration mới còn trống trên nhánh đích và nối tiếp số lớn nhất.
 
 ```powershell
 git fetch origin
@@ -26,7 +26,7 @@ git switch -c feature/my-feature origin/develop --no-track
 
 Chạy `Test_F01_F09.cmd` từ thư mục gốc. Script gọi `tools/identity.ps1` trong tiến trình PowerShell riêng. Nếu đã có thư viện Maven trong dự án, có thể dùng `powershell.exe -NoProfile -File .\tools\identity.ps1 -Offline`. Xem [cấu hình và cách chạy demo](../README.md).
 
-Script tạo database thử riêng cho `example-postgres`, dùng nhãn `Java (PostgreSQL)` để phân biệt với `Java` trong bộ nhớ. Cụm thử cũng có database nghiệp vụ với V1–V17, hai tài khoản thử riêng cho `tb_backend` và `tb_signer`. Mọi yêu cầu HTTP của `IdentityHttpTest` đi qua lớp bảo mật và JDBC. Script tạo dữ liệu kiểm tra nâng cấp, mô phỏng một lỗi khi tạo hồ sơ và chạy thử JAR.
+Script tạo database thử riêng cho `example-postgres`, dùng nhãn `Java (PostgreSQL)` để phân biệt với `Java` trong bộ nhớ. Cụm thử cũng có database nghiệp vụ với đủ mọi migration, hai tài khoản thử riêng cho `tb_backend` và `tb_signer`. Mọi yêu cầu HTTP của `IdentityHttpTest` đi qua lớp bảo mật và JDBC. Script tạo dữ liệu kiểm tra nâng cấp, mô phỏng một lỗi khi tạo hồ sơ và chạy thử JAR.
 
 Không chạy fixture của `tests/` hay `src/test/resources/example-postgres.sql` trên database dùng lâu dài. Cách cài và nâng cấp database nhóm có trong [database.md](database.md).
 

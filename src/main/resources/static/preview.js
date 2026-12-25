@@ -822,8 +822,9 @@ function handleWithdrawSubmit(e) {
 function renderTransactions() {
   const filter = document.getElementById('tx-filter')?.value || 'all';
   const tbody = document.getElementById('tx-table-body');
-  const labels = { topup: 'Nạp Coin', escrow: 'Kí quỹ', release: 'Giải ngân', withdraw: 'Rút tiền' };
+  const labels = { topup: 'Nạp Coin', escrow: 'Kí quỹ', release: 'Giải ngân', withdraw: 'Rút tiền', refund: 'Hoàn tiền', penalty: 'Tiền phạt', fee: 'Phí' };
   const rows = state.transactions.filter(t => filter === 'all' || t.type === filter);
+  if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-slate-500">Chưa có giao dịch.</td></tr>'; return; }
   tbody.innerHTML = rows.map(t => `
     <tr class="hover:bg-slate-50/70">
       <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-600">${t.id}</td>

@@ -75,3 +75,26 @@ GRANT INSERT(id,employer_id,title,description,skill_code,required_level,work_mod
 GRANT UPDATE(status) ON tb.job_submission TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.job_daily_limit(),tb.job_search_key(text) TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.reserve_job_application(uuid,uuid,integer,text) TO tb_backend,tb_signer;
+
+-- F06: chỉ đọc ví và sổ của thành viên được truyền vào.
+GRANT SELECT ON tb.wallet TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.member_ledger(uuid) TO tb_backend;
+-- F06: đọc số dư và sao kê; ghi sổ vẫn chỉ qua hàm.
+GRANT SELECT ON tb.wallet,tb.posting,tb.command TO tb_backend;
+
+-- F02, F03, F07, F15
+GRANT SELECT,INSERT ON tb.message TO tb_backend;
+GRANT SELECT ON tb.rating,tb.notification,tb.application,tb.member_skill,tb.job TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.rate(uuid,uuid,integer) TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.report_contract(uuid,uuid,text) TO tb_backend;
+GRANT SELECT ON tb.reward,tb.report,tb.ruling TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.redeem(uuid,uuid,uuid),tb.admin_resolve(uuid,uuid,uuid,bigint,text) TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.submit_file(uuid,uuid,uuid,bytea),tb.issue_otp(uuid,uuid),
+    tb.use_otp(uuid,uuid,uuid,text),tb.suspects(uuid),tb.release_due() TO tb_backend;
+GRANT SELECT ON tb.evidence_file,tb.contract TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.top_up(uuid,uuid,uuid,bigint) TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.clone_hints(uuid) TO tb_backend;
+GRANT SELECT ON tb.offer TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.offer_price(uuid,uuid,uuid,bigint),tb.accept_offer(uuid,uuid,uuid,bigint),
+    tb.set_fixed(uuid,uuid) TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.reverse_command(uuid,uuid,uuid,text),tb.member_summary(uuid) TO tb_backend;
