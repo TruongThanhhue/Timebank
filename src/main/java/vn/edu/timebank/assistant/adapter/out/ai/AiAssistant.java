@@ -7,19 +7,19 @@ import java.time.Duration;
 import java.util.*;
 import org.springframework.stereotype.Component;
 import vn.edu.timebank.assistant.application.port.in.AssistantUseCase;
-import vn.edu.timebank.community.application.port.in.CommunityUseCase;
 import vn.edu.timebank.ledger.application.port.in.StatementUseCase;
+import vn.edu.timebank.matching.application.port.in.MatchUseCase;
 import vn.edu.timebank.shared.domain.DomainException;
 
 @Component
 public class AiAssistant implements AssistantUseCase {
     private final StatementUseCase ledger;
-    private final CommunityUseCase community;
+    private final MatchUseCase match;
     private final ObjectMapper json = new ObjectMapper();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
-    public AiAssistant(StatementUseCase ledger, CommunityUseCase community) {
+    public AiAssistant(StatementUseCase ledger, MatchUseCase match) {
         this.ledger = ledger;
-        this.community = community;
+        this.match = match;
     }
 
     public String ask(UUID member, String question) {
@@ -27,7 +27,7 @@ public class AiAssistant implements AssistantUseCase {
             throw DomainException.invalid("BAD_QUESTION", "Câu hỏi từ 1 đến 500 ký tự.");
         // Chỉ gửi số dư và tên việc gợi ý, không gửi email hay tin nhắn.
         String facts = "Số dư: " + ledger.wallet(member).balance() + " xu. Việc gợi ý: "
-                + community.matches(member).stream().limit(5).map(m -> String.valueOf(m.get("title"))).toList();
+                + match.jobs(member, "").stream().limit(5).map(m -> String.valueOf(m.get("title"))).toList();
         String key = System.getenv("TIMEBANK_AI_KEY");
         if (key == null || key.isBlank()) return facts;
         try {

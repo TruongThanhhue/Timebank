@@ -13,13 +13,6 @@ public class JdbcCommunity implements CommunityUseCase {
     private final JdbcTemplate db;
     public JdbcCommunity(@Qualifier("businessJdbc") JdbcTemplate db) { this.db = db; }
 
-    public List<Map<String, Object>> matches(UUID member) {
-        return db.queryForList("""
-            SELECT j.id,j.title,j.price,j.work_mode,s.self_declared_level FROM tb.job j
-            JOIN tb.member_skill s ON s.skill_code=j.skill_code AND s.member_id=?
-            WHERE j.open AND j.deadline>clock_timestamp() AND j.employer_id<>s.member_id
-            ORDER BY s.self_declared_level DESC,j.posted_at DESC LIMIT 20""", member);
-    }
     public void rate(UUID actor, UUID contract, int stars) {
         write(() -> { db.queryForList("SELECT tb.rate(?,?,?)", contract, actor, stars); return 1; });
     }

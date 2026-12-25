@@ -114,3 +114,9 @@ GRANT EXECUTE ON FUNCTION tb.terms_of(uuid),tb.terms_hash(jsonb),tb.sign_terms(u
 -- V37. F04 hỏi ca đã ký quỹ qua hàm, vẫn không đọc thẳng bảng hợp đồng và ký quỹ.
 -- can_auto_release được gọi trong view tb.escrow_board, giống has_evidence.
 GRANT EXECUTE ON FUNCTION tb.contract_busy(uuid,timestamptz,timestamptz),tb.can_auto_release(uuid) TO tb_backend;
+
+-- F02. Chỉ đọc cặp đủ điều kiện, bật/tắt gợi ý của mình và ghi lời mời.
+GRANT SELECT ON tb.match_pair,tb.reputation TO tb_backend;
+GRANT SELECT, INSERT(job_id,worker_id) ON tb.job_invite TO tb_backend;
+GRANT UPDATE(open_to_work) ON tb.member_profile TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.free_with(uuid,uuid[]),tb.find_jobs(text,uuid) TO tb_backend;

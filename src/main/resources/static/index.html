@@ -23,6 +23,8 @@
   <link rel="stylesheet" href="/scheduling.css">
   <script src="/scheduling.js" defer></script>
   <link rel="stylesheet" href="/jobs.css">
+  <link rel="stylesheet" href="/matching.css">
+  <script src="/matching.js" defer></script>
   <script src="/jobs.js" defer></script>
   <script src="/negotiation.js" defer></script>
   <script src="/escrow.js" defer></script>
@@ -475,6 +477,7 @@
         <div class="jb-tools">
           <nav aria-label="Việc làm" id="jb-tabs">
             <button type="button" data-tab="board" aria-pressed="true">Tìm việc</button>
+            <button type="button" data-tab="match" aria-pressed="false">Hợp với tôi</button>
             <button type="button" data-tab="posts" aria-pressed="false">Tin của tôi</button>
             <button type="button" data-tab="sent" aria-pressed="false">Đơn đã gửi</button>
           </nav>
@@ -498,6 +501,7 @@
         </form>
         <div id="jb-context" hidden></div>
         <p id="jb-status" role="status"></p>
+        <div id="mt-panel" hidden></div>
         <div id="jb-results" aria-busy="false"></div>
         <div id="jb-pages" hidden>
           <button type="button" id="jb-prev">Trang trước</button><span id="jb-page"></span>

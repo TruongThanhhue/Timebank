@@ -10,7 +10,8 @@ function createJobsWorkspace(api, memberId, catalog, showMember) {
   const format = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short'});
   const time = date => format.format(new Date(date));
   const local = date => new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  let tab = 'board', page = 0, reviewing = null, editing = null, applying = null;
+  const matching = createMatching(api,openJob,id => showMember(id),() => switchTab('posts')); // F02 tự vẽ trong #mt-panel
+  let tab = 'board', page = 0, reviewing = null, suggesting = null, editing = null, applying = null;
   let quota, request = 0, session = 0, saving = false;
 
   function node(type, text, name) {
@@ -64,7 +65,8 @@ function createJobsWorkspace(api, memberId, catalog, showMember) {
     session++;
     request++;
     tab = 'board';
-    reviewing = editing = applying = quota = null;
+    reviewing = suggesting = editing = applying = quota = null;
+    matching.hide();
     saving = false;
     page = 0;
     dialog.close();
@@ -87,7 +89,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember) {
   function switchTab(value) {
     tab = value;
     page = 0;
-    reviewing = null;
+    reviewing = suggesting = null;
     filters.reset();
     filters.elements.state.value = tab === 'posts' ? 'ALL' : 'OPEN';
     return refresh();
@@ -131,6 +133,13 @@ function createJobsWorkspace(api, memberId, catalog, showMember) {
     modal(t.title,'detail',canSend ? 'apply' : '');
     window.lucide?.createIcons();
   }
+  async function openJob(id) {
+    const ticket=request;
+    try {
+      const job=await api('jobs/'+id);
+      if (ticket===request && !dialog.open) inspect(job);
+    } catch (e) { if (ticket===request) message(e.message,true); }
+  }
   function edit(job) {
     editing = job || null;
     post.reset();
@@ -159,6 +168,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember) {
       node('p',t.description,'jb-excerpt'),line(profile(job.ownerId,job.ownerName),slots(job)),
       node('p','Hạn ứng tuyển · '+time(t.deadline),'jb-dim'));
     if (owner) {
+      if (job.state==='OPEN') actions.append(button('Gợi ý người',()=>{ suggesting=job; refresh(); }));
       if (job.state==='OPEN' && !job.total) actions.append(button('Sửa tin',()=>edit(job)));
       if (!['CLOSED','FILLED'].includes(job.state)) actions.append(button('Đóng tin',()=>
         confirmAction('Đóng tin?', 'Tin sẽ ngừng nhận đơn và từ chối tất cả đơn đang chờ xét.','Đóng tin',
@@ -187,13 +197,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember) {
     card.append(line(title,badge(item.status)),node('p','Đã gửi · '+time(item.submittedAt),'jb-dim'),
       node('p',item.message,'jb-text'));
     const actions = node('div',null,'jb-actions');
-    if (!reviewing) actions.append(button('Xem tin', async () => {
-      const ticket=request;
-      try {
-        const job=await api('jobs/'+item.jobId);
-        if (ticket===request && !dialog.open) inspect(job);
-      } catch (e) { if (ticket===request) message(e.message,true); }
-    }));
+    if (!reviewing) actions.append(button('Xem tin',() => openJob(item.jobId)));
     if (item.status==='SUBMITTED') {
       if (reviewing) actions.append(button('Từ chối',()=>decide(item,'reject'),'jb-danger'),
         button('Chấp nhận',()=>decide(item,'accept'),'jb-primary'));
@@ -215,9 +219,11 @@ function createJobsWorkspace(api, memberId, catalog, showMember) {
   }
   async function refresh(success='') {
     const ticket = ++request;
-    const sent=tab==='sent', ownerList=!!reviewing;
+    const sent=tab==='sent', ownerList=!!reviewing, match=tab==='match' || !!suggesting;
     for (const b of el('tabs').querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
-    filters.hidden = sent || ownerList;
+    filters.hidden = sent || ownerList || match;
+    results.hidden = match;
+    matching.hide();
     context.hidden = !ownerList;
     context.replaceChildren();
     if (ownerList) context.append(line(node('h2',reviewing.terms.title),button('Về tin của tôi',()=>switchTab('posts'))));
@@ -229,12 +235,13 @@ function createJobsWorkspace(api, memberId, catalog, showMember) {
     results.replaceChildren();
     message('Đang tải…');
     try {
-      const [list,usage] = await Promise.all([api(path+'page='+page+'&size=10'), api('me/job-quota')]);
+      const [list,usage] = await Promise.all([match ? {items:[]} : api(path+'page='+page+'&size=10'), api('me/job-quota')]);
       if (ticket!==request) return;
       if (page && !list.items.length) { page--; return refresh(success); }
       quota=usage;
       drawQuota();
       message(success);
+      if (match) return matching.show(suggesting);
       results.replaceChildren(...list.items.map(sent||ownerList?submissionCard:jobCard));
       if (!list.items.length) results.append(empty());
       el('page').textContent='Trang '+(page+1);
@@ -260,7 +267,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember) {
       dialog.close();
       if (destination) {
         tab = destination;
-        reviewing = null;
+        reviewing = suggesting = null;
         page = 0;
         filters.reset();
         filters.elements.state.value='ALL';

@@ -14,8 +14,6 @@ public class CommunityController {
     public CommunityController(CommunityUseCase app) { this.app = app; }
     private static UUID actor(Principal user) { return UUID.fromString(user.getName()); }
 
-    @GetMapping("/me/matches")
-    public List<Map<String, Object>> matches(Principal u) { return app.matches(actor(u)); }
     @PostMapping("/contracts/{id}/rating")
     public void rate(Principal u, @PathVariable UUID id, @RequestBody Rating r) { app.rate(actor(u), id, r.stars()); }
     @PostMapping("/contracts/{id}/report")

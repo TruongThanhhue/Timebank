@@ -8,6 +8,7 @@
 | F04 | Dùng chung `tb.availability` và `tb.free_time` từ V6. V15 bổ sung `tb.booking`, `tb.booking_event` và khóa theo thành viên. [Quy tắc giữ chỗ](scheduling.md). |
 | F07 dự kiến | `tb.review` đã thuộc F11. Dành tên `tb.contract_review` cho đánh giá sau hợp đồng. |
 | F12 | V16 mở rộng `tb.job` và giữ khóa đôi của `tb.application`. Bảng `tb.job_submission` lưu lời ứng tuyển và trạng thái. Xem [quy tắc ứng tuyển](jobs.md). |
+| F02 | V38 thêm view `tb.match_pair` (cặp tin và người nộp đơn được), `tb.reputation`, bảng `tb.job_invite`, cột `member_profile.open_to_work`, hàm `tb.free_with` (giờ rảnh chung, dùng `tb.scheduling_free` của F04), `tb.find_jobs` và hai chỉ mục theo người trên `tb.contract`. Đổi luật nộp đơn của F12 thì sửa cả `tb.match_pair`. Xem [quy tắc ghép cặp](matching.md). |
 | F03 | V27 thêm `tb.negotiation_message`. Mã phòng chat là `tb.job_submission.id`. Thỏa thuận cuối là dòng có `status` ACCEPTED. Xem [quy tắc thương lượng](negotiation.md). |
 | F01, F13 | V30 thêm `account.email_verified_at`, `account.closed_at`, bảng `tb.welcome` (mỗi hộp thư một dòng) và hàm `tb.hiring_limit` (được nợ bao nhiêu khi thuê). |
 | F13 | V28 thêm `tb.agreed_price` (nơi duy nhất quyết định giá ký quỹ) và view `tb.escrow_board`. V29 chỉ còn một chat F03, không nạp xu, tiền phạt được ghi nợ vào ví. Xem [quy tắc ký quỹ](escrow.md). |
