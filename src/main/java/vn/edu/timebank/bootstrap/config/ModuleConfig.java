@@ -12,4 +12,10 @@ public class ModuleConfig {
     Clock clock() {
         return Clock.systemUTC();
     }
+
+    @org.springframework.context.annotation.Bean
+    vn.edu.timebank.ledger.application.port.in.StatementUseCase statementUseCase(
+            vn.edu.timebank.ledger.application.port.out.LedgerPort ledger) {
+        return new vn.edu.timebank.ledger.application.service.StatementService(ledger);
+    }
 }

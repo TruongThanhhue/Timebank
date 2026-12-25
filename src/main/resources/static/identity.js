@@ -262,6 +262,7 @@ const identity = (() => {
       render(p);
       fillOptions();
       navigate('profile');
+      loadWallet().catch(() => showToast('Không tải được ví. Hãy đăng nhập lại để thử.', 'error'));
       if (pendingMember) {
         members.open(pendingMember);
         pendingMember = null;
@@ -272,6 +273,34 @@ const identity = (() => {
       clearSession();
       throw error;
     }
+  }
+
+  // F06: dữ liệu thật cho màn Ký quỹ & Ví. Số đang khóa và tổng đã kiếm thuộc F13, để trống.
+  async function loadWallet(beforeId) {
+    const names = {HOLD:['escrow','Giữ TimeCoin ký quỹ'], PAYOUT:['release','Nhận thanh toán'],
+      REFUND:['refund','Hoàn ký quỹ'], PENALTY:['penalty','Phạt / bồi thường'], FEE:['fee','Phí nền tảng'], TOPUP:['topup','Nạp TimeCoin'], REDEEM:['withdraw','Đổi quà'], REVERSAL:['refund','Đảo giao dịch']};
+    if (!beforeId) { state.transactions = []; state.escrowCoin = '—'; renderTransactions(); }
+    const wallet = await api('me/wallet');
+    const page = await api('me/statement?limit=100' + (beforeId ? '&beforeId=' + beforeId : ''));
+    state.walletCoin = wallet.balance;
+    state.transactions.push(...page.entries.map(e => {
+      const [type, desc] = names[e.reason] || [e.reason, e.reason];
+      return {id:e.postingId, type, amount:e.delta, time:new Date(e.postedAt).toLocaleString('vi-VN'),
+        desc:desc + ' · số dư sau: ' + e.balanceAfter};
+    }));
+    const summary = await api('me/summary');
+    state.escrowCoin = summary.held;
+    const earned = el('wallet-earned-val');
+    if (earned) earned.textContent = summary.earned + ' Coin';
+    syncWalletDisplays();
+    renderTransactions();
+    let more = el('tx-more');
+    if (!more) {
+      more = Object.assign(document.createElement('button'), {id:'tx-more', type:'button', textContent:'Tải thêm giao dịch'});
+      el('tx-table-body').closest('table').after(more);
+    }
+    more.hidden = !page.nextBeforeId;
+    more.onclick = () => loadWallet(page.nextBeforeId).catch(() => showToast('Không tải được trang tiếp.', 'error'));
   }
 
   function register() {

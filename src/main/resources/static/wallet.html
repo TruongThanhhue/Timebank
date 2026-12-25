@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TimeBank – Ví và hợp đồng</title>
+<link rel="stylesheet" href="/identity.css">
+<main style="max-width:640px;margin:auto;padding:16px">
+<h1>Ví và hợp đồng</h1>
+<form id="login"><input name="email" type="email" placeholder="Email" required>
+<input name="password" type="password" placeholder="Mật khẩu" required><button>Đăng nhập</button></form>
+<h2>Chức năng</h2>
+<select id="op"></select><div id="fields"></div><button id="run">Thực hiện</button>
+<h2>File nghiệm thu</h2>
+<input id="contract" placeholder="contractId"><input id="file" type="file">
+<button id="upload">Nộp</button><button id="download">Tải về</button>
+<h2>Kết quả</h2><pre id="out" style="white-space:pre-wrap"></pre>
+</main>
+<img id="qr" alt="Mã QR của OTP" hidden>
+<p><label><input type="checkbox" id="live"> Tự làm mới (chat, thông báo)</label></p>
+<script src="/assets/qrcode.js"></script>
+<script src="/wallet.js"></script>
+</html>

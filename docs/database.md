@@ -1,6 +1,6 @@
 # PostgreSQL 17 · TimeBank
 
-Bản tích hợp dùng psql cho V1–V17. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
+Bản tích hợp dùng psql cho mọi migration trong `src/main/resources/db/migration`. Ứng dụng tắt Flyway và khởi tạo SQL tự động. Để thử nhanh, chạy `Test_F01_F09.cmd` trên Windows. Script tạo cụm PostgreSQL tạm dưới `.runtime` và tự dọn khi kết thúc. Các bước bên dưới dành cho database cần lưu lâu dài.
 
 ## Database mới
 
@@ -12,14 +12,16 @@ db=timebank
 pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
 (
   set -e
+  # Lấy mọi migration theo thứ tự số. Thiếu hoặc trùng số thì dừng khi chưa chạy gì.
+  mapfile -t files < <(printf '%s\n' src/main/resources/db/migration/V*__*.sql | sort -V)
+  for i in "${!files[@]}"; do
+    [[ ${files[i]} == */V$((i + 1))__* ]] || { echo "Thiếu hoặc trùng số ở V$((i + 1))" >&2; exit 1; }
+  done
   createdb -h 127.0.0.1 -U postgres -E UTF8 "$db"
   psql "${pg[@]}" -1 -f ops/create_groups.sql
-  for version in {1..17}; do
-    file=(src/main/resources/db/migration/V${version}__*.sql)
-    [[ ${#file[@]} == 1 && -f "$file" ]] || exit 1
-    psql "${pg[@]}" -1 -f "$file"
-  done
+  for file in "${files[@]}"; do psql "${pg[@]}" -1 -f "$file"; done
   psql "${pg[@]}" -1 -f ops/grants.sql
+  echo "Đã cài V1 đến V${#files[@]} và cấp quyền"
 )
 ```
 
@@ -28,7 +30,7 @@ pg=(-X -h 127.0.0.1 -U postgres -d "$db" -v ON_ERROR_STOP=1)
 Sao lưu và đối chiếu phiên bản đã cài. Dùng đúng tài khoản chủ sở hữu schema. Các lệnh giả định đã tạo đủ bảy nhóm và dùng biến `pg` như trên.
 
 - Nếu đã chạy V7, nạp V8 bằng `psql "${pg[@]}" -1 -f src/main/resources/db/migration/V8__authentication.sql`.
-- Khi đã có V8, cài V9, sau đó tiếp tục các bước V10 đến V17 bên dưới. Chỉ chạy bản mới của `ops/grants.sql` sau V17.
+- Khi đã có V8, cài V9, sau đó tiếp tục từ V10 tới bản mới nhất theo các bước bên dưới. Chỉ chạy `ops/grants.sql` sau migration cuối cùng.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V9__identity_profiles.sql
@@ -48,7 +50,7 @@ V10 thêm cột `tb.account.role` (mặc định `USER`, chỉ nhận `USER` ho�
 
 ## Nâng cấp từ V10 lên V11
 
-Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy tiếp V12 đến V17 trước khi dùng bộ cấp quyền mới.
+Sao lưu trước khi nâng cấp. Dùng biến `pg` ở trên với tài khoản chủ schema. Chạy tiếp tới migration mới nhất trước khi dùng bộ cấp quyền mới.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V11__credential_upload.sql
@@ -68,7 +70,7 @@ V12 bổ sung các phiên bản, ảnh đã che, lần gửi và quyết định
 
 ## Nâng cấp từ V12 lên V13
 
-Sao lưu trước. Dừng đồng bộ EVM. Nếu cụm cũ chỉ có bảy nhóm, DBA tạo thêm nhóm `CREATE ROLE tb_signer NOLOGIN;` đúng một lần. Từ Git Bash, dùng chủ schema chạy V13, V14, V15, V16, V17 và bộ quyền tương ứng trước khi khởi động ứng dụng.
+Sao lưu trước. Dừng đồng bộ EVM. Nếu cụm cũ chỉ có bảy nhóm, DBA tạo thêm nhóm `CREATE ROLE tb_signer NOLOGIN;` đúng một lần. Từ Git Bash, dùng chủ schema chạy V13 tới migration mới nhất rồi chạy bộ quyền trước khi khởi động ứng dụng.
 
 ```bash
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V13__credential_signing.sql
@@ -118,10 +120,31 @@ V16 mở rộng tin V1 và thêm dữ liệu xét đơn cho F12. Tin cũ giữ h
 Sao lưu và chạy một lần bằng chủ schema với biến `pg` ở trên. Nếu đã có V16, giữ nguyên dữ liệu và các migration trước đó.
 
 ```bash
-psql "${pg[@]}" -1 -f src/main/resources/db/migration/V17__exclude_expired_job_suggestions.sql -f ops/grants.sql
+psql "${pg[@]}" -1 -f src/main/resources/db/migration/V17__exclude_expired_job_suggestions.sql
 ```
 
 V17 lọc hạn ứng tuyển ngay khi truy vấn. Tin đã hết hạn biến mất khỏi kết quả gợi ý mới mà không cần lập lại chỉ mục. Các đơn đã gửi vẫn được giữ để chủ tin xét duyệt.
+
+## Nâng cấp từ V17 trở lên
+
+Sao lưu trước, dùng chủ schema với biến `pg` ở phần database mới. V18–V26 là gói F06.
+
+Đặt `from` là số migration lớn nhất đã cài, ví dụ 17 với bản sau PR #13. Đoạn lệnh chạy lần lượt các migration còn lại, lỗi ở đâu dừng ở đó và chỉ cấp quyền khi tất cả đã xong.
+
+```bash
+from=17   # số migration lớn nhất đã cài
+(
+  set -e
+  # Lấy mọi migration theo thứ tự số. Thiếu hoặc trùng số thì dừng khi chưa chạy gì.
+  mapfile -t files < <(printf '%s\n' src/main/resources/db/migration/V*__*.sql | sort -V)
+  for i in "${!files[@]}"; do
+    [[ ${files[i]} == */V$((i + 1))__* ]] || { echo "Thiếu hoặc trùng số ở V$((i + 1))" >&2; exit 1; }
+  done
+  for file in "${files[@]:from}"; do psql "${pg[@]}" -1 -f "$file"; done
+  psql "${pg[@]}" -1 -f ops/grants.sql
+  echo "Đã nâng cấp từ V$from lên V${#files[@]} và cấp quyền"
+)
+```
 
 ### Tạo admin đầu tiên và đổi vai trò
 
