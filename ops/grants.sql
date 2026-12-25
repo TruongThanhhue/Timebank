@@ -9,10 +9,10 @@ REVOKE EXECUTE ON FUNCTION tb.request_proof(uuid,text,integer,uuid,bytea,timesta
 GRANT USAGE ON SCHEMA tb TO tb_signer;
 GRANT SELECT ON tb.proof_source,tb.proof_history TO tb_signer;
 GRANT EXECUTE ON FUNCTION tb.append_proof(uuid,uuid,bigint,text,uuid,text,bigint,text,bytea,bytea,bytea),
-    tb.verified_job(bytea,uuid,uuid,uuid,uuid) TO tb_signer;
+    tb.verified_job(bytea,uuid,uuid,uuid,uuid,text) TO tb_signer;
 
 GRANT EXECUTE ON FUNCTION
-    tb.apply_for_job(uuid,uuid),tb.hold(uuid,uuid,uuid,uuid),
+    tb.apply_for_job(uuid,uuid),tb.hold(uuid,uuid,uuid,uuid,text),
     tb.progress(uuid,uuid,uuid,text,uuid),tb.finish(uuid,uuid,uuid,text) TO tb_backend;
 GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
 
@@ -82,8 +82,7 @@ GRANT EXECUTE ON FUNCTION tb.member_ledger(uuid) TO tb_backend;
 -- F06: đọc số dư và sao kê; ghi sổ vẫn chỉ qua hàm.
 GRANT SELECT ON tb.wallet,tb.posting,tb.command TO tb_backend;
 
--- F02, F03, F07, F15
-GRANT SELECT,INSERT ON tb.message TO tb_backend;
+-- F02, F07, F15
 GRANT SELECT ON tb.rating,tb.notification,tb.application,tb.member_skill,tb.job TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.rate(uuid,uuid,integer) TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.report_contract(uuid,uuid,text) TO tb_backend;
@@ -92,12 +91,26 @@ GRANT EXECUTE ON FUNCTION tb.redeem(uuid,uuid,uuid),tb.admin_resolve(uuid,uuid,u
 GRANT EXECUTE ON FUNCTION tb.submit_file(uuid,uuid,uuid,bytea),tb.issue_otp(uuid,uuid),
     tb.use_otp(uuid,uuid,uuid,text),tb.suspects(uuid),tb.release_due() TO tb_backend;
 GRANT SELECT ON tb.evidence_file,tb.contract TO tb_backend;
-GRANT EXECUTE ON FUNCTION tb.top_up(uuid,uuid,uuid,bigint) TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.clone_hints(uuid) TO tb_backend;
-GRANT SELECT ON tb.offer TO tb_backend;
-GRANT EXECUTE ON FUNCTION tb.offer_price(uuid,uuid,uuid,bigint),tb.accept_offer(uuid,uuid,uuid,bigint),
-    tb.set_fixed(uuid,uuid) TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.reverse_command(uuid,uuid,uuid,text),tb.member_summary(uuid) TO tb_backend;
 -- F03. Nội dung tin nhắn không được sửa, chỉ trạng thái đề xuất được cập nhật.
 GRANT SELECT, INSERT(room_id,sender_id,body,hours,price,starts_at,status), UPDATE(status)
     ON tb.negotiation_message TO tb_backend;
+
+-- F13. Chỉ đọc bảng ký quỹ. Tiền vẫn chỉ đổi qua tb.hold và tb.finish.
+GRANT SELECT ON tb.escrow_board,tb.job_schedule TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.agreed_price(uuid,uuid) TO tb_backend;
+
+-- V30. Hạn mức thuê, xác minh email kèm coin chào mừng, hủy tài khoản.
+GRANT EXECUTE ON FUNCTION tb.hiring_limit(uuid),tb.confirm_email(uuid),tb.close_account(uuid) TO tb_backend;
+
+-- V31. Kiểm tra bằng chứng và mở tranh chấp.
+GRANT EXECUTE ON FUNCTION tb.has_evidence(uuid),tb.open_dispute(uuid,uuid,uuid,text) TO tb_backend;
+
+-- V32. Điều khoản đã chốt: app chỉ được đọc và chốt, không sửa.
+GRANT SELECT ON tb.agreement TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.terms_of(uuid),tb.terms_hash(jsonb),tb.sign_terms(uuid) TO tb_backend;
+
+-- V37. F04 hỏi ca đã ký quỹ qua hàm, vẫn không đọc thẳng bảng hợp đồng và ký quỹ.
+-- can_auto_release được gọi trong view tb.escrow_board, giống has_evidence.
+GRANT EXECUTE ON FUNCTION tb.contract_busy(uuid,timestamptz,timestamptz),tb.can_auto_release(uuid) TO tb_backend;

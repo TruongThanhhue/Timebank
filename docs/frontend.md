@@ -25,12 +25,12 @@ Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức k
 | Màn hình | Phần còn thiếu | Hướng xử lý |
 |---|---|---|
 | Đăng nhập | Số điện thoại, Google, đăng nhập qua trường, ghi nhớ dài hạn | Cần quy tắc xác minh số, nhà cung cấp đăng nhập và vòng đời phiên. Hiện dùng email và mật khẩu |
-| Đăng ký | Số điện thoại, khu vực, điều khoản có phiên bản, thưởng 50 Coin | Cần thống nhất thông tin cần thu thập, nội dung điều khoản và nguồn cấp thưởng trong sổ cái. Giao diện không tự cộng Coin |
+| Đăng ký | Số điện thoại, khu vực, điều khoản có phiên bản | Cần thống nhất thông tin cần thu thập và nội dung điều khoản. 50 Coin chào mừng đã cấp thật qua sổ cái sau khi xác minh email |
 | Quên mật khẩu | OTP 6 chữ số trong mẫu | Đã thay bằng liên kết email theo API hiện tại. Không chấp nhận OTP mẫu |
 | Hồ sơ | Khu vực, tiêu đề tùy chọn, xác thực CCCD, huy hiệu, điểm, tỷ lệ hoàn thành, thời gian phản hồi, lịch sử và nhận xét | Tiêu đề đang tổng hợp từ kỹ năng. Các chỉ số cần nguồn dữ liệu và quy tắc từ F03, F07, F14. Có thể mở hồ sơ từ tên ứng viên trong F12 |
 | Trang chủ và việc ở gần | Các tin mẫu trên trang chủ và bản đồ | Mở **Việc làm** sau khi đăng nhập để xem tin thật của F12. Bản đồ nền cần mạng |
 | Tin nhắn | Tạo hợp đồng từ thỏa thuận đã chốt | Chat và thương lượng đã chạy thật khi đăng nhập, xem [F03](negotiation.md). Khách vẫn xem bản mẫu. Cần nối F14 |
-| Ký quỹ và ví | Số dư, giao dịch, giữ tiền, giải ngân, hoàn tiền và xử lý tranh chấp từ tài khoản thật | Nối API F06, F13, F14. Các thao tác nạp, rút hiện chỉ là mô phỏng, không dùng thông tin ngân hàng thật |
+| Ký quỹ & Ví | Không còn | Ký quỹ, số dư và lịch sử đã chạy thật khi đăng nhập, xem [F13](escrow.md). TimeCoin đến từ làm việc và 50 coin chào mừng sau khi xác minh email, không nạp và không rút |
 | Ưu đãi, đánh giá, tố cáo | Đổi ưu đãi, đăng ký sự kiện, đánh giá theo hợp đồng, minh chứng và tiếp nhận khiếu nại | Cần F05, F07, F08 và thông báo F15. Chưa tải tệp lên máy chủ |
 | Trợ lý, xác minh kỹ năng | Trợ lý nổi trả lời theo mẫu, chứng chỉ đã tải lên còn riêng tư | Cần nối F10 theo JWT của F01 và luồng ký và cấp chứng thực F11. Chatbot độc lập vẫn ở `Demo_Web.cmd` |
 
@@ -40,7 +40,7 @@ Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ n
 
 1. Có bắt buộc OTP sáu số hay tiếp tục dùng liên kết email? Quyết định này ảnh hưởng đến API khôi phục và gửi thư.
 2. Có cần trường số điện thoại, khu vực, tiêu đề hồ sơ riêng và phương thức xác minh danh tính nào không? Trang hồ sơ thành viên hiện dùng tên hiển thị, giới thiệu, kỹ năng tự khai và các chứng chỉ được chia sẻ.
-3. Có chính sách cấp 50 Coin và quy đổi Coin sang tiền thật hay chỉ dùng Coin nội bộ? Chỉ hiển thị giao dịch thật khi nghiệp vụ và nguồn tiền đã được nhóm xác nhận.
+3. Đã chốt: tặng 50 Coin một lần cho mỗi email đã xác minh. Coin chỉ dùng nội bộ, không quy đổi tiền.
 
 ## Mã nguồn giao diện
 

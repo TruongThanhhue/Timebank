@@ -30,6 +30,10 @@ Dùng JSON UTF-8. Đường dẫn bắt đầu bằng `/api/v1`. Sau đăng nh�
 | POST `/auth/login` | Email và mật khẩu giống đăng ký | 200, memberId, accessToken, tokenType, expiresAt |
 | POST `/auth/password/forgot` | `{"email":"an@example.test"}` | 202, thông báo chung |
 | POST `/auth/password/reset` | `{"token":"…","password":"MatKhauMoi123"}` | 204 |
+| POST `/auth/email/verify` | `{"token":"…"}` lấy từ liên kết `#verify=…` | 204, tặng 50 coin nếu hộp thư chưa nhận |
+| GET `/account` | | 200, `{"emailVerified":true}` |
+| POST `/account/verification` | | 204, gửi email xác minh, cách nhau 60 giây |
+| POST `/account/close` | | 204. Còn nợ: 409 `DEBT_OPEN`. Còn ký quỹ: 409 `ESCROW_OPEN` |
 | GET `/profile/me` | | 200, hồ sơ riêng, trạng thái tài khoản và `role` (`USER` hoặc `ADMIN`) |
 | PUT `/profile/me` | `{"displayName":"Minh An","bio":"Dạy Java","preferredMode":"ONLINE"}` | 200, hồ sơ vừa cập nhật |
 | PUT `/profile/me/preferences` | `{"preferredSkill":"java","showEmployer":false}` | 200, hồ sơ vừa cập nhật |
@@ -47,6 +51,12 @@ Các thao tác ghi lấy thành viên từ JWT. JSON có thuộc tính lạ bị
 - F10 có thể đọc `preferred_skill`, `preferred_mode` và `show_employer` qua hàm ghép cặp trên cùng database. Cổng `MemberQuery` cung cấp `summary` và `isActive` cho các module khác.
 
 Các lỗi nghiệp vụ trả về `code` và `message`. HTTP 400 cho dữ liệu không hợp lệ, 401 cho thông tin đăng nhập hoặc JWT không hợp lệ, 404 cho hồ sơ hoặc kỹ năng không tìm thấy, 409 cho email trùng hoặc vượt giới hạn, 429 cho tài khoản đang tạm khóa. Khi cài V9, phiên đã cấp theo V8 cần đăng nhập lại. 403 là đã xác thực nhưng không đủ quyền.
+
+## Xác minh email và hủy tài khoản (V30)
+
+- Dùng lại bảng `tb.password_reset_token`: ai có mã trong thư là người đọc được hộp thư. Vì vậy đặt lại mật khẩu thành công cũng tính là đã xác minh.
+- Hủy chỉ ghi `closed_at` và tắt `active`, không xóa. Các tin đang mở được đóng. Đăng ký lại bằng email đó báo `EMAIL_TAKEN`.
+- Muốn quay lại thì dùng **Quên mật khẩu**: tài khoản cũ được mở, ví và lịch sử giữ nguyên, không tặng coin lần nữa. Tài khoản bị quản trị vô hiệu hóa (không có `closed_at`) thì không mở lại được bằng cách này.
 
 ## Phân quyền USER và ADMIN (PR07)
 

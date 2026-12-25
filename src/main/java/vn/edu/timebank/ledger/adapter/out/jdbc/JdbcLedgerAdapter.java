@@ -13,7 +13,7 @@ public class JdbcLedgerAdapter implements LedgerPort {
     public JdbcLedgerAdapter(@Qualifier("businessJdbc") JdbcTemplate db) { this.db = db; }
 
     @Override public WalletRow wallet(UUID member) {
-        return db.queryForObject("SELECT balance,credit_limit FROM tb.wallet WHERE member_id=?",
+        return db.queryForObject("SELECT balance,tb.hiring_limit(member_id) FROM tb.wallet WHERE member_id=?",
                 (r, n) -> new WalletRow(r.getLong(1), r.getInt(2)), member);
     }
     @Override public List<EntryRow> entries(UUID member) {

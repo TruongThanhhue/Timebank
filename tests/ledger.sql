@@ -1,5 +1,6 @@
 \set ON_ERROR_STOP 1
 BEGIN;
+\ir old-limit.sql
 INSERT INTO tb.member VALUES('00000000-0000-0000-0000-00000000000a'),('00000000-0000-0000-0000-00000000000b');
 INSERT INTO tb.member_profile(member_id,display_name) VALUES('00000000-0000-0000-0000-00000000000a','Chủ'),('00000000-0000-0000-0000-00000000000b','Thợ');
 INSERT INTO tb.member VALUES('00000000-0000-0000-0000-00000000000d');
@@ -15,11 +16,11 @@ DO $$
 DECLARE a uuid:='00000000-0000-0000-0000-00000000000a'; b uuid:='00000000-0000-0000-0000-00000000000b'; c uuid;
 BEGIN
  ASSERT (SELECT balance=0 AND credit_limit=100 FROM tb.wallet WHERE member_id=a),'vi moi';
- c:=tb.hold(gen_random_uuid(),'00000000-0000-0000-0000-00000000000d','00000000-0000-0000-0000-0000000000f2',b);
+ c:=tb.hold(gen_random_uuid(),'00000000-0000-0000-0000-00000000000d','00000000-0000-0000-0000-0000000000f2',b,NULL);
  PERFORM tb.progress(gen_random_uuid(),b,c,'START',NULL::uuid);
- PERFORM tb.progress(gen_random_uuid(),b,c,'SUBMIT',gen_random_uuid());
+ PERFORM tb.submit_file(gen_random_uuid(),b,c,'xong');
  PERFORM tb.finish(gen_random_uuid(),'00000000-0000-0000-0000-00000000000d',c,'ACCEPT');
- c:=tb.hold(gen_random_uuid(),a,'00000000-0000-0000-0000-0000000000f1',b);
+ c:=tb.hold(gen_random_uuid(),a,'00000000-0000-0000-0000-0000000000f1',b,NULL);
  PERFORM tb.progress(gen_random_uuid(),b,c,'START',NULL::uuid);
  PERFORM tb.finish('00000000-0000-0000-0000-00000000aaaa',b,c,'CANCEL');
  PERFORM tb.finish('00000000-0000-0000-0000-00000000aaaa',b,c,'CANCEL');

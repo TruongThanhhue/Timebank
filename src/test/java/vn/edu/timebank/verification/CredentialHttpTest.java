@@ -319,27 +319,46 @@ class CredentialHttpTest {
                  "requiredLevel":2,"price":30,"maxApplicants":1,"deadline":"2099-06-01T00:00:00Z"}
                 """,201);
         var listing = "jobs/"+specialist.get("id").asText();
-        post(listing+"/applications",owner,"""
+        var submission = UUID.fromString(post(listing+"/applications",owner,"""
                 {"revision":0,"message":"Chứng thực còn hiệu lực"}
-                """,201);
+                """,201).get("id").asText());
         assertEquals("FULL",get(listing,admin).get("state").asText());
+        post("job-applications/"+submission+"/accept",admin,"{}",200);
+        // F13 phải đi qua cổng F11 với việc chuyên môn. Hai bên chốt giờ trong chat F03 trước.
+        String room = "negotiations/"+submission;
+        send(request(room+"/offers",owner).header("Content-Type","application/json").POST(ofString("""
+                {"hours":2,"price":30,"startsAt":"%s"}
+                """.formatted(java.time.Instant.now().plusSeconds(86400)))),204);
+        send(request(room+"/offers/"+get(room+"/messages",admin).at("/0/id").asText()+"/accept",admin)
+                .POST(HttpRequest.BodyPublishers.noBody()),204);
+        var escrows = app.getBean(vn.edu.timebank.escrow.application.port.in.EscrowUseCase.class);
+        var employer = UUID.fromString("aaaaaaaa-0000-4000-8000-000000000001");
+        var terms = escrows.list(employer,null,null).stream().filter(e -> e.submissionId().equals(submission)).findFirst().orElseThrow().termsHash();
         long seq = issued.get("sequence").asLong();
         post(path,admin,proofCommand(seq,"SUSPEND",""),400);
         var suspended = post(path,admin,proofCommand(seq,"SUSPEND","Đối chiếu"),200);
         assertEquals("SUSPENDED",suspended.get("state").asText());
-        denied(() -> jobs.hold(key,buyer,job,worker));
+        denied(() -> jobs.hold(key,buyer,job,worker,null));
+        assertEquals("SKILL_NOT_VERIFIED",assertThrows(vn.edu.timebank.shared.domain.DomainException.class,
+                () -> escrows.hold(UUID.randomUUID(),employer,submission,terms)).code());
         post(path,admin,proofCommand(seq,"REVOKE","Cũ"),409);
         var active = post(path,admin,proofCommand(suspended.get("sequence").asLong(),"RESUME","Đã kiểm tra"),200);
         assertEquals("ACTIVE",active.get("state").asText());
         var revoked = post(path,admin,proofCommand(active.get("sequence").asLong(),"REVOKE","Hủy cấp"),200);
         assertEquals("REVOKED",revoked.get("state").asText());
         post(path,admin,proofCommand(revoked.get("sequence").asLong(),"RESUME","Đã kiểm tra"),409);
-        denied(() -> jobs.hold(key,buyer,job,worker));
+        denied(() -> jobs.hold(key,buyer,job,worker,null));
         var backup = approved("Hồ sơ ký B");
         var replacement = post(backup,admin,issue,200);
-        var contract = jobs.hold(key,buyer,job,worker);
+        db.queryForList("SELECT tb.confirm_email(?)",buyer); // 50 coin chào mừng
+        var contract = jobs.hold(key,buyer,job,worker,null);
         assertNotNull(contract);
-        assertEquals(contract,jobs.hold(key,buyer,job,worker));
+        assertEquals(contract,jobs.hold(key,buyer,job,worker,null));
+        // Phiên bản điều khoản cũng được kiểm tra trên kết nối ký riêng của F11, sai thì không giữ tiền.
+        assertEquals("TERMS_CHANGED",assertThrows(vn.edu.timebank.shared.domain.DomainException.class,
+                () -> escrows.hold(UUID.randomUUID(),employer,submission,"phiên bản cũ")).code());
+        assertEquals("READY",escrows.list(employer,null,null).stream().filter(e -> e.submissionId().equals(submission)).findFirst().orElseThrow().state());
+        assertNotNull(escrows.hold(UUID.randomUUID(),employer,submission,terms));
         post(backup,admin,proofCommand(replacement.get("sequence").asLong(),"REVOKE","Hủy cấp"),200);
         assertEquals(5,db.queryForObject(
                 "SELECT self_declared_level FROM tb.member_skill WHERE member_id=? AND skill_code='java'",Integer.class,worker));
@@ -362,7 +381,8 @@ class CredentialHttpTest {
         var job = UUID.fromString("bbbbbbbb-1111-4000-8000-000000000001");
         jobs.apply(worker,job);
         post(path,admin,proofCommand(status.get("sequence").asLong(),"REVOKE","Hủy hồ sơ đầu"),200);
-        assertNotNull(jobs.hold(UUID.randomUUID(),buyer,job,worker));
+        db.queryForList("SELECT tb.confirm_email(?)",buyer);
+        assertNotNull(jobs.hold(UUID.randomUUID(),buyer,job,worker,null));
         post(second,admin,proofCommand(otherProof.get("sequence").asLong(),"REVOKE","Đã kết thúc"),200);
     }
 

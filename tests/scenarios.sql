@@ -2,6 +2,7 @@
 -- Kết thúc bằng ROLLBACK để không giữ dữ liệu mô phỏng.
 \set ON_ERROR_STOP on
 BEGIN;
+\ir old-limit.sql
 SET LOCAL plpgsql.check_asserts = on;
 SET LOCAL search_path = pg_catalog,tb,pg_temp;
 
@@ -106,7 +107,7 @@ BEGIN
         RAISE EXCEPTION 'failed tx accepted';
     EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='INVALID_RECEIPT'; END;
     ASSERT NOT has_function_privilege('tb_chain','tb.import_receipt(text,text,text,text,jsonb)','EXECUTE');
-    ASSERT NOT has_function_privilege('tb_backend','tb.verified_job(bytea,uuid,uuid,uuid,uuid)','EXECUTE');
+    ASSERT NOT has_function_privilege('tb_backend','tb.verified_job(bytea,uuid,uuid,uuid,uuid,text)','EXECUTE');
     ASSERT NOT has_table_privilege('tb_backend','tb.proof_event','INSERT');
     ASSERT NOT has_table_privilege('tb_signer','tb.credential_file','SELECT');
     ASSERT NOT has_table_privilege('tb_signer','tb.proof_permit','INSERT');
@@ -169,7 +170,7 @@ BEGIN
         RAISE EXCEPTION 'hiring while negative';
     EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='REPAY_BEFORE_HIRING'; END;
     PERFORM progress(gen_random_uuid(),worker,c,'START');
-    PERFORM progress(gen_random_uuid(),worker,c,'SUBMIT',gen_random_uuid());
+    PERFORM submit_file(gen_random_uuid(),worker,c,'xong');
     ASSERT NOT EXISTS (SELECT FROM release_due());
     BEGIN
         PERFORM finish(gen_random_uuid(),worker,c,'ACCEPT');
@@ -202,7 +203,12 @@ BEGIN
     c2 := hold(gen_random_uuid(),other_user,j,worker);
     PERFORM progress(gen_random_uuid(),worker,c2,'START');
     INSERT INTO fee_policy VALUES(2,500,0,2000,3000);
-    PERFORM finish(gen_random_uuid(),other_user,c2,'CANCEL');
+    -- V37: người thuê không tự hủy sau khi bắt đầu. Công thức phạt của tb.settle vẫn được thử trực tiếp.
+    BEGIN
+        PERFORM finish(gen_random_uuid(),other_user,c2,'CANCEL');
+        RAISE EXCEPTION 'employer cancelled after start';
+    EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='CANCEL_REQUIRES_DISPUTE',SQLERRM; END;
+    PERFORM settle(gen_random_uuid(),other_user,c2,'CANCEL',NULL,NULL);
     ASSERT (SELECT penalty_paid FROM escrow WHERE contract_id=c2)=8;
     ASSERT (SELECT balance FROM wallet WHERE member_id=other_user)=-8;
     ASSERT (SELECT balance FROM wallet WHERE member_id=worker)=104;
@@ -212,7 +218,7 @@ BEGIN
     PERFORM apply_for_job(worker,j);
     c2 := hold(gen_random_uuid(),moderator,j,worker);
     PERFORM progress(gen_random_uuid(),worker,c2,'START');
-    PERFORM progress(gen_random_uuid(),worker,c2,'SUBMIT',gen_random_uuid());
+    PERFORM submit_file(gen_random_uuid(),worker,c2,'xong');
     PERFORM finish(gen_random_uuid(),worker,c2,'CANCEL');
     ASSERT (SELECT penalty_paid FROM escrow WHERE contract_id=c2)=21;
     ASSERT (SELECT balance FROM wallet WHERE member_id=moderator)=21;
@@ -224,7 +230,7 @@ BEGIN
     PERFORM apply_for_job(buyer,j);
     c2 := hold(gen_random_uuid(),worker,j,buyer);
     PERFORM progress(gen_random_uuid(),buyer,c2,'START');
-    PERFORM progress(gen_random_uuid(),buyer,c2,'SUBMIT',gen_random_uuid());
+    PERFORM submit_file(gen_random_uuid(),buyer,c2,'xong');
     UPDATE escrow SET submitted_at=now()-interval '49 hours' WHERE contract_id=c2;
     PERFORM progress(gen_random_uuid(),worker,c2,'DISPUTE',dispute);
     ASSERT NOT EXISTS (SELECT FROM release_due());
@@ -245,7 +251,7 @@ BEGIN
     PERFORM apply_for_job(buyer,j);
     c2 := hold(gen_random_uuid(),worker,j,buyer);
     PERFORM progress(gen_random_uuid(),buyer,c2,'START');
-    PERFORM progress(gen_random_uuid(),buyer,c2,'SUBMIT',gen_random_uuid());
+    PERFORM submit_file(gen_random_uuid(),buyer,c2,'xong');
     UPDATE escrow SET submitted_at=now()-interval '49 hours' WHERE contract_id=c2;
     ASSERT (SELECT * FROM release_due())=c2;
     ASSERT NOT EXISTS (SELECT FROM release_due());

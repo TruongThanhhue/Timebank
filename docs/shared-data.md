@@ -9,6 +9,8 @@
 | F07 dự kiến | `tb.review` đã thuộc F11. Dành tên `tb.contract_review` cho đánh giá sau hợp đồng. |
 | F12 | V16 mở rộng `tb.job` và giữ khóa đôi của `tb.application`. Bảng `tb.job_submission` lưu lời ứng tuyển và trạng thái. Xem [quy tắc ứng tuyển](jobs.md). |
 | F03 | V27 thêm `tb.negotiation_message`. Mã phòng chat là `tb.job_submission.id`. Thỏa thuận cuối là dòng có `status` ACCEPTED. Xem [quy tắc thương lượng](negotiation.md). |
+| F01, F13 | V30 thêm `account.email_verified_at`, `account.closed_at`, bảng `tb.welcome` (mỗi hộp thư một dòng) và hàm `tb.hiring_limit` (được nợ bao nhiêu khi thuê). |
+| F13 | V28 thêm `tb.agreed_price` (nơi duy nhất quyết định giá ký quỹ) và view `tb.escrow_board`. V29 chỉ còn một chat F03, không nạp xu, tiền phạt được ghi nợ vào ví. Xem [quy tắc ký quỹ](escrow.md). |
 | Hợp đồng | `tb.contract.employer_id` và `worker_id` xác định hai bên. Đề xuất đánh giá sau khi `tb.escrow.state` là RELEASED. |
 
 Giữ lịch sử V1–V7, dùng V8 cho xác thực, V9 cho tích hợp hồ sơ và V10 cho vai trò USER/ADMIN. [V11](credential-upload.md) lưu chứng chỉ riêng tư. [V12](credential-review.md) thêm xét duyệt từng phiên bản đã che. Tải lên chưa tạo bản ghi trong `tb.credential` và không cấp quyền nhận việc. [V13](credential-signing.md) cấp chứng thực có chữ ký và bảo toàn khóa ngoại từ hợp đồng cũ. Tra [hướng dẫn nâng cấp](database.md) trước khi chạy SQL. Module bên ngoài đọc tóm tắt thành viên qua `identity.application.port.in.MemberQuery` từ adapter đầu ra của mình.

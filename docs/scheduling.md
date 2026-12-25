@@ -115,6 +115,6 @@ Ví dụ chấp nhận lời mời mới tạo là `{"decision":"ACCEPT","versio
 
 - Trong `src/main/java/vn/edu/timebank/scheduling`, đọc `domain/TimeRange.java` để thấy cách xếp hạng và `domain/Booking.java` để thấy chuyển trạng thái. `SchedulingService` điều phối. `SchedulingController` nhận HTTP. `TransactionalScheduling` bọc các lệnh ghi trong businessTx với READ COMMITTED.
 - `JdbcScheduleStore` dùng businessJdbc. Hai khóa advisory theo thành viên được lấy theo thứ tự thống nhất. Sau khi khóa, service đọc lại phiên bản, kiểm tra toàn bộ thời lượng rồi cập nhật lịch và ghi `tb.booking_event` trong cùng giao dịch. Cơ chế chống đặt trùng áp dụng cho các luồng cùng tuân thủ khóa F04.
-- Dùng lại `tb.availability` của V6. Giữ chữ ký `tb.free_time` cho F02/F10. Đồng bộ thao tác thêm, xóa giờ rảnh từ `tb.chat_calendar`. Việc thêm ca hợp đồng đồng thời ở F12/F13 cần tích hợp cùng khóa và kiểm tra giờ trống khi các module đó ghép vào.
+- Dùng lại `tb.availability` của V6. Giữ chữ ký `tb.free_time` cho F02/F10. Đồng bộ thao tác thêm, xóa giờ rảnh từ `tb.chat_calendar`. Từ V34, [ký quỹ F13](escrow.md) dùng cùng khóa này, kiểm tra lịch bận rồi ghi ca hợp đồng vào `tb.job_schedule`.
 - F04 không tự tạo hợp đồng, không chuyển tiền hoặc quyết toán, không gửi tin nhắn. F08 có thể tham chiếu bookingId. Nhật ký là dữ liệu nội bộ, chưa phát thông báo F15.
 - Chạy test tích hợp của nhóm trước khi merge để xác minh quyền SQL, Maven, ArchUnit, HTTP, tình huống hai yêu cầu duyệt đến đồng thời và giao diện thực tế.

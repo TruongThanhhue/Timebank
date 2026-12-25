@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="/jobs.css">
   <script src="/jobs.js" defer></script>
   <script src="/negotiation.js" defer></script>
+  <script src="/escrow.js" defer></script>
   <script src="/identity.js" defer></script>
   <script src="/navigation.js" defer></script>
 </head>
@@ -763,11 +764,8 @@
       <div id="view-wallet" class="page-view hidden space-y-6 fade-in">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Ví Coin, Kí quỹ Escrow & Thanh toán</h1>
-            <p class="text-sm text-slate-500">Quản lý hợp đồng đang tạm giữ Coin, nạp/rút Coin và lịch sử giao dịch minh bạch.</p>
-          </div>
-          <div class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-600">
-            Tỷ giá quy đổi tham khảo: <strong class="text-brand-700">1 Coin = 1.000 VNĐ</strong>
+            <h1 class="text-2xl font-extrabold text-slate-900">Ví Coin & Kí quỹ Escrow</h1>
+            <p class="text-sm text-slate-500">Quản lý hợp đồng đang tạm giữ Coin và lịch sử giao dịch minh bạch.</p>
           </div>
         </div>
 
@@ -776,7 +774,6 @@
           <div class="bg-gradient-to-br from-brand-600 to-teal-600 text-white p-5 rounded-2xl shadow-sm">
             <div class="text-xs text-brand-100 font-medium">Số dư khả dụng</div>
             <div class="text-3xl font-extrabold mt-1"><span id="wallet-balance-val">480</span> Coin</div>
-            <div class="text-xs text-brand-100 mt-1">≈ <span id="wallet-vnd-val">480.000</span> VNĐ</div>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
             <div class="text-xs text-slate-500 font-medium flex items-center gap-1.5"><i data-lucide="shield" class="w-4 h-4 text-brand-500"></i> Đang khóa Kí quỹ (Escrow)</div>
@@ -793,7 +790,6 @@
         <!-- Wallet Sub-tabs -->
         <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
           <button type="button" id="wtab-escrow" data-click="switchWalletTab" data-arg="escrow" class="wtab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Hợp đồng Kí quỹ (Escrow)</button>
-          <button type="button" id="wtab-payment" data-click="switchWalletTab" data-arg="payment" class="wtab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Nạp / Rút Coin & Thanh toán</button>
           <button type="button" id="wtab-history" data-click="switchWalletTab" data-arg="history" class="wtab-btn px-4 py-2 rounded-xl text-sm font-semibold transition">Lịch sử giao dịch</button>
         </div>
 
@@ -802,120 +798,28 @@
           <div id="escrow-list" class="space-y-4"></div>
         </div>
 
-        <!-- Sub-tab 2: Topup & Withdraw Payment -->
-        <div id="wpanel-payment" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Top up -->
-          <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-5">
-            <div>
-              <h3 class="text-lg font-bold text-slate-900">Nạp Coin vào ví TimeBank</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Chọn gói Coin và phương thức thanh toán tức thì.</p>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="topup-packages">
-              <button type="button" data-click="selectTopupPackage" data-arg="100, 100000, 0" class="pkg-btn p-3 rounded-xl border-2 border-brand-500 bg-brand-50 text-left transition">
-                <div class="text-base font-extrabold text-slate-900">100 Coin</div>
-                <div class="text-xs text-slate-500">100.000đ</div>
-              </button>
-              <button type="button" data-click="selectTopupPackage" data-arg="200, 200000, 10" class="pkg-btn p-3 rounded-xl border-2 border-slate-200 hover:border-brand-300 text-left transition">
-                <div class="text-base font-extrabold text-slate-900">200 Coin</div>
-                <div class="text-xs text-emerald-600 font-semibold">+10 Coin thưởng</div>
-              </button>
-              <button type="button" data-click="selectTopupPackage" data-arg="500, 500000, 35" class="pkg-btn p-3 rounded-xl border-2 border-slate-200 hover:border-brand-300 text-left transition">
-                <div class="text-base font-extrabold text-slate-900">500 Coin</div>
-                <div class="text-xs text-emerald-600 font-semibold">+35 Coin thưởng</div>
-              </button>
-              <button type="button" data-click="selectTopupPackage" data-arg="1000, 1000000, 90" class="pkg-btn p-3 rounded-xl border-2 border-slate-200 hover:border-brand-300 text-left transition">
-                <div class="text-base font-extrabold text-slate-900">1.000 Coin</div>
-                <div class="text-xs text-emerald-600 font-semibold">+90 Coin thưởng</div>
-              </button>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-2">Phương thức thanh toán</label>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-                  <input type="radio" name="payMethod" value="VietQR / Chuyển khoản" checked class="text-brand-600 focus:ring-brand-500" />
-                  <div>
-                    <div class="text-sm font-semibold text-slate-800">VietQR Ngân hàng</div>
-                    <div class="text-[11px] text-slate-500">Miễn phí giao dịch • Quét mã 24/7</div>
-                  </div>
-                </label>
-                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-                  <input type="radio" name="payMethod" value="Ví MoMo" class="text-brand-600 focus:ring-brand-500" />
-                  <div>
-                    <div class="text-sm font-semibold text-slate-800">Ví điện tử MoMo</div>
-                    <div class="text-[11px] text-slate-500">Xác nhận ngay lập tức</div>
-                  </div>
-                </label>
-                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-                  <input type="radio" name="payMethod" value="ZaloPay" class="text-brand-600 focus:ring-brand-500" />
-                  <div>
-                    <div class="text-sm font-semibold text-slate-800">ZaloPay</div>
-                    <div class="text-[11px] text-slate-500">Hỗ trợ mã giảm giá ví</div>
-                  </div>
-                </label>
-                <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
-                  <input type="radio" name="payMethod" value="Thẻ ATM / Visa" class="text-brand-600 focus:ring-brand-500" />
-                  <div>
-                    <div class="text-sm font-semibold text-slate-800">Thẻ ATM / Visa / Mastercard</div>
-                    <div class="text-[11px] text-slate-500">Bảo mật chuẩn 3D-Secure</div>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-              <div>
-                <div class="text-xs text-slate-500">Tổng nhận vào ví</div>
-                <div id="topup-summary-coin" class="text-lg font-extrabold text-brand-700">100 Coin</div>
-              </div>
-              <button type="button" data-click="confirmTopupPayment" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm transition">
-                Mô phỏng thanh toán (<span id="topup-summary-vnd">100.000đ</span>)
-              </button>
-            </div>
-          </div>
-
-          <!-- Withdraw -->
-          <form data-submit="handleWithdrawSubmit" class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-            <div>
-              <h3 class="text-lg font-bold text-slate-900">Rút Coin về tài khoản ngân hàng</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Tối thiểu 100 Coin/lần. Xử lý trong 15 phút.</p>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Số Coin muốn rút</label>
-              <input type="number" id="withdraw-amount" min="100" step="10" value="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Ngân hàng nhận</label>
-              <select id="withdraw-bank" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <option value="Vietcombank">Vietcombank (VCB)</option>
-                <option value="Techcombank">Techcombank (TCB)</option>
-                <option value="MB Bank">MB Bank</option>
-                <option value="BIDV">BIDV</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Số tài khoản</label>
-              <input type="text" id="withdraw-acc" placeholder="Tài khoản minh họa" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
-              Tạo lệnh rút tiền
-            </button>
-          </form>
-        </div>
-
-        <!-- Sub-tab 3: Transaction History -->
+        <!-- Sub-tab 2: Transaction History -->
         <div id="wpanel-history" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-bold text-slate-900">Biến động số dư Coin</h3>
-            <select id="tx-filter" data-change="renderTransactions" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium bg-white">
+            <select id="tx-filter" data-change="filterTransactions" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium bg-white">
               <option value="all">Tất cả giao dịch</option>
-              <option value="topup">Nạp Coin</option>
-              <option value="escrow">Kí quỹ Escrow</option>
-              <option value="release">Giải ngân / Nhận Coin</option>
-              <option value="refund">Hoàn tiền</option>
-              <option value="penalty">Tiền phạt</option>
-              <option value="withdraw">Rút tiền</option>
+              <option value="HOLD">Kí quỹ Escrow</option>
+              <option value="PAYOUT">Giải ngân / Nhận Coin</option>
+              <option value="WELCOME">Quà chào mừng</option>
+              <option value="REFUND">Hoàn tiền</option>
+              <option value="PENALTY">Tiền phạt</option>
+              <option value="REDEEM">Đổi quà</option>
+              <option value="REVERSAL">Đảo giao dịch</option>
             </select>
+            <div id="tx-tools" class="hidden w-full flex flex-wrap items-center gap-2 text-xs text-slate-600">
+              <label>Từ ngày <input type="date" id="tx-from" data-change="filterTransactions" class="px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"></label>
+              <label>Đến ngày <input type="date" id="tx-to" data-change="filterTransactions" class="px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"></label>
+              <button type="button" data-click="refreshWallet" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold">Làm mới</button>
+              <button type="button" data-click="downloadStatement" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-semibold">Tải CSV</button>
+              <span id="tx-balance" class="ml-auto font-semibold"></span>
+              <p id="tx-status" role="status" class="w-full text-sm font-semibold text-rose-700 empty:hidden"></p>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
@@ -931,6 +835,8 @@
               <tbody id="tx-table-body" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+          <p id="tx-note" role="status" class="mx-4 mt-3 text-xs text-rose-700 empty:hidden"></p>
+          <button type="button" id="tx-more" class="m-4 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold" hidden>Tải thêm giao dịch</button>
         </div>
       </div>
 
@@ -1242,6 +1148,11 @@
                   <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Đăng xuất
                 </button>
               </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+              <span id="email-state"></span>
+              <button type="button" id="verify-email" data-click="sendVerification" hidden class="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold">Gửi email xác minh</button>
+              <button type="button" id="close-account" data-click="closeAccount" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold text-slate-700">Hủy tài khoản</button>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-center sm:text-left">

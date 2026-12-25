@@ -37,6 +37,22 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
         members.put(m.id(), copy(m));
     }
     @Override public void update(Member m) { members.put(m.id(), copy(m)); }
+    private final java.util.Set<UUID> verified = new java.util.HashSet<>(), closed = new java.util.HashSet<>();
+    @Override public boolean emailVerified(UUID id) { return verified.contains(id); }
+    @Override public boolean isClosed(UUID id) { return closed.contains(id); }
+    @Override public void confirmEmail(UUID id) {
+        verified.add(id);
+        if (closed.remove(id)) setActive(id, true);
+    }
+    @Override public void close(UUID id) {
+        closed.add(id);
+        setActive(id, false);
+    }
+    private void setActive(UUID id, boolean active) {
+        Member m = members.get(id);
+        members.put(id, Member.restore(m.id(), m.email(), m.passwordHash(), active,
+                m.failedAttempts(), m.lockedUntil(), m.createdAt(), m.role()));
+    }
     @Override public List<Member> findPage(int limit, int offset) {
         return members.values().stream()
                 .sorted(java.util.Comparator.comparing(Member::createdAt).thenComparing(Member::id).reversed())

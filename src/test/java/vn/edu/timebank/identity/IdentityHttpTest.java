@@ -27,6 +27,7 @@ import vn.edu.timebank.TimeBankApplication;
 import vn.edu.timebank.identity.application.port.in.MemberQuery;
 import vn.edu.timebank.identity.application.port.out.MailPort;
 import vn.edu.timebank.identity.application.port.out.SecureTokens;
+import vn.edu.timebank.identity.application.port.out.VerificationMailPort;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -40,6 +41,7 @@ class IdentityHttpTest {
     private static JdbcTemplate db;
     private static String base;
     private static volatile String resetToken;
+    private static volatile String verifyToken;
     private static volatile int deliveries;
 
     @TestConfiguration
@@ -65,10 +67,16 @@ class IdentityHttpTest {
         }
     }
 
+    @TestConfiguration
+    static class TestVerification {
+        @Bean @Primary
+        VerificationMailPort captureVerification() { return (email, token) -> verifyToken = token; }
+    }
+
     @BeforeAll static void start() {
         assertEquals("tb_app_test", System.getenv("BUSINESS_DB_USER"));
         assertTrue(System.getenv("BUSINESS_DB_URL").startsWith("jdbc:postgresql://127.0.0.1:"));
-        app = (ServletWebServerApplicationContext) new SpringApplicationBuilder(TimeBankApplication.class, TestMail.class)
+        app = (ServletWebServerApplicationContext) new SpringApplicationBuilder(TimeBankApplication.class, TestMail.class, TestVerification.class)
                 .run("--server.port=0", "--logging.level.root=WARN", "--spring.main.banner-mode=off");
         base = "http://127.0.0.1:" + app.getWebServer().getPort() + "/api/v1/";
         db = app.getBean("businessJdbc", JdbcTemplate.class);
@@ -168,12 +176,13 @@ class IdentityHttpTest {
         String email = "reset@example.test";
         register(email);
         String jwt = login(email);
+        int sent = deliveries;
         var unknown = expect(202,"POST","auth/password/forgot",null,Map.of("email","missing@example.test"));
-        assertEquals(0, deliveries);
+        assertEquals(sent, deliveries);
         for (int i=0; i<2; i++) {
             assertEquals(unknown, expect(202,"POST","auth/password/forgot",null,Map.of("email",email)));
         }
-        assertEquals(1, deliveries);
+        assertEquals(sent + 1, deliveries);
         var reset = Map.of("token",resetToken,"password","NewPassword567");
         Callable<Integer> attempt = () -> call("POST","auth/password/reset",null,reset).statusCode();
         assertEquals(List.of(204,400), race(attempt, attempt));
@@ -181,6 +190,38 @@ class IdentityHttpTest {
         expect(401, "POST", "auth/login", null, account(email));
         var logged = expect(200,"POST","auth/login",null,Map.of("email", email,"password","NewPassword567"));
         expect(200,"GET","profile/me",logged.get("accessToken").asText(),null);
+    }
+
+    @Test void verifiedEmailGetsTheWelcomeCoinsOnce() throws Exception {
+        String email = "verify@example.test";
+        register(email);
+        String jwt = login(email);
+        assertFalse(expect(200,"GET","account",jwt,null).get("emailVerified").asBoolean());
+        expect(204,"POST","account/verification",jwt,null);
+        assertEquals("MAIL_COOLDOWN", expect(429,"POST","account/verification",jwt,null).get("code").asText());
+        expect(400,"POST","auth/email/verify",null,Map.of("token","sai"));
+        expect(204,"POST","auth/email/verify",null,Map.of("token",verifyToken));
+        expect(400,"POST","auth/email/verify",null,Map.of("token",verifyToken));
+        assertTrue(expect(200,"GET","account",jwt,null).get("emailVerified").asBoolean());
+        assertEquals(50, expect(200,"GET","me/wallet",jwt,null).get("balance").asInt());
+        assertEquals("ALREADY_VERIFIED", expect(409,"POST","account/verification",jwt,null).get("code").asText());
+    }
+
+    @Test void closedAccountReopensByEmailAndKeepsItsId() throws Exception {
+        String email = "comeback@example.test";
+        String id = register(email);
+        String jwt = login(email);
+        expect(204,"POST","account/close",jwt,null);
+        expect(401,"GET","profile/me",jwt,null);
+        expect(401,"POST","auth/login",null,account(email));
+        assertEquals("EMAIL_TAKEN", expect(409,"POST","auth/register",null,account(email)).get("code").asText());
+
+        expect(202,"POST","auth/password/forgot",null,Map.of("email",email));
+        expect(204,"POST","auth/password/reset",null,Map.of("token",resetToken,"password","QuayLai12345"));
+        var back = expect(200,"POST","auth/login",null,Map.of("email",email,"password","QuayLai12345"));
+        assertEquals(id, back.get("memberId").asText());
+        // Mã trong thư cũng là bằng chứng đọc được email.
+        assertTrue(expect(200,"GET","account",back.get("accessToken").asText(),null).get("emailVerified").asBoolean());
     }
 
     @Test void failedLoginsAreCommittedAndLockAtFive() throws Exception {
@@ -393,8 +434,18 @@ class IdentityHttpTest {
     }
 
     private static String accountStatusOf(String adminJwt, String email) throws Exception {
-        for (JsonNode a : expect(200, "GET", "admin/accounts?size=100", adminJwt, null)) {
-            if (email.equals(a.get("email").asText())) return a.get("accountStatus").asText();
+        // Các bộ test HTTP dùng chung database. Tài khoản mẫu có thể nằm sau 100 tài khoản mới nhất.
+        int size = 100;
+        var seen = new java.util.HashSet<String>();
+        for (int page = 0; ; page++) {
+            String path = "admin/accounts?page=" + page + "&size=" + size;
+            JsonNode accounts = expect(200, "GET", path, adminJwt, null);
+            for (JsonNode account : accounts) {
+                String id = account.get("memberId").asText();
+                assertTrue(seen.add(id), "Tài khoản lặp giữa các trang: " + id);
+                if (email.equals(account.get("email").asText())) return account.get("accountStatus").asText();
+            }
+            if (accounts.size() < size) break;
         }
         throw new AssertionError("không thấy " + email);
     }

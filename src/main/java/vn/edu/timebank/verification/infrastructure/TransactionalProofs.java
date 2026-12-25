@@ -21,7 +21,7 @@ public class TransactionalProofs implements ProofUseCase, VerifiedJobs {
     @Override public Status check(UUID actor, UUID id) { return service.check(actor,id); }
     @Override public Status change(UUID actor, UUID id, Command command) { return service.change(actor,id,command); }
     @Override public void apply(UUID worker, UUID job) { service.apply(worker,job); }
-    @Override public UUID hold(UUID request, UUID employer, UUID job, UUID worker) {
-        return service.hold(request,employer,job,worker);
+    @Override public UUID hold(UUID request, UUID employer, UUID job, UUID worker, String seenTerms) {
+        return service.hold(request,employer,job,worker,seenTerms);
     }
 }

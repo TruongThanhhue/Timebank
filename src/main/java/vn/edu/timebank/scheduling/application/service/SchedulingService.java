@@ -66,7 +66,7 @@ public final class SchedulingService implements SchedulingUseCase {
         var range = future(from,to,Duration.ofHours(24));
         store.lockMembers(List.of(actor));
         if (busy && store.hasConfirmedOverlap(actor,range))
-            throw DomainException.conflict("CONFIRMED_OVERLAP", "Khoảng bận trùng lịch đã xác nhận. Hãy hủy lịch hẹn trước.");
+            throw DomainException.conflict("CONFIRMED_OVERLAP", "Khoảng bận trùng lịch hẹn đã xác nhận hoặc ca làm đã ký quỹ.");
         return view(store.add(new Availability(UUID.randomUUID(),actor,range,busy)));
     }
 

@@ -87,5 +87,6 @@ public class JdbcChatStore implements ChatStore {
 
     @Override public void accept(UUID room, long offerId) {
         jdbc.update("UPDATE tb.negotiation_message SET status='ACCEPTED' WHERE id=?", offerId);
+        jdbc.queryForList("SELECT tb.sign_terms(?)", room);     // F13 chụp điều khoản kèm mã băm
     }
 }

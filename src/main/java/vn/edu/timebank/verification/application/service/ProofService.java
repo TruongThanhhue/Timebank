@@ -88,12 +88,12 @@ public final class ProofService implements ProofUseCase, VerifiedJobs {
     }
 
     @Override public void apply(UUID worker, UUID job) {
-        ledger.verifiedJob(replay(false).head(),job,worker,null,null);
+        ledger.verifiedJob(replay(false).head(),job,worker,null,null,null);
     }
 
-    @Override public UUID hold(UUID request, UUID employer, UUID job, UUID worker) {
+    @Override public UUID hold(UUID request, UUID employer, UUID job, UUID worker, String seenTerms) {
         Objects.requireNonNull(request);
         Objects.requireNonNull(employer);
-        return ledger.verifiedJob(replay(false).head(),job,worker,request,employer);
+        return ledger.verifiedJob(replay(false).head(),job,worker,request,employer,seenTerms);
     }
 }

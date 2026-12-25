@@ -59,8 +59,8 @@ public class JdbcProofLedger implements ProofLedger {
                 HEX.parseHex(e.previous()),HEX.parseHex(event.signature()),HEX.parseHex(event.hash()));
     }
 
-    @Override public UUID verifiedJob(String head, UUID job, UUID worker, UUID request, UUID employer) {
-        return jdbc.queryForObject("SELECT tb.verified_job(?,?,?,?,?)",UUID.class,
-                HEX.parseHex(head),job,worker,request,employer);
+    @Override public UUID verifiedJob(String head, UUID job, UUID worker, UUID request, UUID employer, String seenTerms) {
+        return jdbc.queryForObject("SELECT tb.verified_job(?,?,?,?,?,?)",UUID.class,
+                HEX.parseHex(head),job,worker,request,employer,seenTerms);
     }
 }
