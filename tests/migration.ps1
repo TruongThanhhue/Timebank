@@ -1,7 +1,7 @@
-# Checks migrations on a disposable PostgreSQL cluster: clean install, rollback of a half-run migration, upgrade from V7 and V8.
-# Usage: powershell.exe -NoProfile -File .\tests\migration.ps1 [-PgBin <dir>] [-Replay]
-# -Replay also fails when an old migration can be run twice and silently changes a finished schema (known risk R12).
-param([string]$PgBin = 'C:\Program Files\PostgreSQL\17\bin', [switch]$Replay)
+# Checks migrations on a disposable PostgreSQL cluster: clean install, rollback of a half-run migration, upgrade from V7 and V8,
+# and that every migration from V41 records its number in tb.schema_version.
+# Usage: powershell.exe -NoProfile -File .\tests\migration.ps1 [-PgBin <dir>]
+param([string]$PgBin = 'C:\Program Files\PostgreSQL\17\bin')
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
 $base = Join-Path (Join-Path $project '.runtime') ('migration-' + [guid]::NewGuid().ToString('N'))
@@ -70,6 +70,10 @@ try {
     Update-WithFailures 'clean' $files
     $schema = Get-Dump 'clean' @('--schema-only')
     Write-Output "PASS clean install V1 to V$($files.Count), every migration rolls back completely"
+    # The number is a primary key, so a migration that records it cannot run twice.
+    $recorded = & (Get-Tool 'psql') -X -At -d clean -c "SELECT string_agg(version::text, ',' ORDER BY version) FROM tb.schema_version"
+    if ($recorded -cne ((41..$files.Count) -join ',')) { throw "tb.schema_version has '$recorded'. Each migration from V41 must insert its own number" }
+    Write-Output "PASS V41 to V$($files.Count) record their number"
 
     foreach ($from in 7, 8) {
         $name = "old$from"
@@ -87,17 +91,6 @@ try {
         Invoke-Sql $name 'ops/grants.sql'
         if ((Get-Dump $name @('--schema-only')) -cne $grants) { throw 'ops/grants.sql is not repeatable' }
         Write-Output "PASS upgrade from V$from keeps coins, contracts and ledger"
-    }
-
-    if ($Replay) {
-        $unsafe = @()
-        foreach ($file in $files) {
-            & (Get-Tool 'createdb') -T clean again
-            if ((Test-Sql 'again' @('-f',$file.FullName)) -and (Get-Dump 'again' @('--schema-only')) -cne $schema) { $unsafe += $file.Name }
-            & (Get-Tool 'dropdb') again
-        }
-        if ($unsafe) { throw "Running these again succeeds and rolls the schema back to an older version: $($unsafe -join ', ')" }
-        Write-Output 'PASS old migrations refuse to run twice'
     }
 } finally {
     if ($started) { & (Get-Tool 'pg_ctl') stop -D $data -m fast -w | Out-Null; $started = $LASTEXITCODE -ne 0 }

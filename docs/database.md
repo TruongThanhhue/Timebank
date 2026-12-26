@@ -127,14 +127,19 @@ V17 lọc hạn ứng tuyển ngay khi truy vấn. Tin đã hết hạn biến m
 
 ## Nâng cấp từ V17 trở lên
 
-Sao lưu trước, dùng chủ schema với biến `pg` ở phần database mới. V18–V26 là gói F06, V27 là [F03](negotiation.md), V28 là [F13](escrow.md), V29 bỏ chat, trả giá và nạp xu của gói F06 rồi cho tiền phạt trừ vào ví âm. V29 chuyển `tb.message` và `tb.offer` vào `tb.negotiation_message` rồi xóa hai bảng đó. Nếu báo `OLD_AGREEMENT_OPEN`, hãy ký quỹ các đơn đã chốt giá cũ rồi chạy lại. V30 thêm hạn mức nợ phải kiếm được, coin chào mừng và hủy tài khoản. V31 sửa theo góp ý: ký quỹ đúng giá đã thấy, chỉ nộp khi có bằng chứng. Hợp đồng cũ đã nộp mà không có bằng chứng sẽ chờ người thuê duyệt, không tự giải ngân. V32 chụp điều khoản đã chốt kèm mã băm và siết OTP; hợp đồng có trước V32 không có mã băm. V33 trả lại nhãn tranh chấp cho đơn tạo ở V31 và thống nhất thứ tự khóa ví. V34 giữ lịch cùng lúc ký quỹ, thỏa thuận chưa có giờ bắt đầu thì phải chốt lại. V35 sửa hai lỗi khi chạy đồng thời: gửi lại cùng khóa sát giờ bắt đầu, và đổi quà gặp lệnh đảo. V36 chỉ cho bắt đầu làm từ giờ đã chốt. V37 chốt luật ký quỹ: chỉ bắt đầu trong khung giờ, người thuê không tự hủy sau khi bắt đầu, mất lịch thì không tự giải ngân, báo cho hai bên. V38 là [F02](matching.md): gợi ý ghép cặp, lời mời, và đánh lại chỉ mục tìm kiếm để có tên kỹ năng.
+Sao lưu trước, dùng chủ schema với biến `pg` ở phần database mới. V18–V26 là gói F06, V27 là [F03](negotiation.md), V28 là [F13](escrow.md), V29 bỏ chat, trả giá và nạp xu của gói F06 rồi cho tiền phạt trừ vào ví âm. V29 chuyển `tb.message` và `tb.offer` vào `tb.negotiation_message` rồi xóa hai bảng đó. Nếu báo `OLD_AGREEMENT_OPEN`, hãy ký quỹ các đơn đã chốt giá cũ rồi chạy lại. V30 thêm hạn mức nợ phải kiếm được, coin chào mừng và hủy tài khoản. V31 sửa theo góp ý: ký quỹ đúng giá đã thấy, chỉ nộp khi có bằng chứng. Hợp đồng cũ đã nộp mà không có bằng chứng sẽ chờ người thuê duyệt, không tự giải ngân. V32 chụp điều khoản đã chốt kèm mã băm và siết OTP; hợp đồng có trước V32 không có mã băm. V33 trả lại nhãn tranh chấp cho đơn tạo ở V31 và thống nhất thứ tự khóa ví. V34 giữ lịch cùng lúc ký quỹ, thỏa thuận chưa có giờ bắt đầu thì phải chốt lại. V35 sửa hai lỗi khi chạy đồng thời: gửi lại cùng khóa sát giờ bắt đầu, và đổi quà gặp lệnh đảo. V36 chỉ cho bắt đầu làm từ giờ đã chốt. V37 chốt luật ký quỹ: chỉ bắt đầu trong khung giờ, người thuê không tự hủy sau khi bắt đầu, mất lịch thì không tự giải ngân, báo cho hai bên. V38 là [F02](matching.md): gợi ý ghép cặp, lời mời, và đánh lại chỉ mục tìm kiếm để có tên kỹ năng. V39 và V40 là [F14](contract.md): mã nhập đầu buổi và cuối buổi cho việc tại chỗ. V41 sửa lỗi QA: giới hạn hạn chứng chỉ dưới năm 2200, từ chối đơn còn chờ khi chủ tin hủy tài khoản, tách mã xác minh khỏi mã đổi mật khẩu và thêm bảng `tb.schema_version`.
 
-Đặt `from` là số migration lớn nhất đã cài, ví dụ 17 với bản sau PR #13, 36 với bản V36 hoặc 37 với bản sau PR #16. Đoạn lệnh chạy lần lượt các migration còn lại, lỗi ở đâu dừng ở đó và chỉ cấp quyền khi tất cả đã xong.
+Từ V41, database tự ghi số migration đã cài. Mỗi migration mới từ V42 phải bắt đầu bằng `INSERT INTO tb.schema_version VALUES (<số>);`. Nhờ vậy chạy lại một migration sẽ báo trùng khóa và không đổi gì. `tests/migration.ps1` báo lỗi nếu quên dòng này. Các migration trước V41 không có lớp bảo vệ đó, chạy lại V23, V25, V35, V36 hoặc V39 sẽ đưa hàm về bản cũ mà không báo lỗi.
+
+Nếu database chưa có V41, đặt `from` là số migration lớn nhất đã cài, ví dụ 17 với bản sau PR #13, 36 với bản V36 hoặc 37 với bản sau PR #16. Nếu đã có V41, đoạn lệnh tự đọc số này từ database. Đoạn lệnh chạy lần lượt các migration còn lại, lỗi ở đâu dừng ở đó và chỉ cấp quyền khi tất cả đã xong.
 
 ```bash
-from=17   # số migration lớn nhất đã cài
+from=17   # số migration lớn nhất đã cài, chỉ dùng khi database chưa có V41
 (
   set -e
+  if [[ $(psql "${pg[@]}" -Atc "SELECT to_regclass('tb.schema_version') IS NOT NULL") == t ]]; then
+    from=$(psql "${pg[@]}" -Atc "SELECT max(version) FROM tb.schema_version")
+  fi
   # Lấy mọi migration theo thứ tự số. Thiếu hoặc trùng số thì dừng khi chưa chạy gì.
   mapfile -t files < <(printf '%s\n' src/main/resources/db/migration/V*__*.sql | sort -V)
   for i in "${!files[@]}"; do
