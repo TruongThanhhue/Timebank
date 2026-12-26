@@ -35,11 +35,13 @@ Dùng Bearer JWT của F01 với tiền tố `/api/v1`. Các POST nhận multipa
 
 Máy chủ lấy ID chủ từ phiên khi tải lên, lấy chủ hiện tại từ database khi đọc và gọi `AccessPolicy`. Khách nhận 401. Người dùng thường truy cập danh sách admin nhận 403. Người không có quyền đọc tài liệu nhận cùng mã 404 như tài liệu không tồn tại. Đầu vào không hợp lệ trả 400, quá dung lượng trả 413, dịch vụ quét hoặc khóa không khả dụng trả 503.
 
+PDF có JavaScript, tệp đính kèm, biểu mẫu XFA hoặc lệnh mở chương trình bị từ chối với mã `ACTIVE_CONTENT`. Dựng một trang quá 5 giây trả `PDF_TOO_COMPLEX`. Mỗi lúc chỉ dựng hai ảnh, tối đa 20 lượt chờ, lượt thừa nhận 429 `RENDER_BUSY`. Quét tệp và dựng ảnh chạy ngoài giao dịch nên không giữ kết nối database. Luật này chỉ áp dụng khi tải lên, các tệp đã lưu trước đó không được quét lại.
+
 ## Dữ liệu và ranh giới PR
 
 - `tb.credential_document` lưu chủ, tiêu đề, kỹ năng, cấp đề nghị và trạng thái. Đây là metadata có thể truy vấn. Không nhập mã số văn bằng vào tiêu đề.
 - `tb.credential_file` lưu bản gốc đã mã hóa AES-256-GCM trong PostgreSQL. Mỗi tệp dùng nonce ngẫu nhiên riêng. ID hồ sơ, ID chủ, loại tệp và phiên bản gắn với dữ liệu xác thực. SHA-256 dùng để đối chiếu nội dung sau giải mã. Không lưu tên tệp gốc hay tạo URL công khai.
-- `tb.credential_access_log` lưu người thao tác, tài liệu, hành động, thời gian và kết quả cho phép. Ghi cả lần từ chối đọc tài liệu có thật. Lưu hồ sơ, tệp và nhật ký tải lên trong cùng giao dịch. Vai trò ứng dụng chỉ ghi thêm vào nhật ký.
+- `tb.credential_access_log` lưu người thao tác, tài liệu, hành động, thời gian và kết quả cho phép. Ghi cả lần từ chối đọc tài liệu có thật, ở mọi API chứng chỉ, thẩm định, chứng thực và chia sẻ. ADMIN mở bản gốc khi thẩm định được ghi là `ORIGINAL`. Lưu hồ sơ, tệp và nhật ký tải lên trong cùng giao dịch. Vai trò ứng dụng chỉ ghi thêm vào nhật ký.
 - [PR09](credential-review.md) thêm che thông tin, xác nhận và xét duyệt. [PR10](credential-signing.md) dùng Ed25519 và Hash Chain với SHA-256. PR08 không công bố ảnh hay gửi tệp cho chatbot.
 
 ## Kiểm thử

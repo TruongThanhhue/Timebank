@@ -3,6 +3,8 @@ package vn.edu.timebank.community.infrastructure;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import vn.edu.timebank.community.application.port.in.RewardUseCase;
@@ -42,6 +44,7 @@ public class JdbcReward implements RewardUseCase {
     }
     private void run(String sql, Object... args) {
         try { db.queryForList(sql, args); }
+        catch (DataAccessResourceFailureException | BadSqlGrammarException e) { throw e; } // hệ thống hỏng, không phải lỗi người dùng
         catch (DataAccessException e) { throw DomainException.conflict("REJECTED", "Yêu cầu bị từ chối."); }
     }
 }

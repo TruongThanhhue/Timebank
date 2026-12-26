@@ -30,7 +30,7 @@ public final class AdminAccountService implements AdminAccountUseCase {
         if (!admin) {
             throw DomainException.forbidden("ADMIN_REQUIRED", "Chỉ quản trị viên được thực hiện thao tác này");
         }
-        if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
+        if (page < 0 || size < 1 || size > MAX_PAGE_SIZE || page > Integer.MAX_VALUE / size) {
             throw DomainException.invalid("INVALID_PAGING", "page >= 0 và 1 <= size <= " + MAX_PAGE_SIZE);
         }
         Instant now = clock.instant();

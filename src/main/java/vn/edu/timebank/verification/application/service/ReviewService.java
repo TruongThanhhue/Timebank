@@ -2,6 +2,7 @@ package vn.edu.timebank.verification.application.service;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -34,7 +35,9 @@ public final class ReviewService implements ReviewUseCase {
 
     private Document readable(UUID actor, UUID id, boolean ownerOnly) {
         Document doc = documents.find(id);
-        if (doc == null || !access.canRead(actor, doc.ownerId()))
+        boolean allowed = doc != null && access.canRead(actor, doc.ownerId());
+        if (doc != null && !allowed) documents.audit(actor, id, Document.Action.DETAIL, false);
+        if (!allowed)
             throw DomainException.notFound("DOCUMENT_NOT_FOUND", "Không tìm thấy chứng chỉ.");
         if (ownerOnly && !doc.ownerId().equals(actor))
             throw DomainException.forbidden("OWNER_REQUIRED", "Chỉ chủ tài liệu được chuẩn bị và gửi bản che.");
@@ -77,20 +80,34 @@ public final class ReviewService implements ReviewUseCase {
     }
 
     @Override public Status prepare(UUID actor, UUID id, Draft draft) {
+        return save(actor, id, draft.revision(), mask(actor, id, draft));
+    }
+
+    /** Dựng và che từng trang mất nhiều giây nên chạy trước khi khóa hồ sơ và mở giao dịch. */
+    public List<byte[]> mask(UUID actor, UUID id, Draft draft) {
         Document doc = readable(actor, id, true);
         if (draft.pages() == null || draft.pages().size() != doc.pages() ||
                 draft.pages().stream().anyMatch(p -> p == null || p.size() > 128 || p.stream().anyMatch(Objects::isNull)))
             throw DomainException.invalid("INVALID_PAGES", "Cần đủ các trang, tối đa 128 vùng che mỗi trang.");
-        reviews.lock(id);
         reviews.latest(id).expect(draft.revision(), State.NEW, State.DRAFT, State.RETURNED);
-        UUID version = UUID.randomUUID();
         byte[] source = original(doc);
-        reviews.create(id, version, draft.revision() + 1);
+        var pages = new ArrayList<byte[]>();
         for (int page = 1; page <= doc.pages(); page++) {
             var boxes = draft.pages().get(page - 1).stream()
                     .map(b -> new Review.Box(b.x(), b.y(), b.right(), b.bottom())).toList();
-            byte[] image = redactor.mask(inspector.render(doc.mediaType(), source, page), boxes);
-            reviews.storePage(version, page, protection.seal(version, actor, pageContext(id, page), image));
+            pages.add(redactor.mask(inspector.render(doc.mediaType(), source, page), boxes));
+        }
+        return pages;
+    }
+
+    public Status save(UUID actor, UUID id, int revision, List<byte[]> pages) {
+        Document doc = readable(actor, id, true);
+        reviews.lock(id);
+        reviews.latest(id).expect(revision, State.NEW, State.DRAFT, State.RETURNED);
+        UUID version = UUID.randomUUID();
+        reviews.create(id, version, revision + 1);
+        for (int page = 1; page <= pages.size(); page++) {
+            reviews.storePage(version, page, protection.seal(version, actor, pageContext(id, page), pages.get(page - 1)));
         }
         documents.audit(actor, id, Document.Action.PREVIEW, true);
         return describe(actor, doc);
@@ -106,8 +123,8 @@ public final class ReviewService implements ReviewUseCase {
         byte[] bytes = originalPage
                 ? inspector.render(doc.mediaType(), original(doc), page)
                 : protection.open(review.version(), doc.ownerId(), pageContext(id, page), reviews.readPage(review.version(), page));
+        documents.audit(actor, id, originalPage ? Document.Action.ORIGINAL : Document.Action.PREVIEW, true);
         reviews.seen(review.version(), page, actor, originalPage);
-        documents.audit(actor, id, Document.Action.PREVIEW, true);
         return bytes;
     }
 

@@ -26,8 +26,10 @@ public final class SchedulingChecks {
     private static final UUID A = UUID.randomUUID(), B = UUID.randomUUID(), C = UUID.randomUUID();
     private static final ActiveMembers MEMBERS = new ActiveMembers() {
         public boolean isActive(UUID id) { return List.of(A,B,C).contains(id); }
-        public boolean offers(UUID id, SkillCode code) { return "java".equals(code.value()); }
+        public boolean offers(UUID id, SkillCode code) { return !NO_SKILL.contains(id) && "java".equals(code.value()); }
     };
+    /** Người đã gỡ kỹ năng khỏi hồ sơ. */
+    private static final java.util.Set<UUID> NO_SKILL = new java.util.HashSet<>();
     private static int count;
 
     private static void check(boolean condition, String msg) {
@@ -121,6 +123,49 @@ public final class SchedulingChecks {
         error("BOOKING_STARTED", () -> after.decide(B,p.id(),"CANCEL",7));
         store.throttle = true;
         error("INVITATION_LIMIT", () -> service.propose(A,invitation(B,START,MID)));
+        boundaries();
+    }
+
+    /** Giá trị biên của khung giờ, lịch chồng nhau và kỹ năng bị gỡ sau khi mời. */
+    private static void boundaries() {
+        var store = new Fake();
+        var service = at(store,NOW);
+        Instant quarter = NOW.plusSeconds(900);
+        for (var member : List.of(A,B,C)) service.addAvailability(member,quarter,quarter.plusSeconds(12*3600),false);
+        error("INVALID_TIME_RANGE", () -> service.propose(A,invitation(B,START,START)));
+        error("INVALID_TIME_RANGE", () -> service.addAvailability(A,START,START,false));
+        error("INVALID_TIME_RANGE", () -> service.propose(A,invitation(B,null,MID)));
+        error("INVALID_FUTURE_TIME", () -> service.propose(A,invitation(B,NOW,MID)));
+        error("INVALID_FUTURE_TIME", () -> service.propose(A,invitation(B,NOW.minusSeconds(900),MID)));
+        error("INVALID_FUTURE_TIME", () -> service.propose(A,invitation(B,START,START.plusSeconds(495*60))));
+        error("INVALID_FUTURE_TIME", () -> service.addAvailability(A,START,START.plusSeconds(24*3600+60),false));
+        error("INVALID_DURATION", () -> service.propose(A,invitation(B,START,MID.plusSeconds(60))));
+        error("INVALID_MINUTE", () -> service.propose(A,invitation(B,START,MID.plusNanos(1))));
+        var longest = service.propose(A,invitation(B,START,START.plusSeconds(480*60)));
+        service.decide(A,longest.id(),"CANCEL",0);
+        var shortest = service.propose(A,invitation(B,quarter,quarter.plusSeconds(900)));
+        service.decide(A,shortest.id(),"CANCEL",0);
+
+        // B đã nhận MID đến END. Mọi kiểu chồng giờ bị chặn, hai khung sát nhau thì không.
+        var fixed = service.propose(A,invitation(B,MID,END));
+        var partial = service.propose(C,invitation(B,MID.plusSeconds(900),END.plusSeconds(900)));
+        var inside = service.propose(C,invitation(B,MID.plusSeconds(900),END.minusSeconds(900)));
+        var around = service.propose(C,invitation(B,MID.minusSeconds(900),END.plusSeconds(900)));
+        var before = service.propose(C,invitation(B,START,MID));
+        var after = service.propose(C,invitation(B,END,END.plusSeconds(3600)));
+        service.decide(B,fixed.id(),"ACCEPT",0);
+        for (var clash : List.of(partial,inside,around))
+            error("SLOT_UNAVAILABLE", () -> service.decide(B,clash.id(),"ACCEPT",0));
+        for (var touching : List.of(before,after))
+            check(service.decide(B,touching.id(),"ACCEPT",0).status().equals("CONFIRMED"), "Adjacent slot is free");
+
+        var late = service.propose(A,invitation(C,END.plusSeconds(7200),END.plusSeconds(10800)));
+        NO_SKILL.add(C);
+        error("SKILL_NOT_OFFERED", () -> service.decide(C,late.id(),"ACCEPT",0));
+        error("SKILL_NOT_OFFERED", () -> service.propose(A,invitation(C,END.plusSeconds(3600),END.plusSeconds(7200))));
+        NO_SKILL.clear();
+        error("STALE_BOOKING", () -> service.decide(C,late.id(),"ACCEPT",null));
+        check(service.decide(C,late.id(),"ACCEPT",0).status().equals("CONFIRMED"), "Skill is back");
     }
 
     public static void main(String[] args) {

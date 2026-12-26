@@ -54,8 +54,8 @@ Các lỗi nghiệp vụ trả về `code` và `message`. HTTP 400 cho dữ li�
 
 ## Xác minh email và hủy tài khoản (V30)
 
-- Dùng lại bảng `tb.password_reset_token`: ai có mã trong thư là người đọc được hộp thư. Vì vậy đặt lại mật khẩu thành công cũng tính là đã xác minh.
-- Hủy chỉ ghi `closed_at` và tắt `active`, không xóa. Các tin đang mở được đóng. Đăng ký lại bằng email đó báo `EMAIL_TAKEN`.
+- Dùng lại bảng `tb.password_reset_token`: ai có mã trong thư là người đọc được hộp thư. Vì vậy đặt lại mật khẩu thành công cũng tính là đã xác minh. Từ V41, cột `kind` tách mã `VERIFY` và `RESET`: gửi thư này không hủy mã và không tính vào 60 giây chờ của thư kia.
+- Hủy chỉ ghi `closed_at` và tắt `active`, không xóa. Các tin đang mở được đóng, đơn còn chờ ở các tin đó thành `REJECTED`. Đăng ký lại bằng email đó báo `EMAIL_TAKEN`.
 - Muốn quay lại thì dùng **Quên mật khẩu**: tài khoản cũ được mở, ví và lịch sử giữ nguyên, không tặng coin lần nữa. Tài khoản bị quản trị vô hiệu hóa (không có `closed_at`) thì không mở lại được bằng cách này.
 
 ## Phân quyền USER và ADMIN (PR07)

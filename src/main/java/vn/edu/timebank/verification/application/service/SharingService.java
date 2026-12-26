@@ -3,6 +3,7 @@ package vn.edu.timebank.verification.application.service;
 import java.time.Clock;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import vn.edu.timebank.shared.domain.DomainException;
 import vn.edu.timebank.verification.application.port.in.CredentialSharing;
@@ -20,21 +21,16 @@ public final class SharingService implements CredentialSharing {
     private final DocumentRepository documents;
     private final ReviewRepository reviews;
     private final FileProtection protection;
-    private final ProofLedger ledger;
-    private final ProofSignatures signatures;
-    private final ProofCheckpoints checkpoints;
+    private final VerifiedProofs proofs;
     private final Clock clock;
 
     public SharingService(SharingRepository shares, DocumentRepository documents, ReviewRepository reviews,
-                          FileProtection protection, ProofLedger ledger, ProofSignatures signatures,
-                          ProofCheckpoints checkpoints, Clock clock) {
+                          FileProtection protection, VerifiedProofs proofs, Clock clock) {
         this.shares = shares;
         this.documents = documents;
         this.reviews = reviews;
         this.protection = protection;
-        this.ledger = ledger;
-        this.signatures = signatures;
-        this.checkpoints = checkpoints;
+        this.proofs = proofs;
         this.clock = clock;
     }
 
@@ -48,7 +44,9 @@ public final class SharingService implements CredentialSharing {
 
     private ProfileConsent owned(UUID actor, UUID document, boolean writing) {
         var doc = documents.find(document);
-        if (doc==null || !actor.equals(doc.ownerId())) throw hidden();
+        boolean owner = doc!=null && actor.equals(doc.ownerId());
+        if (doc!=null && !owner) documents.audit(actor,document,Document.Action.DETAIL,false);
+        if (!owner) throw hidden();
         shares.lockOwner(actor,writing);
         return shares.latest(document);
     }
@@ -64,10 +62,10 @@ public final class SharingService implements CredentialSharing {
     @Override public Setting publish(UUID actor, UUID document, Publish command) {
         var prior = owned(actor,document,true);
         if (command.expectedChange()!=describe(prior).change()) throw stale();
-        shares.lockProofs();
+        var latest = verified();
         var review = reviews.latest(document);
         review.expect(command.revision(),Review.State.APPROVED);
-        var event = ProofHistory.verify(ledger,signatures,checkpoints).latest().get(review.version());
+        var event = latest.get(review.version());
         var next = new ProfileConsent(document,actor,review.version(),command.credentialId(),
                 command.expectedSequence(),command.expectedChange()+1,true);
         if (command.credentialId()==null || !next.permits(event,clock.instant())) throw stale();
@@ -84,15 +82,25 @@ public final class SharingService implements CredentialSharing {
         return describe(next);
     }
 
-    private Proof.Signed permitted(Candidate candidate, ProofHistory history) {
+    /**
+     * Kiểm tra chữ ký xong mới khóa. Khóa trước rồi chờ kết nối ký sẽ chặn chính lượt ký đang giữ kết nối đó.
+     * Chứng thực đổi ở giữa hai bước vẫn an toàn: SQL chỉ trả về bản đồng ý khớp sự kiện mới nhất.
+     */
+    private Map<UUID,Proof.Signed> verified() {
+        var latest = proofs.latest();
+        shares.lockProofs();
+        return latest;
+    }
+
+    private Proof.Signed permitted(Candidate candidate, Map<UUID,Proof.Signed> latest) {
         var consent = candidate.consent();
-        var event = history.latest().get(consent.version());
+        var event = latest.get(consent.version());
         if (!consent.permits(event,clock.instant())) throw hidden();
         return event;
     }
 
-    private Card card(Candidate candidate, ProofHistory history) {
-        var source = permitted(candidate,history).entry().source();
+    private Card card(Candidate candidate, Map<UUID,Proof.Signed> latest) {
+        var source = permitted(candidate,latest).entry().source();
         return new Card(candidate.share(),source.skill(),candidate.skillName(),source.level(),source.issuer(),
                 source.expires().atZone(VIETNAM).toLocalDate().minusDays(1),candidate.pages());
     }
@@ -101,21 +109,19 @@ public final class SharingService implements CredentialSharing {
         if (page<0 || page>Integer.MAX_VALUE/SIZE)
             throw DomainException.invalid("INVALID_PAGE","Trang không hợp lệ.");
         shares.lockOwner(owner,false);
-        shares.lockProofs();
+        if (shares.find(owner,null,page*SIZE,1).isEmpty()) return new Page(List.of(),false);
+        var latest = verified();
         var candidates = shares.find(owner,null,page*SIZE,SIZE+1);
-        if (candidates.isEmpty()) return new Page(List.of(),false);
-        var history = ProofHistory.verify(ledger,signatures,checkpoints);
-        return new Page(candidates.stream().limit(SIZE).map(c -> card(c,history)).toList(),candidates.size()>SIZE);
+        return new Page(candidates.stream().limit(SIZE).map(c -> card(c,latest)).toList(),candidates.size()>SIZE);
     }
 
     @Override public byte[] image(UUID viewer, UUID owner, UUID share, int page) {
         shares.lockOwner(owner,false);
-        shares.lockProofs();
+        var latest = verified();
         var candidate = shares.find(owner,share,0,1).stream().findFirst().orElseThrow(SharingService::hidden);
         if (page<1 || page>candidate.pages()) throw hidden();
         var consent = candidate.consent();
-        var history = ProofHistory.verify(ledger,signatures,checkpoints);
-        permitted(candidate,history);
+        permitted(candidate,latest);
         var bytes = protection.open(consent.version(),owner,ReviewService.pageContext(consent.document(),page),
                 reviews.readPage(consent.version(),page));
         documents.audit(viewer,consent.document(),Document.Action.PREVIEW,true);

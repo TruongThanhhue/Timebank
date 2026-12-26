@@ -79,7 +79,7 @@ Ví dụ gửi đơn với revision do GET /jobs/{jobId} trả về.
 {"revision":0,"message":"Mình có thể ôn phần kế thừa và đa hình."}
 ```
 
-Lỗi trả về code và message. HTTP 400 khi đầu vào sai hoặc tự nộp, 401 thiếu phiên, 403 sai quyền hoặc thiếu chứng thực, 404 không tìm thấy, 409 hết suất, trùng hoặc tin đã thay đổi, 429 vượt hạn mức.
+Lỗi trả về code và message. HTTP 400 khi đầu vào sai hoặc tự nộp, 401 thiếu phiên, 403 sai quyền hoặc thiếu chứng thực, 404 không tìm thấy, 409 hết suất, trùng, tin đã thay đổi hoặc người nộp đã hủy tài khoản (`WORKER_INACTIVE`), 429 vượt hạn mức.
 
 ## Kiểm thử trước khi mở pull request
 

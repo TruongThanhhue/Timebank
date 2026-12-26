@@ -1,10 +1,19 @@
 'use strict';
 
-// F13. Tab "Hợp đồng Kí quỹ" với dữ liệu thật. Nút bấm lấy từ actions do máy chủ trả về.
+// F13 & F14. Tab "Hợp đồng Kí quỹ" với dữ liệu thật. Nút bấm lấy từ actions do máy chủ trả về.
 function createEscrowWorkspace(api, reloadWallet) {
+  const MAX_EVIDENCE_BYTES = 1048576;
+  const cleanReason = text => String(text ?? '')
+    .replace(/[\p{Z}\u0009-\u000D\u0085]/gu, ' ')
+    .replace(/[\p{Cc}\p{Cf}\uFE00-\uFE0F\u180B-\u180D\u3164\u115F\u1160\uFFA0\u2800\u{E0100}-\u{E01EF}]+/gu, '')
+    .trim();
+  const reasonLength = text => Array.from(text).length;
+  const hasReadableReason = text => /[\p{L}\p{N}]/u.test(text);
   const states = {READY:'Đã chọn người, chờ ký quỹ', CLOSED:'Tin đã đóng trước khi ký quỹ. Hãy đăng tin mới nếu vẫn cần.', HELD:'Đã khóa TimeCoin', STARTED:'Đang làm', SUBMITTED:'Đã nộp, chờ duyệt',
     FROZEN:'Đóng băng do tranh chấp', RELEASED:'Đã giải ngân', REFUNDED:'Đã hoàn tiền', CANCELLED:'Đã hủy', RESOLVED:'Đã phân xử'};
-  const labels = {HOLD:'Ký quỹ', START:'Bắt đầu làm', SUBMIT:'Nộp kết quả', OTP:'Lấy mã nghiệm thu', FILE:'Xem kết quả', DISPUTE:'Mở tranh chấp', RELEASE:'Duyệt & giải ngân', REFUND:'Trả lại toàn bộ', CANCEL:'Hủy kèo'};
+  const labels = {HOLD:'Ký quỹ', START:'Bắt đầu làm', SUBMIT:'Nộp kết quả', FILE:'Xem kết quả', DISPUTE:'Mở tranh chấp', RELEASE:'Duyệt & giải ngân', REFUND:'Trả lại toàn bộ', CANCEL:'Hủy kèo'};
+  const visits = typeof createVisitDialog === 'function' ? createVisitDialog(api, () => load().catch(() => {})) : null;
+  const visitLabels = {CHECK_IN_CODE:'Tạo mã Check-in', CHECK_IN:'Check-in', OTP:'Tạo mã Check-out', SUBMIT:'Check-out'};
   const time = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short'});
   // pending: thao tác đang chờ bấm xác nhận. runs: chỉ lần tải mới nhất được vẽ.
   let pending = null, busy = false, runs = 0, pages = 1;
@@ -28,33 +37,48 @@ function createEscrowWorkspace(api, reloadWallet) {
   const question = {
     HOLD: e => 'Khóa ' + e.amount + ' TimeCoin từ ví của bạn và giữ lịch hai bên ' + slot(e) + '?',
     START: () => 'Bắt đầu làm? Từ lúc này hủy kèo sẽ bị phạt.',
-    SUBMIT: e => e.offline ? 'Nhập mã 6 số người thuê đưa:' : 'Chọn tệp kết quả (tối đa 1 MB):',
-    OTP: () => 'Tạo mã 6 số? Chỉ đưa cho người làm khi việc đã xong.',
+    SUBMIT: () => 'Chọn tệp kết quả (tối đa 1 MB):',
     DISPUTE: () => 'Tiền sẽ đóng băng chờ quản trị xử lý. Lý do (ít nhất 10 ký tự):',
     RELEASE: e => 'Trả ' + e.amount + ' TimeCoin cho ' + e.partnerName + ' (đã gồm phí nền tảng)?',
     REFUND: e => 'Trả lại ' + e.amount + ' TimeCoin cho ' + e.partnerName + '?',
     CANCEL: e => e.penalty ? 'Hủy kèo? Bạn chịu phạt ' + e.penalty + ' TimeCoin' + (e.employer ? '.' : ', ví có thể bị âm.') : 'Hủy kèo? Hiện chưa bị phạt.'
   };
 
-  async function send(action, e, input) { // input: tệp, mã OTP hoặc lý do
+  async function send(action, e, input) { // input: tệp hoặc lý do
     const key = {'Idempotency-Key': pending.key}; // bấm lại cùng một xác nhận vẫn dùng khóa cũ
     const own = 'escrows/' + e.contractId, contract = 'contracts/' + e.contractId; // contracts/ là API của F14
     switch (action) {
       case 'HOLD': return api('escrows','POST',{submissionId:e.submissionId,termsHash:e.termsHash},false,key);
       case 'START': return api(contract + '/start','POST',null,false,key);
       case 'DISPUTE': return api(contract + '/dispute','POST',{reason:input},false,key);
-      case 'OTP': return 'Mã nghiệm thu: ' + (await api(contract + '/otp','POST')).code + ' (dùng trong 10 phút)';
-      case 'SUBMIT':
-        if (!e.offline) return api(contract + '/file','POST',input,false,key);
-        if ((await api(contract + '/otp/verify','POST',{code:input},false,key)).accepted) return null;
-        throw new Error('Mã sai hoặc đã hết hạn.');
+      case 'SUBMIT': return api(contract + '/file','POST',input,false,key);
       case 'CANCEL': return api(own + '/cancel','POST',{penalty:e.penalty},false,key);
       default: return api(own + '/' + action.toLowerCase(),'POST',null,false,key);
     }
   }
-  async function confirm(action, e, input) {
+  async function confirm(action, e, input, field, fieldError) {
     if (busy) return;
-    if (input !== undefined && !input) return status('Hãy điền đủ thông tin.',true);
+    const failInput = text => {
+      if (fieldError) { fieldError.textContent = text; fieldError.hidden = false; }
+      field?.focus?.();
+      return status(text,true);
+    };
+    if (action === 'DISPUTE') {
+      const normalized = cleanReason(input);
+      if (!normalized || !hasReadableReason(normalized)) {
+        return failInput('Lý do không được để trống và cần có nội dung đọc được (10 đến 1000 ký tự).');
+      }
+      const len = reasonLength(normalized);
+      if (len < 10 || len > 1000) return failInput('Lý do cần từ 10 đến 1000 ký tự.');
+      input = normalized;
+    } else if (action === 'SUBMIT' && !e.offline) {
+      if (!input) return failInput('Hãy chọn tệp kết quả (tối đa 1 MB).');
+      if (input.size < 1 || input.size > MAX_EVIDENCE_BYTES) {
+        return failInput('Tệp kết quả cần có dung lượng từ 1 byte đến tối đa 1 MB.');
+      }
+    } else if (input !== undefined && !input) {
+      return failInput('Hãy điền đủ thông tin.');
+    }
     busy = true;
     try {
       let done;
@@ -112,15 +136,28 @@ function createEscrowWorkspace(api, reloadWallet) {
     if (pending && pending.id === e.submissionId) {
       const action = pending.action, isFile = action === 'SUBMIT' && !e.offline;
       const field = action === 'SUBMIT' || action === 'DISPUTE' ? node('input',null,'text-xs border border-slate-200 rounded-lg px-2 py-1') : null;
+      const fieldError = field ? node('span',null,'w-full text-xs font-semibold text-rose-700') : null;
+      if (fieldError) { fieldError.setAttribute('role','alert'); fieldError.hidden = true; }
       row.append(node('span',question[action](e),'text-xs font-semibold text-slate-700'));
-      if (field) { field.type = isFile ? 'file' : 'text'; field.setAttribute('aria-label',question[action](e)); row.append(field); }
-      row.append(button('Xác nhận',() => confirm(action,e,field ? (isFile ? field.files[0] : field.value.trim()) || null : undefined),true),button('Thôi',() => { pending = null; load(); }));
+      if (field) {
+        field.type = isFile ? 'file' : 'text';
+        field.setAttribute('aria-label',question[action](e));
+        field.oninput = () => { fieldError.textContent = ''; fieldError.hidden = true; };
+        row.append(field);
+      }
+      row.append(button('Xác nhận',() => confirm(action,e,field ? (isFile ? field.files[0] : field.value) : undefined,field,fieldError),true),
+        button('Thôi',() => { pending = null; load(); }));
+      if (fieldError) row.append(fieldError);
     } else {
       const noSlot = e.actions.includes('HOLD') && !slot(e);
       const tooEarly = e.startsAt && new Date(e.startsAt) > Date.now();
       if (noSlot) row.append(node('span','Hãy chốt giờ bắt đầu trong Tin nhắn trước khi ký quỹ.','text-xs text-slate-600'));
-      else e.actions.forEach((action,i) => row.append(action === 'START' && tooEarly
-        ? node('span','Bắt đầu được từ ' + time.format(new Date(e.startsAt)),'text-xs text-slate-600') : button(labels[action],() => {
+      else e.actions.forEach((action,i) => row.append(['START','CHECK_IN','CHECK_IN_CODE'].includes(action) && tooEarly
+        ? node('span','Bắt đầu được từ ' + time.format(new Date(e.startsAt)),'text-xs text-slate-600') : button((e.offline && visitLabels[action]) || labels[action],() => {
+        if (e.offline && visitLabels[action]) {
+          if (!visits) return status('Hãy tải lại trang để xác nhận QR hoặc OTP.',true);
+          return visits.open(e, action.startsWith('CHECK_IN'), action === 'CHECK_IN_CODE' || action === 'OTP');
+        }
         if (action === 'FILE') return download(e);
         pending = {id:e.submissionId, action, key:crypto.randomUUID(), state:e.state, termsHash:e.termsHash};
         load();
@@ -174,5 +211,5 @@ function createEscrowWorkspace(api, reloadWallet) {
       throw error;
     }
   }
-  return {load: () => load().catch(() => {}), reset: () => { pending = null; runs++; pages = 1; }};
+  return {load: () => load().catch(() => {}), reset: () => { visits?.close(); pending = null; runs++; pages = 1; }};
 }

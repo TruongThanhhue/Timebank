@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 import vn.edu.timebank.shared.domain.DomainException;
 import vn.edu.timebank.shared.domain.SkillCode;
+import vn.edu.timebank.shared.domain.VisibleText;
 import vn.edu.timebank.shared.domain.WorkMode;
 
 /** F09. Một hồ sơ dùng chung cho cả người thuê và người nhận việc. */
@@ -13,7 +14,8 @@ public record Profile(UUID memberId, String displayName, String bio, WorkMode pr
     public Profile update(String name, String intro, String mode, Instant now) {
         String cleanName = name == null ? "" : name.strip();
         int length = cleanName.codePointCount(0, cleanName.length());
-        if (length < 2 || length > 80 || cleanName.codePoints().anyMatch(Character::isISOControl)) {
+        if (length < 2 || length > 80 || cleanName.codePoints().anyMatch(Character::isISOControl)
+                || !VisibleText.ok(cleanName)) {
             throw DomainException.invalid("INVALID_DISPLAY_NAME",
                     "Tên hiển thị phải từ 2 đến 80 ký tự và không chứa ký tự điều khiển");
         }

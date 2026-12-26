@@ -13,6 +13,7 @@ import vn.edu.timebank.scheduling.domain.Booking;
 import vn.edu.timebank.scheduling.domain.TimeRange;
 import vn.edu.timebank.shared.domain.DomainException;
 import vn.edu.timebank.shared.domain.SkillCode;
+import vn.edu.timebank.shared.domain.VisibleText;
 import vn.edu.timebank.shared.domain.WorkMode;
 
 public final class SchedulingService implements SchedulingUseCase {
@@ -118,7 +119,7 @@ public final class SchedulingService implements SchedulingUseCase {
         pair(actor, peer);
         var title = request.title() == null ? "" : request.title().strip();
         var note = request.note() == null ? "" : request.note().strip();
-        if (title.isBlank() || title.length() > 160 || note.length() > 500 ||
+        if (!VisibleText.ok(title) || title.codePointCount(0, title.length()) > 160 || note.codePointCount(0, note.length()) > 500 ||
                 title.indexOf(0) >= 0 || note.indexOf(0) >= 0)
             throw DomainException.invalid("INVALID_TITLE", "Tiêu đề từ 1 đến 160 ký tự, ghi chú tối đa 500 ký tự.");
         SkillCode skill;

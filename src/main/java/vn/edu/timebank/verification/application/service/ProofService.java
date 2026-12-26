@@ -7,6 +7,7 @@ import vn.edu.timebank.shared.domain.DomainException;
 import vn.edu.timebank.verification.application.port.in.ProofUseCase;
 import vn.edu.timebank.verification.application.port.in.VerifiedJobs;
 import vn.edu.timebank.verification.application.port.out.*;
+import vn.edu.timebank.verification.domain.Document;
 import vn.edu.timebank.verification.domain.Proof;
 import vn.edu.timebank.verification.domain.Proof.*;
 
@@ -33,9 +34,12 @@ public final class ProofService implements ProofUseCase, VerifiedJobs {
         return ProofHistory.verify(ledger,signatures,checkpoints);
     }
 
-    private boolean permission(UUID actor, UUID id) {
+    /** Trả về true nếu actor được ký. Gọi trước khi mở giao dịch ký, vì bước này dùng kết nối nghiệp vụ. */
+    public boolean permission(UUID actor, UUID id) {
         var doc = documents.find(id);
-        if (doc==null || !access.canRead(actor,doc.ownerId()))
+        boolean allowed = doc!=null && access.canRead(actor,doc.ownerId());
+        if (doc!=null && !allowed) documents.audit(actor,id,Document.Action.DETAIL,false);
+        if (!allowed)
             throw DomainException.notFound("UNKNOWN_DOCUMENT","Không tìm thấy tài liệu.");
         return access.canApprove(actor,doc.ownerId());
     }
@@ -58,14 +62,21 @@ public final class ProofService implements ProofUseCase, VerifiedJobs {
     }
 
     @Override public Status check(UUID actor, UUID id) {
-        boolean admin = permission(actor,id);
+        return check(id,permission(actor,id));
+    }
+
+    public Status check(UUID id, boolean admin) {
         var chain = replay(false);
         var source = source(id);
         return describe(source,chain.latest().get(source.version()),admin);
     }
 
     @Override public Status change(UUID actor, UUID id, Command command) {
-        if (!permission(actor,id))
+        return change(actor,id,command,permission(actor,id));
+    }
+
+    public Status change(UUID actor, UUID id, Command command, boolean admin) {
+        if (!admin)
             throw DomainException.forbidden("PROOF_ADMIN","Cần ADMIN khác chủ tài liệu.");
         if (command.action()==null)
             throw DomainException.invalid("INVALID_ACTION","Chọn thao tác chứng thực.");
@@ -86,6 +97,8 @@ public final class ProofService implements ProofUseCase, VerifiedJobs {
         checkpoints.record(event);
         return describe(source,event,true);
     }
+
+    public Map<UUID,Signed> latest() { return replay(false).latest(); }
 
     @Override public void apply(UUID worker, UUID job) {
         ledger.verifiedJob(replay(false).head(),job,worker,null,null,null);
