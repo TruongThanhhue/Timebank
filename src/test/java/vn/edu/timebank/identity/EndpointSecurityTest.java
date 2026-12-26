@@ -26,6 +26,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import vn.edu.timebank.TimeBankApplication;
 import vn.edu.timebank.identity.application.port.out.SessionRegistry;
@@ -154,5 +155,14 @@ class EndpointSecurityTest {
             assertEquals(403, call(part[0], part[1], "Bearer " + valid("USER")), route);
             assertEquals(403, call(part[0], part[1], "Bearer " + valid("ADMIN")), route);
         }
+    }
+
+    /** R13. Lớp chặn thứ hai: lỡ sửa sai luật đường dẫn thì API quản trị vẫn không mở ra. */
+    @Test void everyAdminRoute_alsoChecksTheRoleAtTheController() {
+        app.getBean("requestMappingHandlerMapping", RequestMappingHandlerMapping.class).getHandlerMethods().forEach((route, handler) -> {
+            if (route.getPatternValues().stream().anyMatch(path -> path.startsWith("/api/v1/admin/")))
+                assertTrue(handler.hasMethodAnnotation(PreAuthorize.class)
+                        || handler.getBeanType().isAnnotationPresent(PreAuthorize.class), handler.toString());
+        });
     }
 }

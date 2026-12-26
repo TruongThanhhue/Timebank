@@ -1,12 +1,17 @@
-package vn.edu.timebank.bugs;
+package vn.edu.timebank.regression;
 
 import java.io.ByteArrayOutputStream;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.function.Consumer;
 import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSDictionary;
@@ -15,24 +20,33 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.common.PDStream;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import vn.edu.timebank.community.infrastructure.JdbcReward;
+import vn.edu.timebank.identity.application.port.out.PasswordHasher;
 import vn.edu.timebank.identity.application.service.AccountService;
 import vn.edu.timebank.identity.application.service.AdminAccountService;
 import vn.edu.timebank.identity.application.service.AuthService;
 import vn.edu.timebank.identity.domain.Member;
 import vn.edu.timebank.identity.domain.Profile;
 import vn.edu.timebank.identity.domain.Role;
-import vn.edu.timebank.job.domain.Job;
+import vn.edu.timebank.identity.infrastructure.TransactionalAuth;
+import vn.edu.timebank.job.application.port.in.JobUseCase;
+import vn.edu.timebank.job.application.port.out.JobMembers;
+import vn.edu.timebank.job.application.port.out.JobStore;
+import vn.edu.timebank.job.application.service.JobService;
 import vn.edu.timebank.scheduling.application.port.in.SchedulingUseCase.Invitation;
 import vn.edu.timebank.scheduling.application.port.out.ActiveMembers;
 import vn.edu.timebank.scheduling.application.port.out.ScheduleStore;
 import vn.edu.timebank.scheduling.application.service.SchedulingService;
 import vn.edu.timebank.scheduling.domain.TimeRange;
 import vn.edu.timebank.shared.domain.DomainException;
+import vn.edu.timebank.shared.domain.VisibleText;
 import vn.edu.timebank.shared.domain.WorkMode;
 import vn.edu.timebank.support.AuthFakes;
 import vn.edu.timebank.support.InMemoryMembers;
@@ -53,12 +67,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/**
- * Lỗi đã xác nhận nhưng CHƯA sửa. Mỗi test ghi hành vi ĐÚNG nên hiện đang đỏ, vì vậy chỉ chạy khi có
- * -Dtimebank.test.bugs=true. Sửa xong lỗi nào thì chuyển test đó sang bộ test thường.
- */
-@EnabledIfSystemProperty(named = "timebank.test.bugs", matches = "true")
-class KnownBugsTest {
+/** Lỗi đã sửa theo báo cáo kiểm thử ngày 26/12/2026. Mã B.., R.. trùng với báo cáo. Đỏ nghĩa là lỗi cũ quay lại. */
+class RegressionTest {
     private static final Instant NOW = Instant.parse("2026-12-26T00:00:00Z");
     private final MutableClock clock = new MutableClock(NOW);
     private final InMemoryMembers members = new InMemoryMembers();
@@ -78,7 +88,7 @@ class KnownBugsTest {
         rejected(() -> decision.validate(LocalDate.of(2026, 12, 26)));
     }
 
-    /** B04. Người lạ chỉ cần biết email là làm chết liên kết xác minh của chủ tài khoản. */
+    /** B04. Trước đây người lạ chỉ cần biết email là làm chết liên kết xác minh của chủ tài khoản. */
     @Test void b04_forgotPassword_byAnyone_keepsTheVerificationLinkAlive() {
         var id = auth.register("a@example.com", "matkhau123");
         accounts.sendVerification(id);
@@ -87,7 +97,7 @@ class KnownBugsTest {
         assertDoesNotThrow(() -> accounts.verify(verifyToken));
     }
 
-    /** B05. API trả 202 nhưng không có thư nào được gửi, vì dùng chung thời gian chờ với thư xác minh. */
+    /** B05. Trước đây API trả 202 nhưng không gửi thư, vì dùng chung thời gian chờ với thư xác minh. */
     @Test void b05_forgotPassword_rightAfterVerificationMail_stillSendsMail() {
         var id = auth.register("a@example.com", "matkhau123");
         accounts.sendVerification(id);
@@ -108,8 +118,23 @@ class KnownBugsTest {
     void b07_names_withInvisibleOrBidiCharacters_areRejected(String text) {
         var profile = new Profile(UUID.randomUUID(), "A", "", WorkMode.EITHER, null, false, NOW);
         assertAll(() -> rejected(() -> profile.update(text, "", "EITHER", NOW)),
-                () -> rejected(() -> new Job.Terms(text, "Mô tả", "java", WorkMode.ONLINE, 0, 1, 1, NOW)),
+                () -> rejected(() -> post(text, "Mô tả")),
+                () -> rejected(() -> post("Tiêu đề", text)),
                 () -> rejected(() -> Document.checkedTitle(text)));
+    }
+
+    private static void post(String title, String description) {
+        var people = mock(JobMembers.class);
+        when(people.active(any())).thenReturn(true);
+        when(people.knownSkill(any())).thenReturn(true);
+        new JobService(mock(JobStore.class), people, null, Clock.fixed(NOW, java.time.ZoneOffset.UTC)).post(UUID.randomUUID(),
+                new JobUseCase.Post(title, description, "java", WorkMode.ONLINE, 0, 1, 1, NOW.plusSeconds(60)));
+    }
+
+    /** Tên tiếng Việt, tiếng Nhật và emoji ghép vẫn dùng được. */
+    @ParameterizedTest @ValueSource(strings = {"Nguyễn Văn Đức", "山田 太郎", "👨‍👩‍👧 Lan", "C++ & C#"})
+    void b07_normalNames_areStillAccepted(String text) {
+        assertTrue(VisibleText.ok(text));
     }
 
     /** B08. F04 đếm đơn vị UTF-16 nên 81 emoji bị tính là 162 ký tự. F12 đếm đúng. */
@@ -150,6 +175,7 @@ class KnownBugsTest {
                 dict("O", dict("S", "/JavaScript", "JS", "app.alert(1)")))),
         LINK_LAUNCHES_PROGRAM(doc -> annotate(doc, dict("Subtype", "/Link", "A", dict("S", "/Launch", "F", "cmd.exe")))),
         LINK_JAVASCRIPT(doc -> annotate(doc, dict("Subtype", "/Link", "A", dict("S", "/JavaScript", "JS", "app.alert(1)")))),
+        VIDEO_JAVASCRIPT(doc -> annotate(doc, dict("Subtype", "/Screen", "A", dict("S", "/Rendition", "JS", "app.alert(1)")))),
         ATTACHED_FILE(doc -> annotate(doc, dict("Subtype", "/FileAttachment", "FS", dict("Type", "/Filespec", "F", "a.exe",
                 "EF", dict("F", new PDStream(doc).getCOSObject()))))),
         XFA_FORM(doc -> doc.getDocumentCatalog().getCOSObject().setItem(COSName.ACRO_FORM, dict("Fields", new COSArray(), "XFA", "x")));
@@ -177,25 +203,75 @@ class KnownBugsTest {
         rejected(() -> inspector().validate("application/pdf", data));
     }
 
-    /** R02. Tệp vài KB buộc máy chủ vẽ hàng chục nghìn hình phủ kín trang, không có giới hạn thời gian. */
-    @Test void r02_renderPdf_withThirtyThousandShapes_stopsWithinTwoSeconds() throws Exception {
-        byte[] data = pdf(doc -> {
+    /** Liên kết web trong chứng chỉ là bình thường, không được chặn nhầm. */
+    @Test void r01_upload_pdfWithWebLink_isAccepted() throws Exception {
+        byte[] data = pdf(doc -> ActiveContent.annotate(doc, dict("Subtype", "/Link", "A", dict("S", "/URI", "URI", "https://example.com"))));
+        assertEquals(1, inspector().validate("application/pdf", data));
+    }
+
+    /** Tệp vài KB vẽ rất nhiều hình phủ kín trang. */
+    static byte[] heavyPdf(int shapes) throws Exception {
+        return pdf(doc -> {
             try {
                 var stream = new PDStream(doc);
                 try (var out = stream.createOutputStream(COSName.FLATE_DECODE)) {
-                    out.write("0 0 600 700 re f\n".repeat(30_000).getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                    out.write("0 0 600 700 re f\n".repeat(shapes).getBytes(java.nio.charset.StandardCharsets.US_ASCII));
                 }
                 doc.getPage(0).setContents(stream);
             } catch (java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
         });
-        assertTrue(data.length < 50_000, "Tệp thử phải nhỏ: " + data.length);
-        long started = System.nanoTime();
-        try { inspector().render("application/pdf", data, 1); } catch (DomainException limited) { /* từ chối cũng là đúng */ }
-        long millis = (System.nanoTime() - started) / 1_000_000;
-        assertTrue(millis < 2000, "Dựng một trang mất " + millis + " ms, tệp " + data.length + " byte");
     }
 
-    /** R07. docs/credential-upload.md yêu cầu ghi cả lần bị từ chối, nhưng ba dịch vụ này trả 404 mà không ghi. */
+    /** R02. Dựng ảnh dừng sau 5 giây. Trước đây tệp này chạy hơn 2 phút. */
+    @Test void r02_renderPdf_withHalfAMillionShapes_stopsAtTheTimeLimit() throws Exception {
+        byte[] data = heavyPdf(500_000);
+        assertTrue(data.length < 50_000, "Tệp thử phải nhỏ: " + data.length);
+        assertTimeoutPreemptively(Duration.ofSeconds(15), () -> assertEquals("PDF_TOO_COMPLEX",
+                assertThrows(DomainException.class, () -> inspector().render("application/pdf", data, 1)).code()));
+    }
+
+    /** R02. Chờ không giới hạn thì vài trăm yêu cầu chiếm hết luồng của máy chủ. Lượt thừa bị từ chối ngay. */
+    @Test void r02_renderPdf_withTooManyWaiting_rejectsTheRestAtOnce() throws Exception {
+        byte[] data = heavyPdf(1_000);
+        var inspector = inspector();
+        var results = new ArrayList<Future<String>>();
+        try (var threads = Executors.newFixedThreadPool(60)) {
+            for (int i = 0; i < 60; i++) results.add(threads.submit(() -> {
+                try { inspector.render("application/pdf", data, 1); return "ok"; }
+                catch (DomainException e) { return e.code(); }
+            }));
+        }
+        var codes = new ArrayList<String>();
+        for (var result : results) codes.add(result.get());
+        assertEquals(Set.of("ok", "RENDER_BUSY"), Set.copyOf(codes));
+        assertTrue(Collections.frequency(codes, "ok") >= 22, codes.toString());
+    }
+
+    /** R05. Mật khẩu phải được băm trước khi mở giao dịch, nếu không vài chục lần đăng nhập chiếm hết kết nối database. */
+    @Test void r05_loginAndRegister_hashThePasswordBeforeOpeningATransaction() {
+        var hasher = mock(PasswordHasher.class);
+        when(hasher.encode(any())).thenReturn("h");
+        var manager = mock(PlatformTransactionManager.class);
+        var service = new TransactionalAuth(members, members, new AuthFakes.Profiles(), hasher, tokens, mail,
+                new AuthFakes.Sessions(), clock, manager);
+        service.register("a@example.com", "matkhau123");
+        when(hasher.matches(any(), any())).thenReturn(false, true);
+        rejected(() -> service.login("a@example.com", "saimatkhau1"));
+        assertEquals(1, members.findByEmail("a@example.com").orElseThrow().failedAttempts());
+        assertNotNull(service.login("a@example.com", "matkhau123"));
+        var order = inOrder(hasher, manager);
+        order.verify(hasher).encode("matkhau123");
+        order.verify(manager).getTransaction(any());
+        order.verify(manager).commit(any());
+        order.verify(hasher).matches("saimatkhau1", "h");
+        order.verify(manager).getTransaction(any());
+        order.verify(manager).commit(any()); // lần sai vẫn được lưu
+        order.verify(hasher).matches("matkhau123", "h");
+        order.verify(manager).getTransaction(any());
+        verify(manager, never()).rollback(any());
+    }
+
+    /** R07. docs/credential-upload.md yêu cầu ghi cả lần bị từ chối xem hồ sơ. */
     @Test void r07_deniedReviewProofAndSharing_areWrittenToTheAuditLog() {
         UUID stranger = UUID.randomUUID(), id = UUID.randomUUID();
         var documents = mock(DocumentRepository.class);
@@ -204,12 +280,20 @@ class KnownBugsTest {
         var access = mock(DocumentAccess.class); // canRead trả false
         var review = new ReviewService(documents, access, null, null, null, null, clock);
         var proof = new ProofService(mock(ProofLedger.class), null, null, documents, access, clock);
-        var sharing = new SharingService(mock(SharingRepository.class), documents, null, null, null, null, null, clock);
+        var sharing = new SharingService(mock(SharingRepository.class), documents, null, null, null, clock);
         assertAll(List.<Runnable>of(() -> review.status(stranger, id), () -> proof.check(stranger, id), () -> sharing.setting(stranger, id))
                 .stream().map(call -> (Executable) () -> {
                     clearInvocations(documents);
                     rejected(call::run);
                     verify(documents).audit(eq(stranger), eq(id), any(), eq(false));
                 }));
+    }
+
+    /** R08. Mất kết nối database phải thành lỗi 500 có log, không được báo là người dùng làm sai. */
+    @Test void r08_databaseFailure_isNotReportedAsAUserMistake() {
+        var db = mock(JdbcTemplate.class);
+        when(db.queryForList(anyString(), any(Object[].class))).thenThrow(new DataAccessResourceFailureException("mất kết nối"));
+        assertThrows(DataAccessResourceFailureException.class,
+                () -> new JdbcReward(db).redeem(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()));
     }
 }
