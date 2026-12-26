@@ -31,7 +31,10 @@ public record Escrow(UUID submissionId, UUID contractId, UUID jobId, String jobT
         boolean employer = isEmployer(actor);
         return switch (state) {
             case READY -> employer ? List.of("HOLD") : List.of();
-            case HELD -> employer ? List.of("CANCEL") : slotOver ? List.of("REFUND") : List.of("START", "REFUND");
+            case HELD -> {
+                if (employer) yield offline && !slotOver ? List.of("CHECK_IN_CODE", "CANCEL") : List.of("CANCEL");
+                yield slotOver ? List.of("REFUND") : List.of(offline ? "CHECK_IN" : "START", "REFUND");
+            }
             case STARTED -> employer
                     ? (offline ? List.of("OTP", "DISPUTE") : List.of("DISPUTE")) // đã bắt đầu: người thuê không tự hủy
                     : List.of("SUBMIT", "CANCEL", "DISPUTE");

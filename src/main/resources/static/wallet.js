@@ -4,10 +4,12 @@ const OPS = [
     ['Hỏi trợ lý', 'POST', 'assistant', ['question']],
     ['Số dư', 'GET', 'me/wallet'], ['Sao kê', 'GET', 'me/statement'],
     ['Thông báo', 'GET', 'me/notifications'], ['Việc hợp với tôi', 'GET', 'matching/jobs'],
-    ['Bắt đầu làm', 'POST', 'contracts/{contractId}/start'],
+    ['Bắt đầu làm trực tuyến', 'POST', 'contracts/{contractId}/start'],
     ['Mở tranh chấp', 'POST', 'contracts/{contractId}/dispute', ['reason']],
-    ['Tạo mã OTP', 'POST', 'contracts/{contractId}/otp'],
-    ['Nhập mã OTP', 'POST', 'contracts/{contractId}/otp/verify', ['code']],
+    ['Tạo mã Check-in', 'POST', 'contracts/{contractId}/check-in/otp'],
+    ['Nhập mã Check-in', 'POST', 'contracts/{contractId}/check-in/otp/verify', ['code']],
+    ['Tạo mã Check-out', 'POST', 'contracts/{contractId}/check-out/otp'],
+    ['Nhập mã Check-out', 'POST', 'contracts/{contractId}/check-out/otp/verify', ['code']],
     ['Đánh giá', 'POST', 'contracts/{contractId}/rating', ['stars']],
     ['Điểm uy tín', 'GET', 'members/{memberId}/reputation'],
     ['Tố cáo', 'POST', 'contracts/{contractId}/report', ['reason']],
@@ -53,7 +55,12 @@ $('run').onclick = () => {
     const values = {};
     $('fields').querySelectorAll('input').forEach(i => values[i.name] = i.value.trim() || null);
     path = path.replace(/\{(\w+)\}/g, (_, n) => encodeURIComponent(values[n]));
-    show(() => call(method, path, body && Object.fromEntries(body.map(n => [n, values[n]]))));
+    show(async () => {
+        const result = await call(method, path, body && Object.fromEntries(body.map(n => [n, values[n]])));
+        const phase = /\/(check-in|check-out)\/otp$/.exec(path)?.[1];
+        if (phase && result?.code) return {...result, phase, contractId:values.contractId.toLowerCase()};
+        return result;
+    });
 };
 render();
 
@@ -82,13 +89,14 @@ $('download').onclick = () => show(async () => {
 
 // QR cho mã OTP: hiện khi kết quả có trường code.
 new MutationObserver(() => {
-    const code = /"code": "(\d{6})"/.exec($('out').textContent);
-    $('qr').hidden = !code;
-    if (code) {
-        const qr = qrcode(0, 'M');
-        qr.addData(code[1]);
-        qr.make();
-        $('qr').src = qr.createDataURL(6);
+    const image = $('qr');
+    image.hidden = true;
+    image.removeAttribute('src');
+    let result;
+    try { result = JSON.parse($('out').textContent); } catch { return; }
+    if (result?.phase && result.contractId && /^[0-9]{6}$/.test(result.code)) {
+        image.src = visitQr.image(result.contractId, result.phase, result.code);
+        image.hidden = false;
     }
 }).observe($('out'), {childList: true});
 // Gần thời gian thực bằng cách hỏi lại mỗi 3 giây, chỉ với lệnh đọc.

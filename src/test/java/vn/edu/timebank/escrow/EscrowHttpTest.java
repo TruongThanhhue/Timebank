@@ -114,6 +114,15 @@ class EscrowHttpTest {
         throw new AssertionError("Không thấy đơn đã chọn");
     }
     private static String hold(Deal d) throws Exception { return post(201,"escrows",d.a(),order(d)).get("contractId").asText(); }
+    private static void checkIn(Deal d,String id) throws Exception {
+        db.queryForList("SELECT tb.test_arrive(?::uuid)",id);
+        assertEquals(List.of("CHECK_IN_CODE","CANCEL"),actions(d.a()));
+        assertEquals(List.of("CHECK_IN","REFUND"),actions(d.b()));
+        String route="contracts/"+id+"/check-in/otp";
+        String code=post(200,route,d.a(),null).get("code").asText();
+        assertTrue(post(200,route+"/verify",d.b(),Map.of("code",code)).get("accepted").asBoolean());
+    }
+
     private static void step(Deal d,String contract,String action) throws Exception {
         if(action.equals("START")) {
             db.queryForList("SELECT tb.test_arrive(?::uuid)",contract); // giả lập đã tới giờ hẹn
@@ -494,7 +503,7 @@ class EscrowHttpTest {
     @Test void employerCannotCancelAfterStartAndMustDispute() throws Exception {
         var d=deal(welcomed(),register(),50,"OFFLINE");
         String id=hold(d);
-        step(d,id,"START");
+        checkIn(d,id);
         assertEquals(List.of("OTP","DISPUTE"),actions(d.a()));
         assertEquals("CANCEL_REQUIRES_DISPUTE",code(post(409,"escrows/"+id+"/cancel",d.a(),Map.of("penalty",5))));
         assertEquals("STARTED",only(d.a()).get("state").asText());
@@ -588,7 +597,7 @@ class EscrowHttpTest {
         var d=deal(welcomed(),register(),20,"OFFLINE");
         String id=hold(d),own="contracts/"+id;
         assertEquals(409,upload(d.b(),id).statusCode()); // chưa bắt đầu
-        step(d,id,"START");
+        checkIn(d,id);
         assertTrue(upload(d.b(),id).body().contains("EVIDENCE_REQUIRED")); // việc tại chỗ cần OTP, không nhận tệp
         assertFalse(post(200,own+"/otp/verify",d.b(),Map.of("code","x")).get("accepted").asBoolean());
         assertEquals("STARTED",only(d.a()).get("state").asText());

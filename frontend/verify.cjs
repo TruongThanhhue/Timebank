@@ -428,6 +428,7 @@ async function test() {
     await page.setViewportSize({width:1440,height:920});
     assert.deepEqual(errors,[]);
     await require("./jobs-check.cjs")(browser,origin,runtime);
+    await require("./contract-check.cjs")(browser,origin);
     await require("./matching-check.cjs")(browser,origin,runtime);
     console.log('PASS team UI desktop + mobile, real registration, login, profile, skills, preferences, guest, forgot, previews, admin and user menus');
   } finally {

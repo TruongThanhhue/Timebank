@@ -13,5 +13,6 @@
 | F01, F13 | V30 thêm `account.email_verified_at`, `account.closed_at`, bảng `tb.welcome` (mỗi hộp thư một dòng) và hàm `tb.hiring_limit` (được nợ bao nhiêu khi thuê). |
 | F13 | V28 thêm `tb.agreed_price` (nơi duy nhất quyết định giá ký quỹ) và view `tb.escrow_board`. V29 chỉ còn một chat F03, không nạp xu, tiền phạt được ghi nợ vào ví. Xem [quy tắc ký quỹ](escrow.md). |
 | Hợp đồng | `tb.contract.employer_id` và `worker_id` xác định hai bên. Đề xuất đánh giá sau khi `tb.escrow.state` là RELEASED. |
+| F14 | V39 thêm view `tb.contract_submission_time` (giờ nộp thật, có cả khi phải duyệt tay), cột `tb.otp.issue_id` và bảng `tb.otp_attempt` (mỗi lượt nhập OTP một dòng, không sửa, không xóa). Bằng chứng nghiệm thu vẫn là `tb.evidence_file` và `tb.otp_use`. Xem [nghiệm thu](contract.md). |
 
 Giữ lịch sử V1–V7, dùng V8 cho xác thực, V9 cho tích hợp hồ sơ và V10 cho vai trò USER/ADMIN. [V11](credential-upload.md) lưu chứng chỉ riêng tư. [V12](credential-review.md) thêm xét duyệt từng phiên bản đã che. Tải lên chưa tạo bản ghi trong `tb.credential` và không cấp quyền nhận việc. [V13](credential-signing.md) cấp chứng thực có chữ ký và bảo toàn khóa ngoại từ hợp đồng cũ. Tra [hướng dẫn nâng cấp](database.md) trước khi chạy SQL. Module bên ngoài đọc tóm tắt thành viên qua `identity.application.port.in.MemberQuery` từ adapter đầu ra của mình.
