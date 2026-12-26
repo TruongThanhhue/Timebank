@@ -10,6 +10,10 @@ Mở **Demo_F04.cmd** để dựng lại ứng dụng và chạy với PostgreSQ
 
 Dựng lại bằng `powershell.exe -NoProfile -File ./build.ps1`, sau đó chạy demo như bên dưới. Đăng nhập, mở **Việc làm → Đăng nhu cầu**. Dùng tài khoản khác để gửi đơn. Xem [hướng dẫn thử, giới hạn và API](docs/jobs.md).
 
+## F14 · Nghiệm thu hai phía
+
+Vào **Kí quỹ & Ví** bằng hai tài khoản. Việc trực tuyến thì người làm nộp tệp. Việc tại chỗ thì người thuê bấm **Lấy mã nghiệm thu** rồi đọc mã 6 số cho người làm nhập. Người thuê duyệt là coin về ví người làm, im lặng quá 48 giờ thì hệ thống tự giải ngân. Xem [quy tắc, API và mã lỗi](docs/contract.md).
+
 ## F02 · Tìm kiếm và ghép cặp
 
 Mở **Việc làm → Hợp với tôi** để xem việc hợp với mình kèm lý do, hoặc **Tin của tôi → Gợi ý người** để tìm và mời người làm. Xem [cách chấm điểm, quyền riêng tư và API](docs/matching.md).

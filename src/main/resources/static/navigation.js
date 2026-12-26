@@ -5,8 +5,9 @@ function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.className = 'px-4 py-3 rounded-2xl shadow-lg text-sm text-white font-medium fade-in ' +
     (colors[type] || colors.info);
+  const realEvents = state.currentView === 'events' && identity.loggedIn() && typeof identity.loadRewards === 'function';
   const real = ['profile','admin','scheduling','jobs','negotiation'].includes(state.currentView) ||
-    (state.currentView === 'wallet' && identity.loggedIn()); // ví đã đăng nhập là dữ liệu thật
+    (state.currentView === 'wallet' && identity.loggedIn()) || realEvents;
   toast.textContent = real ? message : 'Mô phỏng · ' + message;
   document.getElementById('toast-container').appendChild(toast);
   setTimeout(() => toast.remove(), 3600);
@@ -47,7 +48,8 @@ function navigate(view) {
   document.getElementById('auth-screen').classList.add('hidden');
   document.getElementById('app-shell').hidden = false;
   const realView = ['profile','admin','scheduling','jobs','negotiation'].includes(view);
-  document.getElementById('preview-note').hidden = realView || (view === 'wallet' && identity.loggedIn()); // ví: F06, F13 là dữ liệu thật
+  const realEvents = view === 'events' && identity.loggedIn() && typeof identity.loadRewards === 'function';
+  document.getElementById('preview-note').hidden = realView || (view === 'wallet' && identity.loggedIn()) || realEvents;
   document.getElementById('ai-widget-wrapper').hidden = realView;
   document.getElementById('ai-chat-panel').classList.add('hidden');
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('hidden',v.id !== 'view-' + view));
@@ -59,10 +61,19 @@ function navigate(view) {
     case 'home': renderHomeJobs(); break;
     case 'nearby': setTimeout(() => { if (state.currentView === view) initOrUpdateNearbyMap(); },60); break;
     case 'chat': renderChatList(); renderActiveChat(); break;
-    case 'wallet': identity.loggedIn() ? identity.loadEscrow() : renderEscrows(); renderTransactions(); break;
-    case 'events': renderVouchers(); renderEvents(); break;
+    case 'wallet':
+      if (identity.loggedIn()) identity.loadEscrow();
+      else { renderEscrows(); renderTransactions(); }
+      break;
+    case 'events':
+      if (identity.loggedIn() && typeof identity.loadRewards === 'function') identity.loadRewards();
+      else { renderVouchers(); renderEvents(); }
+      break;
     case 'review': renderSubmittedReviews(); renderDisputes(); break;
-    case 'admin': identity.loadAdmin(); break;
+    case 'admin':
+      identity.loadAdmin();
+      if (typeof identity.loadGiftAdmin === 'function') identity.loadGiftAdmin();
+      break;
     case 'jobs': identity.loadJobs(); break;
     case 'negotiation': identity.loadNegotiation(); break;
     case 'scheduling': identity.loadScheduling(); break;
@@ -75,8 +86,13 @@ function navigate(view) {
 const clicks = {
   navigate, toggleMobileMenu, openJobModal, closeJobModal, startNegotiationFromJob,
   selectCategory, focusJobOnMap, resetNearbyFilters, selectConversation, sendNegotiationProposal,
-  // Quay lại tab hợp đồng thì tải lại, để trạng thái và nút bấm khớp với ví.
-  switchWalletTab: tab => { switchWalletTab(tab); if (tab === 'escrow' && identity.loggedIn()) identity.reloadEscrow(); },
+  // Chuyển tab trong Ký quỹ & Ví: tải đồng bộ cả thẻ số dư ví lẫn danh sách hợp đồng để không lệch với API.
+  switchWalletTab: tab => {
+    switchWalletTab(tab);
+    if (!identity.loggedIn()) return;
+    if (tab === 'escrow') identity.loadEscrow();
+    else identity.loadWallet().catch(() => showToast('Không tải được ví.','error'));
+  },
   refreshWallet: () => identity.loadEscrow(), // Làm mới: số dư, sao kê mới và hợp đồng cùng lúc
   releaseEscrow, openDisputeFromEscrow, copyVoucherCode,
   switchReviewTab, toggleAiChat, askAiQuick,

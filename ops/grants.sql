@@ -13,6 +13,7 @@ GRANT EXECUTE ON FUNCTION tb.append_proof(uuid,uuid,bigint,text,uuid,text,bigint
 
 GRANT EXECUTE ON FUNCTION
     tb.apply_for_job(uuid,uuid),tb.hold(uuid,uuid,uuid,uuid,text),
+    tb.issue_checkin(uuid,uuid),tb.use_checkin(uuid,uuid,uuid,text),
     tb.progress(uuid,uuid,uuid,text,uuid),tb.finish(uuid,uuid,uuid,text) TO tb_backend;
 GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
 
@@ -114,6 +115,9 @@ GRANT EXECUTE ON FUNCTION tb.terms_of(uuid),tb.terms_hash(jsonb),tb.sign_terms(u
 -- V37. F04 hỏi ca đã ký quỹ qua hàm, vẫn không đọc thẳng bảng hợp đồng và ký quỹ.
 -- can_auto_release được gọi trong view tb.escrow_board, giống has_evidence.
 GRANT EXECUTE ON FUNCTION tb.contract_busy(uuid,timestamptz,timestamptz),tb.can_auto_release(uuid) TO tb_backend;
+
+-- F14. Giờ nộp kết quả, đọc được cả khi hợp đồng chuyển sang duyệt tay.
+GRANT SELECT ON tb.contract_submission_time TO tb_backend;
 
 -- F02. Chỉ đọc cặp đủ điều kiện, bật/tắt gợi ý của mình và ghi lời mời.
 GRANT SELECT ON tb.match_pair,tb.reputation TO tb_backend;
