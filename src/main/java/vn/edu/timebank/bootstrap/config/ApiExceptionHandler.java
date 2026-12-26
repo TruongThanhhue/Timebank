@@ -20,6 +20,8 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(DomainException.class)
     ResponseEntity<Map<String, String>> domain(DomainException e) {
+        // Chữ ký sai, khóa hỏng hoặc dịch vụ quét tệp ngừng chạy: người vận hành phải thấy trong log.
+        if (e.kind() == DomainException.Kind.UNAVAILABLE) LOG.error("Dịch vụ không sẵn sàng ({})", e.code(), e);
         HttpStatus status = switch (e.kind()) {
             case INVALID -> HttpStatus.BAD_REQUEST;
             case UNAUTHENTICATED -> HttpStatus.UNAUTHORIZED;

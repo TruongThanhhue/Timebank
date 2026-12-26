@@ -3,6 +3,8 @@ package vn.edu.timebank.community.infrastructure;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import vn.edu.timebank.community.application.port.in.CommunityUseCase;
@@ -28,6 +30,7 @@ public class JdbcCommunity implements CommunityUseCase {
     private void write(java.util.function.IntSupplier action) {
         int rows;
         try { rows = action.getAsInt(); }
+        catch (DataAccessResourceFailureException | BadSqlGrammarException e) { throw e; } // hệ thống hỏng, không phải lỗi người dùng
         catch (DataAccessException e) { throw DomainException.invalid("REJECTED", "Dữ liệu không hợp lệ."); }
         if (rows == 0) throw DomainException.forbidden("FORBIDDEN", "Bạn không có quyền thực hiện.");
     }
