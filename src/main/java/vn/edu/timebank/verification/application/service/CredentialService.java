@@ -25,17 +25,25 @@ public class CredentialService implements CredentialUseCase {
     }
 
     @Override public Item upload(UUID actor, Upload upload) {
-        String title = Document.checkedTitle(upload.title());
+        return save(actor, upload, check(upload));
+    }
+
+    /** Quét virus và đọc tệp có thể mất nhiều giây nên chạy trước khi mở giao dịch. Trả về số trang. */
+    public int check(Upload upload) {
+        Document.checkedTitle(upload.title());
         if (upload.level() < 1 || upload.level() > 3) {
             throw DomainException.invalid("INVALID_LEVEL", "Chọn cấp chứng thực từ 1 đến 3.");
         }
         if (upload.skillCode() == null || !documents.hasSkill(upload.skillCode())) {
             throw DomainException.invalid("INVALID_SKILL", "Hãy chọn kỹ năng trong danh mục.");
         }
-        int pages = inspector.validate(upload.mediaType(), upload.bytes());
+        return inspector.validate(upload.mediaType(), upload.bytes());
+    }
+
+    public Item save(UUID actor, Upload upload, int pages) {
         UUID id = UUID.randomUUID();
         var sealed = protection.seal(id, actor, upload.mediaType(), upload.bytes());
-        documents.insert(id, actor, title, upload.skillCode(), upload.level(), upload.mediaType(),
+        documents.insert(id, actor, Document.checkedTitle(upload.title()), upload.skillCode(), upload.level(), upload.mediaType(),
                 upload.bytes().length, pages, sealed);
         documents.audit(actor, id, Action.UPLOAD, true);
         return item(documents.find(id));
