@@ -96,4 +96,36 @@ class PasswordResetTest {
         auth.requestReset("a@example.com"); // không ném lỗi => phản hồi giống email không tồn tại
         assertTrue(mail.sent.isEmpty());
     }
+
+    @Test void reset_atExactlyThirtyMinutes_isRejectedButOneSecondEarlierWorks() {
+        auth.register("a@example.com", "matkhau123");
+        auth.requestReset("a@example.com");
+        clock.advance(Duration.ofMinutes(30));
+        assertEquals("RESET_TOKEN_INVALID", codeOf(() -> auth.reset(mail.sent.get(0).token(), "matkhauMoi456")));
+        auth.requestReset("a@example.com");
+        clock.advance(Duration.ofMinutes(30).minusSeconds(1));
+        auth.reset(mail.sent.get(1).token(), "matkhauMoi456");
+    }
+
+    @Test void reset_afterThousandGuesses_neverSucceedsAndRealTokenStillWorks() {
+        auth.register("a@example.com", "matkhau123");
+        auth.requestReset("a@example.com");
+        var generator = new vn.edu.timebank.identity.adapter.out.security.SecureTokenAdapter();
+        for (int i = 0; i < 1000; i++) {
+            assertEquals("RESET_TOKEN_INVALID", codeOf(() -> auth.reset(generator.newToken(), "matkhauMoi456")));
+        }
+        auth.reset(mail.sent.get(0).token(), "matkhauMoi456");
+    }
+
+    /** 256 bit ngẫu nhiên là lớp chống dò mã, vì API đặt lại mật khẩu không giới hạn số lần thử. */
+    @Test void newToken_has256RandomBitsAndNeverRepeats() {
+        var generator = new vn.edu.timebank.identity.adapter.out.security.SecureTokenAdapter();
+        var seen = new java.util.HashSet<String>();
+        for (int i = 0; i < 1000; i++) {
+            String token = generator.newToken();
+            assertEquals(32, java.util.Base64.getUrlDecoder().decode(token).length);
+            assertTrue(seen.add(token));
+        }
+        assertFalse(seen.contains(generator.hash(seen.iterator().next())));
+    }
 }
