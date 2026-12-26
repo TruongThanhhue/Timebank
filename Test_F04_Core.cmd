@@ -6,6 +6,7 @@ set "BASE=src\main\java\vn\edu\timebank"
 set "S=%BASE%\scheduling"
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -d target\f04 ^
  "%BASE%\shared\domain\DomainException.java" "%BASE%\shared\domain\SkillCode.java" "%BASE%\shared\domain\WorkMode.java" ^
+ "%BASE%\shared\domain\VisibleText.java" ^
  "%S%\domain\Availability.java" "%S%\domain\Booking.java" "%S%\domain\TimeRange.java" ^
  "%S%\application\port\in\SchedulingUseCase.java" "%S%\application\port\out\ScheduleStore.java" ^
  "%S%\application\port\out\ActiveMembers.java" "%S%\application\service\SchedulingService.java" ^
