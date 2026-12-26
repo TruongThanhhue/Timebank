@@ -9,6 +9,7 @@ import vn.edu.timebank.identity.application.port.out.SecureTokens;
 import vn.edu.timebank.identity.application.port.out.VerificationMailPort;
 import vn.edu.timebank.identity.domain.Member;
 import vn.edu.timebank.identity.domain.PasswordResetToken;
+import vn.edu.timebank.identity.domain.PasswordResetToken.Kind;
 import vn.edu.timebank.shared.domain.DomainException;
 
 /** Dùng chung loại mã một lần với "Quên mật khẩu": ai có mã là người đọc được hộp thư. */
@@ -38,12 +39,12 @@ public final class AccountService implements AccountUseCase {
             throw DomainException.conflict("ALREADY_VERIFIED", "Email đã được xác minh.");
         }
         var now = clock.instant();
-        if (tokens.lastIssuedAt(id).filter(t -> now.isBefore(t.plus(AuthService.RESET_COOLDOWN))).isPresent()) {
+        if (tokens.lastIssuedAt(id, Kind.VERIFY).filter(t -> now.isBefore(t.plus(AuthService.RESET_COOLDOWN))).isPresent()) {
             throw DomainException.tooManyAttempts("MAIL_COOLDOWN", "Vừa gửi email. Hãy đợi 60 giây rồi thử lại.");
         }
-        tokens.invalidateAllFor(id, now);
+        tokens.invalidate(id, Kind.VERIFY, now);
         String raw = secure.newToken();
-        tokens.insert(PasswordResetToken.issue(UUID.randomUUID(), id, secure.hash(raw), now));
+        tokens.insert(PasswordResetToken.issue(Kind.VERIFY, UUID.randomUUID(), id, secure.hash(raw), now));
         try {
             mail.sendVerification(member.email(), raw);
         } catch (RuntimeException e) { // hoàn tác cả mã vừa tạo

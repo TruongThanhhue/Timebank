@@ -16,6 +16,7 @@ import vn.edu.timebank.identity.application.port.out.SessionIssuer;
 import vn.edu.timebank.identity.domain.Member;
 import vn.edu.timebank.identity.domain.PasswordPolicy;
 import vn.edu.timebank.identity.domain.PasswordResetToken;
+import vn.edu.timebank.identity.domain.PasswordResetToken.Kind;
 import vn.edu.timebank.shared.domain.DomainException;
 
 /** Nghiệp vụ xác thực. Java thuần: không import Spring hay JDBC. */
@@ -53,20 +54,35 @@ public final class AuthService implements AuthUseCase {
 
     @Override
     public UUID register(String email, String password) {
+        return save(newMember(email, password));
+    }
+
+    /** Băm mật khẩu rất chậm nên bước này chạy trước khi mở giao dịch, không giữ kết nối database. */
+    public Member newMember(String email, String password) {
         String normalized = Member.normalizeEmail(email);
         PasswordPolicy.validate(password);
         if (members.findByEmail(normalized).isPresent()) {
             throw emailTaken();
         }
-        Instant now = clock.instant();
-        Member member = Member.register(UUID.randomUUID(), normalized, hasher.encode(password), now);
+        return Member.register(UUID.randomUUID(), normalized, hasher.encode(password), clock.instant());
+    }
+
+    public UUID save(Member member) {
         members.insert(member);
-        profiles.createDefault(member.id(), DEFAULT_DISPLAY_NAME, now);
+        profiles.createDefault(member.id(), DEFAULT_DISPLAY_NAME, member.createdAt());
         return member.id();
     }
 
     @Override
     public Session login(String email, String password) {
+        return finishLogin(checkPassword(email, password)).orElseThrow(AuthService::loginFailed);
+    }
+
+    /** Kết quả so mật khẩu, kèm mã băm đã so để nhận ra mật khẩu vừa bị đổi. */
+    public record Attempt(String email, String hash, boolean matches) {}
+
+    /** Cũng chạy trước khi mở giao dịch, giống newMember. */
+    public Attempt checkPassword(String email, String password) {
         String normalized;
         try {
             normalized = Member.normalizeEmail(email);
@@ -76,21 +92,22 @@ public final class AuthService implements AuthUseCase {
         if (password == null || !PasswordPolicy.fitsBcrypt(password)) {
             throw loginFailed();
         }
-        Optional<Member> found = members.lockByEmail(normalized);
-        if (found.isEmpty()) {
-            hasher.matches(password, dummyHash);
-            throw loginFailed();
-        }
-        Member member = found.get();
+        String hash = members.findByEmail(normalized).map(Member::passwordHash).orElse(dummyHash);
+        return new Attempt(normalized, hash, hasher.matches(password, hash));
+    }
+
+    /** Rỗng nghĩa là sai mật khẩu. Không ném lỗi vì lần sai vừa ghi phải được lưu lại. */
+    public Optional<Session> finishLogin(Attempt attempt) {
+        Member member = members.lockByEmail(attempt.email()).orElseThrow(AuthService::loginFailed);
         Instant now = clock.instant();
         if (member.isLocked(now)) {
             throw DomainException.tooManyAttempts("ACCOUNT_LOCKED",
                     "Tài khoản tạm khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau");
         }
-        if (!hasher.matches(password, member.passwordHash())) {
+        if (!attempt.matches() || !attempt.hash().equals(member.passwordHash())) {
             member.recordFailedLogin(now);
-            members.update(member); // giao dịch bao ngoài phải KHÔNG rollback khi ném lỗi này
-            throw loginFailed();
+            members.update(member);
+            return Optional.empty();
         }
         if (!member.isActive()) {
             throw loginFailed();
@@ -100,7 +117,7 @@ public final class AuthService implements AuthUseCase {
             members.update(member);
         }
         SessionIssuer.IssuedSession issued = sessions.issue(member.id(), now);
-        return new Session(member.id(), issued.accessToken(), issued.expiresAt());
+        return Optional.of(new Session(member.id(), issued.accessToken(), issued.expiresAt()));
     }
 
     @Override
@@ -117,14 +134,14 @@ public final class AuthService implements AuthUseCase {
         }
         Member member = found.get();
         Instant now = clock.instant();
-        Optional<Instant> last = resetTokens.lastIssuedAt(member.id());
+        Optional<Instant> last = resetTokens.lastIssuedAt(member.id(), Kind.RESET);
         if (last.isPresent() && now.isBefore(last.get().plus(RESET_COOLDOWN))) {
             return; // chống spam email
         }
-        resetTokens.invalidateAllFor(member.id(), now);
+        resetTokens.invalidate(member.id(), Kind.RESET, now);
         String raw = secureTokens.newToken();
         resetTokens.insert(PasswordResetToken.issue(
-                UUID.randomUUID(), member.id(), secureTokens.hash(raw), now));
+                Kind.RESET, UUID.randomUUID(), member.id(), secureTokens.hash(raw), now));
         try {
             mail.sendPasswordReset(member.email(), raw);
         } catch (RuntimeException e) {
@@ -158,7 +175,7 @@ public final class AuthService implements AuthUseCase {
         return member.isActive() || members.isClosed(member.id());
     }
 
-    private static DomainException loginFailed() {
+    public static DomainException loginFailed() {
         return DomainException.unauthenticated("INVALID_CREDENTIALS", "Email hoặc mật khẩu không đúng");
     }
 

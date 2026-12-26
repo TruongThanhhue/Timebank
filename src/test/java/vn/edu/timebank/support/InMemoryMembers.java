@@ -23,7 +23,7 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
                 m.failedAttempts(), m.lockedUntil(), m.createdAt(), m.role());
     }
     private static PasswordResetToken copy(PasswordResetToken t) {
-        return PasswordResetToken.restore(t.id(), t.memberId(), t.tokenHash(), t.expiresAt(), t.usedAt(), t.createdAt());
+        return PasswordResetToken.restore(t.kind(), t.id(), t.memberId(), t.tokenHash(), t.expiresAt(), t.usedAt(), t.createdAt());
     }
 
     @Override public Optional<Member> findById(UUID id) { return Optional.ofNullable(members.get(id)).map(InMemoryMembers::copy); }
@@ -75,15 +75,18 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
     }
     @Override public void update(PasswordResetToken t) { tokens.put(t.id(), copy(t)); }
     @Override public void invalidateAllFor(UUID memberId, Instant now) {
+        for (var kind : PasswordResetToken.Kind.values()) invalidate(memberId, kind, now);
+    }
+    @Override public void invalidate(UUID memberId, PasswordResetToken.Kind kind, Instant now) {
         for (PasswordResetToken t : new ArrayList<>(tokens.values())) {
-            if (t.memberId().equals(memberId) && t.usedAt() == null) {
-                tokens.put(t.id(), PasswordResetToken.restore(t.id(), t.memberId(), t.tokenHash(),
+            if (t.memberId().equals(memberId) && t.kind() == kind && t.usedAt() == null) {
+                tokens.put(t.id(), PasswordResetToken.restore(t.kind(), t.id(), t.memberId(), t.tokenHash(),
                         t.expiresAt(), now, t.createdAt()));
             }
         }
     }
-    @Override public Optional<Instant> lastIssuedAt(UUID memberId) {
-        return tokens.values().stream().filter(t -> t.memberId().equals(memberId))
+    @Override public Optional<Instant> lastIssuedAt(UUID memberId, PasswordResetToken.Kind kind) {
+        return tokens.values().stream().filter(t -> t.memberId().equals(memberId) && t.kind() == kind)
                 .map(PasswordResetToken::createdAt).max(Instant::compareTo);
     }
 

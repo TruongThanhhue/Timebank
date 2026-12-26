@@ -5,11 +5,15 @@ import java.time.Instant;
 import java.util.UUID;
 import vn.edu.timebank.shared.domain.DomainException;
 
-/** Token đặt lại mật khẩu. Chỉ lưu mã băm; token gốc chỉ nằm trong email gửi cho chủ tài khoản. */
+/** Mã một lần gửi qua email. Chỉ lưu mã băm; mã gốc chỉ nằm trong email gửi cho chủ tài khoản. */
 public final class PasswordResetToken {
+
+    /** Thư nào: đặt lại mật khẩu hay xác minh email. Mã mới chỉ thay mã cũ cùng loại. */
+    public enum Kind { RESET, VERIFY }
 
     public static final Duration TTL = Duration.ofMinutes(30);
 
+    private final Kind kind;
     private final UUID id;
     private final UUID memberId;
     private final String tokenHash;
@@ -17,8 +21,9 @@ public final class PasswordResetToken {
     private final Instant createdAt;
     private Instant usedAt;
 
-    private PasswordResetToken(UUID id, UUID memberId, String tokenHash,
+    private PasswordResetToken(Kind kind, UUID id, UUID memberId, String tokenHash,
                                Instant expiresAt, Instant usedAt, Instant createdAt) {
+        this.kind = kind;
         this.id = id;
         this.memberId = memberId;
         this.tokenHash = tokenHash;
@@ -27,13 +32,13 @@ public final class PasswordResetToken {
         this.createdAt = createdAt;
     }
 
-    public static PasswordResetToken issue(UUID id, UUID memberId, String tokenHash, Instant now) {
-        return new PasswordResetToken(id, memberId, tokenHash, now.plus(TTL), null, now);
+    public static PasswordResetToken issue(Kind kind, UUID id, UUID memberId, String tokenHash, Instant now) {
+        return new PasswordResetToken(kind, id, memberId, tokenHash, now.plus(TTL), null, now);
     }
 
-    public static PasswordResetToken restore(UUID id, UUID memberId, String tokenHash,
+    public static PasswordResetToken restore(Kind kind, UUID id, UUID memberId, String tokenHash,
                                              Instant expiresAt, Instant usedAt, Instant createdAt) {
-        return new PasswordResetToken(id, memberId, tokenHash, expiresAt, usedAt, createdAt);
+        return new PasswordResetToken(kind, id, memberId, tokenHash, expiresAt, usedAt, createdAt);
     }
 
     public boolean isValid(Instant now) {
@@ -49,6 +54,7 @@ public final class PasswordResetToken {
         usedAt = now;
     }
 
+    public Kind kind() { return kind; }
     public UUID id() { return id; }
     public UUID memberId() { return memberId; }
     public String tokenHash() { return tokenHash; }

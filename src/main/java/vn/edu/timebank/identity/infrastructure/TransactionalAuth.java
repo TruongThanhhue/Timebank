@@ -11,21 +11,26 @@ import vn.edu.timebank.identity.application.port.out.SessionIssuer;
 import vn.edu.timebank.identity.application.service.AuthService;
 import java.time.Clock;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import vn.edu.timebank.shared.domain.DomainException;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Bọc AuthService (Java thuần) trong giao dịch. Mỗi lời gọi use case = một giao dịch. */
 @Service
 public class TransactionalAuth implements AuthUseCase {
 
     private final AuthService core;
+    private final TransactionTemplate tx;
 
     public TransactionalAuth(MemberRepository members, ResetTokenRepository resetTokens,
                              ProfileInitializer profiles, PasswordHasher hasher, SecureTokens secureTokens,
-                             MailPort mail, SessionIssuer sessions, Clock clock) {
+                             MailPort mail, SessionIssuer sessions, Clock clock,
+                             @Qualifier("businessTx") PlatformTransactionManager manager) {
+        tx = new TransactionTemplate(manager);
         // Chỉ gửi liên kết sau khi token được commit. Lỗi SMTP không làm lộ email đã đăng ký.
         MailPort afterCommit = (email, token) -> TransactionSynchronizationManager.registerSynchronization(
                 new TransactionSynchronization() {
@@ -42,17 +47,17 @@ public class TransactionalAuth implements AuthUseCase {
                 afterCommit, sessions, clock);
     }
 
+    // Hai hàm dưới băm mật khẩu trước rồi mới mở giao dịch, để nhiều lần đăng nhập không chiếm hết kết nối.
     @Override
-    @Transactional(transactionManager = "businessTx")
     public UUID register(String email, String password) {
-        return core.register(email, password);
+        var member = core.newMember(email, password);
+        return tx.execute(status -> core.save(member));
     }
 
-    /** noRollbackFor: số lần đăng nhập sai phải được ghi lại dù use case ném lỗi. */
     @Override
-    @Transactional(transactionManager = "businessTx", noRollbackFor = DomainException.class)
     public Session login(String email, String password) {
-        return core.login(email, password);
+        var attempt = core.checkPassword(email, password);
+        return tx.execute(status -> core.finishLogin(attempt)).orElseThrow(AuthService::loginFailed);
     }
 
     @Override
