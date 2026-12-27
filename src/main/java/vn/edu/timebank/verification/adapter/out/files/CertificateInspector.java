@@ -24,6 +24,7 @@ import vn.edu.timebank.verification.application.port.out.DocumentInspector;
 public final class CertificateInspector implements DocumentInspector {
     static final int PREVIEW_EDGE = 1440;
     private static final int MAX_BYTES = 5 * 1024 * 1024;
+    private static final int MAX_SCANS = 100;
     private static final int MAX_WAITING = 20;
     private static final String PDF = "application/pdf";
     private static final Set<String> TYPES = Set.of(PDF, "image/png", "image/jpeg");
@@ -67,7 +68,7 @@ public final class CertificateInspector implements DocumentInspector {
     private static BufferedImage image(String type, byte[] data) {
         boolean png = "image/png".equals(type);
         String start = HexFormat.of().formatHex(data, 0, 8);
-        if (png ? !start.equals("89504e470d0a1a0a") : !start.startsWith("ffd8ff")) throw invalid();
+        if (png ? !start.equals("89504e470d0a1a0a") : !start.startsWith("ffd8ff") || scans(data) > MAX_SCANS) throw invalid();
         try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(data))) {
             var reader = ImageIO.getImageReadersByFormatName(png ? "PNG" : "JPEG").next();
             try {
@@ -84,6 +85,13 @@ public final class CertificateInspector implements DocumentInspector {
         } catch (IOException | RuntimeException e) { // thư viện ảnh ném đủ loại lỗi khi tệp hỏng
             throw invalid();
         }
+    }
+
+    /** Số lượt quét của JPEG, mỗi lượt mở đầu bằng 0xFFDA. Ảnh thật có 1 đến khoảng 10 lượt, càng nhiều lượt đọc càng lâu. */
+    private static int scans(byte[] data) {
+        int count = 0;
+        for (int i = 1; i < data.length; i++) if (data[i - 1] == (byte) 0xFF && data[i] == (byte) 0xDA) count++;
+        return count;
     }
 
     /** Thu nhỏ còn tối đa 1440 px, nền trắng, đổi thành PNG. */
