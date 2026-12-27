@@ -103,7 +103,8 @@ public final class TestApi implements AutoCloseable {
 
     public JsonNode upload(int status, User user, byte[] file, String name, String type) throws Exception {
         var body = new ByteArrayOutputStream();
-        for (var field : Map.of("title", "Chứng chỉ thử", "skillCode", "java", "level", "2").entrySet())
+        // frontend/verify.cjs tìm đúng một hồ sơ tên "Chứng chỉ thử", nên ở đây phải đặt tên khác
+        for (var field : Map.of("title", "Hồ sơ QA", "skillCode", "java", "level", "2").entrySet())
             body.writeBytes(("--TbForm\r\nContent-Disposition: form-data; name=\"" + field.getKey() + "\"\r\n\r\n"
                     + field.getValue() + "\r\n").getBytes(StandardCharsets.UTF_8));
         body.writeBytes(("--TbForm\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" + name
