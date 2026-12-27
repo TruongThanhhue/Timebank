@@ -58,7 +58,7 @@ Mở **Test_F01_F09.cmd** hoặc chạy lệnh dưới đây khi máy đã có �
 powershell.exe -NoProfile -File .\tools\identity.ps1 -Offline
 ```
 
-Script chạy mọi migration trong `src/main/resources/db/migration`, kiểm tra dữ liệu chuyển từ V8, vai trò USER/ADMIN, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Hai bài kiểm thử cố ý gây lỗi khi tạo hồ sơ và ghi nhật ký chứng chỉ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này.
+Script chạy mọi migration trong `src/main/resources/db/migration`, kiểm tra dữ liệu chuyển từ V8, vai trò USER/ADMIN, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Hai bài kiểm thử cố ý gây lỗi khi tạo hồ sơ và ghi nhật ký chứng chỉ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này. GitHub tự chạy đủ các bài trên cho mỗi pull request, xem `.github/workflows/test.yml`.
 
 Script ưu tiên JDK 21 và PostgreSQL 17 đã cài đặt. Maven lấy từ PATH hoặc IntelliJ. Chạy script trong tiến trình PowerShell riêng để cô lập biến môi trường. Thư viện tải về nằm trong `.maven-repo`, dữ liệu tạm nằm trong `.runtime`, kết quả build nằm trong `target`, đều bên trong dự án.
 
