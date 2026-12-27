@@ -27,7 +27,7 @@ public class TransactionalCredentials implements CredentialUseCase {
 
     // Quét tệp trước, mở giao dịch sau, để tệp nặng không chiếm kết nối database của người khác.
     @Override public Item upload(UUID actor, Upload upload) {
-        int pages = service.check(upload);
+        int pages = service.check(actor, upload);
         return tx.execute(status -> service.save(actor, upload, pages));
     }
 

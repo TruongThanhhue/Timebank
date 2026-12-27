@@ -38,6 +38,8 @@ psql "${pg[@]}" -1 -f src/main/resources/db/migration/V9__identity_profiles.sql
 
 V9 thêm dấu phiên, trường giới thiệu, thời điểm sửa hồ sơ, nhóm kỹ năng, danh mục ban đầu và bảng mức tự khai. Hồ sơ đã có được giữ nguyên. Kỹ năng trùng mã giữ nhãn cũ và nhận nhóm tương ứng. Người dùng đăng nhập lại sau nâng cấp. Không nạp V2 hoặc V7 riêng trong bộ ZIP của Tùng vào schema này. Tránh chạy lại migration đã cài.
 
+Thành viên có từ V7 chưa có tài khoản đăng nhập, nhưng ví và lịch sử của họ vẫn còn. Sau khi cài tới bản mới nhất, nối từng người với email của họ bằng `ops/link-member.sql` (cách chạy ghi trong tệp). Người đó bấm **Quên mật khẩu** để tự đặt mật khẩu.
+
 ## Database đã dùng V9: cài V10 (phân quyền)
 
 Sao lưu trước. Chạy bằng tài khoản chủ sở hữu schema, không phải tài khoản ứng dụng.

@@ -14,6 +14,7 @@ import vn.edu.timebank.verification.domain.Review;
 import vn.edu.timebank.verification.domain.Review.State;
 
 public final class ReviewService implements ReviewUseCase {
+    private static final int MAX_VERSIONS = 20;
     private final DocumentRepository documents;
     private final DocumentAccess access;
     private final ReviewRepository reviews;
@@ -79,6 +80,12 @@ public final class ReviewService implements ReviewUseCase {
         return "redacted/" + doc + "/" + number + "/image/png";
     }
 
+    private void checkDraft(UUID id, int revision) {
+        reviews.latest(id).expect(revision, State.NEW, State.DRAFT, State.RETURNED);
+        if (revision >= MAX_VERSIONS)
+            throw DomainException.conflict("TOO_MANY_VERSIONS", "Mỗi chứng chỉ chỉ lưu được 20 bản che. Hãy tải chứng chỉ lên lại.");
+    }
+
     @Override public Status prepare(UUID actor, UUID id, Draft draft) {
         return save(actor, id, draft.revision(), mask(actor, id, draft));
     }
@@ -89,13 +96,13 @@ public final class ReviewService implements ReviewUseCase {
         if (draft.pages() == null || draft.pages().size() != doc.pages() ||
                 draft.pages().stream().anyMatch(p -> p == null || p.size() > 128 || p.stream().anyMatch(Objects::isNull)))
             throw DomainException.invalid("INVALID_PAGES", "Cần đủ các trang, tối đa 128 vùng che mỗi trang.");
-        reviews.latest(id).expect(draft.revision(), State.NEW, State.DRAFT, State.RETURNED);
-        byte[] source = original(doc);
+        checkDraft(id, draft.revision());
+        var images = inspector.render(doc.mediaType(), original(doc), 1, doc.pages());
         var pages = new ArrayList<byte[]>();
-        for (int page = 1; page <= doc.pages(); page++) {
-            var boxes = draft.pages().get(page - 1).stream()
+        for (int i = 0; i < images.size(); i++) {
+            var boxes = draft.pages().get(i).stream()
                     .map(b -> new Review.Box(b.x(), b.y(), b.right(), b.bottom())).toList();
-            pages.add(redactor.mask(inspector.render(doc.mediaType(), source, page), boxes));
+            pages.add(redactor.mask(images.get(i), boxes));
         }
         return pages;
     }
@@ -103,7 +110,7 @@ public final class ReviewService implements ReviewUseCase {
     public Status save(UUID actor, UUID id, int revision, List<byte[]> pages) {
         Document doc = readable(actor, id, true);
         reviews.lock(id);
-        reviews.latest(id).expect(revision, State.NEW, State.DRAFT, State.RETURNED);
+        checkDraft(id, revision);
         UUID version = UUID.randomUUID();
         reviews.create(id, version, revision + 1);
         for (int page = 1; page <= pages.size(); page++) {

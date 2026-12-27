@@ -19,10 +19,15 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class BodyLimitFilter extends OncePerRequestFilter {
     private static final long KB = 1024, MB = 1024 * KB;
 
+    /** Hai đường nhận tệp chứng chỉ. */
+    static boolean isCertificate(String path) {
+        return path.equals("/api/v1/credentials") || path.equals("/api/v1/credentials/preview");
+    }
+
     private static long limit(String path) {
-        if (path.startsWith("/api/v1/credentials")) return 6 * MB; // tệp chứng chỉ tối đa 5 MB
-        if (path.endsWith("/file")) return 2 * MB;                 // tệp kết quả, EvidenceFile chặn tiếp ở 1 MB
-        return 256 * KB;                                           // còn lại chỉ là JSON
+        if (isCertificate(path)) return 6 * MB;    // tệp chứng chỉ tối đa 5 MB
+        if (path.endsWith("/file")) return 2 * MB; // tệp kết quả, EvidenceFile chặn tiếp ở 1 MB
+        return 256 * KB;                           // còn lại chỉ là JSON
     }
 
     @Override
@@ -30,11 +35,15 @@ public class BodyLimitFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         boolean unknownLength = request.getHeader("Transfer-Encoding") != null; // gửi từng khúc, không khai báo độ dài
         if (unknownLength || request.getContentLengthLong() > limit(request.getRequestURI())) {
-            response.setStatus(413);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":\"BODY_TOO_LARGE\",\"message\":\"Dữ liệu gửi lên quá lớn.\"}");
+            refuse(response, 413, "BODY_TOO_LARGE", "Dữ liệu gửi lên quá lớn.");
             return;
         }
         chain.doFilter(request, response);
+    }
+
+    static void refuse(HttpServletResponse response, int status, String code, String message) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write("{\"code\":\"%s\",\"message\":\"%s\"}".formatted(code, message));
     }
 }

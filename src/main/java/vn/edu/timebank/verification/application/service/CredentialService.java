@@ -11,6 +11,7 @@ import vn.edu.timebank.verification.domain.Document;
 import vn.edu.timebank.verification.domain.Document.Action;
 
 public class CredentialService implements CredentialUseCase {
+    private static final int MAX_PER_DAY = 20;
     private final DocumentRepository documents;
     private final DocumentAccess access;
     private final FileProtection protection;
@@ -25,11 +26,18 @@ public class CredentialService implements CredentialUseCase {
     }
 
     @Override public Item upload(UUID actor, Upload upload) {
-        return save(actor, upload, check(upload));
+        return save(actor, upload, check(actor, upload));
+    }
+
+    private void checkQuota(UUID actor) {
+        if (documents.lockAndCountRecentUploads(actor) >= MAX_PER_DAY) {
+            throw DomainException.tooManyAttempts("TOO_MANY_UPLOADS", "Mỗi ngày chỉ lưu được 20 chứng chỉ. Hãy thử lại vào ngày mai.");
+        }
     }
 
     /** Quét virus và đọc tệp có thể mất nhiều giây nên chạy trước khi mở giao dịch. Trả về số trang. */
-    public int check(Upload upload) {
+    public int check(UUID actor, Upload upload) {
+        checkQuota(actor);
         Document.checkedTitle(upload.title());
         if (upload.level() < 1 || upload.level() > 3) {
             throw DomainException.invalid("INVALID_LEVEL", "Chọn cấp chứng thực từ 1 đến 3.");
@@ -41,6 +49,7 @@ public class CredentialService implements CredentialUseCase {
     }
 
     public Item save(UUID actor, Upload upload, int pages) {
+        checkQuota(actor); // kiểm tra lại khi đang giữ khóa, để nhiều tệp gửi cùng lúc không vượt hạn mức
         UUID id = UUID.randomUUID();
         var sealed = protection.seal(id, actor, upload.mediaType(), upload.bytes());
         documents.insert(id, actor, Document.checkedTitle(upload.title()), upload.skillCode(), upload.level(), upload.mediaType(),

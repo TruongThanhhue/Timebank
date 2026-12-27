@@ -72,8 +72,9 @@ public record Booking(UUID id, UUID requester, UUID recipient, String title, Ski
             }
             case "ACCEPT_CHANGE", "REJECT_CHANGE" -> {
                 if (!displayedStatus(now).equals("RESCHEDULE_PENDING")) throw invalidState();
-                if (actor.equals(change.author()))
-                    throw DomainException.forbidden("ONLY_COUNTERPART", "Chỉ đối tác được trả lời đề nghị đổi giờ.");
+                // Người đề nghị không tự nhận giờ mới được, nhưng được rút đề nghị. Lịch khi đó giữ giờ cũ.
+                if ("ACCEPT_CHANGE".equals(decision) && actor.equals(change.author()))
+                    throw DomainException.forbidden("ONLY_COUNTERPART", "Chỉ đối tác được nhận giờ mới.");
                 yield update(Status.CONFIRMED, "ACCEPT_CHANGE".equals(decision) ? change.range() : range,
                         null, false, false, now);
             }

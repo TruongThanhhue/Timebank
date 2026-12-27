@@ -26,6 +26,7 @@ Mở [TimeBank](http://127.0.0.1:8080). Giữ cửa sổ server mở. Thông bá
 - Mỗi thành viên gửi tối đa **5 đơn thành công mỗi ngày**, đặt lại lúc 00:00 theo Asia/Ho_Chi_Minh. Cấu hình ở tb.job_daily_limit(). Lượt đã gửi được tính cả khi bị từ chối hoặc rút. Đơn thất bại không mất lượt. Mỗi người chỉ nộp một lần cho mỗi tin.
 - Mỗi tin có **1 tới 50 suất chờ xét**. Đầy suất chuyển FULL. Từ chối hoặc rút sẽ trả suất. Tin hết hạn chuyển EXPIRED khi đọc và không nhận đơn. Chủ tin vẫn có thể xét các đơn đã nộp đúng hạn. Đóng tin từ chối các đơn chờ.
 - Chủ tin chọn **một người** theo khóa UNIQUE(job_id) của hợp đồng V2. Đơn được chọn thành ACCEPTED, các đơn còn chờ thành REJECTED, tin thành FILLED. Không tự chuyển tiền, lập hợp đồng hay tạo lịch hẹn. **Chưa ký quỹ thì hai bên còn đổi ý được** (V42): người làm rút đơn (`withdraw`) hoặc chủ tin bỏ chọn (`reject`), bên kia nhận thông báo và tin nhận đơn trở lại. Người đã bị từ chối không nộp lại được. Ký quỹ rồi thì chỉ còn các nút ở **Kí quỹ & Ví**. F13 chỉ được giữ tiền cho ứng viên đã chọn qua luồng riêng.
+- Bảng tin luôn hiện tên người đăng để người ứng tuyển biết mình sắp làm cho ai. Lựa chọn ẩn tên ở hồ sơ chỉ áp dụng cho phần gợi ý F02.
 - Số lượt, số suất và giới hạn đăng là chính sách đề xuất cho phiên bản này. Nếu thay đổi sau triển khai, cập nhật chính sách bằng migration mới và sửa kiểm thử tương ứng.
 
 ## Các phần mã cần đọc

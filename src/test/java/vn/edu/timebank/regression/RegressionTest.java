@@ -17,6 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.zip.DeflaterOutputStream;
 import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSDictionary;
 import org.apache.pdfbox.cos.COSName;
@@ -36,6 +37,7 @@ import org.springframework.transaction.support.AbstractPlatformTransactionManage
 import org.springframework.transaction.support.DefaultTransactionStatus;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
+import vn.edu.timebank.assistant.adapter.out.ai.AiAssistant;
 import vn.edu.timebank.community.infrastructure.JdbcReward;
 import vn.edu.timebank.identity.application.port.out.PasswordHasher;
 import vn.edu.timebank.identity.application.service.AccountService;
@@ -52,12 +54,16 @@ import vn.edu.timebank.job.application.port.out.JobStore;
 import vn.edu.timebank.job.application.service.JobService;
 import vn.edu.timebank.job.domain.Job;
 import vn.edu.timebank.job.domain.Submission;
+import vn.edu.timebank.ledger.application.port.in.StatementUseCase;
+import vn.edu.timebank.matching.application.port.in.MatchUseCase;
 import vn.edu.timebank.scheduling.application.port.in.SchedulingUseCase.Invitation;
 import vn.edu.timebank.scheduling.application.port.out.ActiveMembers;
 import vn.edu.timebank.scheduling.application.port.out.ScheduleStore;
 import vn.edu.timebank.scheduling.application.service.SchedulingService;
+import vn.edu.timebank.scheduling.domain.Booking;
 import vn.edu.timebank.scheduling.domain.TimeRange;
 import vn.edu.timebank.shared.domain.DomainException;
+import vn.edu.timebank.shared.domain.SkillCode;
 import vn.edu.timebank.shared.domain.VisibleText;
 import vn.edu.timebank.shared.domain.WorkMode;
 import vn.edu.timebank.support.AuthFakes;
@@ -65,9 +71,12 @@ import vn.edu.timebank.support.InMemoryMembers;
 import vn.edu.timebank.support.MutableClock;
 import vn.edu.timebank.verification.adapter.out.files.CertificateInspector;
 import vn.edu.timebank.verification.adapter.out.files.LocalFileScanner;
+import vn.edu.timebank.verification.application.port.in.ReviewUseCase;
 import vn.edu.timebank.verification.application.port.out.DocumentAccess;
+import vn.edu.timebank.verification.application.port.out.DocumentInspector;
 import vn.edu.timebank.verification.application.port.out.DocumentRepository;
 import vn.edu.timebank.verification.application.port.out.ProofLedger;
+import vn.edu.timebank.verification.application.port.out.ReviewRepository;
 import vn.edu.timebank.verification.application.port.out.SharingRepository;
 import vn.edu.timebank.verification.application.service.ProofService;
 import vn.edu.timebank.verification.application.service.ReviewService;
@@ -75,7 +84,9 @@ import vn.edu.timebank.verification.application.service.SharingService;
 import vn.edu.timebank.verification.domain.Document;
 import vn.edu.timebank.verification.domain.Review;
 
+import static java.nio.charset.StandardCharsets.US_ASCII;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -243,7 +254,7 @@ class RegressionTest {
             try {
                 var stream = new PDStream(doc);
                 try (var out = stream.createOutputStream(COSName.FLATE_DECODE)) {
-                    out.write("0 0 600 700 re f\n".repeat(shapes).getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                    out.write("0 0 600 700 re f\n".repeat(shapes).getBytes(US_ASCII));
                 }
                 doc.getPage(0).setContents(stream);
             } catch (java.io.IOException ex) { throw new java.io.UncheckedIOException(ex); }
@@ -273,6 +284,38 @@ class RegressionTest {
         for (var result : results) codes.add(result.get());
         assertEquals(Set.of("ok", "RENDER_BUSY"), Set.copyOf(codes));
         assertTrue(Collections.frequency(codes, "ok") >= 22, codes.toString());
+    }
+
+    /** PDF nhỏ có một đối tượng nén, bung ra mb MB. */
+    static byte[] bombPdf(int mb) throws Exception {
+        byte[] zeros = "0 ".repeat(512 * 1024).getBytes(US_ASCII);
+        var packed = new ByteArrayOutputStream();
+        try (var zip = new DeflaterOutputStream(packed)) {
+            zip.write("5 0 [".getBytes(US_ASCII));
+            for (int i = 0; i < mb; i++) zip.write(zeros);
+            zip.write(']');
+        }
+        var pdf = new ByteArrayOutputStream();
+        pdf.writeBytes("""
+                %%PDF-1.5
+                1 0 obj <</Type/Catalog/Pages 2 0 R>> endobj
+                2 0 obj <</Type/Pages/Count 1/Kids[3 0 R]>> endobj
+                3 0 obj <</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/X 5 0 R>> endobj
+                4 0 obj <</Type/ObjStm/N 1/First 4/Filter/FlateDecode/Length %d>> stream
+                """.formatted(packed.size()).getBytes(US_ASCII));
+        pdf.writeBytes(packed.toByteArray());
+        pdf.writeBytes("\nendstream endobj\ntrailer <</Root 1 0 R>>\n%%EOF".getBytes(US_ASCII));
+        return pdf.toByteArray();
+    }
+
+    /** R14. PDF 0,5 MB bung ra 500 MB từng làm hết bộ nhớ của cả ứng dụng. Giờ chỉ tiến trình đọc PDF hết bộ nhớ. */
+    @Test void r14_uploadPdf_thatUnpacksTo500Mb_onlyStopsTheReader() throws Exception {
+        assertEquals(1, inspector().validate("application/pdf", bombPdf(1)), "Tệp mẫu phải là PDF hợp lệ");
+        byte[] data = bombPdf(500);
+        assertTrue(data.length < 600_000, "Tệp thử phải nhỏ: " + data.length);
+        assertTimeoutPreemptively(Duration.ofSeconds(20), () -> assertEquals("PDF_TOO_COMPLEX",
+                assertThrows(DomainException.class, () -> inspector().validate("application/pdf", data)).code()));
+        assertEquals(1, inspector().validate("application/pdf", pdf(doc -> {})), "Lượt sau vẫn đọc được");
     }
 
     /** R05. Mật khẩu phải được băm trước khi mở giao dịch, nếu không vài chục lần đăng nhập chiếm hết kết nối database.
@@ -377,6 +420,50 @@ class RegressionTest {
                     rejected(call::run);
                     verify(documents).audit(eq(stranger), eq(id), any(), eq(false));
                 }));
+    }
+
+    /** R10. Mỗi chứng chỉ có tối đa 20 bản che. Lượt thừa bị từ chối trước khi dựng ảnh. */
+    @Test void r10_draftNumberTwentyOne_isRefusedBeforeRendering() {
+        UUID owner = UUID.randomUUID(), id = UUID.randomUUID();
+        var documents = mock(DocumentRepository.class);
+        when(documents.find(id)).thenReturn(new Document(id, owner, "A", "Bằng", "java", "Java", 2, "PRIVATE",
+                "application/pdf", 1, 1, NOW, "DRAFT"));
+        var access = mock(DocumentAccess.class);
+        when(access.canRead(owner, owner)).thenReturn(true);
+        var reviews = mock(ReviewRepository.class);
+        when(reviews.latest(id)).thenReturn(new Review(UUID.randomUUID(), 20, Review.State.DRAFT, null));
+        var inspector = mock(DocumentInspector.class);
+        var service = new ReviewService(documents, access, reviews, null, inspector, null, clock);
+        var draft = new ReviewUseCase.Draft(20, List.of(List.of()));
+        assertEquals("TOO_MANY_VERSIONS", assertThrows(DomainException.class, () -> service.mask(owner, id, draft)).code());
+        assertEquals("TOO_MANY_VERSIONS", assertThrows(DomainException.class, () -> service.save(owner, id, 20, List.of())).code());
+        verifyNoInteractions(inspector);
+    }
+
+    /** R17. Mỗi câu hỏi gọi AI tính tiền thật nên mỗi người có 20 câu mỗi giờ. */
+    @Test void r17_assistantQuestionTwentyOneInAnHour_isRefused() {
+        assumeTrue(System.getenv("TIMEBANK_AI_KEY") == null, "Có khóa AI thật thì không chạy test này");
+        var ledger = mock(StatementUseCase.class);
+        when(ledger.wallet(any())).thenReturn(new StatementUseCase.Wallet(50, 0));
+        var assistant = new AiAssistant(ledger, mock(MatchUseCase.class));
+        UUID curious = UUID.randomUUID();
+        for (int i = 0; i < 20; i++) assertNotNull(assistant.ask(curious, "Tôi còn bao nhiêu xu?"));
+        assertEquals("TOO_MANY_QUESTIONS", assertThrows(DomainException.class, () -> assistant.ask(curious, "Còn bao nhiêu?")).code());
+        assertNotNull(assistant.ask(UUID.randomUUID(), "Tôi còn bao nhiêu xu?"));
+    }
+
+    /** S03. Người đề nghị đổi giờ từng phải hủy cả lịch nếu muốn rút lại. Nhận giờ mới vẫn là việc của đối tác. */
+    @Test void s03_rescheduleAuthor_canWithdrawTheProposal() {
+        UUID an = UUID.randomUUID(), binh = UUID.randomUUID();
+        var slot = new TimeRange(NOW.plusSeconds(7200), NOW.plusSeconds(10800));
+        var later = new TimeRange(NOW.plusSeconds(14400), NOW.plusSeconds(18000));
+        var asked = new Booking(UUID.randomUUID(), an, binh, "Ôn Java", new SkillCode("java"), WorkMode.ONLINE, "", slot,
+                Booking.Status.CONFIRMED, null, false, false, 1, NOW, NOW).reschedule(an, later, NOW);
+        assertEquals("ONLY_COUNTERPART", assertThrows(DomainException.class, () -> asked.decide(an, "ACCEPT_CHANGE", NOW)).code());
+        var kept = asked.decide(an, "REJECT_CHANGE", NOW);
+        assertEquals(slot, kept.range());
+        assertEquals(Booking.Status.CONFIRMED, kept.status());
+        assertNull(kept.change());
     }
 
     /** R08. Mất kết nối database phải thành lỗi 500 có log, không được báo là người dùng làm sai. */

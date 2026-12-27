@@ -35,7 +35,11 @@ Dùng Bearer JWT của F01 với tiền tố `/api/v1`. Các POST nhận multipa
 
 Máy chủ lấy ID chủ từ phiên khi tải lên, lấy chủ hiện tại từ database khi đọc và gọi `AccessPolicy`. Khách nhận 401. Người dùng thường truy cập danh sách admin nhận 403. Người không có quyền đọc tài liệu nhận cùng mã 404 như tài liệu không tồn tại. Đầu vào không hợp lệ trả 400, quá dung lượng trả 413, dịch vụ quét hoặc khóa không khả dụng trả 503.
 
-PDF có JavaScript, tệp đính kèm, biểu mẫu XFA hoặc lệnh mở chương trình bị từ chối với mã `ACTIVE_CONTENT`. Dựng một trang quá 5 giây trả `PDF_TOO_COMPLEX`. Mỗi lúc chỉ dựng hai ảnh, tối đa 20 lượt chờ, lượt thừa nhận 429 `RENDER_BUSY`. Quét tệp và dựng ảnh chạy ngoài giao dịch nên không giữ kết nối database. Luật này chỉ áp dụng khi tải lên, các tệp đã lưu trước đó không được quét lại.
+PDF có JavaScript, tệp đính kèm, biểu mẫu XFA hoặc lệnh mở chương trình bị từ chối với mã `ACTIVE_CONTENT`. Dựng một trang quá 5 giây trả `PDF_TOO_COMPLEX`. Mỗi lúc chỉ đọc hai tệp, tối đa 20 lượt chờ, lượt thừa nhận 429 `RENDER_BUSY`. Quét tệp và dựng ảnh chạy ngoài giao dịch nên không giữ kết nối database. Luật này chỉ áp dụng khi tải lên, các tệp đã lưu trước đó không được quét lại.
+
+PDF được đọc trong một tiến trình Java riêng (`PdfWorker`), tối đa 512 MB bộ nhớ và bị dừng khi quá giờ. PDF vài trăm KB có thể bung ra hàng trăm MB: khi đó chỉ tiến trình này hết bộ nhớ, người tải nhận `PDF_TOO_COMPLEX`, ứng dụng vẫn chạy. Tiến trình con nhận PDF qua stdin, không ghi tệp tạm và không có mật khẩu database hay khóa mã hóa.
+
+Mỗi người lưu tối đa 20 chứng chỉ trong 24 giờ (`TOO_MANY_UPLOADS`) và chỉ được gửi 2 tệp cùng lúc, cả máy chủ nhận 20 tệp (`UPLOAD_BUSY`). Cả hai lỗi đều là 429.
 
 ## Dữ liệu và ranh giới PR
 

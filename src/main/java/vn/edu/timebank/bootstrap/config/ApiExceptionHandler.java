@@ -1,20 +1,27 @@
 package vn.edu.timebank.bootstrap.config;
 
+import java.sql.SQLException;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import vn.edu.timebank.shared.domain.DomainException;
 
 /** Đổi lỗi nghiệp vụ thành JSON {"code","message"}. Không bao giờ trả stack trace hay chi tiết SQL. */
 @RestControllerAdvice
-public class ApiExceptionHandler {
+public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
@@ -31,37 +38,38 @@ public class ApiExceptionHandler {
             case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
             case TOO_MANY_ATTEMPTS -> HttpStatus.TOO_MANY_REQUESTS;
         };
-        return ResponseEntity.status(status).body(Map.of("code", e.code(), "message", e.getMessage()));
+        return ResponseEntity.status(status).body(body(e.code(), e.getMessage()));
     }
 
-    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
-    ResponseEntity<Map<String, String>> tooLarge() {
-        return ResponseEntity.status(413)
-                .body(Map.of("code", "FILE_TOO_LARGE", "message", "Tệp vượt quá giới hạn 5 MB."));
+    /** Lỗi do Spring bắt: thiếu tham số, sai phương thức, sai loại nội dung, tệp quá lớn. */
+    @Override
+    protected ResponseEntity<Object> handleExceptionInternal(Exception e, Object body, HttpHeaders headers,
+                                                             HttpStatusCode status, WebRequest request) {
+        var reply = switch (e) {
+            case MaxUploadSizeExceededException big -> body("FILE_TOO_LARGE", "Tệp vượt quá giới hạn 5 MB.");
+            case HttpMessageNotReadableException bad -> body("INVALID_JSON", "Dữ liệu gửi lên không hợp lệ");
+            case TypeMismatchException bad -> body("INVALID_PARAMETER", "Tham số không hợp lệ");
+            default -> body(HttpStatus.valueOf(status.value()).name(), "Yêu cầu không hợp lệ.");
+        };
+        return super.handleExceptionInternal(e, reply, headers, status, request);
     }
 
-    @ExceptionHandler(org.springframework.web.multipart.MultipartException.class)
+    @ExceptionHandler(MultipartException.class)
     ResponseEntity<Map<String, String>> badUpload() {
-        return ResponseEntity.badRequest()
-                .body(Map.of("code", "INVALID_UPLOAD", "message", "Không thể đọc tệp tải lên."));
-    }
-
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    ResponseEntity<Map<String, String>> malformed() {
-        return ResponseEntity.badRequest()
-                .body(Map.of("code", "INVALID_JSON", "message", "Dữ liệu gửi lên không hợp lệ"));
-    }
-
-    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    ResponseEntity<Map<String, String>> badParameter() {
-        return ResponseEntity.badRequest()
-                .body(Map.of("code", "INVALID_PARAMETER", "message", "Tham số không hợp lệ"));
+        return ResponseEntity.badRequest().body(body("INVALID_UPLOAD", "Không thể đọc tệp tải lên."));
     }
 
     @ExceptionHandler(DataAccessException.class)
     ResponseEntity<Map<String, String>> database(DataAccessException e) {
+        // 22021: chữ gửi lên có ký tự mà PostgreSQL không lưu được, ví dụ byte 0. Đó là lỗi của người gửi.
+        if (e.getMostSpecificCause() instanceof SQLException sql && "22021".equals(sql.getSQLState())) {
+            return ResponseEntity.badRequest().body(body("INVALID_TEXT", "Nội dung có ký tự không hợp lệ."));
+        }
         LOG.error("Lỗi truy cập dữ liệu ({})", e.getClass().getSimpleName());
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("code", "INTERNAL_ERROR", "message", "Lỗi hệ thống, vui lòng thử lại sau"));
+        return ResponseEntity.internalServerError().body(body("INTERNAL_ERROR", "Lỗi hệ thống, vui lòng thử lại sau"));
+    }
+
+    private static Map<String, String> body(String code, String message) {
+        return Map.of("code", code, "message", message);
     }
 }

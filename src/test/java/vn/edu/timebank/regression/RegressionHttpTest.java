@@ -2,10 +2,13 @@ package vn.edu.timebank.regression;
 
 import com.zaxxer.hikari.HikariDataSource;
 import java.net.Socket;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterAll;
@@ -69,6 +72,62 @@ class RegressionHttpTest {
             }
     }
 
+    /** R15. Người đã đăng nhập từng gửi được vài trăm tệp cùng lúc, mỗi tệp chiếm 5 MB bộ nhớ. Nay mỗi người 2 tệp. */
+    @Test void r15_thirdUploadAtOnce_isRefusedOnlyForThatMember() throws Exception {
+        var busy = api.register("bug-busy");
+        byte[] pdf = RegressionTest.heavyPdf(1);
+        var hanging = new ArrayList<Socket>(); // khai báo 1000 byte nhưng chưa gửi byte nào
+        try {
+            for (int i = 0; i < 2; i++) {
+                var socket = new Socket("127.0.0.1", api.app.getWebServer().getPort());
+                socket.getOutputStream().write(("POST /api/v1/credentials/preview HTTP/1.1\r\nHost: localhost\r\nAuthorization: Bearer "
+                        + busy.jwt() + "\r\nContent-Type: multipart/form-data; boundary=x\r\nContent-Length: 1000\r\n\r\n").getBytes());
+                hanging.add(socket);
+            }
+            Thread.sleep(500);
+            assertEquals("UPLOAD_BUSY", api.upload(429, busy, pdf, "a.pdf", "application/pdf").get("code").asText());
+            api.upload(201, api.register("bug-calm"), pdf, "a.pdf", "application/pdf");
+        } finally {
+            for (var socket : hanging) socket.close();
+        }
+        Thread.sleep(500);
+        api.upload(201, busy, pdf, "a.pdf", "application/pdf");
+    }
+
+    /** R10. Mỗi ngày lưu được 20 chứng chỉ. Hai tệp gửi cùng lúc ở lượt thứ 20 thì chỉ một tệp được lưu. */
+    @Test void r10_certificateNumberTwentyOneInADay_isRefused() throws Exception {
+        var owner = api.register("bug-quota");
+        byte[] pdf = RegressionTest.heavyPdf(1);
+        for (int i = 0; i < 19; i++) api.upload(201, owner, pdf, "a.pdf", "application/pdf");
+        var saved = new ArrayList<CompletableFuture<Boolean>>();
+        for (int i = 0; i < 2; i++) saved.add(CompletableFuture.supplyAsync(() -> {
+            try { api.upload(201, owner, pdf, "a.pdf", "application/pdf"); return true; }
+            catch (AssertionError refused) { return false; }
+            catch (Exception e) { throw new IllegalStateException(e); }
+        }));
+        assertNotEquals(saved.get(0).join(), saved.get(1).join());
+        assertEquals("TOO_MANY_UPLOADS", api.upload(429, owner, pdf, "a.pdf", "application/pdf").get("code").asText());
+        assertEquals(20, api.get("credentials/me?size=50", owner).get("items").size());
+    }
+
+    /** U01. Lỗi do Spring bắt từng trả JSON khác dạng, giao diện không đọc được mã lỗi. */
+    @Test void u01_errorsFoundBySpring_haveACodeAndAMessage() throws Exception {
+        var user = api.register("bug-errors");
+        api.refuse(400, "BAD_REQUEST", "GET", "credentials/" + user.id() + "/review/hints", user, null); // thiếu page
+        api.refuse(400, "INVALID_PARAMETER", "GET", "credentials/khong-phai-uuid", user, null);
+        api.refuse(400, "INVALID_JSON", "POST", "jobs", user, "{");
+        api.refuse(404, "NOT_FOUND", "GET", "khong-co-duong-nay", user, null);
+        api.refuse(405, "METHOD_NOT_ALLOWED", "DELETE", "jobs", user, null);
+        api.refuse(415, "UNSUPPORTED_MEDIA_TYPE", "POST", "credentials", user, Map.of());
+        assertEquals("INVALID_FILE", api.upload(400, user, RegressionTest.heavyPdf(1), "a.png", "application/pdf").get("code").asText());
+        assertEquals("FILE_TOO_LARGE", api.upload(413, user, new byte[5 * 1024 * 1024 + 1], "a.pdf", "application/pdf").get("code").asText());
+    }
+
+    /** R16. Byte 0 trong tham số từng làm PostgreSQL báo lỗi và API trả 500. */
+    @Test void r16_nulByteInAParameter_isTheCallersMistake() throws Exception {
+        api.refuse(400, "INVALID_TEXT", "GET", "escrows?state=%00", api.register("bug-nul"), null);
+    }
+
     /** R03. Trong lúc dựng một PDF nặng, ứng dụng không được giữ kết nối database nào. */
     @Test void r03_renderingAHeavyPdf_holdsNoDatabaseConnection() throws Exception {
         var owner = api.register("bug-heavy");
@@ -118,6 +177,18 @@ class RegressionHttpTest {
         api.expect(200, "PUT", path + "/sharing", owner, Map.of("credentialId", issued.get("credentialId").asText(),
                 "revision", 1, "expectedSequence", issued.get("sequence").asLong(), "expectedChange", 0));
         return path;
+    }
+
+    /** S07. Thành viên có từ V7 chưa có tài khoản nên không đăng nhập được. ops/link-member.sql nối họ với email. */
+    @Test void s07_memberFromV7_linkedToAnEmail_setsTheirOwnPassword() throws Exception {
+        String id = UUID.randomUUID().toString(), email = "tu-v7-" + id + "@example.test";
+        api.db.update("insert into tb.member(id) values (?::uuid)", id);
+        api.db.execute(Files.readString(Path.of("ops/link-member.sql"))
+                .replace(":'member'", "'" + id + "'").replace(":'email'", "'" + email.toUpperCase() + "'"));
+        api.refuse(401, "INVALID_CREDENTIALS", "POST", "auth/login", null, Map.of("email", email, "password", "!"));
+        api.expect(202, "POST", "auth/password/forgot", null, Map.of("email", email));
+        api.expect(204, "POST", "auth/password/reset", null, Map.of("token", TestApi.resetMail(email), "password", TestApi.PASSWORD));
+        assertEquals(id, api.login(email, TestApi.PASSWORD).id());
     }
 
     /** S02. Mở lại tài khoản thì chứng chỉ từng tự hiện lại trên hồ sơ công khai mà chủ không hề bật. */

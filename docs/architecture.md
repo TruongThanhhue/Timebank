@@ -74,11 +74,15 @@ Nhóm tạo package khi bắt đầu chức năng. `example` chỉ minh họa ki
 
 ## Giới hạn kích thước request
 
-`bootstrap/config/BodyLimitFilter` đứng trước mọi lớp khác, xem độ dài request khai báo: JSON tối đa 256 KB, tệp kết quả 2 MB, tệp chứng chỉ 6 MB. Quá hạn hoặc không khai báo độ dài thì trả `413 BODY_TOO_LARGE` khi chưa đọc phần thân, nên không tốn bộ nhớ.
+`bootstrap/config/BodyLimitFilter` đứng trước mọi lớp khác, xem độ dài request khai báo: JSON tối đa 256 KB, tệp kết quả 2 MB, tệp chứng chỉ 6 MB. Quá hạn hoặc không khai báo độ dài thì trả `413 BODY_TOO_LARGE` khi chưa đọc phần thân, nên không tốn bộ nhớ. `UploadLimitFilter` đứng sau lớp đăng nhập, giữ cho mỗi người chỉ gửi 2 tệp chứng chỉ cùng lúc.
+
+## Lỗi trả về
+
+Mọi lỗi của controller đi qua `bootstrap/config/ApiExceptionHandler` và có cùng dạng `{"code","message"}`, kể cả lỗi do Spring bắt như thiếu tham số (`BAD_REQUEST`), sai phương thức (`METHOD_NOT_ALLOWED`) hay sai loại nội dung (`UNSUPPORTED_MEDIA_TYPE`).
 
 ## Ranh giới được kiểm tra tự động
 
-[HexagonalArchitectureTest](../src/test/java/vn/edu/timebank/architecture/HexagonalArchitectureTest.java) quét các lớp production khi chạy Maven.
+[HexagonalArchitectureTest](../src/test/java/vn/edu/timebank/architecture/HexagonalArchitectureTest.java) quét các lớp production khi chạy Maven. ArchUnit không nhìn thấy SQL, nên [SqlOwnershipTest](../src/test/java/vn/edu/timebank/architecture/SqlOwnershipTest.java) đọc tên bảng trong mã nguồn: bảng nào nhiều module cùng dùng phải có trong danh sách của test đó.
 
 - Domain và application dùng các gói Java cơ bản đã liệt kê trong test. Spring, JDBC, JPA và client mạng nằm bên ngoài hai lớp này.
 - Cổng vào có thể dùng kiểu trong `shared/domain`. Dữ liệu domain riêng cần được chuyển thành DTO công khai. Cổng ra có thể dùng domain của module sở hữu nó.
