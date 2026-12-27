@@ -1,5 +1,6 @@
 package vn.edu.timebank.verification;
 
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.net.InetAddress;
@@ -10,6 +11,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.UUID;
+import javax.imageio.IIOImage;
+import javax.imageio.ImageIO;
+import javax.imageio.ImageWriteParam;
+import javax.imageio.stream.MemoryCacheImageOutputStream;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.junit.jupiter.api.Test;
@@ -94,5 +99,28 @@ class FileProtectionTest {
         assertThrows(DomainException.class, () -> inspector.validate(type, new byte[5242881]));
         assertThrows(DomainException.class, () -> inspector.validate("application/pdf", pdf(11)));
         assertEquals(10, inspector.validate("application/pdf", pdf(10)));
+    }
+
+    /** Ảnh thật có 1 đến khoảng 10 lượt quét. */
+    @Test void rejectsJpegWithTooManyScans() throws Exception {
+        var writer = ImageIO.getImageWritersByFormatName("jpeg").next();
+        var options = writer.getDefaultWriteParam();
+        options.setProgressiveMode(ImageWriteParam.MODE_DEFAULT);
+        var bytes = new ByteArrayOutputStream();
+        try (var out = new MemoryCacheImageOutputStream(bytes)) {
+            writer.setOutput(out);
+            writer.write(null, new IIOImage(new BufferedImage(64, 64, BufferedImage.TYPE_INT_RGB), null, null), options);
+        }
+        byte[] photo = bytes.toByteArray();
+        assertEquals(1, inspector.validate("image/jpeg", photo));
+
+        int scan = photo.length - 2, end = photo.length - 2; // 2 byte cuối là dấu kết thúc ảnh
+        while (photo[scan] != (byte) 0xFF || photo[scan + 1] != (byte) 0xDA) scan--;
+        bytes.reset();
+        bytes.write(photo, 0, end);
+        for (int i = 0; i < 100; i++) bytes.write(photo, scan, end - scan); // chép lại lượt quét cuối, tệp vẫn là JPEG hợp lệ
+        bytes.write(photo, end, 2);
+        assertEquals("INVALID_FILE", assertThrows(DomainException.class,
+                () -> inspector.validate("image/jpeg", bytes.toByteArray())).code());
     }
 }
