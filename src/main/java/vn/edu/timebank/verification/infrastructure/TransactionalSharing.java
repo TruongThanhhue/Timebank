@@ -4,19 +4,20 @@ import java.time.Clock;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.edu.timebank.shared.domain.DomainException;
 import vn.edu.timebank.verification.application.port.in.CredentialSharing;
 import vn.edu.timebank.verification.application.port.out.*;
 import vn.edu.timebank.verification.application.service.SharingService;
 
 @Service
-@Transactional("businessTx")
+// noRollbackFor: giữ dòng nhật ký "bị từ chối". Mọi hàm ở đây đều kiểm tra xong rồi mới ghi dữ liệu.
+@Transactional(transactionManager = "businessTx", noRollbackFor = DomainException.class)
 public class TransactionalSharing implements CredentialSharing {
     private final SharingService service;
 
     public TransactionalSharing(SharingRepository shares, DocumentRepository documents, ReviewRepository reviews,
-                                FileProtection protection, ProofLedger ledger, ProofSignatures signatures,
-                                ProofCheckpoints checkpoints) {
-        service = new SharingService(shares,documents,reviews,protection,ledger,signatures,checkpoints,Clock.systemUTC());
+                                FileProtection protection, VerifiedProofs proofs) {
+        service = new SharingService(shares,documents,reviews,protection,proofs,Clock.systemUTC());
     }
 
     @Override public Setting setting(UUID actor, UUID id) { return service.setting(actor,id); }

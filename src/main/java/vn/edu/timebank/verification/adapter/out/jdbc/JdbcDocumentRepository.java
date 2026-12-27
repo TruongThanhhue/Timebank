@@ -40,6 +40,14 @@ public class JdbcDocumentRepository implements DocumentRepository {
                 Boolean.class, skill));
     }
 
+    @Override public int lockAndCountRecentUploads(UUID owner) {
+        jdbc.query("SELECT pg_advisory_xact_lock(1111,hashtext(?))", (r, n) -> true, owner.toString());
+        return jdbc.queryForObject("""
+                SELECT count(*) FROM tb.credential_document
+                WHERE owner_id=? AND created_at>statement_timestamp()-interval '24 hours'
+                """, Integer.class, owner);
+    }
+
     @Override public void insert(UUID id, UUID owner, String title, String skill, int level, String mediaType,
                                  int bytes, int pages, SealedFile file) {
         jdbc.update("""

@@ -33,7 +33,7 @@ powershell.exe -NoProfile -File .\tools\identity.ps1 -WithBrowser
 3. B bấm **Sao chép mã của tôi**. A dán mã đó vào **Tìm giờ chung**. Cũng có thể dùng liên kết hồ sơ F09 hoặc bấm **Đặt lịch với thành viên này** trên hồ sơ B.
 4. A chọn Java, đặt tên buổi hẹn, chọn 60 phút và tìm trong ngày mai. Hệ thống gợi ý 10:00–11:00. Đoạn 09:00–09:30 chỉ dài 30 phút nên bị bỏ qua.
 5. A bấm **Gửi lời mời**. B bấm **Làm mới** trên lịch tuần có ngày mai rồi **Xác nhận**. A làm mới để xem kết quả. Từ giờ, cả A và B đều bận trong khung đã chốt.
-6. Thử đổi lịch bằng cách thêm giờ rảnh 14:00–16:00 cho cả hai. A chọn **Đổi giờ**, tìm giờ buổi chiều, bấm **Đề nghị giờ này**. B làm mới lịch tuần gốc và chọn **Nhận giờ mới** hoặc **Giữ giờ cũ**. Nếu giờ mới đã bị chiếm, lịch ban đầu vẫn được giữ.
+6. Thử đổi lịch bằng cách thêm giờ rảnh 14:00–16:00 cho cả hai. A chọn **Đổi giờ**, tìm giờ buổi chiều, bấm **Đề nghị giờ này**. B làm mới lịch tuần gốc và chọn **Nhận giờ mới** hoặc **Giữ giờ cũ**. Khi B chưa trả lời, A được **Rút đề nghị đổi giờ**. Nếu giờ mới đã bị chiếm, lịch ban đầu vẫn được giữ.
 7. Hai bên có thể hủy trước khi bắt đầu. Để thử hoàn thành, chờ buổi hẹn kết thúc rồi mỗi người bấm **Xác nhận hoàn thành**. Người thứ hai cần làm mới để có phiên bản mới nhất.
 
 Nhấn một ngày để lọc trong tuần, nhấn lại để xem cả tuần. Lịch được nhập và hiển thị theo giờ thiết bị. Tệp **Tải lịch .ics** chứa giờ hẹn đã chốt và yêu cầu nhắc trước 15 phút. Nhập tệp vào ứng dụng lịch hỗ trợ thông báo. Nếu đổi hoặc hủy, tự cập nhật lịch trên thiết bị. F04 chưa đồng bộ nền với Google Calendar hoặc F15.
@@ -109,7 +109,7 @@ Ví dụ lời mời dưới đây cần thay UUID và thời gian bằng dữ l
 }
 ```
 
-Ví dụ chấp nhận lời mời mới tạo là `{"decision":"ACCEPT","version":0}`. Các thao tác còn lại gồm `REJECT`, `CANCEL`, `ACCEPT_CHANGE`, `REJECT_CHANGE` và `COMPLETE`. Dùng phiên bản trả về mới nhất. Lỗi 409 yêu cầu làm mới hoặc tìm giờ khác, 403 là sai quyền, 400 là dữ liệu không hợp lệ, 429 là vượt tần suất.
+Ví dụ chấp nhận lời mời mới tạo là `{"decision":"ACCEPT","version":0}`. Các thao tác còn lại gồm `REJECT`, `CANCEL`, `ACCEPT_CHANGE`, `REJECT_CHANGE` và `COMPLETE`. `REJECT_CHANGE` do đối tác gửi là từ chối, do người đề nghị gửi là rút đề nghị, cả hai đều giữ giờ cũ. Dùng phiên bản trả về mới nhất. Lỗi 409 yêu cầu làm mới hoặc tìm giờ khác, 403 là sai quyền, 400 là dữ liệu không hợp lệ, 429 là vượt tần suất.
 
 ## Vị trí mã và giới hạn tích hợp
 

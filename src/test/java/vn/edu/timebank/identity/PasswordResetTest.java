@@ -39,8 +39,8 @@ class PasswordResetTest {
         String token = mail.sent.get(0).token();
 
         auth.reset(token, "matkhauMoi456");
-        assertNotNull(auth.login("a@example.com", "matkhauMoi456"));
-        assertEquals("INVALID_CREDENTIALS", codeOf(() -> auth.login("a@example.com", "matkhau123")));
+        assertNotNull(auth.login("a@example.com", "matkhauMoi456", "10.0.0.1"));
+        assertEquals("INVALID_CREDENTIALS", codeOf(() -> auth.login("a@example.com", "matkhau123", "10.0.0.1")));
         assertEquals("RESET_TOKEN_INVALID", codeOf(() -> auth.reset(token, "matkhauKhac789")));
     }
 
@@ -81,13 +81,13 @@ class PasswordResetTest {
         auth.reset(newToken, "matkhauMoi456");
     }
 
-    @Test void resetUnlocksLockedAccount() {
+    @Test void resetLetsTheOwnerInAgainAtOnce() {
         auth.register("a@example.com", "matkhau123");
-        for (int i = 0; i < 5; i++) codeOf(() -> auth.login("a@example.com", "sai-mat-khau1"));
-        assertEquals("ACCOUNT_LOCKED", codeOf(() -> auth.login("a@example.com", "matkhau123")));
+        for (int i = 0; i < 5; i++) codeOf(() -> auth.login("a@example.com", "sai-mat-khau1", "10.0.0.1"));
+        assertEquals("TOO_MANY_LOGINS", codeOf(() -> auth.login("a@example.com", "matkhau123", "10.0.0.1")));
         auth.requestReset("a@example.com");
         auth.reset(mail.sent.get(0).token(), "matkhauMoi456");
-        assertNotNull(auth.login("a@example.com", "matkhauMoi456"));
+        assertNotNull(auth.login("a@example.com", "matkhauMoi456", "10.0.0.1"));
     }
 
     @Test void mailFailureDoesNotLeakOrThrow() {
@@ -95,5 +95,37 @@ class PasswordResetTest {
         mail.failing = true;
         auth.requestReset("a@example.com"); // không ném lỗi => phản hồi giống email không tồn tại
         assertTrue(mail.sent.isEmpty());
+    }
+
+    @Test void reset_atExactlyThirtyMinutes_isRejectedButOneSecondEarlierWorks() {
+        auth.register("a@example.com", "matkhau123");
+        auth.requestReset("a@example.com");
+        clock.advance(Duration.ofMinutes(30));
+        assertEquals("RESET_TOKEN_INVALID", codeOf(() -> auth.reset(mail.sent.get(0).token(), "matkhauMoi456")));
+        auth.requestReset("a@example.com");
+        clock.advance(Duration.ofMinutes(30).minusSeconds(1));
+        auth.reset(mail.sent.get(1).token(), "matkhauMoi456");
+    }
+
+    @Test void reset_afterThousandGuesses_neverSucceedsAndRealTokenStillWorks() {
+        auth.register("a@example.com", "matkhau123");
+        auth.requestReset("a@example.com");
+        var generator = new vn.edu.timebank.identity.adapter.out.security.SecureTokenAdapter();
+        for (int i = 0; i < 1000; i++) {
+            assertEquals("RESET_TOKEN_INVALID", codeOf(() -> auth.reset(generator.newToken(), "matkhauMoi456")));
+        }
+        auth.reset(mail.sent.get(0).token(), "matkhauMoi456");
+    }
+
+    /** 256 bit ngẫu nhiên là lớp chống dò mã, vì API đặt lại mật khẩu không giới hạn số lần thử. */
+    @Test void newToken_has256RandomBitsAndNeverRepeats() {
+        var generator = new vn.edu.timebank.identity.adapter.out.security.SecureTokenAdapter();
+        var seen = new java.util.HashSet<String>();
+        for (int i = 0; i < 1000; i++) {
+            String token = generator.newToken();
+            assertEquals(32, java.util.Base64.getUrlDecoder().decode(token).length);
+            assertTrue(seen.add(token));
+        }
+        assertFalse(seen.contains(generator.hash(seen.iterator().next())));
     }
 }

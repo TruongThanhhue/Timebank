@@ -13,6 +13,7 @@ const identity = (() => {
   const scheduling = createSchedulingWorkspace(api,() => profile?.memberId, id => members.open(id));
   const negotiation = createNegotiationWorkspace(api,() => profile?.memberId);
   const escrow = createEscrowWorkspace(api,() => loadWallet());
+  const rewards = createRewards(api,() => loadWallet());
   const members = createMemberProfile(api,() => profile?.memberId, id => {
     navigate('scheduling');
     scheduling.choosePeer(id);
@@ -53,6 +54,7 @@ const identity = (() => {
     jobs.reset();
     negotiation.reset();
     escrow.reset();
+    rewards.reset();
     walletRun++;
     walletQuery = null;
     resetPreview();
@@ -261,7 +263,7 @@ const identity = (() => {
     syncHeader();
     const declared = p.skills.filter(s => s.selfDeclaredLevel != null);
     const verified = p.skills.filter(s => s.verifiedLevel != null);
-    el('prof-status').textContent = p.accountStatus === 'ACTIVE' ? 'Đang hoạt động' : 'Tạm khóa đăng nhập';
+    el('prof-status').textContent = p.accountStatus === 'ACTIVE' ? 'Đang hoạt động' : 'Đã vô hiệu hóa';
     el('prof-headline').textContent = p.skills.slice(0,3).map(s => s.name).join(' • ') || 'Thành viên TimeBank';
     el('prof-count').textContent = declared.length;
     el('prof-verified').textContent = verified.length;
@@ -468,8 +470,7 @@ const identity = (() => {
       const rows = accounts.map(a => {
         const tr = document.createElement('tr');
         tr.className = 'border-t border-slate-100';
-        const status = {INACTIVE: 'Đã vô hiệu hóa', TEMPORARILY_LOCKED: 'Tạm khóa đăng nhập', ACTIVE: 'Đang hoạt động'}[a.accountStatus]
-          || (a.active ? 'Đang hoạt động' : 'Đã vô hiệu hóa');
+        const status = a.active ? 'Đang hoạt động' : 'Đã vô hiệu hóa';
         const cells = [a.email, a.role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên', status, formatDate(a.createdAt)];
         for (const text of cells) {
           const td = document.createElement('td');
@@ -521,6 +522,7 @@ const identity = (() => {
     addSkill: () => changeSkill(),
     loggedIn: () => !!profile,
     isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load, loadJobs: jobs.load, loadNegotiation: negotiation.load,
+    loadRewards: rewards.load, loadGiftAdmin: rewards.loadAdmin,
     loadWallet, downloadStatement, reloadEscrow: () => escrow.load(), loadEscrow: () => { escrow.load(); loadWallet().catch(() => showToast('Không tải được ví.', 'error')); },
     start() {
       syncHeader();

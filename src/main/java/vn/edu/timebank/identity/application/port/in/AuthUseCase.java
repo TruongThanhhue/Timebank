@@ -10,7 +10,8 @@ public interface AuthUseCase {
 
     UUID register(String email, String password);
 
-    Session login(String email, String password);
+    /** ip để giới hạn số lần thử sai của một người, không khóa tài khoản của chủ email. */
+    Session login(String email, String password, String ip);
 
     /** Luôn trả về bình thường dù email có tồn tại hay không (chống dò tài khoản). */
     void requestReset(String email);

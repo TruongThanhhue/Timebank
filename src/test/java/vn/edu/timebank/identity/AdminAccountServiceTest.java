@@ -10,13 +10,11 @@ import vn.edu.timebank.identity.domain.Member;
 import vn.edu.timebank.identity.domain.Role;
 import vn.edu.timebank.shared.domain.DomainException;
 import vn.edu.timebank.support.InMemoryMembers;
-import vn.edu.timebank.support.MutableClock;
 
 class AdminAccountServiceTest {
 
     private final InMemoryMembers members = new InMemoryMembers();
-    private final MutableClock clock = new MutableClock(Instant.parse("2026-12-19T00:00:00Z"));
-    private final AdminAccountService service = new AdminAccountService(members, clock);
+    private final AdminAccountService service = new AdminAccountService(members);
 
     private Member add(String email, Role role) {
         return add(email, role, Instant.EPOCH);
@@ -73,30 +71,12 @@ class AdminAccountServiceTest {
         assertEquals(first, service.list(admin.id(), 0, 20)); // đọc lại không đổi chỗ
     }
 
-    private static Member restored(String email, boolean active, Instant lockedUntil) {
-        return Member.restore(UUID.randomUUID(), email, "h", active, lockedUntil == null ? 0 : 5, lockedUntil,
-                Instant.EPOCH, Role.USER);
-    }
-
-    @Test void accountStatusIsInactiveLockedOrActiveWithClockCutoff() {
+    @Test void accountStatusIsActiveOrInactive() {
         Member admin = add("admin@example.com", Role.ADMIN);
-        Instant until = clock.instant().plusSeconds(15 * 60);
-        members.insert(restored("locked@example.com", true, until));
-        members.insert(restored("disabled@example.com", false, null));
-        members.insert(restored("disabled-and-locked@example.com", false, until));
-
+        members.insert(Member.restore(UUID.randomUUID(), "disabled@example.com", "h", false, Instant.EPOCH, Role.USER));
         java.util.function.Function<String, String> status = email -> service.list(admin.id(), 0, 100).stream()
                 .filter(a -> a.email().equals(email)).findFirst().orElseThrow().accountStatus();
-        assertEquals("TEMPORARILY_LOCKED", status.apply("locked@example.com"));
         assertEquals("INACTIVE", status.apply("disabled@example.com"));
-        assertEquals("INACTIVE", status.apply("disabled-and-locked@example.com")); // vô hiệu hóa được ưu tiên
         assertEquals("ACTIVE", status.apply("admin@example.com"));
-
-        clock.advance(java.time.Duration.ofMinutes(16));   // hết hạn khóa
-        assertEquals("ACTIVE", status.apply("locked@example.com"));
-        assertEquals("INACTIVE", status.apply("disabled@example.com"));
-        // trường active được giữ để tương thích
-        assertTrue(service.list(admin.id(), 0, 100).stream()
-                .filter(a -> a.email().equals("locked@example.com")).findFirst().orElseThrow().active());
     }
 }

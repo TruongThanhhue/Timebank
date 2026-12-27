@@ -3,12 +3,14 @@ package vn.edu.timebank.assistant.adapter.out.ai;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.http.*;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.*;
 import org.springframework.stereotype.Component;
 import vn.edu.timebank.assistant.application.port.in.AssistantUseCase;
 import vn.edu.timebank.ledger.application.port.in.StatementUseCase;
 import vn.edu.timebank.matching.application.port.in.MatchUseCase;
+import vn.edu.timebank.shared.domain.AttemptLimiter;
 import vn.edu.timebank.shared.domain.DomainException;
 
 @Component
@@ -16,6 +18,8 @@ public class AiAssistant implements AssistantUseCase {
     private final StatementUseCase ledger;
     private final MatchUseCase match;
     private final ObjectMapper json = new ObjectMapper();
+    /** Mỗi câu hỏi có thể tốn tiền AI nên mỗi người có 20 câu mỗi giờ. */
+    private final AttemptLimiter questions = new AttemptLimiter(20, Duration.ofHours(1), Clock.systemUTC());
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     public AiAssistant(StatementUseCase ledger, MatchUseCase match) {
         this.ledger = ledger;
@@ -25,6 +29,8 @@ public class AiAssistant implements AssistantUseCase {
     public String ask(UUID member, String question) {
         if (question == null || question.isBlank() || question.length() > 500)
             throw DomainException.invalid("BAD_QUESTION", "Câu hỏi từ 1 đến 500 ký tự.");
+        if (!questions.take(member.toString()))
+            throw DomainException.tooManyAttempts("TOO_MANY_QUESTIONS", "Mỗi giờ hỏi được 20 câu. Hãy quay lại sau.");
         // Chỉ gửi số dư và tên việc gợi ý, không gửi email hay tin nhắn.
         String facts = "Số dư: " + ledger.wallet(member).balance() + " xu. Việc gợi ý: "
                 + match.jobs(member, "").stream().limit(5).map(m -> String.valueOf(m.get("title"))).toList();

@@ -4,12 +4,15 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.jdbc.BadSqlGrammarException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.edu.timebank.contract.application.port.out.ContractStore;
@@ -111,9 +114,20 @@ public class JdbcContract implements ContractStore {
         return !db.queryForList("SELECT tb.release_due()").isEmpty();
     }
 
+    @Override
+    public List<UUID> stuck() {
+        // View chỉ hiện submitted_at khi hợp đồng đủ điều kiện tự giải ngân.
+        return db.queryForList("""
+                SELECT contract_id FROM tb.escrow_board
+                WHERE state='SUBMITTED' AND submitted_at<=clock_timestamp()-interval '48 hours'
+                """, UUID.class);
+    }
+
     private static <T> T checked(Supplier<T> action) {
         try {
             return action.get();
+        } catch (DataAccessResourceFailureException | BadSqlGrammarException e) {
+            throw e; // hệ thống hỏng, không phải lỗi người dùng
         } catch (DataAccessException e) {
             Throwable cause = e.getMostSpecificCause();
             String message = String.valueOf(cause.getMessage());

@@ -76,7 +76,7 @@ Quy tắc nghiệm thu, mã lỗi và cách làm nằm ở [contract.md](contrac
 1. **Giá ký quỹ** lấy từ `tb.agreed_price`, là giá đã chốt trong chat F03. Phải chốt kèm giờ bắt đầu thì mới ký quỹ được, kể cả khi giữ nguyên giá đăng.
 2. **Thấu chi khi thuê** (`tb.hiring_limit`): xong 3 việc cho 3 người thuê khác nhau mới được nợ, tối đa bằng số coin đã kiếm và không quá 100. Ví đang âm thì không được thuê tiếp.
 3. **Phí** 4% chỉ thu khi giải ngân. Ví dụ 50 TimeCoin: người làm nhận 48, quỹ nhận 2.
-4. **Phạt** trả cho bên bị hủy. Người thuê bị trừ từ tiền ký quỹ. Người làm bị trừ thẳng vào ví, **được âm tới -100**, kể cả khi chưa được nợ để thuê. Phần vượt quá -100 không thu, màn hình ghi rõ "Mức phạt 5 • Đã thu 2 • Phần không thu 3".
+4. **Phạt** trả cho bên bị hủy. Người thuê bị trừ từ tiền ký quỹ. Người làm bị trừ thẳng vào ví, **được âm tới -100**, kể cả khi chưa được nợ để thuê. Chưa xác minh email thì chỉ bị thu phần đang có trong ví (V42), nếu không ai cũng in được coin: lập tài khoản phụ, nhận việc của chính mình rồi hủy để tiền phạt chảy về. Phần vượt quá -100 không thu, màn hình ghi rõ "Mức phạt 5 • Đã thu 2 • Phần không thu 3".
 5. **Trả nợ**: ví âm vẫn được nhận việc, tiền công tự cộng vào nên nợ tự giảm. Không có nạp xu.
 6. Phí và phạt làm tròn xuống. Các tỷ lệ nằm ở bảng `tb.fee_policy`.
 
@@ -104,7 +104,7 @@ Quy tắc nghiệm thu, mã lỗi và cách làm nằm ở [contract.md](contrac
 
 **Nộp khống rồi chờ 48 giờ để lấy tiền được không?** Không. `tb.has_evidence` đòi tệp thật (việc trực tuyến) hoặc OTP đã dùng (việc tại chỗ). Cả lúc nộp và lúc tự giải ngân đều hỏi hàm này. OTP chỉ cấp khi việc tại chỗ đang làm, dùng 10 phút, sai 5 lần là hỏng. Nội dung tệp tốt hay xấu thì người thuê tự xem và mở tranh chấp trong 48 giờ.
 
-**Người làm ví 0 mà hủy kèo thì sao?** Việc 50, phạt 5: ví thành -5, người thuê được cộng 5. Người làm không thuê ai được cho tới khi làm việc trả hết nợ. Một dòng SQL quyết định việc này: `paid := least(due, worker.balance + worker.credit_limit)`.
+**Người làm ví 0 mà hủy kèo thì sao?** Việc 50, phạt 5: ví thành -5, người thuê được cộng 5. Người làm không thuê ai được cho tới khi làm việc trả hết nợ. Một dòng SQL trong `tb.settle` quyết định việc này: thu `least(due, balance + credit_limit)`, với `credit_limit` tính là 0 khi chưa xác minh email.
 
 **Có người tiêu hết rồi bỏ tài khoản, lập tài khoản mới thì sao?** Không ngăn được việc bỏ đi, nhưng giới hạn được thiệt hại bằng 3 luật ở V30:
 

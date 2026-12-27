@@ -30,6 +30,8 @@ public record Review(UUID version, int revision, State state, Decision decision)
         public void validate(LocalDate today) {
             if (evidenceOk && (issuer.isEmpty() || validUntil == null || !validUntil.isAfter(today)))
                 throw DomainException.invalid("ISSUER_REQUIRED", "Nhập đơn vị cấp và ngày hết hạn sau hôm nay.");
+            if (validUntil != null && validUntil.isAfter(today.plusYears(100)))
+                throw DomainException.invalid("EXPIRY_TOO_FAR", "Ngày hết hạn không được quá 100 năm kể từ hôm nay.");
             if ((!evidenceOk || !imageOk) && feedback.isEmpty())
                 throw DomainException.invalid("FEEDBACK_REQUIRED", "Ghi rõ lý do để chủ tài liệu điều chỉnh.");
         }

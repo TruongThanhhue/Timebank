@@ -11,48 +11,56 @@ import vn.edu.timebank.identity.application.port.out.SessionIssuer;
 import vn.edu.timebank.identity.application.service.AuthService;
 import java.time.Clock;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import vn.edu.timebank.shared.domain.DomainException;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Bọc AuthService (Java thuần) trong giao dịch. Mỗi lời gọi use case = một giao dịch. */
 @Service
 public class TransactionalAuth implements AuthUseCase {
 
     private final AuthService core;
+    private final TransactionTemplate tx;
 
     public TransactionalAuth(MemberRepository members, ResetTokenRepository resetTokens,
                              ProfileInitializer profiles, PasswordHasher hasher, SecureTokens secureTokens,
-                             MailPort mail, SessionIssuer sessions, Clock clock) {
-        // Chỉ gửi liên kết sau khi token được commit. Lỗi SMTP không làm lộ email đã đăng ký.
+                             MailPort mail, SessionIssuer sessions, Clock clock,
+                             @Qualifier("businessTx") PlatformTransactionManager manager) {
+        tx = new TransactionTemplate(manager);
+        // Gửi thư sau khi mã đã được lưu, ở luồng riêng: người gửi yêu cầu không phải chờ máy chủ thư,
+        // nên không thể nhìn thời gian phản hồi mà đoán email nào có thật.
         MailPort afterCommit = (email, token) -> TransactionSynchronizationManager.registerSynchronization(
                 new TransactionSynchronization() {
-                    @Override public void afterCommit() {
-                        try {
-                            mail.sendPasswordReset(email, token);
-                        } catch (RuntimeException e) {
-                            System.getLogger(TransactionalAuth.class.getName()).log(
-                                    System.Logger.Level.WARNING, "Không gửi được email đặt lại mật khẩu");
-                        }
-                    }
+                    @Override public void afterCommit() { Thread.startVirtualThread(() -> send(mail, email, token)); }
                 });
         this.core = new AuthService(members, resetTokens, profiles, hasher, secureTokens,
                 afterCommit, sessions, clock);
     }
 
-    @Override
-    @Transactional(transactionManager = "businessTx")
-    public UUID register(String email, String password) {
-        return core.register(email, password);
+    private static void send(MailPort mail, String email, String token) {
+        try {
+            mail.sendPasswordReset(email, token);
+        } catch (RuntimeException e) {
+            System.getLogger(TransactionalAuth.class.getName()).log(System.Logger.Level.WARNING,
+                    "Không gửi được email đặt lại mật khẩu (" + e.getClass().getSimpleName() + ")");
+        }
     }
 
-    /** noRollbackFor: số lần đăng nhập sai phải được ghi lại dù use case ném lỗi. */
+    // Hai hàm dưới băm mật khẩu trước rồi mới mở giao dịch, để nhiều lần đăng nhập không chiếm hết kết nối.
     @Override
-    @Transactional(transactionManager = "businessTx", noRollbackFor = DomainException.class)
-    public Session login(String email, String password) {
-        return core.login(email, password);
+    public UUID register(String email, String password) {
+        var member = core.newMember(email, password);
+        return tx.execute(status -> core.save(member));
+    }
+
+    @Override
+    public Session login(String email, String password, String ip) {
+        var member = core.checkPassword(email, password, ip);
+        return tx.execute(status -> core.finishLogin(member));
     }
 
     @Override

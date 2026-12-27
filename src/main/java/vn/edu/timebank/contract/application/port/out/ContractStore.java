@@ -1,5 +1,6 @@
 package vn.edu.timebank.contract.application.port.out;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import vn.edu.timebank.contract.domain.Contract;
@@ -29,4 +30,7 @@ public interface ContractStore {
 
     /** Tự giải ngân một hợp đồng đủ điều kiện 48 giờ; trả về true nếu có hợp đồng được xử lý. */
     boolean releaseNextDue();
+
+    /** Hợp đồng đã quá hạn tự giải ngân mà không trả được tiền, cần người xem. */
+    List<UUID> stuck();
 }

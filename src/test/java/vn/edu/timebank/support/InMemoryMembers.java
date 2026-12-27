@@ -20,10 +20,10 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
 
     private static Member copy(Member m) {
         return Member.restore(m.id(), m.email(), m.passwordHash(), m.isActive(),
-                m.failedAttempts(), m.lockedUntil(), m.createdAt(), m.role());
+                m.createdAt(), m.role());
     }
     private static PasswordResetToken copy(PasswordResetToken t) {
-        return PasswordResetToken.restore(t.id(), t.memberId(), t.tokenHash(), t.expiresAt(), t.usedAt(), t.createdAt());
+        return PasswordResetToken.restore(t.kind(), t.id(), t.memberId(), t.tokenHash(), t.expiresAt(), t.usedAt(), t.createdAt());
     }
 
     @Override public Optional<Member> findById(UUID id) { return Optional.ofNullable(members.get(id)).map(InMemoryMembers::copy); }
@@ -51,7 +51,7 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
     private void setActive(UUID id, boolean active) {
         Member m = members.get(id);
         members.put(id, Member.restore(m.id(), m.email(), m.passwordHash(), active,
-                m.failedAttempts(), m.lockedUntil(), m.createdAt(), m.role()));
+                m.createdAt(), m.role()));
     }
     @Override public List<Member> findPage(int limit, int offset) {
         return members.values().stream()
@@ -63,7 +63,7 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
     public void setRoleLikeAdminScript(UUID id, vn.edu.timebank.identity.domain.Role role) {
         Member m = members.get(id);
         members.put(id, Member.restore(m.id(), m.email(), m.passwordHash(), m.isActive(),
-                m.failedAttempts(), m.lockedUntil(), m.createdAt(), role));
+                m.createdAt(), role));
     }
 
     @Override public void insert(PasswordResetToken t) { tokens.put(t.id(), copy(t)); }
@@ -75,15 +75,18 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
     }
     @Override public void update(PasswordResetToken t) { tokens.put(t.id(), copy(t)); }
     @Override public void invalidateAllFor(UUID memberId, Instant now) {
+        for (var kind : PasswordResetToken.Kind.values()) invalidate(memberId, kind, now);
+    }
+    @Override public void invalidate(UUID memberId, PasswordResetToken.Kind kind, Instant now) {
         for (PasswordResetToken t : new ArrayList<>(tokens.values())) {
-            if (t.memberId().equals(memberId) && t.usedAt() == null) {
-                tokens.put(t.id(), PasswordResetToken.restore(t.id(), t.memberId(), t.tokenHash(),
+            if (t.memberId().equals(memberId) && t.kind() == kind && t.usedAt() == null) {
+                tokens.put(t.id(), PasswordResetToken.restore(t.kind(), t.id(), t.memberId(), t.tokenHash(),
                         t.expiresAt(), now, t.createdAt()));
             }
         }
     }
-    @Override public Optional<Instant> lastIssuedAt(UUID memberId) {
-        return tokens.values().stream().filter(t -> t.memberId().equals(memberId))
+    @Override public Optional<Instant> lastIssuedAt(UUID memberId, PasswordResetToken.Kind kind) {
+        return tokens.values().stream().filter(t -> t.memberId().equals(memberId) && t.kind() == kind)
                 .map(PasswordResetToken::createdAt).max(Instant::compareTo);
     }
 

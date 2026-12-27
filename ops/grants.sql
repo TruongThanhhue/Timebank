@@ -32,7 +32,7 @@ GRANT INSERT (actor_id,document_id,action,allowed) ON tb.credential_access_log T
 
 GRANT INSERT (id) ON tb.member TO tb_backend;
 GRANT SELECT, INSERT (id,email,password_hash,created_at),
-    UPDATE (password_hash,failed_attempts,locked_until) ON tb.account TO tb_backend;
+    UPDATE (password_hash) ON tb.account TO tb_backend;
 -- Vai trò (PR07): ứng dụng chỉ ĐỌC tb.account.role (SELECT cả bảng). Không có INSERT/UPDATE cột role
 -- và không có UPDATE session_stamp nên ứng dụng không tự cấp được quyền ADMIN. Dùng ops/promote-admin.sql.
 GRANT SELECT, INSERT, UPDATE (used_at) ON tb.password_reset_token TO tb_backend;
@@ -124,3 +124,9 @@ GRANT SELECT ON tb.match_pair,tb.reputation TO tb_backend;
 GRANT SELECT, INSERT(job_id,worker_id) ON tb.job_invite TO tb_backend;
 GRANT UPDATE(open_to_work) ON tb.member_profile TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.free_with(uuid,uuid[]),tb.find_jobs(text,uuid) TO tb_backend;
+
+-- F05. App tạo quà, thêm hàng, ẩn quà và đánh dấu đã trao. Đổi quà, hoàn TimeCoin chỉ qua hàm. Giá quà không có quyền sửa.
+GRANT INSERT(name,description,cost,stock,per_member,expires_at), UPDATE(stock,active) ON tb.reward TO tb_backend;
+GRANT SELECT, UPDATE(status,handled_by) ON tb.redemption TO tb_backend;
+GRANT SELECT ON tb.reversal TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.gift_coins(uuid) TO tb_backend;

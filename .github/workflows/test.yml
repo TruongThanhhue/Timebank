@@ -1,0 +1,32 @@
+# Chạy toàn bộ test trên Windows như máy của nhóm. Máy ảo này có sẵn PostgreSQL 17, Maven, Node và Chrome.
+name: Kiểm thử
+on:
+  push:
+    branches: [develop]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: powershell # Windows PowerShell 5.1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Giao diện
+        run: |
+          node --test "tests/*.cjs"
+          if ($LASTEXITCODE) { exit 1 }
+          node frontend/scheduling-check.cjs
+      - name: Cài mới, rollback và nâng cấp database
+        run: .\tests\migration.ps1
+      - name: Java, HTTP, database, JAR và trình duyệt
+        run: |
+          npm.cmd ci --prefix frontend --ignore-scripts --no-audit --no-fund
+          .\tools\identity.ps1 -WithBrowser

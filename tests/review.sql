@@ -24,6 +24,7 @@ BEGIN
     INSERT INTO evidence_file VALUES(gen_random_uuid(),c,sha256('x'),'x');
     ASSERT EXISTS (SELECT FROM release_due() r WHERE r=c),'có bằng chứng thì tự trả';
     -- Ví -98, phạt 5: chỉ thu được 2.
+    INSERT INTO account(id,email,password_hash,email_verified_at) VALUES(b,'tho@review.test','x',now());
     INSERT INTO job(employer_id,title,description,skill_code,work_mode,required_level,price)
         SELECT b,'V','M',code,'ONLINE',0,146 FROM skill LIMIT 1 RETURNING id INTO j;
     PERFORM apply_for_job(a,j); PERFORM hold(gen_random_uuid(),b,j,a,NULL);
