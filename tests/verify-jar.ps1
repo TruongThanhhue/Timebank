@@ -36,10 +36,14 @@ try {
     $user = @{email='jar@example.test';password=[guid]::NewGuid().ToString('N')+'Az1'}
     $id = (Invoke-IdentityRequest 'register' $user).memberId
     $null = Invoke-IdentityRequest 'password/forgot' @{email=$user.email}
-    $log = Get-Content -LiteralPath "$LogDir\jar.out" -Raw -Encoding UTF8
-    if ($log -notmatch ([regex]::Escape("$url/index.html#reset=") + '([A-Za-z0-9_-]{43})')) {
-        throw 'Missing demo reset link'
+    # The mail is sent on its own thread after the reply, so the link can reach the log a moment later.
+    $link = [regex]::Escape("$url/index.html#reset=") + '([A-Za-z0-9_-]{43})'
+    for ($i = 0; $i -lt 50; $i++) {
+        $log = Get-Content -LiteralPath "$LogDir\jar.out" -Raw -Encoding UTF8
+        if ($log -match $link) { break }
+        Start-Sleep -Milliseconds 100
     }
+    if ($log -notmatch $link) { throw 'Missing demo reset link' }
     $user.password = [guid]::NewGuid().ToString('N')+'By2'
     $null = Invoke-IdentityRequest 'password/reset' @{token=$Matches[1];password=$user.password}
     $token = (Invoke-IdentityRequest 'login' $user).accessToken

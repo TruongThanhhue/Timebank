@@ -61,7 +61,8 @@ try {
     # Loopback only, random port, deleted below: trust authentication is enough here.
     & (Get-Tool 'initdb') --no-locale -E UTF8 -A trust -U tb_migrator -D $data --no-sync | Out-Null
     if ($LASTEXITCODE) { throw 'initdb failed' }
-    & (Get-Tool 'pg_ctl') start -D $data -l (Join-Path $base 'server.log') -o "-h 127.0.0.1 -p $port -F" -w -t 25 | Out-Null
+    # No pipe here: on Windows the server keeps the pipe open and PowerShell would wait forever.
+    & (Get-Tool 'pg_ctl') start -D $data -l (Join-Path $base 'server.log') -o "-h 127.0.0.1 -p $port -F" -w -t 25
     if ($LASTEXITCODE) { throw 'PostgreSQL failed to start' }
     $started = $true
     Invoke-Sql 'postgres' 'ops/create_groups.sql'
