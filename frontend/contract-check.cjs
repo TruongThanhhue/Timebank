@@ -43,6 +43,7 @@ module.exports = async (browser, origin) => {
     assert.deepEqual(failures,[]);
     console.log('PASS F14 wallet cards and escrow list agree after switching tabs');
   } finally {
+    await page.unrouteAll({behavior:'ignoreErrors'}); // lần tải ví cuối cùng có thể còn đang chạy
     await page.close();
   }
 };
