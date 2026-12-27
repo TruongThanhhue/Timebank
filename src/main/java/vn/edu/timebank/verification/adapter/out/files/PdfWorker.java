@@ -69,6 +69,20 @@ public final class PdfWorker {
         }
     }
 
+    /** Lần đầu trên mỗi máy, PDFBox dò mọi phông chữ rồi ghi nhớ vào ổ đĩa. Trên Windows việc này có thể mất hơn 25 giây. */
+    static void prepareFonts() {
+        Process child = null;
+        try {
+            child = start(1, 1);
+            stopAfter(child, 180);
+            child.getInputStream().read(); // chờ tới khi nạp xong phông chữ
+        } catch (IOException e) {
+            System.getLogger(PdfWorker.class.getName()).log(System.Logger.Level.WARNING, "Chưa nạp sẵn được phông chữ", e);
+        } finally {
+            if (child != null) child.destroyForcibly();
+        }
+    }
+
     /** Quá giờ thì dừng tiến trình con. Bên đang đọc kết quả sẽ nhận IOException, không chờ mãi. */
     private static void stopAfter(Process child, long seconds) {
         child.onExit().orTimeout(seconds, TimeUnit.SECONDS).exceptionally(late -> child.destroyForcibly());

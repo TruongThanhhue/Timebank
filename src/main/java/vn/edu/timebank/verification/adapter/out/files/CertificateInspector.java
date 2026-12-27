@@ -13,6 +13,8 @@ import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 import javax.imageio.stream.MemoryCacheImageOutputStream;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import vn.edu.timebank.shared.domain.DomainException;
 import vn.edu.timebank.verification.application.port.out.DocumentInspector;
@@ -31,6 +33,12 @@ public final class CertificateInspector implements DocumentInspector {
 
     public CertificateInspector(LocalFileScanner scanner) {
         this.scanner = scanner;
+    }
+
+    /** Nạp sẵn phông chữ ở luồng riêng khi ứng dụng vừa chạy, để người đầu tiên xem PDF không phải chờ. */
+    @EventListener(ApplicationReadyEvent.class)
+    public void prepareFonts() {
+        Thread.startVirtualThread(PdfWorker::prepareFonts);
     }
 
     private <T> T inSlot(Supplier<T> work) {
