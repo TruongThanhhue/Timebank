@@ -52,6 +52,7 @@ class ContractServiceTest {
         byte[] lastSubmittedBytes;
         int dueQueue;
         boolean failRelease;
+        List<UUID> stuck = List.of();
         final AtomicInteger disputeCalls = new AtomicInteger();
         final AtomicInteger releaseCalls = new AtomicInteger();
 
@@ -81,6 +82,7 @@ class ContractServiceTest {
             if (dueQueue > 0) { dueQueue--; return true; }
             return false;
         }
+        @Override public List<UUID> stuck() { return stuck; }
     }
 
     @Test
@@ -251,5 +253,22 @@ class ContractServiceTest {
 
         store.failRelease = true;
         assertDoesNotThrow(job::releaseDue);
+    }
+
+    /** B10. Hợp đồng hỏng bị bỏ qua để không chặn cả hàng, nhưng mã của nó phải có trong log. */
+    @Test
+    void autoReleaseJobReportsContractsThatCannotBePaid() {
+        var log = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(AutoReleaseJob.class);
+        var events = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        events.start();
+        log.addAppender(events);
+        try {
+            var store = new FakeStore();
+            new AutoReleaseJob(store).releaseDue();
+            assertTrue(events.list.isEmpty());
+            store.stuck = List.of(UUID.randomUUID());
+            new AutoReleaseJob(store).releaseDue();
+            assertTrue(events.list.getFirst().getFormattedMessage().contains(store.stuck.getFirst().toString()));
+        } finally { log.detachAppender(events); }
     }
 }

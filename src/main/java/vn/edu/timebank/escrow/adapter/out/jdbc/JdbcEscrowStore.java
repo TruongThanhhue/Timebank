@@ -26,6 +26,7 @@ public class JdbcEscrowStore implements EscrowStore {
             entry("SLOT_PAST", "Giờ bắt đầu đã qua, chưa trừ tiền. Hãy chốt giờ mới trong Tin nhắn."),
             entry("SLOT_OVER", "Đã qua khung giờ đã chốt nên không bắt đầu được. Người làm trả lại tiền hoặc người thuê hủy, không ai bị phạt."),
             entry("SLOT_TAKEN", "Một trong hai bên đã bận khung giờ này, chưa trừ tiền. Hãy chốt giờ khác trong Tin nhắn."),
+            entry("APPLICATION_STATE_REQUIRED", "Người này vừa rút đơn hoặc vừa bị bỏ chọn, chưa trừ tiền."),
             entry("ALREADY_HELD", "Hợp đồng này đã ký quỹ rồi."),
             entry("JOB_CLOSED_OR_FORBIDDEN", "Tin đã đóng, không thể ký quỹ."),
             entry("REPAY_BEFORE_HIRING", "Ví đang âm. Hãy trả hết nợ trước khi thuê tiếp."),

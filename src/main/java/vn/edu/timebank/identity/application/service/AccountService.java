@@ -12,7 +12,7 @@ import vn.edu.timebank.identity.domain.PasswordResetToken;
 import vn.edu.timebank.identity.domain.PasswordResetToken.Kind;
 import vn.edu.timebank.shared.domain.DomainException;
 
-/** Dùng chung loại mã một lần với "Quên mật khẩu": ai có mã là người đọc được hộp thư. */
+/** Mã một lần gửi qua thư: ai có mã là người đọc được hộp thư. Mã này không dùng để đổi mật khẩu được. */
 public final class AccountService implements AccountUseCase {
 
     private final MemberRepository members;
@@ -33,7 +33,12 @@ public final class AccountService implements AccountUseCase {
     @Override public boolean emailVerified(UUID id) { return members.emailVerified(id); }
 
     @Override
-    public void sendVerification(UUID id) {
+    public void sendVerification(UUID id) { send(newCode(id)); }
+
+    /** Thư chờ gửi. Mã gốc chỉ nằm ở đây và trong thư, database chỉ giữ mã băm. */
+    public record Letter(String email, String token) {}
+
+    public Letter newCode(UUID id) {
         Member member = members.lockById(id).filter(Member::isActive).orElseThrow(AccountService::invalidToken);
         if (members.emailVerified(id)) {
             throw DomainException.conflict("ALREADY_VERIFIED", "Email đã được xác minh.");
@@ -45,10 +50,15 @@ public final class AccountService implements AccountUseCase {
         tokens.invalidate(id, Kind.VERIFY, now);
         String raw = secure.newToken();
         tokens.insert(PasswordResetToken.issue(Kind.VERIFY, UUID.randomUUID(), id, secure.hash(raw), now));
+        return new Letter(member.email(), raw);
+    }
+
+    /** Gọi khi giao dịch đã xong, để máy chủ thư chậm không giữ kết nối database và khóa dòng tài khoản. */
+    public void send(Letter letter) {
         try {
-            mail.sendVerification(member.email(), raw);
-        } catch (RuntimeException e) { // hoàn tác cả mã vừa tạo
-            throw DomainException.conflict("MAIL_FAILED", "Chưa gửi được email. Hãy thử lại sau.");
+            mail.sendVerification(letter.email(), letter.token());
+        } catch (RuntimeException e) {
+            throw DomainException.conflict("MAIL_FAILED", "Chưa gửi được email. Hãy thử lại sau 60 giây.");
         }
     }
 
@@ -61,7 +71,7 @@ public final class AccountService implements AccountUseCase {
         Member member = tokens.findOwner(hash).flatMap(members::lockById)
                 .filter(Member::isActive).orElseThrow(AccountService::invalidToken);
         PasswordResetToken stored = tokens.lockByHash(hash)
-                .filter(t -> t.isValid(clock.instant())).orElseThrow(AccountService::invalidToken);
+                .filter(t -> t.kind() == Kind.VERIFY && t.isValid(clock.instant())).orElseThrow(AccountService::invalidToken);
         stored.consume(clock.instant());
         tokens.update(stored);
         members.confirmEmail(member.id());

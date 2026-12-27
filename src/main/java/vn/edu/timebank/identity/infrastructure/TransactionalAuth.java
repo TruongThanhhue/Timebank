@@ -31,20 +31,23 @@ public class TransactionalAuth implements AuthUseCase {
                              MailPort mail, SessionIssuer sessions, Clock clock,
                              @Qualifier("businessTx") PlatformTransactionManager manager) {
         tx = new TransactionTemplate(manager);
-        // Chỉ gửi liên kết sau khi token được commit. Lỗi SMTP không làm lộ email đã đăng ký.
+        // Gửi thư sau khi mã đã được lưu, ở luồng riêng: người gửi yêu cầu không phải chờ máy chủ thư,
+        // nên không thể nhìn thời gian phản hồi mà đoán email nào có thật.
         MailPort afterCommit = (email, token) -> TransactionSynchronizationManager.registerSynchronization(
                 new TransactionSynchronization() {
-                    @Override public void afterCommit() {
-                        try {
-                            mail.sendPasswordReset(email, token);
-                        } catch (RuntimeException e) {
-                            System.getLogger(TransactionalAuth.class.getName()).log(
-                                    System.Logger.Level.WARNING, "Không gửi được email đặt lại mật khẩu");
-                        }
-                    }
+                    @Override public void afterCommit() { Thread.startVirtualThread(() -> send(mail, email, token)); }
                 });
         this.core = new AuthService(members, resetTokens, profiles, hasher, secureTokens,
                 afterCommit, sessions, clock);
+    }
+
+    private static void send(MailPort mail, String email, String token) {
+        try {
+            mail.sendPasswordReset(email, token);
+        } catch (RuntimeException e) {
+            System.getLogger(TransactionalAuth.class.getName()).log(System.Logger.Level.WARNING,
+                    "Không gửi được email đặt lại mật khẩu (" + e.getClass().getSimpleName() + ")");
+        }
     }
 
     // Hai hàm dưới băm mật khẩu trước rồi mới mở giao dịch, để nhiều lần đăng nhập không chiếm hết kết nối.
@@ -55,9 +58,9 @@ public class TransactionalAuth implements AuthUseCase {
     }
 
     @Override
-    public Session login(String email, String password) {
-        var attempt = core.checkPassword(email, password);
-        return tx.execute(status -> core.finishLogin(attempt)).orElseThrow(AuthService::loginFailed);
+    public Session login(String email, String password, String ip) {
+        var member = core.checkPassword(email, password, ip);
+        return tx.execute(status -> core.finishLogin(member));
     }
 
     @Override

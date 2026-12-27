@@ -40,22 +40,25 @@ Dùng JSON UTF-8. Đường dẫn bắt đầu bằng `/api/v1`. Sau đăng nh�
 | GET `/skills` | | 200, danh mục có code, name, category |
 | POST `/profile/me/skills` | `{"skillCode":"java","level":3}` | 200, thêm hoặc cập nhật |
 | DELETE `/profile/me/skills/java` | | 200, gỡ mức tự khai |
-| GET `/admin/accounts?page=0&size=20` | | 200 danh sách tài khoản **mới nhất trước** (email, vai trò, `active`, `accountStatus` = `ACTIVE`, `TEMPORARILY_LOCKED` hoặc `INACTIVE`). Chỉ `ADMIN`; khách 401, `USER` 403 |
+| GET `/admin/accounts?page=0&size=20` | | 200 danh sách tài khoản **mới nhất trước** (email, vai trò, `active`, `accountStatus` = `ACTIVE` hoặc `INACTIVE`). Chỉ `ADMIN`; khách 401, `USER` 403 |
 | GET `/profiles/{memberId}` | | 200, tên, giới thiệu, hình thức làm việc và kỹ năng của thành viên đang hoạt động |
 
 Các thao tác ghi lấy thành viên từ JWT. JSON có thuộc tính lạ bị từ chối. Hồ sơ công khai chỉ dành cho thành viên đã đăng nhập. Các trường email, trạng thái tài khoản, kỹ năng ưu tiên và lựa chọn hiển thị người thuê được giữ riêng. Mặc định tên là “Thành viên”.
 
-- Mật khẩu từ 8 ký tự, gồm chữ và số, tối đa 72 byte UTF-8. Đăng nhập sai 5 lần liên tiếp tạm khóa đăng nhập 15 phút. JWT có thời hạn 60 phút. Mã khôi phục dùng một lần trong 30 phút. Database chỉ lưu giá trị băm mã khôi phục.
+- Mật khẩu từ 8 ký tự, gồm chữ và số, tối đa 72 byte UTF-8. JWT có thời hạn 60 phút. Mã khôi phục dùng một lần trong 30 phút. Database chỉ lưu giá trị băm mã khôi phục.
+- **Đăng nhập sai chặn người thử, không khóa tài khoản.** Trong 15 phút, một địa chỉ IP được sai 5 lần với một email và 100 lần với mọi email, sau đó nhận 429 `TOO_MANY_LOGINS`. Email không tồn tại cũng bị đếm và trả lời y như vậy. Nếu khóa tài khoản thì ai biết email cũng khóa được chủ của nó. Bộ đếm `AttemptLimiter` nằm trong bộ nhớ của một ứng dụng, khởi động lại thì đếm lại. Đặt lại mật khẩu xóa bộ đếm của email đó.
+- Chạy sau reverse proxy thì proxy phải nằm cùng máy và gửi `X-Forwarded-For`. Ứng dụng chỉ tin header này từ địa chỉ loopback. Thiếu header, mọi người dùng chung một IP và cùng bị chặn.
 - Tên hiển thị từ 2 đến 80 ký tự. Giới thiệu tối đa 500 ký tự. Các lựa chọn gồm ONLINE, OFFLINE, EITHER. EITHER tương ứng NULL ở cột `preferred_mode`. Đặt `preferredSkill` thành null để bỏ ưu tiên.
 - Dùng mã kỹ năng `tb.skill.code` thay cho UUID ở bản ZIP. Tối đa 30 kỹ năng tự khai. `selfDeclaredLevel` từ 1 đến 5 và `verifiedLevel` từ 1 đến 3 là hai trường độc lập. Mức chứng thực lấy từ `tb.verified_skill` của F11. Chỉ F11 quyết định điều kiện nhận việc chuyên môn.
 - F10 có thể đọc `preferred_skill`, `preferred_mode` và `show_employer` qua hàm ghép cặp trên cùng database. Cổng `MemberQuery` cung cấp `summary` và `isActive` cho các module khác.
 
-Các lỗi nghiệp vụ trả về `code` và `message`. HTTP 400 cho dữ liệu không hợp lệ, 401 cho thông tin đăng nhập hoặc JWT không hợp lệ, 404 cho hồ sơ hoặc kỹ năng không tìm thấy, 409 cho email trùng hoặc vượt giới hạn, 429 cho tài khoản đang tạm khóa. Khi cài V9, phiên đã cấp theo V8 cần đăng nhập lại. 403 là đã xác thực nhưng không đủ quyền.
+Các lỗi nghiệp vụ trả về `code` và `message`. HTTP 400 cho dữ liệu không hợp lệ, 401 cho thông tin đăng nhập hoặc JWT không hợp lệ, 404 cho hồ sơ hoặc kỹ năng không tìm thấy, 409 cho email trùng hoặc vượt giới hạn, 429 khi thử quá nhiều lần. Khi cài V9, phiên đã cấp theo V8 cần đăng nhập lại. 403 là đã xác thực nhưng không đủ quyền.
 
 ## Xác minh email và hủy tài khoản (V30)
 
-- Dùng lại bảng `tb.password_reset_token`: ai có mã trong thư là người đọc được hộp thư. Vì vậy đặt lại mật khẩu thành công cũng tính là đã xác minh. Từ V41, cột `kind` tách mã `VERIFY` và `RESET`: gửi thư này không hủy mã và không tính vào 60 giây chờ của thư kia.
-- Hủy chỉ ghi `closed_at` và tắt `active`, không xóa. Các tin đang mở được đóng, đơn còn chờ ở các tin đó thành `REJECTED`. Đăng ký lại bằng email đó báo `EMAIL_TAKEN`.
+- Dùng lại bảng `tb.password_reset_token`: ai có mã trong thư là người đọc được hộp thư. Vì vậy đặt lại mật khẩu thành công cũng tính là đã xác minh. Từ V41, cột `kind` tách mã `VERIFY` và `RESET`: gửi thư này không hủy mã và không tính vào 60 giây chờ của thư kia. Mã nào chỉ dùng được cho việc nấy.
+- Thư được gửi sau khi giao dịch đã xong. **Quên mật khẩu** trả 202 ngay, thư đi ở luồng riêng, nên không nhìn thời gian phản hồi mà đoán được email có thật.
+- Hủy chỉ ghi `closed_at` và tắt `active`, không xóa. Mọi thứ chưa ký quỹ của người đó đều dừng (V42): tin đóng và đơn ở tin đó thành `REJECTED`, đơn mình gửi thành `WITHDRAWN`, lịch hẹn sắp tới bị hủy và báo cho đối tác, chia sẻ chứng chỉ tắt. Mở lại tài khoản thì phải tự bật lại. Đăng ký lại bằng email đó báo `EMAIL_TAKEN`.
 - Muốn quay lại thì dùng **Quên mật khẩu**: tài khoản cũ được mở, ví và lịch sử giữ nguyên, không tặng coin lần nữa. Tài khoản bị quản trị vô hiệu hóa (không có `closed_at`) thì không mở lại được bằng cách này.
 
 ## Phân quyền USER và ADMIN (PR07)

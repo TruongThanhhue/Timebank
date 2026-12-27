@@ -133,11 +133,30 @@ class JobHttpTest {
         assertTrue(page.get("hasNext").asBoolean());
         assertEquals(d.id(),page.at("/items/0/workerId").asText());
         expect(200,"POST",third+"/accept",a,null);
-        expect(409,"POST",third+"/withdraw",d,null);
+        expect(409,"POST",third+"/accept",a,null);
         assertEquals("FILLED",get(d,job).get("state").asText());
         assertEquals("ACCEPTED",get(d,"me/job-applications").at("/items/0/status").asText());
         assertEquals("REJECTED",get(c,"me/job-applications").at("/items/0/status").asText());
         assertFalse(get(b,job).has("message"));
+    }
+
+    /** S05. Chọn người mà chưa ký quỹ từng khóa cả hai bên: không rút, không bỏ chọn, không đóng tin được. */
+    @Test void beforeEscrowBothSidesCanChangeTheirMind() throws Exception {
+        var owner=register(); var b=register(); var c=register();
+        String job=create(owner,1);
+        String first=apply(b,job);
+        expect(200,"POST",first+"/accept",owner,null);
+        assertTrue(get(b,"me/job-applications").at("/items/0/undoable").asBoolean());
+        expect(403,"POST",first+"/reject",b,null);
+        expect(200,"POST",first+"/withdraw",b,null);
+        expect(409,"POST",first+"/withdraw",b,null);
+        assertEquals("OPEN",get(owner,job).get("state").asText());
+        String second=apply(c,job);
+        expect(200,"POST",second+"/accept",owner,null);
+        assertEquals(List.of(200,409),race(owner,second+"/reject",c,second+"/withdraw",null));
+        assertEquals("OPEN",get(owner,job).get("state").asText());
+        assertEquals("CLOSED",expect(200,"POST",job+"/close?revision=0",owner,null).get("state").asText());
+        assertTrue(get(owner,"me/notifications").toString().contains("đã rút khỏi việc"));
     }
 
     private static List<Integer> race(User a,String route1,User b,String route2,Object body) throws Exception {

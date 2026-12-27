@@ -8,10 +8,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import org.apache.pdfbox.cos.COSArray;
 import org.apache.pdfbox.cos.COSDictionary;
@@ -27,6 +31,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.AbstractPlatformTransactionManager;
+import org.springframework.transaction.support.DefaultTransactionStatus;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.timebank.community.infrastructure.JdbcReward;
 import vn.edu.timebank.identity.application.port.out.PasswordHasher;
 import vn.edu.timebank.identity.application.service.AccountService;
@@ -35,11 +44,14 @@ import vn.edu.timebank.identity.application.service.AuthService;
 import vn.edu.timebank.identity.domain.Member;
 import vn.edu.timebank.identity.domain.Profile;
 import vn.edu.timebank.identity.domain.Role;
+import vn.edu.timebank.identity.infrastructure.TransactionalAccount;
 import vn.edu.timebank.identity.infrastructure.TransactionalAuth;
 import vn.edu.timebank.job.application.port.in.JobUseCase;
 import vn.edu.timebank.job.application.port.out.JobMembers;
 import vn.edu.timebank.job.application.port.out.JobStore;
 import vn.edu.timebank.job.application.service.JobService;
+import vn.edu.timebank.job.domain.Job;
+import vn.edu.timebank.job.domain.Submission;
 import vn.edu.timebank.scheduling.application.port.in.SchedulingUseCase.Invitation;
 import vn.edu.timebank.scheduling.application.port.out.ActiveMembers;
 import vn.edu.timebank.scheduling.application.port.out.ScheduleStore;
@@ -88,6 +100,22 @@ class RegressionTest {
         rejected(() -> decision.validate(LocalDate.of(2026, 12, 26)));
     }
 
+    /** B03. Tài khoản bị quản trị viên khóa thì đơn vẫn chờ xét, nhưng không chọn được nữa. */
+    @Test void b03_accept_applicantWithDisabledAccount_isRefused() {
+        UUID owner = UUID.randomUUID(), worker = UUID.randomUUID(), id = UUID.randomUUID();
+        var terms = new Job.Terms("A", "B", "java", WorkMode.ONLINE, 0, 1, 1, NOW.plusSeconds(60));
+        var job = new Job(id, owner, "A", terms, "Java", Job.State.FULL, 1, 1, 0, null);
+        var store = mock(JobStore.class);
+        when(store.find(id, owner)).thenReturn(Optional.of(job));
+        when(store.submission(id)).thenReturn(Optional.of(
+                new Submission(id, id, "A", worker, "B", "", Submission.Status.SUBMITTED, NOW, true)));
+        var people = mock(JobMembers.class);
+        when(people.active(owner)).thenReturn(true);
+        assertEquals("WORKER_INACTIVE", assertThrows(DomainException.class, () -> new JobService(store, people, null, clock)
+                .decide(owner, id, JobUseCase.Decision.ACCEPT)).code());
+        verify(store, never()).updateStatus(any(), any(), any());
+    }
+
     /** B04. Trước đây người lạ chỉ cần biết email là làm chết liên kết xác minh của chủ tài khoản. */
     @Test void b04_forgotPassword_byAnyone_keepsTheVerificationLinkAlive() {
         var id = auth.register("a@example.com", "matkhau123");
@@ -110,7 +138,7 @@ class RegressionTest {
         var admin = Member.register(UUID.randomUUID(), "admin@example.com", "h", NOW);
         members.insert(admin);
         members.setRoleLikeAdminScript(admin.id(), Role.ADMIN);
-        rejected(() -> new AdminAccountService(members, clock).list(admin.id(), 21_474_837, 100));
+        rejected(() -> new AdminAccountService(members).list(admin.id(), 21_474_837, 100));
     }
 
     /** B07. Tên chỉ gồm ký tự vô hình, hoặc ký tự đảo chiều chữ để giả tên người khác. */
@@ -247,7 +275,8 @@ class RegressionTest {
         assertTrue(Collections.frequency(codes, "ok") >= 22, codes.toString());
     }
 
-    /** R05. Mật khẩu phải được băm trước khi mở giao dịch, nếu không vài chục lần đăng nhập chiếm hết kết nối database. */
+    /** R05. Mật khẩu phải được băm trước khi mở giao dịch, nếu không vài chục lần đăng nhập chiếm hết kết nối database.
+     *  Lần sai không mở giao dịch nào. */
     @Test void r05_loginAndRegister_hashThePasswordBeforeOpeningATransaction() {
         var hasher = mock(PasswordHasher.class);
         when(hasher.encode(any())).thenReturn("h");
@@ -256,19 +285,80 @@ class RegressionTest {
                 new AuthFakes.Sessions(), clock, manager);
         service.register("a@example.com", "matkhau123");
         when(hasher.matches(any(), any())).thenReturn(false, true);
-        rejected(() -> service.login("a@example.com", "saimatkhau1"));
-        assertEquals(1, members.findByEmail("a@example.com").orElseThrow().failedAttempts());
-        assertNotNull(service.login("a@example.com", "matkhau123"));
+        rejected(() -> service.login("a@example.com", "saimatkhau1", "10.0.0.1"));
+        assertNotNull(service.login("a@example.com", "matkhau123", "10.0.0.1"));
         var order = inOrder(hasher, manager);
         order.verify(hasher).encode("matkhau123");
         order.verify(manager).getTransaction(any());
         order.verify(manager).commit(any());
         order.verify(hasher).matches("saimatkhau1", "h");
-        order.verify(manager).getTransaction(any());
-        order.verify(manager).commit(any()); // lần sai vẫn được lưu
         order.verify(hasher).matches("matkhau123", "h");
         order.verify(manager).getTransaction(any());
-        verify(manager, never()).rollback(any());
+        order.verify(manager).commit(any());
+        order.verifyNoMoreInteractions();
+    }
+
+    /** R05. Lượt thử được tính trước khi so mật khẩu, nên 40 lần cùng lúc cũng chỉ có 5 lần được so. */
+    @Test void r05_fortyWrongLoginsAtOnce_onlyFiveAreChecked() throws Exception {
+        auth.register("a@example.com", "matkhau123");
+        var results = new ArrayList<Future<String>>();
+        try (var threads = Executors.newFixedThreadPool(40)) {
+            for (int i = 0; i < 40; i++) results.add(threads.submit(() ->
+                    assertThrows(DomainException.class, () -> auth.login("a@example.com", "saimatkhau1", "10.0.0.1")).code()));
+        }
+        var codes = new ArrayList<String>();
+        for (var result : results) codes.add(result.get());
+        assertEquals(5, Collections.frequency(codes, "INVALID_CREDENTIALS"));
+        assertEquals(35, Collections.frequency(codes, "TOO_MANY_LOGINS"));
+    }
+
+    /** S01. Mã trong thư xác minh từng đổi được mật khẩu, mã đặt lại mật khẩu từng xác minh được email. */
+    @Test void s01_mailedCode_onlyWorksForItsOwnPurpose() {
+        var id = auth.register("a@example.com", "matkhau123");
+        accounts.sendVerification(id);
+        auth.requestReset("a@example.com");
+        String resetToken = mail.sent.getFirst().token();
+        rejected(() -> auth.reset(verifyToken, "matkhauMoi456"));
+        rejected(() -> accounts.verify(resetToken));
+        assertDoesNotThrow(() -> accounts.verify(verifyToken));
+        assertDoesNotThrow(() -> auth.reset(resetToken, "matkhauMoi456"));
+    }
+
+    /** Giao dịch không cần database, đủ để biết việc nào chạy trong, việc nào chạy sau giao dịch. */
+    private static final class FakeTransactions extends AbstractPlatformTransactionManager {
+        @Override protected Object doGetTransaction() { return new Object(); }
+        @Override protected void doBegin(Object transaction, TransactionDefinition definition) {}
+        @Override protected void doCommit(DefaultTransactionStatus status) {}
+        @Override protected void doRollback(DefaultTransactionStatus status) {}
+    }
+
+    /** R09. Máy chủ thư treo thì API Quên mật khẩu vẫn trả lời ngay. Trả lời chậm là lộ email có thật. */
+    @Test void r09_forgotPassword_neverWaitsForTheMailServer() throws Exception {
+        auth.register("a@example.com", "matkhau123");
+        var transactions = new FakeTransactions();
+        var hanging = new CountDownLatch(1);
+        var delivered = new CompletableFuture<String>();
+        var service = new TransactionalAuth(members, members, new AuthFakes.Profiles(), new AuthFakes.Hasher(), tokens,
+                (email, token) -> {
+                    try { hanging.await(); } catch (InterruptedException e) { return; }
+                    delivered.complete(email);
+                }, new AuthFakes.Sessions(), clock, transactions);
+        assertTimeoutPreemptively(Duration.ofSeconds(2), () -> new TransactionTemplate(transactions)
+                .executeWithoutResult(status -> service.requestReset("a@example.com")));
+        assertFalse(delivered.isDone());
+        hanging.countDown();
+        assertEquals("a@example.com", delivered.get(5, TimeUnit.SECONDS));
+    }
+
+    /** R09. Gửi thư xác minh khi giao dịch đã xong, không giữ kết nối database trong lúc chờ máy chủ thư. */
+    @Test void r09_verificationMail_isSentAfterTheTransaction() {
+        var id = auth.register("a@example.com", "matkhau123");
+        var inside = new ArrayList<Boolean>();
+        new TransactionalAccount(members, members, tokens,
+                (email, token) -> inside.add(TransactionSynchronizationManager.isActualTransactionActive()), clock, new FakeTransactions())
+                .sendVerification(id);
+        assertEquals(List.of(false), inside);
+        assertEquals(1, members.tokensOf(id).size());
     }
 
     /** R07. docs/credential-upload.md yêu cầu ghi cả lần bị từ chối xem hồ sơ. */

@@ -1,6 +1,5 @@
 package vn.edu.timebank.identity.infrastructure;
 
-import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -20,9 +19,9 @@ public class TransactionalAccess implements AccessQuery, AccessPolicy, AdminAcco
     private final AccessService access;
     private final AdminAccountService admin;
 
-    public TransactionalAccess(MemberRepository members, Clock clock) {
+    public TransactionalAccess(MemberRepository members) {
         this.access = new AccessService(members);
-        this.admin = new AdminAccountService(members, clock);
+        this.admin = new AdminAccountService(members);
     }
 
     @Override public CurrentUser currentUser(UUID memberId) { return access.currentUser(memberId); }

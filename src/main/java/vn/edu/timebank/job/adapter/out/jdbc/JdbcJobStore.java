@@ -29,14 +29,14 @@ public class JdbcJobStore implements JobStore {
             r.getString("skill_name"),Job.State.valueOf(r.getString("state")),r.getInt("pending"),
             r.getLong("total"),r.getInt("revision"),r.getString("my_status"));
     private static final String APPLICATIONS = """
-        SELECT a.id,a.job_id,j.title,a.worker_id,p.display_name,a.message,a.status,a.submitted_at
+        SELECT a.id,a.job_id,j.title,a.worker_id,p.display_name,a.message,a.status,a.submitted_at,j.open
         FROM tb.job_submission a JOIN tb.job j ON j.id=a.job_id
         JOIN tb.member_profile p ON p.member_id=a.worker_id
         """;
     private static final RowMapper<Submission> APPLICATION = (r,n) -> new Submission(
             r.getObject("id",UUID.class),r.getObject("job_id",UUID.class),r.getString("title"),
             r.getObject("worker_id",UUID.class),r.getString("display_name"),r.getString("message"),
-            Submission.Status.valueOf(r.getString("status")),r.getTimestamp("submitted_at").toInstant());
+            Submission.Status.valueOf(r.getString("status")),r.getTimestamp("submitted_at").toInstant(),r.getBoolean("open"));
 
     @Override public int lockAndCountRecentPosts(UUID owner) {
         jdbc.query("SELECT pg_advisory_xact_lock(1213,hashtext(?))",(r,n)->true,owner.toString());
@@ -101,8 +101,8 @@ public class JdbcJobStore implements JobStore {
         return jdbc.query(APPLICATIONS+clause+" ORDER BY "+order+"a.submitted_at DESC,a.id LIMIT ? OFFSET ?",
                 APPLICATION,job==null ? worker : job,limit,offset);
     }
-    @Override public void updateStatus(UUID id, Submission.Status target) {
-        int count=jdbc.update("UPDATE tb.job_submission SET status=? WHERE id=? AND status='SUBMITTED'",target.name(),id);
+    @Override public void updateStatus(UUID id, Submission.Status from, Submission.Status target) {
+        int count=jdbc.update("UPDATE tb.job_submission SET status=? WHERE id=? AND status=?",target.name(),id,from.name());
         if (count!=1) throw conflict("ALREADY_DECIDED","Đơn không còn chờ xét.");
     }
     @Override public void rejectPending(UUID job) {

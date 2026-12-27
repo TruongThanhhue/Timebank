@@ -44,13 +44,14 @@ class RegressionHttpTest {
         assertEquals("REJECTED", api.get("me/job-applications", worker).at("/items/0/status").asText());
     }
 
-    /** B03. Nhận một người đã hủy tài khoản: tin khóa ở FILLED, người còn lại bị từ chối, không ai làm việc. */
+    /** B03. Nhận một người đã hủy tài khoản: tin khóa ở FILLED, người còn lại bị từ chối, không ai làm việc.
+     *  Từ V42, hủy tài khoản thì đơn của mình tự rút. */
     @Test void b03_accept_applicantWhoClosedTheAccount_isRefused() throws Exception {
         var owner = api.register("bug-boss");
         var gone = api.register("bug-gone");
         String job = job(owner), letter = apply(gone, job);
         api.expect(204, "POST", "account/close", gone, null);
-        api.refuse(409, "WORKER_INACTIVE", "POST", letter + "/accept", owner, null);
+        api.refuse(409, "ALREADY_DECIDED", "POST", letter + "/accept", owner, null);
         assertEquals("OPEN", api.get(job, owner).get("state").asText());
     }
 
@@ -94,11 +95,7 @@ class RegressionHttpTest {
     @Test void r04_sharedProfileAndProofChecksTogether_allSucceed() throws Exception {
         var admin = api.login("admin1@example.test", TestApi.PASSWORD);
         var owner = api.register("bug-pools");
-        String path = api.approved(owner, admin, RegressionTest.heavyPdf(1));
-        var issued = api.expect(200, "POST", path + "/proof", admin, TestApi.proof(0, "ISSUE", ""));
-        long sequence = issued.get("sequence").asLong();
-        api.expect(200, "PUT", path + "/sharing", owner, Map.of("credentialId", issued.get("credentialId").asText(),
-                "revision", 1, "expectedSequence", sequence, "expectedChange", 0));
+        String path = shared(owner, admin);
         var calls = new ArrayList<CompletableFuture<Integer>>();
         try (var threads = Executors.newFixedThreadPool(60)) {
             for (int i = 0; i < 60; i++) {
@@ -110,6 +107,32 @@ class RegressionHttpTest {
             }
         }
         assertEquals(List.of(200), calls.stream().map(CompletableFuture::join).distinct().toList());
+        long sequence = api.get(path + "/proof", owner).get("sequence").asLong();
         api.expect(200, "POST", path + "/proof", admin, TestApi.proof(sequence, "REVOKE", "Kết thúc thử"));
+    }
+
+    /** Chứng chỉ đã ký và đang chia sẻ trên hồ sơ công khai. Trả về "credentials/{id}". */
+    private static String shared(User owner, User admin) throws Exception {
+        String path = api.approved(owner, admin, RegressionTest.heavyPdf(1));
+        var issued = api.expect(200, "POST", path + "/proof", admin, TestApi.proof(0, "ISSUE", ""));
+        api.expect(200, "PUT", path + "/sharing", owner, Map.of("credentialId", issued.get("credentialId").asText(),
+                "revision", 1, "expectedSequence", issued.get("sequence").asLong(), "expectedChange", 0));
+        return path;
+    }
+
+    /** S02. Mở lại tài khoản thì chứng chỉ từng tự hiện lại trên hồ sơ công khai mà chủ không hề bật. */
+    @Test void s02_reopenedAccount_doesNotShareCertificatesByItself() throws Exception {
+        var admin = api.login("admin1@example.test", TestApi.PASSWORD);
+        var owner = api.register("bug-share");
+        String path = shared(owner, admin), publicList = "profiles/" + owner.id() + "/credentials";
+        assertEquals(1, api.get(publicList, admin).get("items").size());
+        api.expect(204, "POST", "account/close", owner, null);
+        api.expect(202, "POST", "auth/password/forgot", null, Map.of("email", owner.email()));
+        api.expect(204, "POST", "auth/password/reset", null, Map.of("token", TestApi.resetMail(owner.email()), "password", TestApi.PASSWORD));
+        owner = api.login(owner.email(), TestApi.PASSWORD);
+        assertEquals(0, api.get(publicList, admin).get("items").size());
+        var setting = api.get(path + "/sharing", owner);
+        assertFalse(setting.get("enabled").asBoolean());
+        assertEquals(2, setting.get("change").asInt()); // lịch sử chia sẻ còn nguyên, thêm một dòng tắt
     }
 }

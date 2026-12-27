@@ -123,7 +123,7 @@ public final class ProfileService implements ProfileUseCase, MemberQuery {
                 .orElseThrow(ProfileService::missing);
         return new MyProfile(p.memberId(), p.displayName(), p.bio(), p.preferredMode().name(),
                 p.preferredSkill() == null ? null : p.preferredSkill().value(), p.showEmployer(),
-                member.isLocked(clock.instant()) ? "TEMPORARILY_LOCKED" : "ACTIVE",
+                "ACTIVE", // tài khoản không hoạt động đã dừng ở dòng filter trên
                 p.updatedAt(), skills(p.memberId()), member.role().name());
     }
 

@@ -31,7 +31,7 @@ Mọi đường dẫn yêu cầu Bearer JWT của F01. Danh tính người thao 
 | `application/port/out/ContractStore` | Hợp đồng lưu trữ & gọi hàm SQL, kể cả `releaseNextDue()` |
 | `application/service/ContractService` | Điều phối nghiệp vụ độc lập với Spring và JDBC; xác thực đầu vào trước khi gọi tầng lưu trữ |
 | `infrastructure/TransactionalContract` | Bọc giao dịch `businessTx` (`readOnly = true` cho `detail` và `downloadFile`) |
-| `infrastructure/AutoReleaseJob` | Chạy định kỳ gọi `tb.release_due()` (tối đa 100 hợp đồng/lượt, mỗi hợp đồng chạy độc lập, bắt lỗi ghi log an toàn). Bật/tắt qua `bootstrap/config/SchedulingConfig` (`timebank.scheduling.enabled`) |
+| `infrastructure/AutoReleaseJob` | Chạy định kỳ gọi `tb.release_due()` (tối đa 100 hợp đồng/lượt, mỗi hợp đồng chạy độc lập, hợp đồng hỏng thì ghi log ERROR kèm mã rồi làm tiếp hợp đồng sau). Bật/tắt qua `bootstrap/config/SchedulingConfig` (`timebank.scheduling.enabled`) |
 | `adapter/in/web/ContractController` | Nhận HTTP, trích UUID từ JWT, gắn header tải tệp an toàn |
 | `adapter/out/jdbc/JdbcContract` | Gọi `tb.progress`, `tb.open_dispute`, `tb.submit_file`, `tb.issue_otp`, `tb.use_otp`, `tb.release_due`, đọc `tb.contract_submission_time` để giữ `submittedAt` thật, và ánh xạ lỗi SQL sang `DomainException` |
 

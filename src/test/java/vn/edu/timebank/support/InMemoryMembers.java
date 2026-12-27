@@ -20,7 +20,7 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
 
     private static Member copy(Member m) {
         return Member.restore(m.id(), m.email(), m.passwordHash(), m.isActive(),
-                m.failedAttempts(), m.lockedUntil(), m.createdAt(), m.role());
+                m.createdAt(), m.role());
     }
     private static PasswordResetToken copy(PasswordResetToken t) {
         return PasswordResetToken.restore(t.kind(), t.id(), t.memberId(), t.tokenHash(), t.expiresAt(), t.usedAt(), t.createdAt());
@@ -51,7 +51,7 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
     private void setActive(UUID id, boolean active) {
         Member m = members.get(id);
         members.put(id, Member.restore(m.id(), m.email(), m.passwordHash(), active,
-                m.failedAttempts(), m.lockedUntil(), m.createdAt(), m.role()));
+                m.createdAt(), m.role()));
     }
     @Override public List<Member> findPage(int limit, int offset) {
         return members.values().stream()
@@ -63,7 +63,7 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
     public void setRoleLikeAdminScript(UUID id, vn.edu.timebank.identity.domain.Role role) {
         Member m = members.get(id);
         members.put(id, Member.restore(m.id(), m.email(), m.passwordHash(), m.isActive(),
-                m.failedAttempts(), m.lockedUntil(), m.createdAt(), role));
+                m.createdAt(), role));
     }
 
     @Override public void insert(PasswordResetToken t) { tokens.put(t.id(), copy(t)); }

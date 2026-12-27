@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -32,6 +33,11 @@ public final class TestApi implements AutoCloseable {
     public static final String PASSWORD = "TrangThai123";
     /** Mã trong thư, tra theo email. Không gửi thư ra ngoài. */
     public static final Map<String,String> RESET = new ConcurrentHashMap<>(), VERIFY = new ConcurrentHashMap<>();
+    /** Thư đặt lại mật khẩu gửi ở luồng riêng, có thể tới sau câu trả lời 202. */
+    public static String resetMail(String email) throws InterruptedException {
+        for (int i = 0; i < 100 && !RESET.containsKey(email); i++) Thread.sleep(50);
+        return Objects.requireNonNull(RESET.get(email), "Chưa nhận được thư");
+    }
     private static final HttpClient HTTP = HttpClient.newHttpClient();
     private static final ObjectMapper JSON = new ObjectMapper();
 

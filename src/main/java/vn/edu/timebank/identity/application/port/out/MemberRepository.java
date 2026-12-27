@@ -10,7 +10,7 @@ public interface MemberRepository {
 
     Optional<Member> findByEmail(String normalizedEmail);
 
-    /** Đọc và khóa dòng (SELECT ... FOR UPDATE) để đếm đăng nhập sai không bị mất khi chạy song song. */
+    /** Đọc và khóa dòng (SELECT ... FOR UPDATE), để hai yêu cầu cùng lúc không gửi hai thư. */
     Optional<Member> lockByEmail(String normalizedEmail);
 
     Optional<Member> lockById(UUID id);

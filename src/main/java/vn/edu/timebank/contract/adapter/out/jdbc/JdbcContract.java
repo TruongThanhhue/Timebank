@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -111,6 +112,15 @@ public class JdbcContract implements ContractStore {
     @Override
     public boolean releaseNextDue() {
         return !db.queryForList("SELECT tb.release_due()").isEmpty();
+    }
+
+    @Override
+    public List<UUID> stuck() {
+        // View chỉ hiện submitted_at khi hợp đồng đủ điều kiện tự giải ngân.
+        return db.queryForList("""
+                SELECT contract_id FROM tb.escrow_board
+                WHERE state='SUBMITTED' AND submitted_at<=clock_timestamp()-interval '48 hours'
+                """, UUID.class);
     }
 
     private static <T> T checked(Supplier<T> action) {

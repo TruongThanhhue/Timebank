@@ -1,6 +1,7 @@
 package vn.edu.timebank.identity.adapter.in.web;
 
 import vn.edu.timebank.identity.application.port.in.AuthUseCase;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -34,8 +35,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@RequestBody LoginRequest body) {
-        AuthUseCase.Session s = auth.login(body.email(), body.password());
+    public LoginResponse login(@RequestBody LoginRequest body, HttpServletRequest request) {
+        AuthUseCase.Session s = auth.login(body.email(), body.password(), request.getRemoteAddr());
         return new LoginResponse(s.memberId(), s.accessToken(), "Bearer", s.expiresAt());
     }
 

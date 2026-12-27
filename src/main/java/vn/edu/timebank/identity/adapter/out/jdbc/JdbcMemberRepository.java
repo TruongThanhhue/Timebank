@@ -23,8 +23,7 @@ import vn.edu.timebank.shared.domain.DomainException;
 public class JdbcMemberRepository implements MemberRepository, ResetTokenRepository, SessionRegistry {
 
     private static final String MEMBER_COLUMNS =
-            "select id, email, password_hash, active, failed_attempts, locked_until, created_at, role "
-                    + "from tb.account ";
+            "select id, email, password_hash, active, created_at, role from tb.account ";
     private static final String TOKEN_COLUMNS =
             "select kind, id, member_id, token_hash, expires_at, used_at, created_at from tb.password_reset_token ";
 
@@ -33,8 +32,6 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
             rs.getString("email"),
             rs.getString("password_hash"),
             rs.getBoolean("active"),
-            rs.getInt("failed_attempts"),
-            JdbcTime.fromDb(rs, "locked_until"),
             JdbcTime.fromDb(rs, "created_at"),
             Role.valueOf(rs.getString("role")));
 
@@ -105,9 +102,7 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
 
     @Override
     public void update(Member m) {
-        jdbc.update("update tb.account set password_hash = ?, failed_attempts = ?, "
-                        + "locked_until = ? where id = ?",
-                m.passwordHash(), m.failedAttempts(), JdbcTime.toDb(m.lockedUntil()), m.id());
+        jdbc.update("update tb.account set password_hash = ? where id = ?", m.passwordHash(), m.id());
     }
 
     @Override

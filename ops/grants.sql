@@ -32,7 +32,7 @@ GRANT INSERT (actor_id,document_id,action,allowed) ON tb.credential_access_log T
 
 GRANT INSERT (id) ON tb.member TO tb_backend;
 GRANT SELECT, INSERT (id,email,password_hash,created_at),
-    UPDATE (password_hash,failed_attempts,locked_until) ON tb.account TO tb_backend;
+    UPDATE (password_hash) ON tb.account TO tb_backend;
 -- Vai trò (PR07): ứng dụng chỉ ĐỌC tb.account.role (SELECT cả bảng). Không có INSERT/UPDATE cột role
 -- và không có UPDATE session_stamp nên ứng dụng không tự cấp được quyền ADMIN. Dùng ops/promote-admin.sql.
 GRANT SELECT, INSERT, UPDATE (used_at) ON tb.password_reset_token TO tb_backend;

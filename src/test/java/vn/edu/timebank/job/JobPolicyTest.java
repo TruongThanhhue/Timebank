@@ -39,12 +39,29 @@ class JobPolicyTest {
     @Test void onlyPendingLettersCanBeDecided() {
         var j=sample(Job.State.EXPIRED,1);
         for(var state:Submission.Status.values()) {
-            var s=new Submission(UUID.randomUUID(),j.id(),"Ôn Java",WORKER,"B","Xin nhận",state,END.minusSeconds(60));
+            var s=new Submission(UUID.randomUUID(),j.id(),"Ôn Java",WORKER,"B","Xin nhận",state,END.minusSeconds(60),false);
             if (state==Submission.Status.SUBMITTED) {
                 assertDoesNotThrow(()->s.authorize(j,OWNER,Submission.Status.ACCEPTED));
                 assertDoesNotThrow(()->s.authorize(j,WORKER,Submission.Status.WITHDRAWN));
             } else assertThrows(DomainException.class,()->s.authorize(j,OWNER,Submission.Status.ACCEPTED));
             assertThrows(DomainException.class,()->s.authorize(j,WORKER,Submission.Status.REJECTED));
+        }
+    }
+    @Test void theChoiceCanBeUndoneOnlyBeforeEscrow() {
+        var j=sample(Job.State.FILLED,1);
+        for(boolean open:new boolean[]{true,false}) {
+            var s=new Submission(UUID.randomUUID(),j.id(),"Ôn Java",WORKER,"B","Xin nhận",Submission.Status.ACCEPTED,END,open);
+            assertEquals(open,s.undoable());
+            if (open) {
+                assertDoesNotThrow(()->s.authorize(j,WORKER,Submission.Status.WITHDRAWN));
+                assertDoesNotThrow(()->s.authorize(j,OWNER,Submission.Status.REJECTED));
+            } else {
+                assertThrows(DomainException.class,()->s.authorize(j,WORKER,Submission.Status.WITHDRAWN));
+                assertThrows(DomainException.class,()->s.authorize(j,OWNER,Submission.Status.REJECTED));
+            }
+            assertThrows(DomainException.class,()->s.authorize(j,OWNER,Submission.Status.WITHDRAWN));
+            assertThrows(DomainException.class,()->s.authorize(j,WORKER,Submission.Status.REJECTED));
+            assertThrows(DomainException.class,()->s.authorize(j,OWNER,Submission.Status.ACCEPTED));
         }
     }
 }

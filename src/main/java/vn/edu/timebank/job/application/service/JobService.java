@@ -50,7 +50,7 @@ public final class JobService implements JobUseCase {
     }
     private static ApplicationView view(Submission s) {
         return new ApplicationView(s.id(),s.jobId(),s.jobTitle(),s.workerId(),s.workerName(),
-                s.message(),s.status().name(),s.submittedAt());
+                s.message(),s.status().name(),s.submittedAt(),s.undoable());
     }
     private static int offset(int page, int size) {
         if (page < 0 || page > 100000 || size < 1 || size > 50)
@@ -138,7 +138,7 @@ public final class JobService implements JobUseCase {
         current.authorize(job(jobId,actor),actor,target);
         if (target == Submission.Status.ACCEPTED && !members.active(current.workerId()))
             throw conflict("WORKER_INACTIVE","Người này đã ngừng dùng tài khoản. Hãy chọn người khác.");
-        store.updateStatus(id,target);
+        store.updateStatus(id,current.status(),target);
         if (target == Submission.Status.ACCEPTED) store.rejectPending(jobId);
         return view(submission(id));
     }

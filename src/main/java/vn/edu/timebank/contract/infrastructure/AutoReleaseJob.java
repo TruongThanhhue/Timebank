@@ -1,5 +1,6 @@
 package vn.edu.timebank.contract.infrastructure;
 
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -27,6 +28,11 @@ public class AutoReleaseJob {
             }
             if (released > 0) {
                 LOG.info("F14 tự giải ngân thành công {} hợp đồng.", released);
+            }
+            // tb.release_due bỏ qua hợp đồng hỏng để không chặn các hợp đồng sau, nên phải báo ra đây.
+            var stuck = released < BATCH_LIMIT ? store.stuck() : List.of();
+            if (!stuck.isEmpty()) {
+                LOG.error("F14 không tự giải ngân được {}. Lý do nằm trong log của PostgreSQL.", stuck);
             }
         } catch (RuntimeException e) {
             LOG.warn("F14 tạm dừng tự giải ngân sau {} hợp đồng ({}).",

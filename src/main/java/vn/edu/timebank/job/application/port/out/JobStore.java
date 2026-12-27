@@ -20,6 +20,6 @@ public interface JobStore {
     Usage usage(UUID actor);
     Optional<Submission> submission(UUID id);
     List<Submission> submissions(UUID job, UUID worker, int offset, int limit);
-    void updateStatus(UUID id, Submission.Status target);
+    void updateStatus(UUID id, Submission.Status from, Submission.Status target);
     void rejectPending(UUID job);
 }

@@ -25,7 +25,7 @@ Mở [TimeBank](http://127.0.0.1:8080). Giữ cửa sổ server mở. Thông bá
 - Một tài khoản đăng tối đa **10 tin trong 60 phút gần nhất**, tính cả tin đã đóng. Giới hạn ở JobService, khóa theo chủ tin tại JdbcJobStore. Chỉ được sửa trước khi có đơn đầu tiên. Revision chặn các bản chỉnh sửa lỗi thời.
 - Mỗi thành viên gửi tối đa **5 đơn thành công mỗi ngày**, đặt lại lúc 00:00 theo Asia/Ho_Chi_Minh. Cấu hình ở tb.job_daily_limit(). Lượt đã gửi được tính cả khi bị từ chối hoặc rút. Đơn thất bại không mất lượt. Mỗi người chỉ nộp một lần cho mỗi tin.
 - Mỗi tin có **1 tới 50 suất chờ xét**. Đầy suất chuyển FULL. Từ chối hoặc rút sẽ trả suất. Tin hết hạn chuyển EXPIRED khi đọc và không nhận đơn. Chủ tin vẫn có thể xét các đơn đã nộp đúng hạn. Đóng tin từ chối các đơn chờ.
-- Chủ tin chọn **một người** theo khóa UNIQUE(job_id) của hợp đồng V2. Đơn được chọn thành ACCEPTED, các đơn còn chờ thành REJECTED, tin thành FILLED. Không tự chuyển tiền, lập hợp đồng hay tạo lịch hẹn. F13 chỉ được giữ tiền cho ứng viên đã chọn qua luồng riêng.
+- Chủ tin chọn **một người** theo khóa UNIQUE(job_id) của hợp đồng V2. Đơn được chọn thành ACCEPTED, các đơn còn chờ thành REJECTED, tin thành FILLED. Không tự chuyển tiền, lập hợp đồng hay tạo lịch hẹn. **Chưa ký quỹ thì hai bên còn đổi ý được** (V42): người làm rút đơn (`withdraw`) hoặc chủ tin bỏ chọn (`reject`), bên kia nhận thông báo và tin nhận đơn trở lại. Người đã bị từ chối không nộp lại được. Ký quỹ rồi thì chỉ còn các nút ở **Kí quỹ & Ví**. F13 chỉ được giữ tiền cho ứng viên đã chọn qua luồng riêng.
 - Số lượt, số suất và giới hạn đăng là chính sách đề xuất cho phiên bản này. Nếu thay đổi sau triển khai, cập nhật chính sách bằng migration mới và sửa kiểm thử tương ứng.
 
 ## Các phần mã cần đọc
@@ -60,8 +60,8 @@ Các đường dẫn dưới dùng tiền tố `/api/v1` và Bearer JWT. JSON kh
 | GET | /me/job-applications | Đơn đã gửi |
 | GET | /me/job-quota | Số đã dùng, hạn mức và thời điểm đặt lại |
 | POST | /job-applications/{id}/accept | Chủ tin chấp nhận |
-| POST | /job-applications/{id}/reject | Chủ tin từ chối |
-| POST | /job-applications/{id}/withdraw | Ứng viên rút đơn đang chờ |
+| POST | /job-applications/{id}/reject | Chủ tin từ chối, hoặc bỏ chọn khi chưa ký quỹ |
+| POST | /job-applications/{id}/withdraw | Ứng viên rút đơn đang chờ, hoặc đã được chọn mà chưa ký quỹ |
 
 Mặc định state=OPEN và sort=recent. Có thể chọn state=ALL, FULL, CLOSED, EXPIRED hoặc FILLED. Dùng sort=deadline để ưu tiên hạn gần nhất. Dùng mine=true&state=ALL cho tin của tôi.
 
@@ -79,7 +79,7 @@ Ví dụ gửi đơn với revision do GET /jobs/{jobId} trả về.
 {"revision":0,"message":"Mình có thể ôn phần kế thừa và đa hình."}
 ```
 
-Lỗi trả về code và message. HTTP 400 khi đầu vào sai hoặc tự nộp, 401 thiếu phiên, 403 sai quyền hoặc thiếu chứng thực, 404 không tìm thấy, 409 hết suất, trùng, tin đã thay đổi hoặc người nộp đã hủy tài khoản (`WORKER_INACTIVE`), 429 vượt hạn mức.
+Lỗi trả về code và message. HTTP 400 khi đầu vào sai hoặc tự nộp, 401 thiếu phiên, 403 sai quyền hoặc thiếu chứng thực, 404 không tìm thấy, 409 hết suất, trùng, tin đã thay đổi hoặc tài khoản người nộp đã bị vô hiệu hóa (`WORKER_INACTIVE`), 429 vượt hạn mức.
 
 ## Kiểm thử trước khi mở pull request
 

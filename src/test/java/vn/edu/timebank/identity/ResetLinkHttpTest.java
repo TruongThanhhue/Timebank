@@ -51,7 +51,7 @@ class ResetLinkHttpTest {
         api.expect(202, "POST", "auth/password/forgot", null, Map.of("email", user.email()));
         for (int i = 0; i < 50; i++)
             api.refuse(400, "RESET_TOKEN_INVALID", "POST", "auth/password/reset", null, body(UUID.randomUUID().toString()));
-        String link = TestApi.RESET.get(user.email());
+        String link = TestApi.resetMail(user.email());
         assertEquals(0, api.db.queryForObject("SELECT count(*) FROM tb.password_reset_token WHERE token_hash=?",
                 Integer.class, link), "Database chỉ được giữ mã băm");
         api.expect(204, "POST", "auth/password/reset", null, body(link));
