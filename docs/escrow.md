@@ -8,7 +8,7 @@ Có 5 thao tác, ứng với 5 hàm trong `EscrowUseCase`:
 
 | Hàm | HTTP (tiền tố `/api/v1/escrows`) | Ai bấm | Ý nghĩa |
 |---|---|---|---|
-| `list` | GET `/?before=…&state=…` | Cả hai | Các khoản ký quỹ của tôi, mỗi trang 100. Màn hình luôn đưa khoản chờ duyệt lên đầu |
+| `list` | GET `/?before=…&state=…` | Cả hai | Các khoản ký quỹ của tôi, mỗi trang 100. Màn hình luôn đưa khoản chờ duyệt lên đầu. `actions` là những việc làm được ngay lúc đó, `now` là giờ máy chủ |
 | `hold` | POST `/` `{"submissionId":"…","termsHash":"408851cb…"}` | Người thuê | Khóa tiền và giữ lịch |
 | `release` | POST `/{id}/release` | Người thuê | Duyệt và trả người làm |
 | `refund` | POST `/{id}/refund` | Người làm | Trả lại hết, chỉ khi chưa bắt đầu |
@@ -27,6 +27,7 @@ stateDiagram-v2
   SUBMITTED --> RELEASED: release hoặc sau 48 giờ
   HELD --> REFUNDED: refund
   HELD --> CANCELLED: cancel, phạt 0%
+  HELD --> FROZEN: việc tại chỗ, tới giờ mà không được đưa mã Check-in
   STARTED --> CANCELLED: người làm cancel, phạt 10%
   STARTED --> FROZEN: người thuê mở tranh chấp
   SUBMITTED --> CANCELLED: người làm cancel, phạt 30%
@@ -48,11 +49,15 @@ Nên học theo thứ tự: `CancellationPolicy` → `Escrow` → `EscrowService
 
 ## Phần F14 mà màn hình ký quỹ dùng
 
+Quy tắc nghiệm thu, mã lỗi và cách làm nằm ở [contract.md](contract.md).
+
 | HTTP (tiền tố `/api/v1/contracts/{id}`) | Ai bấm | Ý nghĩa |
 |---|---|---|
-| POST `/start` | Người làm | Bắt đầu, sớm hơn giờ đã chốt thì báo `TOO_EARLY` |
-| POST `/file` | Người làm | Nộp tệp, chỉ cho việc trực tuyến |
-| POST `/otp`, `/otp/verify` | Người thuê tạo mã, người làm nhập | Nộp bằng mã, chỉ cho việc tại chỗ |
+| GET | Cả hai | Chi tiết hợp đồng, giờ nộp và giờ tự giải ngân |
+| POST `/start` | Người làm | Bắt đầu việc trực tuyến, sớm hơn giờ đã chốt thì báo `TOO_EARLY` |
+| POST `/file` | Người làm | Nộp tệp tối đa 1 MB, chỉ cho việc trực tuyến |
+| POST `/check-in/otp` và `/check-in/otp/verify` | Người thuê cấp mã, người làm xác nhận | Bắt đầu việc tại chỗ bằng QR hoặc OTP |
+| POST `/check-out/otp` và `/check-out/otp/verify` | Người thuê cấp mã mới, người làm xác nhận | Nộp việc tại chỗ bằng QR hoặc OTP |
 | GET `/file` | Cả hai | Xem kết quả |
 | POST `/dispute` `{"reason":"…"}` | Cả hai | Đóng băng tiền và báo ADMIN cùng lúc |
 
@@ -120,5 +125,5 @@ Tài khoản mới bỏ đi chỉ làm hệ thống thiệt tối đa 50 coin, t
 1. A bấm **Gửi email xác minh** trong hồ sơ và mở liên kết để nhận 50 coin (bản demo in liên kết ra cửa sổ chạy ứng dụng). A đăng tin 30 TimeCoin ở **Việc làm**. B ứng tuyển.
 2. Ở **Tin nhắn**, B chọn giờ bắt đầu (demo thì chọn cách hiện tại khoảng 5 phút) và đề xuất 45, A chấp nhận.
 3. Ở **Việc làm**, A chọn B. Vào **Kí quỹ & Ví**, bấm **Ký quỹ**. Ví A còn 5.
-4. Chờ tới giờ hẹn rồi tải lại trang, B bấm **Bắt đầu làm**. A bấm **Hủy kèo** để xem mức phạt 4, rồi bấm **Thôi**.
-5. B **Nộp kết quả**. A tải lại trang ví, bấm **Xem kết quả**, bấm **Duyệt & giải ngân**. B nhận 44, phí là 1.
+4. Chờ tới giờ hẹn thì nút **Bắt đầu làm** tự hiện (đừng tải lại trang, vì phải đăng nhập lại). B bấm nút đó, rồi bấm **Hủy kèo** để xem mức phạt 4 và bấm **Thôi**. A không tự hủy được nữa, chỉ còn **Mở tranh chấp**.
+5. B **Nộp kết quả**. A mở lại **Kí quỹ & Ví**, bấm **Xem kết quả**, bấm **Duyệt & giải ngân**. B nhận 44, phí là 1.

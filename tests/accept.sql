@@ -16,7 +16,7 @@ DECLARE a uuid:='00000000-0000-0000-0000-00000000000a'; b uuid:='00000000-0000-0
  j uuid:='00000000-0000-0000-0000-0000000000f1'; c uuid;
 BEGIN
  c:=tb.hold(gen_random_uuid(),a,j,b,NULL);
- PERFORM tb.progress(gen_random_uuid(),b,c,'START',NULL::uuid);
+ ASSERT tb.use_checkin(gen_random_uuid(),b,c,tb.issue_checkin(a,c));
  ASSERT NOT tb.use_otp(gen_random_uuid(),b,c,'abc'),'mã sai phải bị từ chối';
  ASSERT tb.use_otp(gen_random_uuid(),b,c,tb.issue_otp(a,c)),'mã đúng';
  PERFORM tb.finish(gen_random_uuid(),a,c,'ACCEPT');

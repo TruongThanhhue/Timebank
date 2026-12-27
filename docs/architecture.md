@@ -49,7 +49,7 @@ Mọi đường dẫn dưới đây bắt đầu từ `src/main/java/vn/edu/time
 
 Ví dụ F07 muốn biết hợp đồng đã hoàn thành hay chưa. `trust` định nghĩa `ContractLookupPort` trong cổng ra của chính nó. `trust/adapter/out/contract` gọi cổng vào mà `contract` công bố và chuyển kết quả về mô hình của `trust`. Service F07 chỉ biết `ContractLookupPort`. Thay đổi cách F14 lưu hợp đồng không buộc F07 sửa quy tắc tính điểm.
 
-Trong giai đoạn chưa có API F14, nếu phải đọc SQL dùng chung, cô lập truy vấn trong adapter đọc, chốt các cột cần thiết và quyền với chủ bảng. ArchUnit kiểm tra phụ thuộc Java, không kiểm tra nội dung câu SQL hay quyền PostgreSQL.
+Nếu phải đọc SQL dùng chung, cô lập truy vấn trong adapter đọc, chốt các cột cần thiết và quyền với chủ bảng. ArchUnit kiểm tra phụ thuộc Java, không kiểm tra nội dung câu SQL hay quyền PostgreSQL.
 
 ## Bản đồ chức năng đề xuất
 
@@ -67,7 +67,7 @@ Trong giai đoạn chưa có API F14, nếu phải đọc SQL dùng chung, cô l
 | F11 | `verification` | [Bản che và xét duyệt](credential-review.md). [Ký Ed25519 và kiểm tra chuỗi sự kiện SHA-256](credential-signing.md). [Chia sẻ ảnh theo lựa chọn của chủ](credential-profile.md) |
 | F12 | `job` | Tin việc và ứng tuyển |
 | F13 | `escrow` | Ký quỹ, hoàn tiền và quyết toán |
-| F14 | `contract` | Hợp đồng và nghiệm thu |
+| F14 | `contract` | [Hợp đồng và nghiệm thu](contract.md) |
 | F15 | `notification` | Thông báo, giám sát gian lận |
 
 Nhóm tạo package khi bắt đầu chức năng. `example` chỉ minh họa kiến trúc, không sở hữu danh mục kỹ năng của F09 hay chứng thực F11. `shared/domain` chỉ chứa phần có ý nghĩa thống nhất giữa các module.
