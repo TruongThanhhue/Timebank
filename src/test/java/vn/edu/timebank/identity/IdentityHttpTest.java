@@ -10,8 +10,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -40,9 +42,8 @@ class IdentityHttpTest {
     private static ServletWebServerApplicationContext app;
     private static JdbcTemplate db;
     private static String base;
-    private static volatile String resetToken;
+    private static final BlockingQueue<String> RESET_MAILS = new LinkedBlockingQueue<>();
     private static volatile String verifyToken;
-    private static volatile int deliveries;
 
     @TestConfiguration
     static class TestMail {
@@ -58,8 +59,7 @@ class IdentityHttpTest {
                         assertTrue(rows.next());
                         assertEquals(1, rows.getInt(1));
                     }
-                    resetToken = token;
-                    deliveries++;
+                    RESET_MAILS.add(token);
                 } catch (java.sql.SQLException ex) {
                     throw new AssertionError(ex);
                 }
@@ -110,6 +110,10 @@ class IdentityHttpTest {
 
     private static String login(String email) throws Exception {
         return expect(200, "POST", "auth/login", null, account(email)).get("accessToken").asText();
+    }
+
+    private static String resetMail() throws Exception {
+        return java.util.Objects.requireNonNull(RESET_MAILS.poll(5, TimeUnit.SECONDS), "Chưa nhận được thư");
     }
 
     private static List<Integer> race(Callable<Integer> a, Callable<Integer> b) throws Exception {
@@ -176,14 +180,12 @@ class IdentityHttpTest {
         String email = "reset@example.test";
         register(email);
         String jwt = login(email);
-        int sent = deliveries;
         var unknown = expect(202,"POST","auth/password/forgot",null,Map.of("email","missing@example.test"));
-        assertEquals(sent, deliveries);
         for (int i=0; i<2; i++) {
             assertEquals(unknown, expect(202,"POST","auth/password/forgot",null,Map.of("email",email)));
         }
-        assertEquals(sent + 1, deliveries);
-        var reset = Map.of("token",resetToken,"password","NewPassword567");
+        var reset = Map.of("token",resetMail(),"password","NewPassword567");
+        assertNull(RESET_MAILS.poll(500, TimeUnit.MILLISECONDS), "Email lạ và lần gửi lại trong 60 giây không có thư");
         Callable<Integer> attempt = () -> call("POST","auth/password/reset",null,reset).statusCode();
         assertEquals(List.of(204,400), race(attempt, attempt));
         expect(401, "GET", "profile/me", jwt, null);
@@ -217,20 +219,32 @@ class IdentityHttpTest {
         assertEquals("EMAIL_TAKEN", expect(409,"POST","auth/register",null,account(email)).get("code").asText());
 
         expect(202,"POST","auth/password/forgot",null,Map.of("email",email));
-        expect(204,"POST","auth/password/reset",null,Map.of("token",resetToken,"password","QuayLai12345"));
+        expect(204,"POST","auth/password/reset",null,Map.of("token",resetMail(),"password","QuayLai12345"));
         var back = expect(200,"POST","auth/login",null,Map.of("email",email,"password","QuayLai12345"));
         assertEquals(id, back.get("memberId").asText());
         // Mã trong thư cũng là bằng chứng đọc được email.
         assertTrue(expect(200,"GET","account",back.get("accessToken").asText(),null).get("emailVerified").asBoolean());
     }
 
-    @Test void failedLoginsAreCommittedAndLockAtFive() throws Exception {
-        String email = "locked@example.test";
+    /** Đăng nhập từ một địa chỉ khác, như khi có reverse proxy trên cùng máy chuyển tiếp. */
+    private static HttpResponse<String> loginFrom(String forwarded, Object body) throws Exception {
+        return HTTP.send(HttpRequest.newBuilder(URI.create(base + "auth/login")).header("Content-Type", "application/json")
+                .header("X-Forwarded-For", forwarded).POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body))).build(),
+                HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test void fiveWrongPasswordsStopTheGuesserNotTheOwner() throws Exception {
+        String email = "guessed@example.test";
         register(email);
-        for (int n=0; n<5; n++) {
-            expect(401, "POST", "auth/login", null, Map.of("email",email, "password","notThePassword1"));
-        }
-        assertEquals("ACCOUNT_LOCKED", expect(429,"POST","auth/login",null,account(email)).get("code").asText());
+        var wrong = Map.of("email", email, "password", "notThePassword1");
+        for (int n=0; n<5; n++) assertEquals(401, loginFrom("203.0.113.7", wrong).statusCode());
+        var stopped = loginFrom("203.0.113.7", account(email));
+        assertEquals(429, stopped.statusCode());
+        assertEquals("TOO_MANY_LOGINS", JSON.readTree(stopped.body()).get("code").asText());
+        // Người thử tự khai thêm địa chỉ giả ở đầu, proxy vẫn ghi địa chỉ thật ở cuối.
+        assertEquals(429, loginFrom("198.51.100.1, 203.0.113.7", account(email)).statusCode());
+        assertEquals(200, loginFrom("203.0.113.8", account(email)).statusCode());
+        login(email);
     }
 
     @Test void ownerPreferencesAndPublicFieldsStaySeparate() throws Exception {
@@ -412,16 +426,13 @@ class IdentityHttpTest {
         assertEquals("USER", expect(200, "GET", "profile/me", forged, null).get("role").asText());
     }
 
-    @Test void adminListShowsNewestFirstAndTemporaryLockStatus() throws Exception {
+    @Test void adminListShowsNewestFirst() throws Exception {
         String admin = login("admin1@example.test");
         String email = "list-newest-" + UUID.randomUUID().toString().substring(0, 8) + "@example.test";
         String id = register(email);
-        for (int i = 0; i < 5; i++) {
-            expect(401, "POST", "auth/login", null, Map.of("email", email, "password", "SaiMatKhau123"));
-        }
         JsonNode first = expect(200, "GET", "admin/accounts?page=0&size=20", admin, null);
         assertEquals(id, first.get(0).get("memberId").asText());      // tài khoản mới nhất đứng đầu
-        assertEquals("TEMPORARILY_LOCKED", first.get(0).get("accountStatus").asText());
+        assertEquals("ACTIVE", first.get(0).get("accountStatus").asText());
         assertTrue(first.get(0).get("active").asBoolean());
         assertEquals("ACTIVE", accountStatusOf(admin, "admin1@example.test"));
         // Hai trang liên tiếp không trùng nhau

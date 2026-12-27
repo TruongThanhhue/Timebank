@@ -42,7 +42,7 @@ Mã 401 yêu cầu đăng nhập. Mã 404 áp dụng cho hồ sơ chia sẻ khô
 
 - Cổng vào `CredentialSharing` thuộc module `verification`. Giao diện gọi API hồ sơ F09 và API chia sẻ F11 riêng. Không thêm tham chiếu ngược từ Java identity sang verification.
 - `ProfileConsent` ràng buộc chủ, tài liệu, phiên bản đã duyệt, chứng thực và số thứ tự sự kiện. `ProofHistory` dùng chung logic kiểm tra chữ ký, chuỗi SHA-256 và mốc của PR10. Chỉ giải mã đúng trang đã che khi kiểm tra đạt.
-- V14 thêm bảng chỉ ghi nối tiếp `tb.profile_consent` và view `tb.shared_credential`. Lựa chọn được tuần tự hóa theo chủ. Khi đọc ảnh hoặc công bố, giao dịch dùng chung khóa PostgreSQL với PR10. Truy vấn lịch sử ký qua tài khoản ký chỉ đọc dữ liệu cần xác minh. Mỗi lần xem ảnh thành công ghi PREVIEW vào nhật ký truy cập.
+- V14 thêm bảng chỉ ghi nối tiếp `tb.profile_consent` và view `tb.shared_credential`. Lựa chọn được tuần tự hóa theo chủ. Khi đọc ảnh hoặc công bố, hệ thống kiểm tra chữ ký xong mới lấy khóa PostgreSQL dùng chung với PR10, để hai nhóm kết nối không chờ nhau. Truy vấn lịch sử ký qua tài khoản ký chỉ đọc dữ liệu cần xác minh. Mỗi lần xem ảnh thành công ghi PREVIEW vào nhật ký truy cập.
 - Xem `docs/database.md` để cài V14 và cập nhật `ops/grants.sql` sau V13. Không sửa các migration cũ. Giữ nguyên khóa và thư mục mốc của PR10. Cả hai kết nối dùng cùng database.
 - Chạy `powershell.exe -NoProfile -File ./tools/identity.ps1 -Offline -WithBrowser` từ Git Bash nếu máy đã có thư viện PR10. Script dùng PostgreSQL và khóa tạm. Ảnh minh họa nằm trong `.runtime/ui-sharing-*.png`.
 - Kiểm tra lịch sử hiện đọc toàn chuỗi khi có dữ liệu cần xác minh. Cần đo tải trước khi triển khai diện rộng. Dùng tệp giả trong demo vì chưa kiểm tra ClamAV thật.

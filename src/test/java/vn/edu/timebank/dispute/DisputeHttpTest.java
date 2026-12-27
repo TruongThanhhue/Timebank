@@ -123,15 +123,18 @@ class DisputeHttpTest {
     }
 
     private static HttpResponse<String> upload(User owner, User target,byte[] file) throws Exception {
+        return upload(owner,"disputes",report(target.id()),file);
+    }
+    private static HttpResponse<String> upload(User owner,String route,Object entry,byte[] file) throws Exception {
         String boundary="F08"+UUID.randomUUID();
         var bytes=new java.io.ByteArrayOutputStream();
         bytes.write(("--"+boundary+"\r\nContent-Disposition: form-data; name=\"entry\"\r\n"
-                +"Content-Type: application/json\r\n\r\n"+JSON.writeValueAsString(report(target.id()))
+                +"Content-Type: application/json\r\n\r\n"+JSON.writeValueAsString(entry)
                 +"\r\n--"+boundary+"\r\nContent-Disposition: form-data; name=\"image\"; filename=\"proof.png\"\r\n"
                 +"Content-Type: image/png\r\n\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         bytes.write(file);
         bytes.write(("\r\n--"+boundary+"--\r\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
-        var request=HttpRequest.newBuilder(URI.create(base+"disputes")).timeout(Duration.ofSeconds(20))
+        var request=HttpRequest.newBuilder(URI.create(base+route)).timeout(Duration.ofSeconds(20))
                 .header("Authorization","Bearer "+owner.jwt()).header("Content-Type","multipart/form-data; boundary="+boundary)
                 .POST(HttpRequest.BodyPublishers.ofByteArray(bytes.toByteArray())).build();
         return HTTP.send(request,HttpResponse.BodyHandlers.ofString());
@@ -150,6 +153,26 @@ class DisputeHttpTest {
         assertEquals(404,call("GET",path,target,null).statusCode());
         assertEquals(404,call("GET",path,outsider,null).statusCode());
         assertEquals(401,call("GET",path,null,null).statusCode());
+    }
+    @Test void evidenceMayExceedJsonLimitOnBothUploadRoutes() throws Exception {
+        var owner=register(); var target=register(); var reviewer=admin(1);
+        var image=new java.awt.image.BufferedImage(384,384,java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var random=new java.util.Random(8);
+        for(int y=0;y<image.getHeight();y++)
+            for(int x=0;x<image.getWidth();x++) image.setRGB(x,y,random.nextInt());
+        var bytes=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image,"png",bytes);
+        assertTrue(bytes.size()>256*1024);
+        var response=upload(owner,target,bytes.toByteArray());
+        assertEquals(201,response.statusCode(),response.body());
+        String path="disputes/"+JSON.readTree(response.body()).get("id").asText();
+        expect(204,"POST","admin/"+path+"/CLAIM",reviewer,Map.of("revision",0));
+        expect(204,"POST","admin/"+path+"/REQUEST_INFO",reviewer,
+                Map.of("revision",1,"note","Cần thêm ảnh minh chứng."));
+        var reply=upload(owner,path+"/supplement",Map.of("revision",2,"note","Bổ sung ảnh minh chứng."),bytes.toByteArray());
+        assertEquals(204,reply.statusCode(),reply.body());
+        assertEquals(200,call("GET",path+"/images/3",reviewer,null).statusCode());
+        assertEquals(413,call("POST","disputes",owner,Map.of("reason","a".repeat(270000))).statusCode());
     }
     @Test void onlyOneAdminCanClaim() throws Exception {
         var owner=register(); var target=register(); var first=admin(1); var second=admin(2);

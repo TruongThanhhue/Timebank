@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import vn.edu.timebank.identity.domain.PasswordResetToken;
+import vn.edu.timebank.identity.domain.PasswordResetToken.Kind;
 
 public interface ResetTokenRepository {
 
@@ -15,8 +16,11 @@ public interface ResetTokenRepository {
 
     void update(PasswordResetToken token);
 
-    /** Vô hiệu hóa mọi token chưa dùng của thành viên. */
+    /** Vô hiệu hóa mọi mã chưa dùng của thành viên, cả hai loại. */
     void invalidateAllFor(UUID memberId, Instant now);
 
-    Optional<Instant> lastIssuedAt(UUID memberId);
+    /** Vô hiệu hóa mã chưa dùng của một loại, trước khi gửi mã mới cùng loại. */
+    void invalidate(UUID memberId, Kind kind, Instant now);
+
+    Optional<Instant> lastIssuedAt(UUID memberId, Kind kind);
 }

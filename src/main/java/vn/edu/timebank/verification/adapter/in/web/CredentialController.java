@@ -17,14 +17,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 import vn.edu.timebank.verification.application.port.in.CredentialUseCase;
 import vn.edu.timebank.verification.application.port.in.CredentialUseCase.Content;
 import vn.edu.timebank.verification.application.port.in.CredentialUseCase.Item;
 import vn.edu.timebank.verification.application.port.in.CredentialUseCase.Page;
 import vn.edu.timebank.verification.application.port.in.CredentialUseCase.Upload;
 
-import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CREATED;
 
 @RestController
@@ -41,12 +39,12 @@ public class CredentialController {
     @PostMapping(value = "/credentials", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(CREATED)
     public Item upload(Principal principal, @RequestParam String title, @RequestParam String skillCode,
-                       @RequestParam int level, @RequestParam("file") MultipartFile file) {
+                       @RequestParam int level, @RequestParam("file") MultipartFile file) throws IOException {
         return credentials.upload(actor(principal), input(file, title, skillCode, level));
     }
 
     @PostMapping(value = "/credentials/preview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<byte[]> previewUpload(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<byte[]> previewUpload(@RequestParam("file") MultipartFile file) throws IOException {
         return png(credentials.previewUpload(input(file, null, null, 0)));
     }
 
@@ -88,17 +86,11 @@ public class CredentialController {
 
     private static UUID actor(Principal principal) { return UUID.fromString(principal.getName()); }
 
-    private static Upload input(MultipartFile file, String title, String skill, int level) {
-        String name = file.getOriginalFilename();
+    private static Upload input(MultipartFile file, String title, String skill, int level) throws IOException {
+        String name = String.valueOf(file.getOriginalFilename()).toLowerCase(Locale.ROOT).replace(".jpeg", ".jpg");
         String type = file.getContentType();
-        String ext = name == null || !name.contains(".") ? "" : name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
-        if (type == null || !(ext.equals(EXTENSIONS.get(type)) || ("jpeg".equals(ext) && type.equals("image/jpeg")))) {
-            throw new ResponseStatusException(BAD_REQUEST);
-        }
-        try {
-            return new Upload(title, skill, level, type, file.getBytes());
-        } catch (IOException e) {
-            throw new ResponseStatusException(BAD_REQUEST);
-        }
+        // Đuôi tệp không khớp loại khai báo thì bỏ trống loại, CertificateInspector sẽ trả INVALID_FILE.
+        if (type == null || !name.endsWith("." + EXTENSIONS.get(type))) type = null;
+        return new Upload(title, skill, level, type, file.getBytes());
     }
 }

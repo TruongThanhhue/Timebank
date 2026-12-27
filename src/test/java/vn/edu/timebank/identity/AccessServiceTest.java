@@ -38,8 +38,7 @@ class AccessServiceTest {
     }
 
     @Test void inactiveAccountHasNoPrivileges() {
-        Member u = Member.restore(UUID.randomUUID(), "x@example.com", "h", false, 0, null,
-                Instant.EPOCH, Role.ADMIN);
+        Member u = Member.restore(UUID.randomUUID(), "x@example.com", "h", false, Instant.EPOCH, Role.ADMIN);
         members.insert(u);
         assertFalse(access.canViewOriginal(u.id(), UUID.randomUUID()));
     }

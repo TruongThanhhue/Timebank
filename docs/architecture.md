@@ -49,7 +49,7 @@ Mọi đường dẫn dưới đây bắt đầu từ `src/main/java/vn/edu/time
 
 Ví dụ F07 muốn biết hợp đồng đã hoàn thành hay chưa. `trust` định nghĩa `ContractLookupPort` trong cổng ra của chính nó. `trust/adapter/out/contract` gọi cổng vào mà `contract` công bố và chuyển kết quả về mô hình của `trust`. Service F07 chỉ biết `ContractLookupPort`. Thay đổi cách F14 lưu hợp đồng không buộc F07 sửa quy tắc tính điểm.
 
-Trong giai đoạn chưa có API F14, nếu phải đọc SQL dùng chung, cô lập truy vấn trong adapter đọc, chốt các cột cần thiết và quyền với chủ bảng. ArchUnit kiểm tra phụ thuộc Java, không kiểm tra nội dung câu SQL hay quyền PostgreSQL.
+Nếu phải đọc SQL dùng chung, cô lập truy vấn trong adapter đọc, chốt các cột cần thiết và quyền với chủ bảng. ArchUnit kiểm tra phụ thuộc Java, không kiểm tra nội dung câu SQL hay quyền PostgreSQL.
 
 ## Bản đồ chức năng đề xuất
 
@@ -59,7 +59,7 @@ Trong giai đoạn chưa có API F14, nếu phải đọc SQL dùng chung, cô l
 | F02 | `matching` | [Tìm kiếm, ghép cặp](matching.md) |
 | F03 | `negotiation` | Chat thương lượng |
 | F04 | `scheduling` | Lịch rảnh và đặt lịch |
-| F05 | `reward` | Ưu đãi, quà tặng |
+| F05 | `reward` | [Ưu đãi, quà tặng](rewards.md) |
 | F06 | `ledger` | Bút toán kép, sao kê |
 | F07 | `trust` | Đánh giá và uy tín |
 | F08 | `dispute` | Tố cáo, xử lý tranh chấp |
@@ -67,14 +67,22 @@ Trong giai đoạn chưa có API F14, nếu phải đọc SQL dùng chung, cô l
 | F11 | `verification` | [Bản che và xét duyệt](credential-review.md). [Ký Ed25519 và kiểm tra chuỗi sự kiện SHA-256](credential-signing.md). [Chia sẻ ảnh theo lựa chọn của chủ](credential-profile.md) |
 | F12 | `job` | Tin việc và ứng tuyển |
 | F13 | `escrow` | Ký quỹ, hoàn tiền và quyết toán |
-| F14 | `contract` | Hợp đồng và nghiệm thu |
+| F14 | `contract` | [Hợp đồng và nghiệm thu](contract.md) |
 | F15 | `notification` | Thông báo, giám sát gian lận |
 
 Nhóm tạo package khi bắt đầu chức năng. `example` chỉ minh họa kiến trúc, không sở hữu danh mục kỹ năng của F09 hay chứng thực F11. `shared/domain` chỉ chứa phần có ý nghĩa thống nhất giữa các module.
 
+## Giới hạn kích thước request
+
+`bootstrap/config/BodyLimitFilter` đứng trước mọi lớp khác, xem độ dài request khai báo: JSON tối đa 256 KB, tệp kết quả 2 MB, tệp chứng chỉ 6 MB. Quá hạn hoặc không khai báo độ dài thì trả `413 BODY_TOO_LARGE` khi chưa đọc phần thân, nên không tốn bộ nhớ. `UploadLimitFilter` đứng sau lớp đăng nhập, giữ cho mỗi người chỉ gửi 2 tệp chứng chỉ cùng lúc.
+
+## Lỗi trả về
+
+Mọi lỗi của controller đi qua `bootstrap/config/ApiExceptionHandler` và có cùng dạng `{"code","message"}`, kể cả lỗi do Spring bắt như thiếu tham số (`BAD_REQUEST`), sai phương thức (`METHOD_NOT_ALLOWED`) hay sai loại nội dung (`UNSUPPORTED_MEDIA_TYPE`).
+
 ## Ranh giới được kiểm tra tự động
 
-[HexagonalArchitectureTest](../src/test/java/vn/edu/timebank/architecture/HexagonalArchitectureTest.java) quét các lớp production khi chạy Maven.
+[HexagonalArchitectureTest](../src/test/java/vn/edu/timebank/architecture/HexagonalArchitectureTest.java) quét các lớp production khi chạy Maven. ArchUnit không nhìn thấy SQL, nên [SqlOwnershipTest](../src/test/java/vn/edu/timebank/architecture/SqlOwnershipTest.java) đọc tên bảng trong mã nguồn: bảng nào nhiều module cùng dùng phải có trong danh sách của test đó.
 
 - Domain và application dùng các gói Java cơ bản đã liệt kê trong test. Spring, JDBC, JPA và client mạng nằm bên ngoài hai lớp này.
 - Cổng vào có thể dùng kiểu trong `shared/domain`. Dữ liệu domain riêng cần được chuyển thành DTO công khai. Cổng ra có thể dùng domain của module sở hữu nó.

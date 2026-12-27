@@ -13,6 +13,7 @@ GRANT EXECUTE ON FUNCTION tb.append_proof(uuid,uuid,bigint,text,uuid,text,bigint
 
 GRANT EXECUTE ON FUNCTION
     tb.apply_for_job(uuid,uuid),tb.hold(uuid,uuid,uuid,uuid,text),
+    tb.issue_checkin(uuid,uuid),tb.use_checkin(uuid,uuid,uuid,text),
     tb.progress(uuid,uuid,uuid,text,uuid),tb.finish(uuid,uuid,uuid,text) TO tb_backend;
 GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
 
@@ -31,7 +32,7 @@ GRANT INSERT (actor_id,document_id,action,allowed) ON tb.credential_access_log T
 
 GRANT INSERT (id) ON tb.member TO tb_backend;
 GRANT SELECT, INSERT (id,email,password_hash,created_at),
-    UPDATE (password_hash,failed_attempts,locked_until) ON tb.account TO tb_backend;
+    UPDATE (password_hash) ON tb.account TO tb_backend;
 -- Vai trò (PR07): ứng dụng chỉ ĐỌC tb.account.role (SELECT cả bảng). Không có INSERT/UPDATE cột role
 -- và không có UPDATE session_stamp nên ứng dụng không tự cấp được quyền ADMIN. Dùng ops/promote-admin.sql.
 GRANT SELECT, INSERT, UPDATE (used_at) ON tb.password_reset_token TO tb_backend;
@@ -115,11 +116,20 @@ GRANT EXECUTE ON FUNCTION tb.terms_of(uuid),tb.terms_hash(jsonb),tb.sign_terms(u
 -- can_auto_release được gọi trong view tb.escrow_board, giống has_evidence.
 GRANT EXECUTE ON FUNCTION tb.contract_busy(uuid,timestamptz,timestamptz),tb.can_auto_release(uuid) TO tb_backend;
 
+-- F14. Giờ nộp kết quả, đọc được cả khi hợp đồng chuyển sang duyệt tay.
+GRANT SELECT ON tb.contract_submission_time TO tb_backend;
+
 -- F02. Chỉ đọc cặp đủ điều kiện, bật/tắt gợi ý của mình và ghi lời mời.
 GRANT SELECT ON tb.match_pair,tb.reputation TO tb_backend;
 GRANT SELECT, INSERT(job_id,worker_id) ON tb.job_invite TO tb_backend;
 GRANT UPDATE(open_to_work) ON tb.member_profile TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.free_with(uuid,uuid[]),tb.find_jobs(text,uuid) TO tb_backend;
+
+-- F05. App tạo quà, thêm hàng, ẩn quà và đánh dấu đã trao. Đổi quà, hoàn TimeCoin chỉ qua hàm. Giá quà không có quyền sửa.
+GRANT INSERT(name,description,cost,stock,per_member,expires_at), UPDATE(stock,active) ON tb.reward TO tb_backend;
+GRANT SELECT, UPDATE(status,handled_by) ON tb.redemption TO tb_backend;
+GRANT SELECT ON tb.reversal TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.gift_coins(uuid) TO tb_backend;
 
 -- F08. Không được sửa/xóa lịch sử hoặc tự đặt trạng thái, phân công, loại tranh chấp.
 GRANT INSERT(reporter_id,target_id,booking_id,job_id,contract_id,category,reason) ON tb.report TO tb_backend;

@@ -6,6 +6,7 @@ import vn.edu.timebank.job.application.port.in.JobUseCase;
 import vn.edu.timebank.job.application.port.out.*;
 import vn.edu.timebank.job.domain.Job;
 import vn.edu.timebank.job.domain.Submission;
+import vn.edu.timebank.shared.domain.VisibleText;
 import static vn.edu.timebank.shared.domain.DomainException.*;
 
 public final class JobService implements JobUseCase {
@@ -29,6 +30,8 @@ public final class JobService implements JobUseCase {
         var terms = new Job.Terms(p.title(),p.description(),p.skillCode(),p.workMode(),p.requiredLevel(),
                 p.price(),p.maxApplicants(),p.deadline());
         terms.requireFuture(clock.instant());
+        if (!VisibleText.ok(terms.title()) || !VisibleText.ok(terms.description()))
+            throw invalid("INVALID_TEXT","Tiêu đề và mô tả phải có chữ nhìn thấy được, không dùng ký tự đảo chiều.");
         if (!members.knownSkill(terms.skillCode())) throw invalid("UNKNOWN_SKILL","Kỹ năng không có trong danh mục.");
         return terms;
     }
@@ -47,7 +50,7 @@ public final class JobService implements JobUseCase {
     }
     private static ApplicationView view(Submission s) {
         return new ApplicationView(s.id(),s.jobId(),s.jobTitle(),s.workerId(),s.workerName(),
-                s.message(),s.status().name(),s.submittedAt());
+                s.message(),s.status().name(),s.submittedAt(),s.undoable());
     }
     private static int offset(int page, int size) {
         if (page < 0 || page > 100000 || size < 1 || size > 50)
@@ -133,7 +136,9 @@ public final class JobService implements JobUseCase {
             case WITHDRAW -> Submission.Status.WITHDRAWN;
         };
         current.authorize(job(jobId,actor),actor,target);
-        store.updateStatus(id,target);
+        if (target == Submission.Status.ACCEPTED && !members.active(current.workerId()))
+            throw conflict("WORKER_INACTIVE","Người này đã ngừng dùng tài khoản. Hãy chọn người khác.");
+        store.updateStatus(id,current.status(),target);
         if (target == Submission.Status.ACCEPTED) store.rejectPending(jobId);
         return view(submission(id));
     }

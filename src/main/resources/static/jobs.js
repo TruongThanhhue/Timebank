@@ -187,10 +187,11 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
     const options = {
       accept:['Chọn ứng viên?', 'Chọn '+record.workerName+' sẽ kết thúc tuyển và từ chối các đơn còn lại. Chưa chuyển TimeCoin.', 'Chấp nhận','Đã chọn ứng viên.'],
       reject:['Từ chối đơn?', 'Suất chờ xét sẽ được trả lại cho tin. Ứng viên này không thể nộp lại.', 'Từ chối','Đã từ chối đơn.'],
+      drop:['Bỏ chọn người này?', 'Tin sẽ nhận đơn trở lại. '+record.workerName+' và những người đã bị từ chối không nộp lại được.', 'Bỏ chọn','Đã bỏ chọn, tin đang nhận đơn trở lại.'],
       withdraw:['Rút đơn?', 'Bạn sẽ không thể nộp lại cho tin này. Lượt đã dùng trong ngày vẫn được tính.', 'Rút đơn','Đã rút đơn.']
     };
     const [title,warn,label,ok] = options[action];
-    confirmAction(title,warn,label,()=>save('job-applications/'+record.id+'/'+action,'POST',null,ok),action!=='accept');
+    confirmAction(title,warn,label,()=>save('job-applications/'+record.id+'/'+(action==='drop'?'reject':action),'POST',null,ok),action!=='accept');
   }
   function submissionCard(item) {
     const card = node('article',null,'jb-card');
@@ -199,6 +200,8 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
       node('p',item.message,'jb-text'));
     const actions = node('div',null,'jb-actions');
     if (!reviewing) actions.append(button('Xem tin',() => openJob(item.jobId)));
+    if (item.undoable) // đã chọn nhưng chưa ký quỹ thì còn đổi ý được
+      actions.append(button(reviewing?'Bỏ chọn':'Rút đơn',()=>decide(item,reviewing?'drop':'withdraw'),'jb-danger'));
     if (item.status==='SUBMITTED') {
       if (reviewing) actions.append(button('Từ chối',()=>decide(item,'reject'),'jb-danger'),
         button('Chấp nhận',()=>decide(item,'accept'),'jb-primary'));

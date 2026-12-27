@@ -16,6 +16,13 @@ INSERT INTO tb.member_profile(member_id, display_name) VALUES
     ('aaaaaaaa-0000-4000-8000-000000000002','Quản trị 2'),
     ('aaaaaaaa-0000-4000-8000-000000000003','Quản trị 3');
 
+-- Thành viên đã kiếm được 48 TimeCoin, cùng mật khẩu, cho frontend/reward-check.cjs (F05).
+INSERT INTO tb.member(id) VALUES ('aaaaaaaa-0000-4000-8000-000000000005');
+INSERT INTO tb.account(id, email, password_hash) VALUES
+    ('aaaaaaaa-0000-4000-8000-000000000005','f05@example.test','$2a$10$rhFV9k/RmvzFRzG6idqup.fp3cE50z4QcnosfVK6Meq0NwlKTPaxS');
+INSERT INTO tb.member_profile(member_id, display_name) VALUES ('aaaaaaaa-0000-4000-8000-000000000005','Phạm Gia Hân');
+SELECT tb.test_earn('aaaaaaaa-0000-4000-8000-000000000005');
+
 -- Stable jobs for the signed skill HTTP/JDBC tests.
 INSERT INTO tb.job(id,employer_id,title,description,skill_code,required_level,work_mode,price)
     SELECT ('bbbbbbbb-1111-4000-8000-00000000000'||n)::uuid,

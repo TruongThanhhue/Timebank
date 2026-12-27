@@ -128,6 +128,7 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
     if (future && (b.status==='CONFIRMED' || b.change)) actions.push(['Tải lịch .ics',()=>downloadCalendar(b)]);
     if (future && b.change && b.change.author!==currentMember())
       actions.push(act('Nhận giờ mới','ACCEPT_CHANGE','sc-primary'),act('Giữ giờ cũ','REJECT_CHANGE'));
+    if (future && b.change?.author===currentMember()) actions.push(act('Rút đề nghị đổi giờ','REJECT_CHANGE'));
     if (future && ((b.status==='PENDING' && !incoming) || b.status==='CONFIRMED' || b.change))
       actions.push(act('Hủy lịch','CANCEL','sc-danger'));
     if (b.status==='CONFIRMED' && new Date(b.endsAt)<=new Date() && !done)

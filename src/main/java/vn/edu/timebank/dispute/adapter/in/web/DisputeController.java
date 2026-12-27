@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import vn.edu.timebank.dispute.application.port.in.Disputes;
@@ -50,6 +51,7 @@ public class DisputeController {
             @RequestParam(defaultValue="0") int page) {
         return cases.list(actor(user),false,status,"",page);
     }
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/disputes")
     public List<Map<String,Object>> queue(Principal user,@RequestParam(defaultValue="") String status,
             @RequestParam(defaultValue="") String kind,@RequestParam(defaultValue="0") int page) {
@@ -76,6 +78,7 @@ public class DisputeController {
     public void attach(Principal user,@PathVariable UUID id,@RequestPart Action entry,@RequestPart MultipartFile image) {
         cases.change(actor(user),id,"SUPPLEMENT",entry.value(),ReportImage.read(image));
     }
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/disputes/{id}/{action}") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void decide(Principal user,@PathVariable UUID id,@PathVariable Decision action,@RequestBody Action step) {
         cases.change(actor(user),id,action.name(),step.value(),null);

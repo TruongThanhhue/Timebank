@@ -78,7 +78,7 @@ invite  = KHÓA tin → tôi là chủ tin? → còn mời được? → đã m�
 
 - **Tự bật mới được gợi ý.** `open_to_work` mặc định tắt. Tắt là biến mất khỏi mọi danh sách ngay, chủ tin còn mở danh sách cũ cũng không mời được nữa.
 - Danh sách chỉ có tên, mức kỹ năng, đánh giá và **có hay không** giờ rảnh chung. Không có email, không có giờ cụ thể.
-- Tên chủ tin chỉ hiện trong gợi ý khi họ bật **Hiện tên tôi trong gợi ý người thuê** ở hồ sơ F09.
+- Tên chủ tin chỉ hiện trong **gợi ý** khi họ bật lựa chọn này ở hồ sơ F09. Ở bảng tin F12 thì tên người đăng luôn hiện, vì người ứng tuyển cần biết mình sắp làm cho ai.
 - Mỗi tin mời tối đa 10 người, mỗi người một lần. Đổi con số ở `MatchService.INVITES_PER_JOB`.
 - Nhồi từ khóa vào tiêu đề không làm tăng điểm. Từ khóa chỉ dùng để lọc.
 

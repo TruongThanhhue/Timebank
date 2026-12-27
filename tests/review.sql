@@ -24,6 +24,7 @@ BEGIN
     INSERT INTO evidence_file VALUES(gen_random_uuid(),c,sha256('x'),'x');
     ASSERT EXISTS (SELECT FROM release_due() r WHERE r=c),'có bằng chứng thì tự trả';
     -- Ví -98, phạt 5: chỉ thu được 2.
+    INSERT INTO account(id,email,password_hash,email_verified_at) VALUES(b,'tho@review.test','x',now());
     INSERT INTO job(employer_id,title,description,skill_code,work_mode,required_level,price)
         SELECT b,'V','M',code,'ONLINE',0,146 FROM skill LIMIT 1 RETURNING id INTO j;
     PERFORM apply_for_job(a,j); PERFORM hold(gen_random_uuid(),b,j,a,NULL);
@@ -41,7 +42,7 @@ BEGIN
         SELECT k,'V','M',code,'OFFLINE',0,50 FROM skill LIMIT 1 RETURNING id INTO j;
     PERFORM apply_for_job(b,j); c := hold(gen_random_uuid(),k,j,b,NULL);
     BEGIN PERFORM issue_otp(k,c); RAISE 'SHOULD_FAIL'; EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='OTP_NOT_ALLOWED',SQLERRM; END;
-    PERFORM progress(gen_random_uuid(),b,c,'START');
+    ASSERT use_checkin(gen_random_uuid(),b,c,issue_checkin(k,c));
     otp := issue_otp(k,c); a := gen_random_uuid();
     ASSERT NOT use_otp(a,b,c,NULL) AND NOT use_otp(a,b,c,''),'mã rỗng';
     ASSERT (SELECT state='STARTED' FROM escrow WHERE contract_id=c),'mã sai không nộp được';

@@ -114,6 +114,15 @@ class EscrowHttpTest {
         throw new AssertionError("Không thấy đơn đã chọn");
     }
     private static String hold(Deal d) throws Exception { return post(201,"escrows",d.a(),order(d)).get("contractId").asText(); }
+    private static void checkIn(Deal d,String id) throws Exception {
+        db.queryForList("SELECT tb.test_arrive(?::uuid)",id);
+        assertEquals(List.of("CHECK_IN_CODE","CANCEL"),actions(d.a()));
+        assertEquals(List.of("CHECK_IN","REFUND","DISPUTE"),actions(d.b()));
+        String route="contracts/"+id+"/check-in/otp";
+        String code=post(200,route,d.a(),null).get("code").asText();
+        assertTrue(post(200,route+"/verify",d.b(),Map.of("code",code)).get("accepted").asBoolean());
+    }
+
     private static void step(Deal d,String contract,String action) throws Exception {
         if(action.equals("START")) {
             db.queryForList("SELECT tb.test_arrive(?::uuid)",contract); // giả lập đã tới giờ hẹn
@@ -166,7 +175,7 @@ class EscrowHttpTest {
         post(204,"escrows/"+id+"/refund",free.b(),null);
         assertEquals(50,balance(free.a()));
 
-        var d=deal(45);
+        var d=deal(welcomed(),welcomed(),45);
         id=hold(d);
         assertEquals(0,only(d.a()).get("penalty").asLong());
         step(d,id,"START");
@@ -179,7 +188,7 @@ class EscrowHttpTest {
         assertEquals(5,balance(d.a()));
         post(204,"escrows/"+id+"/cancel",d.b(),Map.of("penalty",4));
         assertEquals(54,balance(d.a())); // nhận lại 45 và 4 tiền phạt
-        assertEquals(-4,balance(d.b()));
+        assertEquals(46,balance(d.b()));
         assertEquals("CANCELLED",only(d.b()).get("state").asText());
     }
 
@@ -206,7 +215,8 @@ class EscrowHttpTest {
     }
 
     @Test void workerPenaltyBecomesDebtUpToTheLimit() throws Exception {
-        var d=deal(50);
+        var d=deal(welcomed(),welcomed(),50);
+        hold(deal(d.b(),register(),50)); // tiêu hết quà, ví còn 0
         String id=hold(d);
         step(d,id,"START");
         post(204,"escrows/"+id+"/cancel",d.b(),Map.of("penalty",5));
@@ -214,9 +224,9 @@ class EscrowHttpTest {
         assertEquals(55,balance(d.a()));
 
         // Người làm đang nợ đúng 100 vì đi thuê, nên ví không âm thêm.
-        var worker=register();
+        var worker=welcomed();
         for(int i=0;i<3;i++) work(worker,50);
-        hold(deal(worker,register(),244));
+        hold(deal(worker,register(),294));
         var full=deal(welcomed(),worker,50);
         id=hold(full);
         step(full,id,"START");
@@ -234,6 +244,24 @@ class EscrowHttpTest {
         step(next,id,"SUBMIT");
         post(204,"escrows/"+id+"/release",next.a(),null);
         assertEquals(43,balance(d.b()));
+    }
+
+    /** V42. Nếu tài khoản chưa xác minh email được nợ tiền phạt thì ai cũng tự in coin được bằng tài khoản phụ. */
+    @Test void unverifiedWorkerPaysThePenaltyOnlyFromTheWallet() throws Exception {
+        var worker=register();
+        for(int paid:List.of(0,5)) {
+            var d=deal(welcomed(),worker,50);
+            String id=hold(d);
+            step(d,id,"START");
+            post(204,"escrows/"+id+"/cancel",worker,Map.of("penalty",5));
+            assertEquals(50+paid,balance(d.a()));
+            assertEquals(paid,only(worker).get("paidPenalty").asLong());
+            assertEquals(0,balance(worker));
+            if(paid==0) { // có 5 coin trong ví thì vẫn thu đủ
+                work(worker,5);
+                assertEquals(5,balance(worker));
+            }
+        }
     }
 
     @Test void removedRoutesAreGone() throws Exception {
@@ -494,7 +522,7 @@ class EscrowHttpTest {
     @Test void employerCannotCancelAfterStartAndMustDispute() throws Exception {
         var d=deal(welcomed(),register(),50,"OFFLINE");
         String id=hold(d);
-        step(d,id,"START");
+        checkIn(d,id);
         assertEquals(List.of("OTP","DISPUTE"),actions(d.a()));
         assertEquals("CANCEL_REQUIRES_DISPUTE",code(post(409,"escrows/"+id+"/cancel",d.a(),Map.of("penalty",5))));
         assertEquals("STARTED",only(d.a()).get("state").asText());
@@ -560,7 +588,8 @@ class EscrowHttpTest {
 
     /** F05 và F06: một người đổi quà đúng lúc ADMIN đảo lượt đổi của người khác. C giữ ví quỹ để hai lệnh gặp nhau. */
     @Test void redeemAndReversalOfTheSameRewardDoNotDeadlock() throws Exception {
-        var a=welcomed(); var b=welcomed(); var c=welcomed();
+        var a=register(); var b=register(); var c=register();
+        for(var u:List.of(a,b,c)) db.queryForList("SELECT tb.test_earn(?::uuid)",u.id()); // mỗi người kiếm được 48
         var rewards=db.queryForList("SELECT id::text FROM tb.reward WHERE stock>=2 AND cost<=50 ORDER BY cost,id LIMIT 2",String.class);
         assertEquals(2,rewards.size());
         String gift=rewards.get(0),admin=db.queryForObject("SELECT id::text FROM tb.account WHERE role='ADMIN' AND active LIMIT 1",String.class);
@@ -581,14 +610,14 @@ class EscrowHttpTest {
             reverse.get(); other.get();
         }
         assertEquals(before,db.queryForObject(stock,Integer.class,gift)); // trả 1, lấy 1
-        assertEquals(50,balance(a));
+        assertEquals(48,balance(a));
     }
 
     @Test void onlyRealEvidenceSubmitsWork() throws Exception {
         var d=deal(welcomed(),register(),20,"OFFLINE");
         String id=hold(d),own="contracts/"+id;
         assertEquals(409,upload(d.b(),id).statusCode()); // chưa bắt đầu
-        step(d,id,"START");
+        checkIn(d,id);
         assertTrue(upload(d.b(),id).body().contains("EVIDENCE_REQUIRED")); // việc tại chỗ cần OTP, không nhận tệp
         assertFalse(post(200,own+"/otp/verify",d.b(),Map.of("code","x")).get("accepted").asBoolean());
         assertEquals("STARTED",only(d.a()).get("state").asText());
@@ -627,8 +656,24 @@ class EscrowHttpTest {
 
     private static List<String> kinds(String contract) {
         var admin=db.queryForObject("SELECT id FROM tb.account WHERE role='ADMIN' AND active LIMIT 1",UUID.class);
-        return app.getBean(vn.edu.timebank.community.application.port.in.RewardUseCase.class).reports(admin).stream()
+        return app.getBean(vn.edu.timebank.community.application.port.in.RulingUseCase.class).reports(admin).stream()
                 .filter(r->r.get("contract_id").toString().equals(contract)).map(r->r.get("kind").toString()).sorted().toList();
+    }
+
+    /** S05. Ký quỹ và rút đơn cùng lúc: đúng một bên thắng, không có hợp đồng nào với người đã rút. */
+    @Test void holdAndWithdrawTogetherHaveOneWinner() throws Exception {
+        for(int i=0;i<6;i++) {
+            var d=deal(20);
+            var order=order(d);
+            try(var pool=Executors.newFixedThreadPool(2)) {
+                var hold=pool.submit(()->call(UUID.randomUUID(),"POST","escrows",d.a(),order));
+                var withdraw=pool.submit(()->call(null,"POST","job-applications/"+d.room()+"/withdraw",d.b(),null));
+                boolean held=hold.get().statusCode()==201;
+                assertEquals(held?409:200,withdraw.get().statusCode(),withdraw.get().body());
+                if(!held) assertTrue(List.of(404,409).contains(hold.get().statusCode()),hold.get().body());
+                assertEquals(held?30:50,balance(d.a()));
+            }
+        }
     }
 
     @Test void closedAccountLeavesNoReadyEscrow() throws Exception {
@@ -636,7 +681,7 @@ class EscrowHttpTest {
         db.queryForList("SELECT tb.close_account(?::uuid)",d.a().id());
         db.queryForList("SELECT tb.confirm_email(?::uuid)",d.a().id()); // mở lại, tin cũ vẫn đóng
         assertFalse(get(d.b(),"negotiations").at("/0/canOffer").asBoolean());
-        assertEquals("PRICE_LOCKED",code(post(409,"negotiations/"+d.room()+"/offers",d.b(),Map.of("hours",1,"price",9,"startsAt",slot().toString()))));
-        assertEquals("CLOSED",only(d.b()).get("state").asText()); // không còn ghi "chờ ký quỹ"
+        assertEquals("ROOM_CLOSED",code(post(409,"negotiations/"+d.room()+"/offers",d.b(),Map.of("hours",1,"price",9,"startsAt",slot().toString()))));
+        assertEquals(0,get(d.b(),"escrows").size()); // không còn ghi "chờ ký quỹ"
     }
 }

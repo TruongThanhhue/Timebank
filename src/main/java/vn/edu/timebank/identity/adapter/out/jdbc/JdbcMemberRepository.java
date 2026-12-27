@@ -5,6 +5,7 @@ import vn.edu.timebank.identity.application.port.out.SessionRegistry;
 import vn.edu.timebank.identity.application.port.out.ResetTokenRepository;
 import vn.edu.timebank.identity.domain.Member;
 import vn.edu.timebank.identity.domain.PasswordResetToken;
+import vn.edu.timebank.identity.domain.PasswordResetToken.Kind;
 import vn.edu.timebank.identity.domain.Role;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -22,22 +23,20 @@ import vn.edu.timebank.shared.domain.DomainException;
 public class JdbcMemberRepository implements MemberRepository, ResetTokenRepository, SessionRegistry {
 
     private static final String MEMBER_COLUMNS =
-            "select id, email, password_hash, active, failed_attempts, locked_until, created_at, role "
-                    + "from tb.account ";
+            "select id, email, password_hash, active, created_at, role from tb.account ";
     private static final String TOKEN_COLUMNS =
-            "select id, member_id, token_hash, expires_at, used_at, created_at from tb.password_reset_token ";
+            "select kind, id, member_id, token_hash, expires_at, used_at, created_at from tb.password_reset_token ";
 
     private static final RowMapper<Member> MEMBER = (rs, n) -> Member.restore(
             rs.getObject("id", UUID.class),
             rs.getString("email"),
             rs.getString("password_hash"),
             rs.getBoolean("active"),
-            rs.getInt("failed_attempts"),
-            JdbcTime.fromDb(rs, "locked_until"),
             JdbcTime.fromDb(rs, "created_at"),
             Role.valueOf(rs.getString("role")));
 
     private static final RowMapper<PasswordResetToken> TOKEN = (rs, n) -> PasswordResetToken.restore(
+            Kind.valueOf(rs.getString("kind")),
             rs.getObject("id", UUID.class),
             rs.getObject("member_id", UUID.class),
             rs.getString("token_hash"),
@@ -103,9 +102,7 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
 
     @Override
     public void update(Member m) {
-        jdbc.update("update tb.account set password_hash = ?, failed_attempts = ?, "
-                        + "locked_until = ? where id = ?",
-                m.passwordHash(), m.failedAttempts(), JdbcTime.toDb(m.lockedUntil()), m.id());
+        jdbc.update("update tb.account set password_hash = ? where id = ?", m.passwordHash(), m.id());
     }
 
     @Override
@@ -156,9 +153,9 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
 
     @Override
     public void insert(PasswordResetToken t) {
-        jdbc.update("insert into tb.password_reset_token(id, member_id, token_hash, expires_at, used_at, "
-                        + "created_at) values (?,?,?,?,?,?)",
-                t.id(), t.memberId(), t.tokenHash(), JdbcTime.toDb(t.expiresAt()),
+        jdbc.update("insert into tb.password_reset_token(kind, id, member_id, token_hash, expires_at, used_at, "
+                        + "created_at) values (?,?,?,?,?,?,?)",
+                t.kind().name(), t.id(), t.memberId(), t.tokenHash(), JdbcTime.toDb(t.expiresAt()),
                 JdbcTime.toDb(t.usedAt()), JdbcTime.toDb(t.createdAt()));
     }
 
@@ -181,10 +178,16 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
     }
 
     @Override
-    public Optional<Instant> lastIssuedAt(UUID memberId) {
+    public void invalidate(UUID memberId, Kind kind, Instant now) {
+        jdbc.update("update tb.password_reset_token set used_at = ? where member_id = ? and kind = ? and used_at is null",
+                JdbcTime.toDb(now), memberId, kind.name());
+    }
+
+    @Override
+    public Optional<Instant> lastIssuedAt(UUID memberId, Kind kind) {
         OffsetDateTime last = jdbc.queryForObject(
-                "select max(created_at) from tb.password_reset_token where member_id = ?",
-                OffsetDateTime.class, memberId);
+                "select max(created_at) from tb.password_reset_token where member_id = ? and kind = ?",
+                OffsetDateTime.class, memberId, kind.name());
         return Optional.ofNullable(JdbcTime.fromDb(last));
     }
 }

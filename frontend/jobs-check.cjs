@@ -97,11 +97,34 @@ module.exports = async (browser, origin, runtime) => {
     await c.locator('#jb-results').getByText('Được chọn',{exact:true}).waitFor();
     await a.click('[data-tab="posts"]');
     await card(a).getByText('Đã chọn người',{exact:true}).waitFor();
+
+    // Chưa ký quỹ thì cả hai bên còn đổi ý được, tin nhận đơn trở lại.
+    await click(card(a),'Ứng viên (2)');
+    await click(a,'Bỏ chọn');
+    await a.click('#jb-proceed');
+    await a.locator('#jb-results').getByText('Đã từ chối',{exact:true}).waitFor();
+    await c.click('#jb-refresh');
+    await c.locator('#jb-results').getByText('Đã từ chối',{exact:true}).waitFor();
+    assert.equal(await c.getByRole('button',{name:'Rút đơn',exact:true}).count(),0);
+    const d=await account('Lê Quang Huy');
+    await card(d).waitFor();
+    await send(d);
+    await a.click('#jb-refresh');
+    await click(a,'Chấp nhận');
+    await a.click('#jb-proceed');
+    await a.locator('#jb-results').getByText('Được chọn',{exact:true}).waitFor();
+    await d.click('#jb-refresh');
+    await d.locator('#jb-results').getByText('Được chọn',{exact:true}).waitFor();
+    await click(d,'Rút đơn');
+    await d.click('#jb-proceed');
+    await d.locator('#jb-results').getByText('Đã rút',{exact:true}).waitFor();
+    await a.click('[data-tab="posts"]');
+    await card(a).getByText('Đang nhận đơn',{exact:true}).waitFor();
     await a.click('#header-profile-btn');
     await a.click('[data-click="handleLogout"]:visible');
     assert.equal(await a.locator('#jb-results').textContent(),'');
     assert.deepEqual(failures,[]);
-    console.log('PASS F12: 3 accounts, full, withdrawal, no repeat, acceptance, reset, 320/390/1440px');
+    console.log('PASS F12: 4 accounts, full, withdrawal, no repeat, acceptance, undo by both sides, reset, 320/390/1440px');
   } catch (err) {
     for (const [i,p] of pages.entries()) {
       console.error('page',i, (await p.locator('body').innerText()).slice(0,550));

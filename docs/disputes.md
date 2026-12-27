@@ -57,8 +57,8 @@ Lỗi thường gặp gồm 400 dữ liệu sai, 401 thiếu phiên, 403 không 
 
 ## Vận hành và kiểm thử
 
-Chạy migration F08 tiếp theo V38 và cập nhật ops/grants.sql theo [quy trình database](database.md).
-V39 mở rộng tb.report, giữ đơn cũ, thêm tb.report_event chỉ ghi nối tiếp và tb.report_image.
+Chạy migration F08 sau V43 và cập nhật ops/grants.sql theo [quy trình database](database.md).
+V44 mở rộng tb.report, giữ đơn cũ, thêm tb.report_event chỉ ghi nối tiếp và tb.report_image.
 Ảnh dùng khóa CREDENTIAL_KEY_BASE64 32 byte của hệ thống với AES-GCM, nonce riêng và dữ liệu xác thực gắn với mã đơn và lần cập nhật. Bảo quản khóa ngoài Git. Lý do và ghi chú lưu dạng văn bản trong database, cần giới hạn người có quyền sao lưu và đọc trực tiếp. Các bản ghi tài khoản chỉ đọc theo quyền hiện có.
 
 Dừng demo bằng Ctrl+C trước khi chạy

@@ -15,9 +15,11 @@ Mẫu gốc của nhóm là `thiet ke giao dien timebank-test 1st.html`. Tệp n
 | F09 kỹ năng | Chọn kỹ năng từ danh mục, đặt mức 1–5, chọn lại để sửa hoặc bấm × để gỡ | Tối đa 30 kỹ năng tự khai. Mức chứng thực 1–3 lấy riêng từ F11, gỡ mức tự khai không xóa chứng thực |
 | F11 chứng chỉ | Mở **Chứng chỉ của tôi** để chọn hoặc kéo thả tệp, xem trước và lưu | Bản gốc mã hóa, danh sách theo tài khoản. Chủ và admin xem từng trang hoặc tải bản gốc. Xem [PR08](credential-upload.md) |
 | F09 và F11 chia sẻ | Sau khi cấp chứng thực, mở **Xem chứng thực**, xác nhận và chọn **Chia sẻ trên hồ sơ**. Trong **Tổng quan**, mở **Xem trước hồ sơ** | [PR11](credential-profile.md) kiểm tra lại chứng thực cho mỗi trang ảnh. Liên kết hồ sơ yêu cầu đăng nhập |
+| F08 tố cáo và tranh chấp | Đăng nhập rồi mở **Đánh giá & Tố cáo**. ADMIN mở **Trang quản trị** để tiếp nhận đơn | [Hồ sơ, ảnh minh chứng và lịch sử xử lý](disputes.md) |
+| F05 ưu đãi | Mở **Ưu đãi** sau khi đăng nhập. ADMIN thêm quà và trao quà trong **Trang quản trị** | Xem [đổi quà, phiếu quà](rewards.md). Khách vẫn thấy bản mẫu |
 | F09 cá nhân hóa | Chọn kỹ năng ưu tiên, bật hoặc tắt hiển thị tên trong gợi ý người thuê | Lưu `preferred_skill`, `preferred_mode` và `show_employer`. F02 dùng cả ba khi gợi ý |
 
-Tài khoản `ADMIN` thấy nhãn **Quản trị viên**, nút **Trang quản trị** cạnh avatar (và trong menu di động) cùng trang quản trị cơ bản: danh sách tài khoản, hồ sơ chứng chỉ có [chức năng thẩm định](credential-review.md) và ba mục ghi **Đang phát triển**. `USER` và khách không thấy các mục này; việc ẩn chỉ để gọn giao diện, máy chủ vẫn kiểm tra quyền ở mọi API. Mã 403 giữ nguyên phiên và hiện thông báo không đủ quyền; mã 401 đăng xuất kèm thông báo phiên hết hạn. Hiện chưa có menu thả xuống ở avatar, nên nút quản trị đặt cạnh avatar.
+Tài khoản `ADMIN` thấy nhãn **Quản trị viên**, nút **Trang quản trị** cạnh avatar (và trong menu di động) cùng trang quản trị cơ bản: danh sách tài khoản, hồ sơ chứng chỉ có [chức năng thẩm định](credential-review.md), [quà tặng](rewards.md), [tố cáo và tranh chấp](disputes.md). Chỉ mục giám sát gian lận còn ghi **Đang phát triển**. `USER` và khách không thấy các mục này; việc ẩn chỉ để gọn giao diện, máy chủ vẫn kiểm tra quyền ở mọi API. Mã 403 giữ nguyên phiên và hiện thông báo không đủ quyền; mã 401 đăng xuất kèm thông báo phiên hết hạn. Hiện chưa có menu thả xuống ở avatar, nên nút quản trị đặt cạnh avatar.
 
 Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức khởi đầu được ghi rõ là 1/5. Danh mục đầy đủ do API trả về trong hồ sơ. Các yêu cầu lưu thông tin bổ sung được thực hiện sau giao dịch tạo tài khoản. Nếu một yêu cầu lỗi, tài khoản vẫn tồn tại và trang sẽ báo người dùng kiểm tra lại hồ sơ.
 
@@ -30,10 +32,10 @@ Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức k
 | Quên mật khẩu | OTP 6 chữ số trong mẫu | Đã thay bằng liên kết email theo API hiện tại. Không chấp nhận OTP mẫu |
 | Hồ sơ | Khu vực, tiêu đề tùy chọn, xác thực CCCD, huy hiệu, điểm, tỷ lệ hoàn thành, thời gian phản hồi, lịch sử và nhận xét | Tiêu đề đang tổng hợp từ kỹ năng. Các chỉ số cần nguồn dữ liệu và quy tắc từ F03, F07, F14. Có thể mở hồ sơ từ tên ứng viên trong F12 |
 | Trang chủ và việc ở gần | Các tin mẫu trên trang chủ và bản đồ | Mở **Việc làm** sau khi đăng nhập để xem tin thật của F12. Bản đồ nền cần mạng |
-| Tin nhắn | Tạo hợp đồng từ thỏa thuận đã chốt | Chat và thương lượng đã chạy thật khi đăng nhập, xem [F03](negotiation.md). Khách vẫn xem bản mẫu. Cần nối F14 |
+| Tin nhắn | Không còn | Chat và thương lượng đã chạy thật khi đăng nhập, xem [F03](negotiation.md). Hợp đồng được tạo khi ký quỹ, rồi nghiệm thu theo [F14](contract.md). Khách vẫn xem bản mẫu |
 | Ký quỹ & Ví | Không còn | Ký quỹ, số dư và lịch sử đã chạy thật khi đăng nhập, xem [F13](escrow.md). TimeCoin đến từ làm việc và 50 coin chào mừng sau khi xác minh email, không nạp và không rút |
-| Ưu đãi | Đổi ưu đãi, đăng ký sự kiện | Xem trước |
-| Đánh giá và tố cáo | Sau đăng nhập dùng đánh giá hợp đồng, tố cáo, minh chứng và hàng đợi ADMIN | [F08](disputes.md). Khách xem bản mẫu |
+| Ưu đãi, sự kiện | Đổi quà và xem phiếu quà sau đăng nhập | [F05](rewards.md). Đăng ký sự kiện vẫn là bản xem trước |
+| Đánh giá và tố cáo | Thông báo đẩy | F08 hiển thị lịch sử khi mở đơn hoặc bấm **Tải lại**. Khách xem bản mẫu |
 | Trợ lý, xác minh kỹ năng | Trợ lý nổi trả lời theo mẫu, chứng chỉ đã tải lên còn riêng tư | Cần nối F10 theo JWT của F01 và luồng ký và cấp chứng thực F11. Chatbot độc lập vẫn ở `Demo_Web.cmd` |
 
 Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ nhớ của trình duyệt. Thông tin ở đó như số dư, tin nhắn, đối tác và hợp đồng không thuộc tài khoản vừa tạo. Chỉ hồ sơ và xác thực sử dụng API thật trong bản tích hợp này.

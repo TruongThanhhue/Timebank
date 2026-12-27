@@ -1,3 +1,5 @@
+INSERT INTO tb.schema_version VALUES (44);
+
 -- F08. Giữ khóa nghiệp vụ V32 cho các lời gọi từ ví, kể cả gửi lại cùng khóa.
 ALTER TABLE tb.report DROP CONSTRAINT report_pkey,
     ADD COLUMN id uuid DEFAULT gen_random_uuid() PRIMARY KEY,

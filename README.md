@@ -14,9 +14,17 @@ Mở **Demo_F04.cmd** để dựng lại ứng dụng và chạy với PostgreSQ
 
 Dựng lại bằng `powershell.exe -NoProfile -File ./build.ps1`, sau đó chạy demo như bên dưới. Đăng nhập, mở **Việc làm → Đăng nhu cầu**. Dùng tài khoản khác để gửi đơn. Xem [hướng dẫn thử, giới hạn và API](docs/jobs.md).
 
+## F14 · Nghiệm thu hai phía
+
+Vào **Kí quỹ & Ví** bằng hai tài khoản. Việc trực tuyến thì người làm bấm **Bắt đầu làm** rồi nộp tệp. Việc tại chỗ có hai mốc: người thuê bấm **Tạo mã Check-in** khi bắt đầu và **Tạo mã Check-out** khi xong, người làm quét QR hoặc nhập mã 6 số. Người thuê duyệt là coin về ví người làm, im lặng quá 48 giờ thì hệ thống tự giải ngân. Xem [quy tắc, API và mã lỗi](docs/contract.md).
+
 ## F02 · Tìm kiếm và ghép cặp
 
 Mở **Việc làm → Hợp với tôi** để xem việc hợp với mình kèm lý do, hoặc **Tin của tôi → Gợi ý người** để tìm và mời người làm. Xem [cách chấm điểm, quyền riêng tư và API](docs/matching.md).
+
+## F05 · Ưu đãi và quà tặng
+
+Mở **Ưu đãi** để đổi quà bằng TimeCoin kiếm được từ việc làm. ADMIN thêm quà, trao quà theo mã phiếu và hủy phiếu trong **Trang quản trị**. Xem [quy tắc, API và mã lỗi](docs/rewards.md).
 
 ## Chạy thử trên Windows
 
@@ -58,7 +66,7 @@ Mở **Test_F01_F09.cmd** hoặc chạy lệnh dưới đây khi máy đã có �
 powershell.exe -NoProfile -File .\tools\identity.ps1 -Offline
 ```
 
-Script chạy mọi migration trong `src/main/resources/db/migration`, kiểm tra dữ liệu chuyển từ V8, vai trò USER/ADMIN, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Hai bài kiểm thử cố ý gây lỗi khi tạo hồ sơ và ghi nhật ký chứng chỉ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này.
+Script chạy mọi migration trong `src/main/resources/db/migration`, kiểm tra dữ liệu chuyển từ V8, vai trò USER/ADMIN, quyền PostgreSQL, các kịch bản SQL, Maven, ArchUnit, HTTP và JAR. Hai bài kiểm thử cố ý gây lỗi khi tạo hồ sơ và ghi nhật ký chứng chỉ để kiểm tra rollback. Các fixture trong `tests/` chỉ dành cho cụm thử tạm. Muốn chỉ biên dịch và kiểm tra Java khi chưa có PostgreSQL, chạy `powershell.exe -NoProfile -File .\build.ps1`. Các bài cần PostgreSQL sẽ được bỏ qua trong chế độ này. GitHub tự chạy đủ các bài trên cho mỗi pull request, xem `.github/workflows/test.yml`.
 
 Script ưu tiên JDK 21 và PostgreSQL 17 đã cài đặt. Maven lấy từ PATH hoặc IntelliJ. Chạy script trong tiến trình PowerShell riêng để cô lập biến môi trường. Thư viện tải về nằm trong `.maven-repo`, dữ liệu tạm nằm trong `.runtime`, kết quả build nằm trong `target`, đều bên trong dự án.
 

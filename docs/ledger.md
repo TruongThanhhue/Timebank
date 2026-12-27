@@ -13,4 +13,4 @@ Test: `StatementServiceTest` (mvn test) và `tests/ledger.sql` (chạy qua tools
 
 Màn "Ký quỹ & Ví" lọc theo ngày, theo loại và tải CSV của đúng kỳ đang lọc. "Đến ngày" tính hết ngày đó theo giờ máy.
 
-**Thứ tự khóa:** ví thành viên và ví ký quỹ theo id, rồi dòng quà (`tb.reward`) nếu là đổi quà hoặc đảo đổi quà, ví hệ thống (quỹ phí, phát hành) sau cùng. Ký quỹ, quyết toán, tặng coin, đổi quà và đảo giao dịch đều theo thứ tự này. Lệnh mới có khóa thêm bảng khác thì phải xếp vào cùng thứ tự, nếu không có thể chờ vòng.
+**Thứ tự khóa:** ví thành viên và ví ký quỹ theo id, rồi dòng quà (`tb.reward`) nếu là đổi quà hoặc hủy phiếu quà, ví hệ thống (quỹ phí, phát hành) sau cùng. Ký quỹ, quyết toán, tặng coin, đổi quà và đảo giao dịch đều theo thứ tự này. Lệnh mới có khóa thêm bảng khác thì phải xếp vào cùng thứ tự, nếu không có thể chờ vòng.

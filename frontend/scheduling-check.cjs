@@ -63,7 +63,7 @@ async function api(url,verb='GET',body) {
   }
   if (route==='scheduling/bookings/one/reschedule') {
     assert.equal(verb,'POST');
-    assert.equal(body.version,1);
+    assert.equal(body.version,booking.version);
     booking.change={author:me,...body};
     booking.status='RESCHEDULE_PENDING';booking.version++;
     return booking;
@@ -71,7 +71,8 @@ async function api(url,verb='GET',body) {
   if (route==='scheduling/bookings/one') {
     assert.equal(verb,'PATCH');
     assert.equal(body.version,booking.version);
-    if(body.decision==='ACCEPT_CHANGE') Object.assign(booking,replacement,{change:null});
+    if(body.decision==='ACCEPT_CHANGE') Object.assign(booking,replacement);
+    if(body.decision.endsWith('_CHANGE')) booking.change=null;
     booking.status=body.decision==='CANCEL'?'CANCELLED':'CONFIRMED';
     booking.version++;
     return booking;
@@ -128,12 +129,19 @@ async function login(id) {
   assert.ok(ics.includes('OOP\\, thực hành\\;'));
   assert.ok(!ics.includes('Nội dung riêng'));
   assert.ok(ics.split('\r\n').every(line=>Buffer.byteLength(line)<=75));
-  await press('bookings','Đổi giờ');
-  await submit('suggest');
-  assert.equal(lastQuery.get('replaceId'),'one');
-  await press('suggestions','Đề nghị giờ này');
+  const propose=async()=>{
+    await press('bookings','Đổi giờ');
+    await submit('suggest');
+    assert.equal(lastQuery.get('replaceId'),'one');
+    await press('suggestions','Đề nghị giờ này');
+    assert.equal(booking.startsAt,slot.startsAt);
+    assert.ok(!$('bookings').find('Nhận giờ mới'));
+  };
+  await propose();
+  await press('bookings','Rút đề nghị đổi giờ'); // đổi ý thì giữ nguyên giờ cũ
+  assert.equal(booking.status,'CONFIRMED');
   assert.equal(booking.startsAt,slot.startsAt);
-  assert.ok(!$('bookings').find('Nhận giờ mới'));
+  await propose();
   await login(a);
   await press('bookings','Nhận giờ mới');
   assert.equal(booking.startsAt,replacement.startsAt);

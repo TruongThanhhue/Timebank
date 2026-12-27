@@ -12,7 +12,7 @@ public interface JobUseCase {
     record JobView(UUID id, UUID ownerId, String ownerName, Post terms, String skillName,
                    String state, int pending, long total, int revision, String myStatus) {}
     record ApplicationView(UUID id, UUID jobId, String jobTitle, UUID workerId, String workerName,
-                           String message, String status, Instant submittedAt) {}
+                           String message, String status, Instant submittedAt, boolean undoable) {}
     record Page<T>(List<T> items, int page, boolean hasNext) {}
     record Quota(int used, int dailyLimit, Instant resetsAt) {}
     enum Decision { ACCEPT, REJECT, WITHDRAW }
