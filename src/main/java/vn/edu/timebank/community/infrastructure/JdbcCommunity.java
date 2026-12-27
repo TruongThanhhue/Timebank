@@ -1,5 +1,6 @@
 package vn.edu.timebank.community.infrastructure;
 
+import java.sql.SQLException;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.dao.DataAccessException;
@@ -31,7 +32,11 @@ public class JdbcCommunity implements CommunityUseCase {
         int rows;
         try { rows = action.getAsInt(); }
         catch (DataAccessResourceFailureException | BadSqlGrammarException e) { throw e; } // hệ thống hỏng, không phải lỗi người dùng
-        catch (DataAccessException e) { throw DomainException.invalid("REJECTED", "Dữ liệu không hợp lệ."); }
+        catch (DataAccessException e) {
+            if (e.getMostSpecificCause() instanceof SQLException sql && "F0803".equals(sql.getSQLState())) // hạn mức của F08
+                throw DomainException.tooManyAttempts("REPORT_LIMIT", "Bạn đã gửi 5 đơn trong 24 giờ qua.");
+            throw DomainException.invalid("REJECTED", "Dữ liệu không hợp lệ.");
+        }
         if (rows == 0) throw DomainException.forbidden("FORBIDDEN", "Bạn không có quyền thực hiện.");
     }
 }

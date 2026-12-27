@@ -4,13 +4,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import vn.edu.timebank.dispute.application.port.in.Disputes;
+import vn.edu.timebank.dispute.application.port.out.EvidencePort;
 import vn.edu.timebank.dispute.application.port.out.ReportStore;
 import vn.edu.timebank.dispute.domain.ReportPolicy;
 import static vn.edu.timebank.shared.domain.DomainException.invalid;
 
 public final class ReportService implements Disputes {
     private final ReportStore store;
-    public ReportService(ReportStore store) { this.store=store; }
+    private final EvidencePort proofs;
+    public ReportService(ReportStore store,EvidencePort proofs) { this.store=store; this.proofs=proofs; }
 
     @Override public Receipt submit(UUID actor,Submission entry,byte[] image) {
         ReportPolicy.subject(actor,entry.targetId(),entry.bookingId(),entry.contractId(),entry.jobId());
@@ -43,4 +45,10 @@ public final class ReportService implements Disputes {
         store.change(actor,id,action,step.revision(),text,step.award(),image);
     }
     @Override public byte[] image(UUID actor,UUID id,int revision) { return store.image(actor,id,revision); }
+
+    // Chat dài hơn danh sách đơn nên mỗi trang 100 tin thay vì 20.
+    @Override public Evidence evidence(UUID admin,UUID id,int page) {
+        return new Evidence(proofs.contract(admin,id),proofs.messages(admin,id,5*ReportPolicy.offset(page)));
+    }
+    @Override public byte[] file(UUID admin,UUID id) { return proofs.file(admin,id); }
 }

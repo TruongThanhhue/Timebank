@@ -42,8 +42,9 @@ public class JdbcDisputes implements ReportStore {
                 """;
             default -> throw invalid("SUBJECT_TYPE","Đối tượng không hợp lệ.");
         };
-        String search="SELECT * FROM ("+sql+") t WHERE strpos(lower(title||' '||name||' '||id),lower(?))>0 "
-                +"ORDER BY stamp DESC,id LIMIT 21 OFFSET ?";
+        // Cùng cách tìm với trang Việc làm: không phân biệt hoa thường và dấu tiếng Việt.
+        String search="SELECT * FROM ("+sql+") t WHERE strpos(tb.job_search_key(title||' '||name||' '||id),"
+                +"tb.job_search_key(?))>0 ORDER BY stamp DESC,id LIMIT 21 OFFSET ?";
         return type.equals("jobId") ? db.queryForList(search,actor,query,offset)
                 : db.queryForList(search,actor,actor,query,offset);
     }
@@ -58,13 +59,17 @@ public class JdbcDisputes implements ReportStore {
             return id;
         } catch(DataAccessException ex) { throw translate(ex); }
     }
-    private static final String ADMIN="""
+    static final String ADMIN="""
         ? NOT IN (r.reporter_id,r.target_id) AND EXISTS
           (SELECT FROM tb.account WHERE id=? AND active AND role='ADMIN')
         """;
+    // Bên bị tranh chấp đọc được lý do. Người bị tố cáo (REPORT) thì không, để người gửi khỏi bị trả đũa.
+    private static final String PARTY="(r.reporter_id=? OR r.kind='DISPUTE' AND r.target_id=?)";
+    /** Tham số đầu là người đang xem. mine và claimable cho giao diện biết hiện nút nào mà không lộ mã người xử lý. */
     private static final String VIEW="""
         SELECT r.id,r.kind,r.status,r.category,r.revision,r.created_at,r.updated_at,
-          r.target_id,r.job_id,r.booking_id,r.contract_id,r.reviewer_id,
+          r.target_id,r.job_id,r.booking_id,r.contract_id,c.employer_id=r.reporter_id AS by_employer,
+          r.reviewer_id=? AS mine,tb.can_claim(r) AS claimable,
           coalesce(b.title,j.title,t.display_name,'Thành viên') AS title,t.display_name AS target_name,
           c.amount,x.award
         FROM tb.report r LEFT JOIN tb.member_profile t ON t.member_id=r.target_id
@@ -73,28 +78,28 @@ public class JdbcDisputes implements ReportStore {
           LEFT JOIN tb.ruling x ON x.contract_id=c.id AND r.kind='DISPUTE'
         """;
     @Override public List<Map<String,Object>> list(UUID actor,boolean admin,String status,String kind,int offset) {
-        String sql=VIEW+" WHERE "+(admin?ADMIN:"r.reporter_id=?")+"""
+        String sql=VIEW+" WHERE "+(admin?ADMIN:PARTY)+"""
                  AND (?='' OR r.status=?) AND (?='' OR r.kind=?)
                  ORDER BY r.updated_at DESC,r.id LIMIT 21 OFFSET ?
                 """;
-        return admin?db.queryForList(sql,actor,actor,status,status,kind,kind,offset)
-                :db.queryForList(sql,actor,status,status,kind,kind,offset);
+        return db.queryForList(sql,actor,actor,actor,status,status,kind,kind,offset);
     }
-    private DomainException missing() { return notFound("REPORT_NOT_FOUND","Không tìm thấy hồ sơ này."); }
+    static DomainException missing() { return notFound("REPORT_NOT_FOUND","Không tìm thấy hồ sơ này."); }
 
     @Transactional(transactionManager="businessTx",isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     @Override public History detail(UUID actor,UUID id) {
-        var rows=db.queryForList(VIEW+" WHERE r.id=? AND (r.reporter_id=? OR ("+ADMIN+"))",id,actor,actor,actor);
+        var rows=db.queryForList(VIEW+" WHERE r.id=? AND ("+PARTY+" OR "+ADMIN+")",actor,id,actor,actor,actor,actor);
         if(rows.isEmpty()) throw missing();
         var events=db.queryForList("""
-            SELECT e.revision,e.previous,e.status,e.note,e.created_at,e.actor_id,
+            SELECT e.revision,e.previous,e.status,e.note,e.created_at,p.member_id AS actor_id,
                 e.actor_id=r.reporter_id AS by_owner,i.report_id IS NOT NULL AS image,
                 p.display_name AS actor_name
             FROM tb.report_event e JOIN tb.report r ON r.id=e.report_id
             LEFT JOIN tb.report_image i ON i.report_id=e.report_id AND i.revision=e.revision
             LEFT JOIN tb.member_profile p ON p.member_id=e.actor_id
+                AND (e.actor_id=r.reporter_id OR ? NOT IN (r.reporter_id,r.target_id)) -- hai bên không thấy ai xử lý đơn
             WHERE e.report_id=? ORDER BY e.revision
-            """,id);
+            """,actor,id);
         return new History(rows.getFirst(),events);
     }
     @Override public void change(UUID actor,UUID id,String action,int revision,String text,Long award,byte[] image) {

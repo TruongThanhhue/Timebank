@@ -20,13 +20,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class BodyLimitFilter extends OncePerRequestFilter {
     private static final long KB = 1024, MB = 1024 * KB;
 
-    /** Hai đường nhận tệp chứng chỉ. */
-    static boolean isCertificate(String path) {
+    /** Hai đường nhận tệp chứng chỉ. So bằng getServletPath() vì getRequestURI() chưa giải mã, gõ %64isputes là lọt. */
+    static boolean isCertificate(HttpServletRequest request) {
+        String path = request.getServletPath();
         return path.equals("/api/v1/credentials") || path.equals("/api/v1/credentials/preview");
     }
 
     static boolean isReportUpload(HttpServletRequest request) {
-        String path = request.getRequestURI();
+        String path = request.getServletPath();
         String type = request.getContentType();
         return "POST".equals(request.getMethod()) && type != null
                 && MediaType.MULTIPART_FORM_DATA_VALUE.equalsIgnoreCase(type.split(";", 2)[0].trim())
@@ -34,10 +35,9 @@ public class BodyLimitFilter extends OncePerRequestFilter {
     }
 
     private static long limit(HttpServletRequest request) {
-        String path = request.getRequestURI();
         if (isReportUpload(request)) return 6 * MB; // ảnh tối đa 5 MB và phần mô tả
-        if (isCertificate(path)) return 6 * MB;    // tệp chứng chỉ tối đa 5 MB
-        if (path.endsWith("/file")) return 2 * MB; // tệp kết quả, EvidenceFile chặn tiếp ở 1 MB
+        if (isCertificate(request)) return 6 * MB; // tệp chứng chỉ tối đa 5 MB
+        if (request.getServletPath().endsWith("/file")) return 2 * MB; // tệp kết quả, EvidenceFile chặn tiếp ở 1 MB
         return 256 * KB;                           // còn lại chỉ là JSON
     }
 

@@ -23,6 +23,7 @@ public class JdbcRuling implements RulingUseCase {
         return db.queryForList("""
             SELECT r.* FROM (
                 SELECT contract_id,reporter_id,kind,reason FROM tb.report WHERE contract_id IS NOT NULL AND ? NOT IN (reporter_id,target_id)
+                    AND status IN ('SUBMITTED','UNDER_REVIEW','NEED_MORE_INFO')
                 UNION ALL
                 SELECT c.contract_id,c.actor_id,'UNCLEAR','Tranh chấp cũ không rõ lý do. Hãy hỏi lại người mở.'
                 FROM tb.command c WHERE c.action='DISPUTE' AND NOT EXISTS (SELECT 1 FROM tb.report d

@@ -46,7 +46,7 @@ function createEscrowWorkspace(api, reloadWallet) {
     HOLD: e => 'Khóa ' + e.amount + ' TimeCoin từ ví của bạn và giữ lịch hai bên ' + slot(e) + '?',
     START: () => 'Bắt đầu làm? Từ lúc này hủy kèo sẽ bị phạt.',
     SUBMIT: () => 'Chọn tệp kết quả (tối đa 1 MB):',
-    DISPUTE: () => 'Tiền sẽ đóng băng chờ quản trị xử lý. Lý do (ít nhất 10 ký tự):',
+    DISPUTE: () => 'Tiền sẽ đóng băng chờ quản trị xử lý. Bên kia đọc được lý do này. Lý do (ít nhất 10 ký tự):',
     RELEASE: e => 'Trả ' + e.amount + ' TimeCoin cho ' + e.partnerName + ' (đã gồm phí nền tảng)?',
     REFUND: e => 'Trả lại ' + e.amount + ' TimeCoin cho ' + e.partnerName + '?',
     CANCEL: e => e.penalty ? 'Hủy kèo? Bạn chịu phạt ' + e.penalty + ' TimeCoin' + (e.employer ? '.' : ', ví có thể bị âm.') : 'Hủy kèo? Hiện chưa bị phạt.'
@@ -141,6 +141,7 @@ function createEscrowWorkspace(api, reloadWallet) {
       box.append(terms);
     }
     const row = node('div',null,'flex flex-wrap items-center gap-2');
+    if (['FROZEN','RESOLVED'].includes(e.state)) row.append(button('Xem lý do tranh chấp',() => navigate('disputes'))); // F08
     if (pending && pending.id === e.submissionId) {
       const action = pending.action, isFile = action === 'SUBMIT' && !e.offline;
       const field = action === 'SUBMIT' || action === 'DISPUTE' // giữ nguyên ô cũ để tải lại danh sách không mất nội dung đang nhập

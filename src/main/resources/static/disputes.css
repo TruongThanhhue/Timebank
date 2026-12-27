@@ -20,7 +20,7 @@
 #view-disputes .ds-tabs .ds-active { color:var(--sea); border-color:var(--sea) }
 #view-disputes .ds-layout { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr); gap:20px; margin-top:16px; align-items:start }
 #view-disputes .ds-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(328px,100%),1fr)); gap:16px; margin-block:18px }
-#view-disputes :is(article,aside,form,.ds-empty) { display:flex; flex-direction:column; align-items:stretch; gap:14px; min-width:0 }
+#view-disputes :is(article,aside,form,.ds-empty,.ds-proofs,.ds-chat) { display:flex; flex-direction:column; align-items:stretch; gap:14px; min-width:0 }
 #view-disputes :is(article,aside,.ds-layout>form,.ds-empty) { border:1px solid var(--line); border-radius:20px; padding:clamp(16px,3vw,26px); background:white; box-shadow:0 3px 8px #12344806 }
 #view-disputes aside { background:#eef9f7; border-color:#c7e6e1 }
 #view-disputes .ds-empty { text-align:center; padding-block:52px }
@@ -31,6 +31,7 @@
 #view-disputes [data-state="NEED_MORE_INFO"], #view-disputes [data-state="SUBMITTED"] { color:#814709; background:#fff3d3 }
 #view-disputes [data-state="WITHDRAWN"], #view-disputes [data-state="REJECTED"] { color:#604554; background:#f8eaf1 }
 #view-disputes .ds-event { border-left:3px solid #80d4c7; padding-left:16px; display:grid; gap:6px; justify-items:start; grid-template-columns:minmax(0,1fr) }
+#view-disputes .ds-chat { max-height:480px; overflow-y:auto }
 #view-disputes .ds-event img { max-height:480px; object-fit:contain }
 #view-disputes .ds-success, #view-disputes .ds-error { color:var(--sea); font-weight:600; margin-bottom:15px }
 #view-disputes .ds-error { color:#ac253d }

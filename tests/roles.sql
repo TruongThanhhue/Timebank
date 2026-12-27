@@ -30,6 +30,19 @@ INSERT INTO tb.job(id,employer_id,title,description,skill_code,required_level,wo
              ELSE 'aaaaaaaa-0000-4000-8000-000000000001'::uuid END,'PR10','Demo','java',n,'ONLINE',10
     FROM generate_series(1,3) n;
 
+-- Hai bên của một hợp đồng đã nộp bài, cùng mật khẩu, cho phần tranh chấp trong frontend/disputes-check.cjs (F08).
+INSERT INTO tb.member(id) VALUES ('aaaaaaaa-0000-4000-8000-000000000008'),('aaaaaaaa-0000-4000-8000-000000000009');
+INSERT INTO tb.account(id, email, password_hash) VALUES
+    ('aaaaaaaa-0000-4000-8000-000000000008','f08-thue@example.test','$2a$10$rhFV9k/RmvzFRzG6idqup.fp3cE50z4QcnosfVK6Meq0NwlKTPaxS'),
+    ('aaaaaaaa-0000-4000-8000-000000000009','f08-lam@example.test','$2a$10$rhFV9k/RmvzFRzG6idqup.fp3cE50z4QcnosfVK6Meq0NwlKTPaxS');
+INSERT INTO tb.member_profile(member_id, display_name) VALUES
+    ('aaaaaaaa-0000-4000-8000-000000000008','Đỗ Quang Minh'),
+    ('aaaaaaaa-0000-4000-8000-000000000009','Vũ Thị Lan');
+SELECT tb.test_submitted('aaaaaaaa-0000-4000-8000-000000000008','aaaaaaaa-0000-4000-8000-000000000009');
+INSERT INTO tb.negotiation_message(room_id,sender_id,body)
+    SELECT id,worker_id,'Bài còn thiếu phần kết, tối nay tôi gửi thêm.' FROM tb.job_submission
+    WHERE worker_id='aaaaaaaa-0000-4000-8000-000000000009';
+
 -- CHỈ CHO CỤM THỬ (không nằm trong migration): để IdentityHttpTest mô phỏng ops/promote-admin.sql
 -- giữa chừng (TC13) mà không phải cấp cho tài khoản ứng dụng quyền UPDATE cột role.
 CREATE FUNCTION tb.test_set_role(p_email text, p_role text) RETURNS integer

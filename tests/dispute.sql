@@ -75,4 +75,51 @@ BEGIN
  RAISE NOTICE 'PASS F08 booking, permissions, idempotency and escrow ruling';
 END $$;
 SELECT balance FROM tb.wallet WHERE member_id IN ('00000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000b') ORDER BY balance;
+ROLLBACK TO before_ruling;
+RESET ROLE;
+INSERT INTO tb.member VALUES('00000000-0000-0000-0000-00000000000d');
+INSERT INTO tb.account(id,email,password_hash) VALUES('00000000-0000-0000-0000-00000000000d','ad2@example.test','x');
+UPDATE tb.account SET role='ADMIN' WHERE id='00000000-0000-0000-0000-00000000000d';
+-- F08. Người gửi im lặng, người giữ đơn bỏ đơn hoặc nghỉ thì tiền ký quỹ vẫn phải ra được.
+DO $$
+DECLARE a uuid:='00000000-0000-0000-0000-00000000000a'; b uuid:='00000000-0000-0000-0000-00000000000b';
+ j uuid:='00000000-0000-0000-0000-0000000000f1'; c uuid; claim_id uuid; ticket uuid;
+ admin_1 uuid:='00000000-0000-0000-0000-00000000000c'; admin_2 uuid:='00000000-0000-0000-0000-00000000000d';
+BEGIN
+ c:=tb.hold(gen_random_uuid(),a,j,b,NULL);
+ PERFORM tb.progress(gen_random_uuid(),b,c,'START',NULL::uuid);
+ PERFORM tb.submit_file(gen_random_uuid(),b,c,'xong');
+ PERFORM tb.open_dispute(gen_random_uuid(),a,c,'Tranh chấp giá thỏa thuận');
+ SELECT id INTO STRICT claim_id FROM tb.report WHERE contract_id=c;
+ PERFORM tb.change_report(claim_id,admin_1,0,'CLAIM',NULL,NULL);
+ PERFORM tb.change_report(claim_id,admin_1,1,'REQUEST_INFO','Cho biết bài sai ở đâu',NULL);
+ -- Người giữ đơn còn đang làm: ADMIN khác không giành được, kể cả qua API cũ.
+ BEGIN
+   PERFORM tb.change_report(claim_id,admin_2,2,'CLAIM',NULL,NULL);
+   RAISE 'Giành đơn đang có người xử lý';
+ EXCEPTION WHEN SQLSTATE 'F0804' THEN NULL; END;
+ BEGIN
+   PERFORM tb.admin_resolve(gen_random_uuid(),admin_2,c,20,'Phân xử qua API cũ');
+   RAISE 'Phân xử đơn của người khác';
+ EXCEPTION WHEN OTHERS THEN ASSERT SQLERRM='CASE_BUSY',SQLERRM; END;
+ -- Quá 48 giờ không ai động tới: được nhận thay, trạng thái giữ nguyên.
+ UPDATE tb.report SET updated_at=now()-interval '49 hours' WHERE id=claim_id;
+ PERFORM tb.change_report(claim_id,admin_2,2,'CLAIM',NULL,NULL);
+ ASSERT (SELECT status='NEED_MORE_INFO' AND reviewer_id=admin_2 FROM tb.report WHERE id=claim_id);
+ -- Người giữ đơn không còn là ADMIN: được nhận thay ngay, và kết luận được dù người gửi không bổ sung.
+ UPDATE tb.account SET role='USER' WHERE id=admin_2;
+ PERFORM tb.change_report(claim_id,admin_1,3,'CLAIM',NULL,NULL);
+ PERFORM tb.change_report(claim_id,admin_1,4,'RESOLVE','Người gửi không bổ sung thông tin',20);
+ ASSERT (SELECT award=20 AND admin_id=admin_1 FROM tb.ruling WHERE contract_id=c);
+ ASSERT (SELECT count(*)=2 FROM tb.notification WHERE member_id IN (a,b) AND body LIKE 'Đã phân xử%nhận 20 TimeCoin.');
+ -- Tố cáo hợp đồng: rút rồi thì gửi lại được, nhưng chỉ một đơn đang mở.
+ INSERT INTO tb.report(reporter_id,contract_id,reason) VALUES(b,c,'Người thuê đòi làm thêm') RETURNING id INTO ticket;
+ PERFORM tb.change_report(ticket,b,0,'WITHDRAW',NULL,NULL);
+ INSERT INTO tb.report(reporter_id,contract_id,reason) VALUES(b,c,'Người thuê đòi làm thêm');
+ BEGIN
+   INSERT INTO tb.report(reporter_id,contract_id,reason) VALUES(b,c,'Người thuê đòi làm thêm');
+   RAISE 'Hai đơn đang mở cho một hợp đồng';
+ EXCEPTION WHEN unique_violation THEN NULL; END;
+ RAISE NOTICE 'PASS F08 silent reporter, takeover and repeated contract report';
+END $$;
 ROLLBACK;

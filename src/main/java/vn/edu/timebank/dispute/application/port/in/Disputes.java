@@ -11,6 +11,7 @@ public interface Disputes {
     record Step(Integer revision, String note, Long award) {}
     record Receipt(UUID id) {}
     record Detail(Map<String,Object> report, List<Map<String,Object>> events) {}
+    record Evidence(Map<String,Object> contract, List<Map<String,Object>> messages) {}
 
     Receipt submit(UUID actor, Submission entry, byte[] image);
     List<Map<String,Object>> subjects(UUID actor, String type, String query, int page);
@@ -18,4 +19,6 @@ public interface Disputes {
     Detail detail(UUID actor, UUID id);
     void change(UUID actor, UUID id, String action, Step step, byte[] image);
     byte[] image(UUID actor, UUID id, int revision);
+    Evidence evidence(UUID admin, UUID id, int page);
+    byte[] file(UUID admin, UUID id);
 }

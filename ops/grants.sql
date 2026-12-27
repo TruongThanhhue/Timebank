@@ -135,4 +135,4 @@ GRANT EXECUTE ON FUNCTION tb.gift_coins(uuid) TO tb_backend;
 GRANT INSERT(reporter_id,target_id,booking_id,job_id,contract_id,category,reason) ON tb.report TO tb_backend;
 GRANT SELECT ON tb.report_event TO tb_backend;
 GRANT SELECT,INSERT ON tb.report_image TO tb_backend;
-GRANT EXECUTE ON FUNCTION tb.change_report(uuid,uuid,integer,text,text,bigint) TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.change_report(uuid,uuid,integer,text,text,bigint),tb.can_claim(tb.report) TO tb_backend;

@@ -78,6 +78,18 @@ public class DisputeController {
     public void attach(Principal user,@PathVariable UUID id,@RequestPart Action entry,@RequestPart MultipartFile image) {
         cases.change(actor(user),id,"SUPPLEMENT",entry.value(),ReportImage.read(image));
     }
+    // Bằng chứng để phân xử: điều khoản, chat và tệp kết quả của hợp đồng đang tranh chấp.
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/admin/disputes/{id}/evidence")
+    public Evidence evidence(Principal user,@PathVariable UUID id,@RequestParam(defaultValue="0") int page) {
+        return cases.evidence(actor(user),id,page);
+    }
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping(value="/admin/disputes/{id}/file",produces=MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    public ResponseEntity<byte[]> file(Principal user,@PathVariable UUID id) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .header("Content-Disposition","attachment; filename=\"ket-qua\"").body(cases.file(actor(user),id));
+    }
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/admin/disputes/{id}/{action}") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void decide(Principal user,@PathVariable UUID id,@PathVariable Decision action,@RequestBody Action step) {

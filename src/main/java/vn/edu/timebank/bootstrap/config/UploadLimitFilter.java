@@ -21,7 +21,7 @@ public class UploadLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return request.getUserPrincipal() == null || (!BodyLimitFilter.isCertificate(request.getRequestURI())
+        return request.getUserPrincipal() == null || (!BodyLimitFilter.isCertificate(request)
                 && !BodyLimitFilter.isReportUpload(request));
     }
 

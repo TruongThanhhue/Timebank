@@ -50,6 +50,7 @@ function createDisputeWorkspace(api, member, isAdmin) {
     message=body=null;
   }
   function error(e) {
+    if (e instanceof TypeError) e=new Error('Mất kết nối. Hãy kiểm tra mạng rồi bấm lại.');
     message.className='ds-error';
     message.textContent=({413:'Ảnh quá lớn. Chọn ảnh nhỏ hơn 5 MB và tối đa 8 triệu điểm ảnh.',
       415:'Hãy chọn ảnh PNG hoặc JPEG hợp lệ.'})[e.status] || e.message;
@@ -123,7 +124,7 @@ function createDisputeWorkspace(api, member, isAdmin) {
       }
       for (const r of rows.slice(0,20)) {
         const card=node('article');
-        card.append(heading(r),node('h2',r.title),node('p',reasons[r.category]),
+        card.append(heading(r),node('h2',r.title),node('p',r.target_id===member()?'Đối tác mở tranh chấp với bạn':reasons[r.category]),
           node('small','Cập nhật '+date(r.updated_at)),button('Xem hồ sơ',()=>detail(r.id)));
         grid.append(card);
       }
@@ -145,7 +146,7 @@ function createDisputeWorkspace(api, member, isAdmin) {
       file.name='image';
       file.accept='image/png,image/jpeg';
       form.append(field('Ảnh minh chứng (không bắt buộc)',file),
-        node('small','PNG hoặc JPEG, tối đa 5 MB và 8 triệu điểm ảnh. Hãy che thông tin riêng tư trước khi gửi.'));
+        node('small','PNG hoặc JPEG. Ảnh chụp lớn được tự thu nhỏ. Hãy che thông tin riêng tư trước khi gửi.'));
     }
   }
   function send(form,caption,task) {
@@ -163,9 +164,19 @@ function createDisputeWorkspace(api, member, isAdmin) {
       finally { submit.disabled=false; }
     };
   }
-  function payload(obj,input) {
-    const file=input?.files[0];
-    if (!file) return obj;
+  // Ảnh chụp dọc ghi chiều xoay trong EXIF, mà máy chủ bỏ EXIF. Vẽ lại ở trình duyệt thì ảnh đúng chiều và không quá 8 triệu điểm ảnh.
+  async function redraw(file) {
+    const image=await createImageBitmap(file).catch(()=>{ throw new Error('Hãy chọn ảnh PNG hoặc JPEG hợp lệ.'); });
+    const ratio=Math.min(1,Math.sqrt(8e6/(image.width*image.height))), canvas=node('canvas');
+    canvas.width=image.width*ratio;
+    canvas.height=image.height*ratio;
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    return new Promise(done=>canvas.toBlob(done,file.type,0.8));
+  }
+  async function payload(obj,input) {
+    if (!input?.files[0]) return obj;
+    const sender=member(), file=await redraw(input.files[0]);
+    if (member()!==sender) throw new Error('Phiên đăng nhập đã thay đổi.');
     if (file.size>5242880) throw new Error('Ảnh vượt quá 5 MB.');
     const data=new FormData();
     data.append('entry',new Blob([JSON.stringify(obj)],{type:'application/json'}));
@@ -252,11 +263,48 @@ function createDisputeWorkspace(api, member, isAdmin) {
       const id=selected.value.trim().split('#member=').pop();
       if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) throw new Error('Kiểm tra lại mã thành viên.');
       const entry={[type.value]:id,category:category.value,reason:fields.note.value};
-      const result=await api('disputes','POST',payload(entry,fields.image));
+      const result=await api('disputes','POST',await payload(entry,fields.image));
       if (version===seq) await detail(result.id,'Đã gửi tố cáo.');
     });
   }
-  async function detail(id,notice='') {
+  // Bằng chứng của một tranh chấp: điều khoản, tệp kết quả và chat. Máy chủ chỉ trả cho ADMIN không liên quan.
+  async function evidence(host,r,p) {
+    const v=version, path='admin/disputes/'+r.id;
+    try {
+      const {contract:c,messages}=await api(path+'/evidence?page='+p);
+      if (version!==v) return;
+      message.textContent='';
+      const terms=Object.entries(JSON.parse(c.terms||'{}')).map(([name,value])=>name+': '+value);
+      host.replaceChildren(node('h3','Điều khoản đã ký quỹ'),node('p',[...terms,'Ký quỹ lúc: '+date(c.signed_at)].join('\n')),
+        node('h3','Tệp kết quả'),
+        node('p',c.submitted_at?'Nộp lúc '+date(c.submitted_at)+(c.file_size?'':'. Việc tại chỗ xác nhận bằng mã nên không có tệp.'):'Chưa nộp kết quả.'));
+      if (c.file_size) host.append(node('small',c.file_size+' byte · SHA-256 '+c.file_sha256),button('Tải tệp kết quả',async ()=>{
+        try {
+          const blob=await api(path+'/file','GET',null,true);
+          if (version!==v) return;
+          const link=node('a');
+          link.href=URL.createObjectURL(blob);
+          urls.add(link.href);
+          link.download='ket-qua-'+r.id.slice(0,8);
+          link.click();
+        } catch(e) { if (version===v) error(e); }
+      }));
+      const chat=node('div',null,'chat');
+      host.append(node('h3','Chat của hai bên'),chat);
+      if (!messages.length) chat.append(node('p','Không có tin nhắn.'));
+      for (const m of messages.slice(0,100)) {
+        const item=node('div',null,'event');
+        item.append(node('small',date(m.sent_at)+' · '+(m.by_employer?'Người thuê':'Người làm')+
+          (new Date(m.sent_at)>new Date(r.created_at)?' · sau khi mở tranh chấp':'')),
+          node('p',m.body+(m.status==='ACCEPTED'?' (hai bên đã chốt)':'')));
+        chat.append(item);
+      }
+      pager(host,p,messages.length>100,next=>evidence(host,r,next));
+    } catch(e) { if (version===v) error(e); }
+  }
+  // Chỉ chuyển ảnh đã mở/đang tải sang lần vẽ lại của cùng đơn sau một thao tác.
+  // Mở đơn khác, tải lại thủ công hay đổi phiên đều bắt đầu bằng Map mới.
+  async function detail(id,notice='',images=new Map()) {
     const v=screen();
     body.append(button('←  Danh sách đơn',()=>list(page)),button('Tải lại',()=>detail(id)));
     message.textContent='Đang tải hồ sơ…';
@@ -265,6 +313,7 @@ function createDisputeWorkspace(api, member, isAdmin) {
       if (v!==version) return;
       message.textContent=notice;
       const layout=node('div',null,'layout'), history=node('article'), side=node('aside');
+      const accused=r.target_id===member(), money=r.kind==='DISPUTE'; // accused: tôi là bên bị tranh chấp, chỉ được đọc
       body.append(layout);
       layout.append(history,side);
       history.append(heading(r),node('h2',r.title),node('p',reasons[r.category]+' · '+(r.target_name||'Thành viên')),
@@ -272,34 +321,54 @@ function createDisputeWorkspace(api, member, isAdmin) {
           r.job_id?'Tin việc làm '+r.job_id:'Thành viên '+r.target_id),node('h3','Lịch sử xử lý'));
       for (const event of events) {
         const item=node('div',null,'event');
-        const who=event.by_owner?(admin?event.actor_name||'Người gửi':'Bạn'):'Quản trị viên';
+        const who=event.by_owner?(admin||accused?event.actor_name||'Người gửi':'Bạn'):'Quản trị viên';
         item.append(node('small',date(event.created_at)+' · '+who),
           node('strong',states[event.status]),node('p',event.note));
-        if (event.image) {
-          const view=button('Xem ảnh minh chứng',async ()=>{
+        if (event.image && accused) item.append(node('small','Có ảnh minh chứng gửi riêng cho quản trị viên.'));
+        else if (event.image) {
+          const view=button('Xem ảnh minh chứng',showImage);
+          async function showImage() {
             view.disabled=true;
             try {
-              const blob=await api('disputes/'+id+'/images/'+event.revision,'GET',null,true);
+              if (!images.has(event.revision)) {
+                images.set(event.revision,api('disputes/'+id+'/images/'+event.revision,'GET',null,true));
+              }
+              const blob=await images.get(event.revision);
               if (version!==v) return;
               const img=node('img');
               img.alt='Minh chứng đính kèm';
               img.src=URL.createObjectURL(blob);
               urls.add(img.src);
               view.replaceWith(img);
-            } catch(e) { if (version===v) { view.disabled=false; error(e); } }
-          });
+            } catch(e) {
+              if (version!==v) return;
+              images.delete(event.revision);
+              view.disabled=false;
+              error(e);
+            }
+          }
           item.append(view);
+          if (images.has(event.revision)) void showImage();
         }
         history.append(item);
       }
+      if (admin && money) {
+        const proofs=node('div',null,'proofs');
+        proofs.append(button('Xem chat và tệp kết quả',()=>evidence(proofs,r,0)));
+        history.append(node('h3','Bằng chứng của hợp đồng'),proofs);
+      }
       side.append(node('h3',admin?'Xử lý hồ sơ':'Bước tiếp theo'));
-      const money=r.kind==='DISPUTE';
-      if (money) side.append(node('p','Giá trị hợp đồng · '+r.amount+' TimeCoin'));
-      if (r.award!=null) side.append(node('p','Phần phân xử cho người làm trước phí · '+r.award+' TimeCoin'));
+      if (money) {
+        const opener=(events[0].actor_name||'Thành viên')+' (người mở)', other=r.target_name||'Thành viên';
+        side.append(node('p','Người thuê · '+(r.by_employer?opener:other)),
+          node('p','Người làm · '+(r.by_employer?other:opener)),
+          node('p','Giá trị hợp đồng · '+r.amount+' TimeCoin'));
+      }
+      if (r.award!=null) side.append(node('p','Phần trả cho người làm · '+r.award+' TimeCoin'));
       const change=async (action,note,award,image)=>{
         const path=(admin?'admin/':'')+'disputes/'+id+'/'+action;
-        await api(path,'POST',payload({revision:r.revision,note,award},image));
-        if (v===version) await detail(id,'Đã cập nhật hồ sơ.');
+        await api(path,'POST',await payload({revision:r.revision,note,award},image));
+        if (v===version) await detail(id,'Đã cập nhật hồ sơ.',images);
       };
       function quick(label,action,warning) {
         const actionBtn=button(label,async ()=>{
@@ -310,41 +379,47 @@ function createDisputeWorkspace(api, member, isAdmin) {
         },warning?'danger':'primary');
         side.append(actionBtn);
       }
-      if (admin && r.status==='SUBMITTED') quick('Tiếp nhận đơn','CLAIM');
-      else if (admin && r.status==='UNDER_REVIEW' && r.reviewer_id===member()) {
-        const form=node('form'), options={REQUEST_INFO:'Yêu cầu bổ sung',RESOLVE:money?'Phân xử ký quỹ':'Xác nhận vi phạm'};
+      const waiting=r.status==='NEED_MORE_INFO';
+      if ((admin || accused) && waiting) side.append(node('p','Đang chờ người gửi bổ sung thông tin.'));
+      if (accused && r.status!=='RESOLVED') side.append(
+        node('p','Muốn trả lời, hãy nhắn trong chat của hợp đồng này. Quản trị viên đọc chat và tệp kết quả khi phân xử.'),
+        button('Mở Tin nhắn',()=>navigate('negotiation')));
+      if (admin && r.claimable && !r.mine) quick(r.status==='SUBMITTED'?'Tiếp nhận đơn':'Tiếp nhận thay','CLAIM');
+      else if (admin && r.mine && (waiting || r.status==='UNDER_REVIEW')) {
+        const form=node('form'), options=waiting?{}:{REQUEST_INFO:'Yêu cầu bổ sung'};
+        options.RESOLVE=money?'Phân xử ký quỹ':'Xác nhận vi phạm';
         if (!money) options.REJECT='Từ chối tố cáo';
-        const action=select('Hướng xử lý',options,'REQUEST_INFO');
+        const action=select('Hướng xử lý',options,Object.keys(options)[0]);
         form.append(field('Hướng xử lý',action));
         const award=node('input');
         award.type='number';
         award.min=0;
         award.max=r.amount;
-        const line=field('Phần cho người làm trước phí (0 – '+r.amount+' TimeCoin)',award);
+        const line=field('Phần trả cho người làm (0 – '+r.amount+' TimeCoin)',award);
         if (money) form.append(line);
         action.onchange=()=>{
           line.hidden=!(money && action.value==='RESOLVE');
           award.required=!line.hidden;
         };
         action.onchange();
-        note(form,'Lý do gửi cho người nộp đơn',false);
+        note(form,money?'Lý do gửi cho cả hai bên':'Lý do gửi cho người nộp đơn',false);
         send(form,'Xác nhận xử lý',async fields=>{
           const amount=line.hidden?undefined:Number(award.value);
           if (action.value!=='REQUEST_INFO' && !window.confirm(amount==null?'Chốt kết quả xử lý đơn này?':
-              'Phân xử '+amount+' TimeCoin cho người làm trước phí và hoàn '+(r.amount-amount)+' cho người thuê?')) return;
+              'Trả '+amount+' TimeCoin cho người làm và hoàn '+(r.amount-amount)+' cho người thuê?')) return;
           await change(action.value,fields.note.value,amount);
         });
         side.append(form);
-      } else if (!admin && r.status==='NEED_MORE_INFO') {
+      } else if (!admin && !accused && waiting) {
         const form=node('form');
-        note(form,'Thông tin bổ sung',events.filter(e=>e.image).length<3);
+        note(form,money?'Thông tin bổ sung (bên kia cũng đọc được)':'Thông tin bổ sung',events.filter(e=>e.image).length<3);
         send(form,'Gửi bổ sung',fields=>change('supplement',fields.note.value,undefined,fields.image));
         side.append(form);
       } else if (!admin && r.status==='SUBMITTED' && !money) {
         side.append(node('p','Bạn có thể rút đơn trước khi quản trị viên tiếp nhận. Lượt gửi vẫn được tính.'));
         quick('Rút đơn','withdraw','Bạn muốn rút đơn tố cáo này?');
-      } else side.append(node('p',r.status==='NEED_MORE_INFO'?'Đang chờ người gửi bổ sung thông tin.':
-        ['SUBMITTED','UNDER_REVIEW'].includes(r.status)?'Đang chờ quản trị viên xử lý.':'Hồ sơ đã kết thúc.'));
+      } else if (!waiting) side.append(node('p',['SUBMITTED','UNDER_REVIEW'].includes(r.status)?
+        'Đang chờ quản trị viên xử lý.':'Hồ sơ đã kết thúc.'));
     } catch(e) { if (v===version) error(e); }
   }
   return {load, reset};

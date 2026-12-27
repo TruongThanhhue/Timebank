@@ -21,4 +21,9 @@ class ReportPolicyTest {
         assertThrows(DomainException.class,()->ReportPolicy.note("á".repeat(1001)));
         assertThrows(DomainException.class,()->ReportPolicy.note(null));
     }
+    @Test void reasonMustBeReadable() {
+        for(String blank:new String[]{"\u200B","\u3164","\u2800"}) // đủ dài nhưng màn hình không vẽ gì
+            assertThrows(DomainException.class,()->ReportPolicy.note(blank.repeat(20)));
+        assertEquals("Gọi 0901234567",ReportPolicy.note("Gọi \u202A0901234567\u202C")); // số chép từ danh bạ
+    }
 }

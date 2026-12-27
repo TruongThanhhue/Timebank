@@ -21,14 +21,19 @@ class SqlOwnershipTest {
             Map.entry("member_profile", Set.of("identity", "job", "matching", "negotiation", "reward", "verification", "dispute")), // tên hiển thị
             Map.entry("skill", Set.of("identity", "verification", "example")),
             Map.entry("job", Set.of("job", "matching", "negotiation", "dispute")),
-            Map.entry("job_submission", Set.of("job", "negotiation", "escrow")),
+            Map.entry("job_submission", Set.of("job", "negotiation", "escrow", "dispute")),
             Map.entry("job_schedule", Set.of("escrow", "contract")),
             Map.entry("escrow_board", Set.of("escrow", "contract")),
             Map.entry("report", Set.of("community", "dispute")),
             Map.entry("ruling", Set.of("community", "dispute")),
             Map.entry("booking", Set.of("scheduling", "dispute")),
             Map.entry("contract", Set.of("contract", "dispute")),
-            Map.entry("job_board", Set.of("job", "dispute")));
+            Map.entry("job_board", Set.of("job", "dispute")),
+            Map.entry("job_search_key", Set.of("job", "dispute")),
+            // Bằng chứng để phân xử, F08 chỉ đọc.
+            Map.entry("negotiation_message", Set.of("negotiation", "dispute")),
+            Map.entry("evidence_file", Set.of("contract", "dispute")),
+            Map.entry("contract_submission_time", Set.of("contract", "dispute")));
 
     @Test
     void tablesUsedBySeveralModulesAreListedHere() throws IOException {

@@ -1,4 +1,4 @@
-# Checks migrations on a disposable PostgreSQL cluster: clean install, rollback of a half-run migration, upgrade from V7 and V8,
+# Checks migrations on a disposable PostgreSQL cluster: clean install, rollback, upgrade from V7, V8 and V44,
 # and that every migration from V41 records its number in tb.schema_version.
 # Usage: powershell.exe -NoProfile -File .\tests\migration.ps1 [-PgBin <dir>]
 param([string]$PgBin = 'C:\Program Files\PostgreSQL\17\bin')
@@ -75,6 +75,16 @@ try {
     $recorded = & (Get-Tool 'psql') -X -At -d clean -c "SELECT string_agg(version::text, ',' ORDER BY version) FROM tb.schema_version"
     if ($recorded -cne ((41..$files.Count) -join ',')) { throw "tb.schema_version has '$recorded'. Each migration from V41 must insert its own number" }
     Write-Output "PASS V41 to V$($files.Count) record their number"
+
+    # The first F08 release already has reports and evidence. Never rerun V44.
+    New-Database 'old44'
+    $files | Select-Object -First 44 | ForEach-Object { Invoke-Sql 'old44' $_.FullName }
+    Invoke-Sql 'old44' 'tests/migration-v44.sql'
+    Update-WithFailures 'old44' ($files | Select-Object -Skip 44)
+    if ((Get-Dump 'old44' @('--schema-only')) -cne $schema) { throw 'Upgrade from V44 differs from a clean install' }
+    Invoke-Sql 'old44' 'ops/grants.sql'
+    Invoke-Sql 'old44' 'tests/migration-f08-after.sql'
+    Write-Output 'PASS V44 upgrade preserves history, evidence and takeover permissions'
 
     foreach ($from in 7, 8) {
         $name = "old$from"
