@@ -47,11 +47,15 @@ public record Contract(
         }
     }
 
-    /** Trước giờ hẹn thì chưa thể nói là không được đưa mã Check-in, và người làm vẫn trả lại toàn bộ được mà không mất gì. */
+    /**
+     * Chưa bắt đầu thì người làm trả lại toàn bộ được mà không mất gì, nên chưa được đóng băng tiền của người thuê.
+     * Ngoại lệ: việc tại chỗ đã tới giờ hẹn, khi đó người thuê có thể không chịu đưa mã Check-in.
+     */
     public void requireDisputable(UUID memberId) {
-        if (tooEarly && offline && "HELD".equals(state) && isWorker(memberId)) {
+        boolean mayLackCheckInCode = offline && !tooEarly;
+        if ("HELD".equals(state) && isWorker(memberId) && !mayLackCheckInCode) {
             throw DomainException.conflict("TOO_EARLY",
-                    "Chưa tới giờ hẹn nên chưa mở tranh chấp được. Muốn thôi thì chọn Trả lại toàn bộ.");
+                    "Việc chưa bắt đầu nên chưa mở tranh chấp được. Muốn thôi thì chọn Trả lại toàn bộ.");
         }
     }
 

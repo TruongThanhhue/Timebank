@@ -417,6 +417,19 @@ class ContractHttpTest {
         expect(409, null, "POST", own + "/check-in/otp", boss, null);
     }
 
+    /** Việc trực tuyến chưa bắt đầu: người làm không đóng băng được tiền, người thuê vẫn hủy và lấy lại đủ. */
+    @Test
+    void onlineWorkerCannotFreezeTheMoneyBeforeStarting() throws Exception {
+        User boss = register(true);
+        User worker = register(false);
+        String id = createHeldContract(boss, worker);
+        assertEquals("TOO_EARLY", expect(409, UUID.randomUUID(), "POST", "contracts/" + id + "/dispute", worker,
+                Map.of("reason", "Tôi thử khóa tiền trước giờ hẹn")).get("code").asText());
+        assertEquals(0, disputeCount(id));
+        expect(204, UUID.randomUUID(), "POST", "escrows/" + id + "/cancel", boss, Map.of("penalty", 0));
+        assertEquals(50, expect(200, null, "GET", "me/wallet", boss, null).get("balance").asLong());
+    }
+
     /** H11: gửi lại cùng một mã OTP sai bằng cùng Idempotency-Key chỉ tính 1 lượt; đổi mã cùng khóa báo 409; 5 lượt độc lập vẫn khóa. */
     @Test
     void otpRetryWithSameKeyCountsOnceAndRejectsConflictingCode() throws Exception {
