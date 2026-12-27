@@ -117,7 +117,7 @@ class EscrowHttpTest {
     private static void checkIn(Deal d,String id) throws Exception {
         db.queryForList("SELECT tb.test_arrive(?::uuid)",id);
         assertEquals(List.of("CHECK_IN_CODE","CANCEL"),actions(d.a()));
-        assertEquals(List.of("CHECK_IN","REFUND"),actions(d.b()));
+        assertEquals(List.of("CHECK_IN","REFUND","DISPUTE"),actions(d.b()));
         String route="contracts/"+id+"/check-in/otp";
         String code=post(200,route,d.a(),null).get("code").asText();
         assertTrue(post(200,route+"/verify",d.b(),Map.of("code",code)).get("accepted").asBoolean());

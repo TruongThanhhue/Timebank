@@ -38,6 +38,7 @@ public final class ContractService implements ContractUseCase {
     @Override
     public void dispute(UUID key, UUID actor, UUID contractId, String reason) {
         DisputeReason validReason = DisputeReason.of(reason);
+        store.findById(contractId).ifPresent(c -> c.requireDisputable(actor)); // các luật còn lại do tb.open_dispute kiểm tra
         store.openDispute(key, actor, contractId, validReason);
     }
 

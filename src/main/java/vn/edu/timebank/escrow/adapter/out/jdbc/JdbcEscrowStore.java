@@ -67,13 +67,14 @@ public class JdbcEscrowStore implements EscrowStore {
     }
 
     private List<Escrow> find(String where, Object... args) {
-        return jdbc.query("SELECT *,ends_at<=statement_timestamp() AS slot_over FROM tb.escrow_board LEFT JOIN tb.job_schedule USING (job_id) WHERE " + where,
+        return jdbc.query("SELECT *,statement_timestamp() AS now FROM tb.escrow_board LEFT JOIN tb.job_schedule USING (job_id) WHERE " + where,
                 (r, n) -> toEscrow(r), args);
     }
 
     private static Escrow toEscrow(ResultSet r) throws SQLException {
         var submitted = r.getTimestamp("submitted_at");
         var starts = r.getTimestamp("starts_at");
+        var ends = r.getTimestamp("ends_at");
         return new Escrow(r.getObject("submission_id", UUID.class), r.getObject("contract_id", UUID.class),
                 r.getObject("job_id", UUID.class), r.getString("title"), r.getInt("required_level"),
                 r.getObject("employer_id", UUID.class), r.getString("employer_name"),
@@ -84,7 +85,7 @@ public class JdbcEscrowStore implements EscrowStore {
                 new CancellationPolicy(r.getInt("reserved_bps"), r.getInt("started_bps"), r.getInt("submitted_bps")),
                 r.getString("terms"), r.getString("terms_hash"),
                 starts == null ? null : starts.toInstant(),
-                r.getBoolean("slot_over")); // giờ của PostgreSQL, null là chưa có lịch
+                ends == null ? null : ends.toInstant(), r.getTimestamp("now").toInstant());
     }
 
     /** Đổi mã lỗi trong hàm SQL thành lỗi nghiệp vụ 409. Lỗi lạ vẫn ném tiếp thành 500. */

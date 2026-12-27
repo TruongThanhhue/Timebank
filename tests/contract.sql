@@ -175,6 +175,8 @@ BEGIN
     UPDATE job_schedule SET starts_at=now()-interval '1 second',ends_at=now()+interval '1 hour'
     WHERE job_id=(pg_temp.c(online)).job_id;
     PERFORM progress(gen_random_uuid(),(pg_temp.c(online)).worker_id,online,'START');
+    BEGIN PERFORM issue_otp((pg_temp.c(online)).employer_id, online); RAISE 'CODE_FOR_ONLINE_JOB';
+    EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM = 'OTP_NOT_ALLOWED', SQLERRM; END;
     PERFORM submit_file(k1,(pg_temp.c(online)).worker_id,online,'Bài nộp F14');
     ASSERT NOT use_otp(k1, (pg_temp.c(online)).worker_id, online, '123456'), 'khóa nộp tệp không phải mã đúng';
     ASSERT NOT use_otp(gen_random_uuid(), (pg_temp.c(online)).worker_id, online, '123456');
@@ -221,6 +223,7 @@ BEGIN
     UPDATE job_schedule SET starts_at=now()-interval '1 minute',ends_at=now()+interval '1 hour'
     WHERE job_id=(pg_temp.c(id_c)).job_id;
     first_code := issue_checkin(boss,id_c);
+    ASSERT (SELECT expires_at-clock_timestamp() BETWEEN interval '9 minutes' AND interval '10 minutes' FROM otp WHERE contract_id=id_c);
     BEGIN PERFORM progress(gen_random_uuid(),w,id_c,'START'); RAISE 'MISSING_CHECKIN';
     EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='CHECK_IN_REQUIRED', SQLERRM; END;
     UPDATE otp SET expires_at=now()-interval '1 second' WHERE contract_id=id_c;
@@ -236,10 +239,15 @@ BEGIN
     WHERE job_id=(pg_temp.c(id_c)).job_id;
     BEGIN PERFORM use_checkin(k,w,id_c,code); RAISE 'EXPIRED_SLOT';
     EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='SLOT_OVER', SQLERRM; END;
+    BEGIN PERFORM issue_checkin(boss,id_c); RAISE 'CODE_AFTER_SLOT';
+    EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='SLOT_OVER', SQLERRM; END;
     ASSERT NOT EXISTS (SELECT FROM otp_attempt WHERE contract_id=id_c AND accepted);
     UPDATE job_schedule SET ends_at=now()+interval '1 hour' WHERE job_id=(pg_temp.c(id_c)).job_id;
     ASSERT use_checkin(k,w,id_c,code);
     ASSERT NOT use_checkin(gen_random_uuid(),w,id_c,code);
+    -- Gửi lại nguyên yêu cầu Check-in (cùng khóa, cùng mã) sang Check-out thì không được báo thành công
+    BEGIN PERFORM use_otp(k,w,id_c,code); RAISE 'CHECK_IN_REPLAYED_AS_CHECK_OUT';
+    EXCEPTION WHEN raise_exception THEN ASSERT SQLERRM='IDEMPOTENCY_CONFLICT', SQLERRM; END;
     ASSERT NOT has_evidence(id_c);
     ASSERT (SELECT state='STARTED' AND started_at IS NOT NULL AND submitted_at IS NULL FROM escrow WHERE contract_id=id_c);
     ASSERT use_otp(gen_random_uuid(),w,id_c,issue_otp(boss,id_c));

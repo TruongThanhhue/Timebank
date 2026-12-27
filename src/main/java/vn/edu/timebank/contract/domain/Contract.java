@@ -21,6 +21,7 @@ public record Contract(
         Instant signedAt,
         Instant startsAt,
         Instant endsAt,
+        boolean tooEarly,
         Instant submittedAt,
         boolean hasEvidence,
         boolean canAutoRelease,
@@ -43,6 +44,14 @@ public record Contract(
         if (!isEmployer(memberId) && !isWorker(memberId)) {
             throw DomainException.forbidden("CONTRACT_FORBIDDEN",
                     "Bạn không thuộc hợp đồng này.");
+        }
+    }
+
+    /** Trước giờ hẹn thì chưa thể nói là không được đưa mã Check-in, và người làm vẫn trả lại toàn bộ được mà không mất gì. */
+    public void requireDisputable(UUID memberId) {
+        if (tooEarly && offline && "HELD".equals(state) && isWorker(memberId)) {
+            throw DomainException.conflict("TOO_EARLY",
+                    "Chưa tới giờ hẹn nên chưa mở tranh chấp được. Muốn thôi thì chọn Trả lại toàn bộ.");
         }
     }
 

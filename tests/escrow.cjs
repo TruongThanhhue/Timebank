@@ -10,7 +10,7 @@ const text = n => typeof n === 'string' ? n : [n.textContent, ...n.children.map(
 
 async function screen(...rows) {
   const list = fake();
-  const ctx = {Intl, Date, JSON, Object, Infinity, crypto, showToast(){},
+  const ctx = {Intl, Date, JSON, Object, Infinity, crypto, showToast(){}, setInterval(){},
     document:{createElement:fake, getElementById:id => id === 'escrow-list' ? list : null},
     loadPages: async (api, path) => ({rows:rows.filter(r => !path.includes('SUBMITTED') || r.state === 'SUBMITTED'), more:false})};
   vm.runInNewContext(fs.readFileSync('src/main/resources/static/escrow.js','utf8'), ctx);

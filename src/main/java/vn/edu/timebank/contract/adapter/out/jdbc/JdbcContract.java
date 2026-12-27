@@ -31,7 +31,7 @@ public class JdbcContract implements ContractStore {
             entry("SLOT_REQUIRED", "Thiếu lịch đã ký quỹ. Hãy liên hệ quản trị viên."),
             entry("EVIDENCE_REQUIRED", "Việc tại chỗ cần mã OTP, việc trực tuyến cần tệp kết quả."),
             entry("CHECK_IN_REQUIRED", "Việc tại chỗ cần xác nhận Check-in trước khi bắt đầu."),
-            entry("OTP_NOT_ALLOWED", "Chỉ người thuê được cấp mã đúng giai đoạn của việc tại chỗ."),
+            entry("OTP_NOT_ALLOWED", "Không cấp được mã ở bước này. Nếu người làm vừa xác nhận xong, hãy đóng hộp mã để xem trạng thái mới."),
             entry("IDEMPOTENCY_CONFLICT", "Yêu cầu trước đã được ghi nhận, nội dung mới chưa được lưu.")
     );
 
@@ -47,7 +47,7 @@ public class JdbcContract implements ContractStore {
                 SELECT c.id, c.job_id, b.title, c.skill_code, c.required_level,
                        c.employer_id, b.employer_name, c.worker_id, b.worker_name,
                        c.amount, b.state, b.offline, c.signed_at,
-                       s.starts_at, s.ends_at, hist.submitted_at AS submitted_at,
+                       s.starts_at, s.ends_at, s.starts_at > statement_timestamp() AS too_early, hist.submitted_at AS submitted_at,
                        tb.has_evidence(c.id) AS has_evidence,
                        tb.can_auto_release(c.id) AS can_auto_release,
                        b.penalty_due, b.penalty_paid, b.terms, c.terms_hash
@@ -157,6 +157,7 @@ public class JdbcContract implements ContractStore {
                 instant(r.getTimestamp("signed_at")),
                 instant(r.getTimestamp("starts_at")),
                 instant(r.getTimestamp("ends_at")),
+                r.getBoolean("too_early"), // giờ của PostgreSQL, null là hợp đồng cũ không có lịch
                 instant(r.getTimestamp("submitted_at")),
                 r.getBoolean("has_evidence"),
                 r.getBoolean("can_auto_release"),

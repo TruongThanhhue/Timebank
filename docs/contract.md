@@ -18,7 +18,7 @@ Mọi đường dẫn yêu cầu Bearer JWT của F01. Danh tính người thao 
 | `POST /{id}/check-in/otp/verify` | Người làm | Gửi code kèm Idempotency-Key | 200, accepted |
 | `POST /{id}/check-out/otp` hoặc `POST /{id}/otp` | Người thuê | Tạo mã 6 số dùng trong 10 phút, chỉ khi việc `OFFLINE` đang `STARTED` | `200`, `{"code":"123456"}` |
 | `POST /{id}/check-out/otp/verify` hoặc `POST /{id}/otp/verify` | Người làm | Nhập mã `{"code":"123456"}` (`Idempotency-Key`), chỉ việc `OFFLINE`, tối đa 5 lượt sai độc lập; gửi lại cùng khóa + cùng mã không tính thêm lượt; đổi mã cùng khóa trả `409 IDEMPOTENCY_CONFLICT` | `200`, `{"accepted":true/false}` (việc `ONLINE` luôn là `false`) |
-| `POST /{id}/dispute` | Hai bên | `{"reason":"..."}` (10–1000 điểm mã Unicode sau khi chuẩn hóa khoảng trắng, loại ký tự điều khiển/ẩn/`U+FE0F`, phải có ít nhất một chữ cái hoặc chữ số) (`Idempotency-Key`). Đóng băng tiền và ghi đơn cho ADMIN trong cùng giao dịch | `200` (lý do sai `400 INVALID_REASON`, sai mã hợp đồng `404 CONTRACT_NOT_FOUND`) |
+| `POST /{id}/dispute` | Hai bên | `{"reason":"..."}` (10–1000 điểm mã Unicode sau khi chuẩn hóa khoảng trắng, loại ký tự điều khiển/ẩn/`U+FE0F`, phải có ít nhất một chữ cái hoặc chữ số) (`Idempotency-Key`). Đóng băng tiền và ghi đơn cho ADMIN trong cùng giao dịch | `200` (lý do sai `400 INVALID_REASON`, sai mã hợp đồng `404 CONTRACT_NOT_FOUND`, người làm tại chỗ chưa Check-in gửi trước giờ hẹn `409 TOO_EARLY`) |
 
 ## Kiến trúc Hexagonal của module `contract`
 
@@ -45,20 +45,22 @@ Mọi đường dẫn yêu cầu Bearer JWT của F01. Danh tính người thao 
 6. **Chống tranh chấp rỗng & thống nhất đếm ký tự (H10, H12):** Cả `DisputeReason` (máy chủ) và `escrow.js` (giao diện) đều chuẩn hóa khoảng trắng (`\p{Z}`, `\t`, `\n`, `\r`, `U+0085`), loại ký tự điều khiển/ẩn/variation selector (`\p{Cc}`, `\p{Cf}`, `U+FE00–U+FE0F`, `U+3164`...), yêu cầu có ít nhất một chữ cái hoặc chữ số (`\p{L}` / `\p{N}`), giữ nguyên dấu tiếng Việt và đếm độ dài theo điểm mã Unicode (`codePointCount` / `Array.from(text).length`, khớp `length()` của PostgreSQL).
 7. **Thông báo hai chiều:** Trigger `tb.notify_escrow` (V37) tự ghi thông báo vào `tb.notification` cho cả hai bên khi nộp kết quả, đóng băng tranh chấp và tự giải ngân.
 8. **Tương tác với F13:** Ký quỹ (`POST /api/v1/escrows`), duyệt giải ngân, hoàn tiền và hủy kèo nằm ở module `escrow` (xem [escrow.md](escrow.md)).
-9. **Số dư trên trang ví:** Người thuê duyệt ở máy khác thì người làm chỉ cần đổi tab trong **Kí quỹ & Ví**. Mỗi lần đổi tab, trang tải lại cả ví lẫn hợp đồng, nên số dư, tổng đã kiếm và trạng thái luôn khớp nhau.
+9. **Số dư trên trang ví:** Người thuê duyệt ở máy khác thì người làm chỉ cần đổi tab trong **Kí quỹ & Ví**. Tab lịch sử tải lại số dư và sao kê, tab hợp đồng tải lại thêm danh sách, nên số dư, tổng đã kiếm và trạng thái luôn khớp nhau.
 
 ## Xác nhận đầu buổi và cuối buổi tại chỗ
 
 1. Trong **Kí quỹ & Ví**, người thuê chọn **Tạo mã Check-in** khi đến giờ. Người làm mở đúng hợp đồng, chọn **Check-in**, quét QR hoặc nhập 6 số rồi bấm xác nhận. HELD chuyển thành STARTED. Lệnh /start cho việc tại chỗ bị từ chối với CHECK_IN_REQUIRED.
 2. Khi hoàn thành, người thuê chọn **Tạo mã Check-out**. Người làm chọn **Check-out** rồi xác nhận bằng mã mới. Chỉ lúc này máy chủ ghi tb.otp_use, chuyển sang SUBMITTED và ghi submitted_at. Điều kiện duyệt, tranh chấp và tự giải ngân 48 giờ giữ nguyên.
 3. Mỗi mã dùng trong 10 phút, tối đa 5 lần sai. Cấp lại vô hiệu mã trước. Đổi mã hoặc đổi mốc phải tạo Idempotency-Key mới. V40 giữ mã nghiệm thu đã cấp trước khi nâng cấp và không tạo biên nhận đầu buổi giả cho hợp đồng đang làm.
-4. QR chứa TB1|contractId|check-in hoặc check-out|OTP. Trình duyệt xử lý ảnh tại chỗ bằng jsQR 1.4.0 (Apache-2.0, xem assets/jsQR-LICENSE.txt). Camera cần HTTPS hoặc localhost. Có thể chọn ảnh tối đa 5 MB. Chỉ gửi OTP sau khi người làm xác nhận. Mã có thể chia sẻ nên không chứng minh vị trí GPS.
+4. QR chứa TB1|contractId|check-in hoặc check-out|OTP. Trình duyệt xử lý ảnh tại chỗ bằng jsQR 1.4.0 (Apache-2.0, xem assets/jsQR-LICENSE.txt). Camera cần HTTPS hoặc localhost. Có thể chọn ảnh tối đa 20 MB, ảnh chỉ đọc tại máy. Chỉ gửi OTP sau khi người làm xác nhận. Mã có thể chia sẻ nên không chứng minh vị trí GPS.
 5. Đóng hộp thoại hoặc làm mới tab để đọc lại trạng thái bên kia. Bảng tb.otp_attempt lưu phase, worker_id, issue_id, request_id, tried_at và kết quả. Chỉ các lần accepted=true là biên nhận. Không cấp quyền đọc bảng nội bộ cho ứng dụng và chatbot.
+6. Người thuê không đưa mã Check-in thì từ giờ hẹn, người làm bấm **Mở tranh chấp**. Tiền đóng băng chờ ADMIN và người thuê không tự hủy để lấy lại được. Trước giờ hẹn thì chưa có nút này và máy chủ trả `409 TOO_EARLY`, vì hai bên vẫn rút ra được mà không ai bị phạt. Luật chỉ áp dụng cho người làm tại chỗ chưa Check-in.
+7. Cứ để màn hình mở từ trước. Tới giờ hẹn và khi hết khung giờ, danh sách tự tải lại theo giờ máy chủ nên nút bấm luôn đúng, nội dung đang nhập vẫn còn.
 
 ## Kiểm thử
 
-- Unit test Java thuần (không cần PostgreSQL): `ContractServiceTest` (5 ca, `powershell.exe -NoProfile -File .\build.ps1`).
+- Unit test Java thuần (không cần PostgreSQL): `ContractServiceTest` (6 ca, `powershell.exe -NoProfile -File .\build.ps1`).
 - Kiểm thử kiến trúc: `HexagonalArchitectureTest`.
-- Kiểm thử tích hợp HTTP + PostgreSQL 17 tạm: `ContractHttpTest` (6 ca, có lý do tranh chấp vô hình, giờ nộp khi duyệt tay, gửi lại OTP và khóa của lần nộp tệp) và `EscrowHttpTest` (`powershell.exe -NoProfile -File .\tools\identity.ps1`).
+- Kiểm thử tích hợp HTTP + PostgreSQL 17 tạm: `ContractHttpTest` (7 ca, có lý do tranh chấp vô hình, giờ nộp khi duyệt tay, gửi lại OTP và khóa của lần nộp tệp) và `EscrowHttpTest` (`powershell.exe -NoProfile -File .\tools\identity.ps1`).
 - Kiểm thử SQL: `tests/contract.sql` cùng `accept`, `review`, `slot`, `v37`, đều do `tools/identity.ps1` tự chạy.
-- Kiểm thử giao diện: `tests/contract-ui.cjs` (`node --test tests/*.cjs`), và `frontend/contract-check.cjs` trên Chrome khi chạy `tools/identity.ps1 -WithBrowser`.
+- Kiểm thử giao diện: `tests/contract-ui.cjs` (`node --test tests/*.cjs`), và `frontend/contract-check.cjs`, `frontend/visit-check.cjs` trên Chrome khi chạy `tools/identity.ps1 -WithBrowser`.
