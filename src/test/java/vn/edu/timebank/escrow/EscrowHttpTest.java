@@ -588,7 +588,8 @@ class EscrowHttpTest {
 
     /** F05 và F06: một người đổi quà đúng lúc ADMIN đảo lượt đổi của người khác. C giữ ví quỹ để hai lệnh gặp nhau. */
     @Test void redeemAndReversalOfTheSameRewardDoNotDeadlock() throws Exception {
-        var a=welcomed(); var b=welcomed(); var c=welcomed();
+        var a=register(); var b=register(); var c=register();
+        for(var u:List.of(a,b,c)) db.queryForList("SELECT tb.test_earn(?::uuid)",u.id()); // mỗi người kiếm được 48
         var rewards=db.queryForList("SELECT id::text FROM tb.reward WHERE stock>=2 AND cost<=50 ORDER BY cost,id LIMIT 2",String.class);
         assertEquals(2,rewards.size());
         String gift=rewards.get(0),admin=db.queryForObject("SELECT id::text FROM tb.account WHERE role='ADMIN' AND active LIMIT 1",String.class);
@@ -609,7 +610,7 @@ class EscrowHttpTest {
             reverse.get(); other.get();
         }
         assertEquals(before,db.queryForObject(stock,Integer.class,gift)); // trả 1, lấy 1
-        assertEquals(50,balance(a));
+        assertEquals(48,balance(a));
     }
 
     @Test void onlyRealEvidenceSubmitsWork() throws Exception {
@@ -655,7 +656,7 @@ class EscrowHttpTest {
 
     private static List<String> kinds(String contract) {
         var admin=db.queryForObject("SELECT id FROM tb.account WHERE role='ADMIN' AND active LIMIT 1",UUID.class);
-        return app.getBean(vn.edu.timebank.community.application.port.in.RewardUseCase.class).reports(admin).stream()
+        return app.getBean(vn.edu.timebank.community.application.port.in.RulingUseCase.class).reports(admin).stream()
                 .filter(r->r.get("contract_id").toString().equals(contract)).map(r->r.get("kind").toString()).sorted().toList();
     }
 

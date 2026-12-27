@@ -18,7 +18,7 @@ class SqlOwnershipTest {
     /** Những bảng nhiều module cùng dùng. Muốn thêm dòng ở đây thì hãy thử gọi application.port.in của module kia trước. */
     private static final Map<String, Set<String>> SHARED = Map.of(
             "account", Set.of("identity", "community"),
-            "member_profile", Set.of("identity", "job", "matching", "negotiation", "verification"), // tên hiển thị
+            "member_profile", Set.of("identity", "job", "matching", "negotiation", "reward", "verification"), // tên hiển thị
             "skill", Set.of("identity", "verification", "example"),
             "job", Set.of("job", "matching", "negotiation"),
             "job_submission", Set.of("job", "negotiation", "escrow"),

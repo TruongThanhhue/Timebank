@@ -124,3 +124,9 @@ GRANT SELECT ON tb.match_pair,tb.reputation TO tb_backend;
 GRANT SELECT, INSERT(job_id,worker_id) ON tb.job_invite TO tb_backend;
 GRANT UPDATE(open_to_work) ON tb.member_profile TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.free_with(uuid,uuid[]),tb.find_jobs(text,uuid) TO tb_backend;
+
+-- F05. App tạo quà, thêm hàng, ẩn quà và đánh dấu đã trao. Đổi quà, hoàn TimeCoin chỉ qua hàm. Giá quà không có quyền sửa.
+GRANT INSERT(name,description,cost,stock,per_member,expires_at), UPDATE(stock,active) ON tb.reward TO tb_backend;
+GRANT SELECT, UPDATE(status,handled_by) ON tb.redemption TO tb_backend;
+GRANT SELECT ON tb.reversal TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.gift_coins(uuid) TO tb_backend;

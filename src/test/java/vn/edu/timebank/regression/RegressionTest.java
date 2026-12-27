@@ -38,7 +38,7 @@ import org.springframework.transaction.support.DefaultTransactionStatus;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.timebank.assistant.adapter.out.ai.AiAssistant;
-import vn.edu.timebank.community.infrastructure.JdbcReward;
+import vn.edu.timebank.community.infrastructure.JdbcRuling;
 import vn.edu.timebank.identity.application.port.out.PasswordHasher;
 import vn.edu.timebank.identity.application.service.AccountService;
 import vn.edu.timebank.identity.application.service.AdminAccountService;
@@ -56,6 +56,7 @@ import vn.edu.timebank.job.domain.Job;
 import vn.edu.timebank.job.domain.Submission;
 import vn.edu.timebank.ledger.application.port.in.StatementUseCase;
 import vn.edu.timebank.matching.application.port.in.MatchUseCase;
+import vn.edu.timebank.reward.adapter.out.jdbc.JdbcRewardRepository;
 import vn.edu.timebank.scheduling.application.port.in.SchedulingUseCase.Invitation;
 import vn.edu.timebank.scheduling.application.port.out.ActiveMembers;
 import vn.edu.timebank.scheduling.application.port.out.ScheduleStore;
@@ -470,7 +471,8 @@ class RegressionTest {
     @Test void r08_databaseFailure_isNotReportedAsAUserMistake() {
         var db = mock(JdbcTemplate.class);
         when(db.queryForList(anyString(), any(Object[].class))).thenThrow(new DataAccessResourceFailureException("mất kết nối"));
-        assertThrows(DataAccessResourceFailureException.class,
-                () -> new JdbcReward(db).redeem(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()));
+        UUID id = UUID.randomUUID();
+        assertThrows(DataAccessResourceFailureException.class, () -> new JdbcRewardRepository(db).redeem(id, id, id));
+        assertThrows(DataAccessResourceFailureException.class, () -> new JdbcRuling(db).resolve(id, id, id, 1, "Lý do đủ dài"));
     }
 }

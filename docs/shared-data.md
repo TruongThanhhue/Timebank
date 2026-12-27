@@ -12,6 +12,7 @@
 | F03 | V27 thêm `tb.negotiation_message`. Mã phòng chat là `tb.job_submission.id`. Thỏa thuận cuối là dòng có `status` ACCEPTED. Xem [quy tắc thương lượng](negotiation.md). |
 | F01, F13 | V30 thêm `account.email_verified_at`, `account.closed_at`, bảng `tb.welcome` (mỗi hộp thư một dòng) và hàm `tb.hiring_limit` (được nợ bao nhiêu khi thuê). |
 | F13 | V28 thêm `tb.agreed_price` (nơi duy nhất quyết định giá ký quỹ) và view `tb.escrow_board`. V29 chỉ còn một chat F03, không nạp xu, tiền phạt được ghi nợ vào ví. Xem [quy tắc ký quỹ](escrow.md). |
+| F05 | V43 thêm hạn đổi, số lần đổi và cờ ẩn vào `tb.reward`, thêm phiếu quà `tb.redemption` (`id` trùng mã giao dịch trừ TimeCoin) và hàm `tb.gift_coins`. Hủy phiếu đi qua `tb.reverse_command`. Xem [ưu đãi](rewards.md). |
 | Hợp đồng | `tb.contract.employer_id` và `worker_id` xác định hai bên. Đề xuất đánh giá sau khi `tb.escrow.state` là RELEASED. |
 | F14 | V39 thêm view `tb.contract_submission_time` (giờ nộp thật, có cả khi phải duyệt tay), cột `tb.otp.issue_id` và bảng `tb.otp_attempt` (mỗi lượt nhập OTP một dòng, không sửa, không xóa). Bằng chứng nghiệm thu vẫn là `tb.evidence_file` và `tb.otp_use`. Xem [nghiệm thu](contract.md). |
 

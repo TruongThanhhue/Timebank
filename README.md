@@ -18,6 +18,10 @@ Vào **Kí quỹ & Ví** bằng hai tài khoản. Việc trực tuyến thì ng�
 
 Mở **Việc làm → Hợp với tôi** để xem việc hợp với mình kèm lý do, hoặc **Tin của tôi → Gợi ý người** để tìm và mời người làm. Xem [cách chấm điểm, quyền riêng tư và API](docs/matching.md).
 
+## F05 · Ưu đãi và quà tặng
+
+Mở **Ưu đãi** để đổi quà bằng TimeCoin kiếm được từ việc làm. ADMIN thêm quà, trao quà theo mã phiếu và hủy phiếu trong **Trang quản trị**. Xem [quy tắc, API và mã lỗi](docs/rewards.md).
+
 ## Chạy thử trên Windows
 
 Mở **Demo_F01_F09.cmd** rồi truy cập [TimeBank](http://127.0.0.1:8080). Script khởi tạo PostgreSQL tạm, tài khoản ứng dụng và khóa JWT ngẫu nhiên. Khi chưa có JAR, script sẽ gọi Maven. Dùng Ctrl+C trong cửa sổ demo để dừng. Dữ liệu demo chỉ tồn tại trong lần chạy đó.

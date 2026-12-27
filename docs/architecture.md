@@ -59,7 +59,7 @@ Nếu phải đọc SQL dùng chung, cô lập truy vấn trong adapter đọc, 
 | F02 | `matching` | [Tìm kiếm, ghép cặp](matching.md) |
 | F03 | `negotiation` | Chat thương lượng |
 | F04 | `scheduling` | Lịch rảnh và đặt lịch |
-| F05 | `reward` | Ưu đãi, quà tặng |
+| F05 | `reward` | [Ưu đãi, quà tặng](rewards.md) |
 | F06 | `ledger` | Bút toán kép, sao kê |
 | F07 | `trust` | Đánh giá và uy tín |
 | F08 | `dispute` | Tố cáo, xử lý tranh chấp |

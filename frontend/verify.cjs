@@ -219,7 +219,7 @@ async function test() {
     await click('#header-admin-btn');
     await el('#view-admin').waitFor();
     await el('#admin-accounts tr').first().waitFor();
-    assert.equal(await el('#view-admin article').count(), 5);
+    assert.equal(await el('#view-admin article').count(), 6);
     assert.equal(await el('#view-admin').getByText('Đang phát triển').count(), 3);
     await screenshot('admin');
     await click('#admin-doc-open');
@@ -430,6 +430,7 @@ async function test() {
     await require("./jobs-check.cjs")(browser,origin,runtime);
     await require("./contract-check.cjs")(browser,origin);
     await require("./matching-check.cjs")(browser,origin,runtime);
+    await require("./reward-check.cjs")(browser,origin,runtime);
     console.log('PASS team UI desktop + mobile, real registration, login, profile, skills, preferences, guest, forgot, previews, admin and user menus');
   } finally {
     await browser.close();

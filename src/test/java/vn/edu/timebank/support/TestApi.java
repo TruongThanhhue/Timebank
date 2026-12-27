@@ -64,15 +64,21 @@ public final class TestApi implements AutoCloseable {
 
     @Override public void close() { app.close(); }
 
-    private HttpResponse<byte[]> send(String method, String path, String jwt, String type, BodyPublisher body) throws Exception {
+    private HttpResponse<byte[]> send(String method, String path, String jwt, UUID key, String type, BodyPublisher body) throws Exception {
         var request = HttpRequest.newBuilder(URI.create(base + path)).timeout(Duration.ofSeconds(25)).method(method, body);
         if (jwt != null) request.header("Authorization", "Bearer " + jwt);
+        if (key != null) request.header("Idempotency-Key", key.toString());
         if (type != null) request.header("Content-Type", type);
         return HTTP.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
     }
 
     public HttpResponse<byte[]> call(String method, String path, User user, Object body) throws Exception {
-        return send(method, path, user == null ? null : user.jwt(), body == null ? null : "application/json",
+        return call(null, method, path, user, body);
+    }
+
+    /** key là Idempotency-Key, gửi lại cùng khóa thì máy chủ không làm hai lần. */
+    public HttpResponse<byte[]> call(UUID key, String method, String path, User user, Object body) throws Exception {
+        return send(method, path, user == null ? null : user.jwt(), key, body == null ? null : "application/json",
                 body == null ? BodyPublishers.noBody() : BodyPublishers.ofString(
                         body instanceof String text ? text : JSON.writeValueAsString(body)));
     }
@@ -80,6 +86,11 @@ public final class TestApi implements AutoCloseable {
     /** Gọi và kiểm tra mã HTTP. Trả về JSON, hoặc null nếu phản hồi rỗng hay không phải JSON. */
     public JsonNode expect(int status, String method, String path, User user, Object body) throws Exception {
         return check(status, method + " " + path, call(method, path, user, body));
+    }
+
+    /** Như expect, nhưng là POST kèm Idempotency-Key. */
+    public JsonNode post(int status, UUID key, String path, User user, Object body) throws Exception {
+        return check(status, "POST " + path, call(key, "POST", path, user, body));
     }
 
     /** Như expect nhưng so cả mã lỗi nghiệp vụ. */
@@ -117,7 +128,7 @@ public final class TestApi implements AutoCloseable {
                 + "\"\r\nContent-Type: " + type + "\r\n\r\n").getBytes(StandardCharsets.UTF_8));
         body.writeBytes(file);
         body.writeBytes("\r\n--TbForm--\r\n".getBytes(StandardCharsets.UTF_8));
-        return check(status, "upload " + name, send("POST", "credentials", user == null ? null : user.jwt(),
+        return check(status, "upload " + name, send("POST", "credentials", user == null ? null : user.jwt(), null,
                 "multipart/form-data; boundary=TbForm", BodyPublishers.ofByteArray(body.toByteArray())));
     }
 
