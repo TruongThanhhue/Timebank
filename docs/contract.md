@@ -12,7 +12,7 @@ Mọi đường dẫn yêu cầu Bearer JWT của F01. Danh tính người thao 
 |---|---|---|---|
 | `GET /{id}` | Hai bên | Xem chi tiết hợp đồng, điều khoản, mã băm, lịch làm, mốc nộp `submittedAt` và mốc tự giải ngân `autoReleaseAt` | `200`, `ContractDetail` (người lạ `403`, không tồn tại `404`) |
 | `POST /{id}/start` | Người làm | Chỉ việc ONLINE. Bắt đầu trong khung giờ `[starts_at, ends_at)` (`Idempotency-Key`) | `200` (sớm `409 TOO_EARLY`, qua giờ `409 SLOT_OVER`) |
-| `POST /{id}/file` | Người làm | Nộp tệp `application/octet-stream`, 1 byte – 1 MB, chỉ việc `ONLINE` (`Idempotency-Key`) | `200` (rỗng `400 EMPTY_FILE`, >1 MB `400 FILE_TOO_LARGE`) |
+| `POST /{id}/file` | Người làm | Nộp tệp `application/octet-stream`, 1 byte – 1 MB, chỉ việc `ONLINE` (`Idempotency-Key`) | `200` (rỗng `400 EMPTY_FILE`, >1 MB `400 FILE_TOO_LARGE`, >2 MB `413 BODY_TOO_LARGE`) |
 | `GET /{id}/file` | Hai bên | Tải tệp bằng chứng, trả kèm `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff`, `Cache-Control: no-store` | `200` nhị phân (không có / người lạ `404 NO_FILE`) |
 | `POST /{id}/check-in/otp` | Người thuê | Cấp mã khi OFFLINE đang HELD và đến giờ | 200, mã 6 số |
 | `POST /{id}/check-in/otp/verify` | Người làm | Gửi code kèm Idempotency-Key | 200, accepted |

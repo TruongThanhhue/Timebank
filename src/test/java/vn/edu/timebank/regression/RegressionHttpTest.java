@@ -1,6 +1,7 @@
 package vn.edu.timebank.regression;
 
 import com.zaxxer.hikari.HikariDataSource;
+import java.net.Socket;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +52,20 @@ class RegressionHttpTest {
         api.expect(204, "POST", "account/close", gone, null);
         api.refuse(409, "WORKER_INACTIVE", "POST", letter + "/accept", owner, null);
         assertEquals("OPEN", api.get(job, owner).get("state").asText());
+    }
+
+    /** R15. Request quá lớn từng được đọc hết vào bộ nhớ, kể cả khi chưa đăng nhập. Nay bị từ chối theo độ dài khai báo. */
+    @Test void r15_hugeBody_withoutLogin_isRefusedBeforeItIsRead() throws Exception {
+        String size = "\r\nContent-Length: 1000000000";
+        for (String head : List.of("POST /api/v1/auth/login HTTP/1.1" + size,
+                "PUT /api/v1/profile/me HTTP/1.1\r\nContent-Type: application/x-www-form-urlencoded" + size,
+                "POST /api/v1/contracts/1/file HTTP/1.1" + size, "POST /api/v1/credentials HTTP/1.1" + size,
+                "POST /api/v1/auth/login HTTP/1.1\r\nTransfer-Encoding: chunked"))
+            try (var socket = new Socket("127.0.0.1", api.app.getWebServer().getPort())) {
+                socket.setSoTimeout(5000); // chỉ gửi phần đầu, máy chủ nào chờ đọc thân thì hết giờ ở đây
+                socket.getOutputStream().write((head + "\r\nHost: localhost\r\n\r\n").getBytes());
+                assertEquals("HTTP/1.1 413", new String(socket.getInputStream().readNBytes(12)), head);
+            }
     }
 
     /** R03. Trong lúc dựng một PDF nặng, ứng dụng không được giữ kết nối database nào. */

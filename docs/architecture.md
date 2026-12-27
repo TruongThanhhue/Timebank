@@ -72,6 +72,10 @@ Nếu phải đọc SQL dùng chung, cô lập truy vấn trong adapter đọc, 
 
 Nhóm tạo package khi bắt đầu chức năng. `example` chỉ minh họa kiến trúc, không sở hữu danh mục kỹ năng của F09 hay chứng thực F11. `shared/domain` chỉ chứa phần có ý nghĩa thống nhất giữa các module.
 
+## Giới hạn kích thước request
+
+`bootstrap/config/BodyLimitFilter` đứng trước mọi lớp khác, xem độ dài request khai báo: JSON tối đa 256 KB, tệp kết quả 2 MB, tệp chứng chỉ 6 MB. Quá hạn hoặc không khai báo độ dài thì trả `413 BODY_TOO_LARGE` khi chưa đọc phần thân, nên không tốn bộ nhớ.
+
 ## Ranh giới được kiểm tra tự động
 
 [HexagonalArchitectureTest](../src/test/java/vn/edu/timebank/architecture/HexagonalArchitectureTest.java) quét các lớp production khi chạy Maven.
