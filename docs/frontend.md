@@ -32,7 +32,8 @@ Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức k
 | Trang chủ và việc ở gần | Các tin mẫu trên trang chủ và bản đồ | Mở **Việc làm** sau khi đăng nhập để xem tin thật của F12. Bản đồ nền cần mạng |
 | Tin nhắn | Tạo hợp đồng từ thỏa thuận đã chốt | Chat và thương lượng đã chạy thật khi đăng nhập, xem [F03](negotiation.md). Khách vẫn xem bản mẫu. Cần nối F14 |
 | Ký quỹ & Ví | Không còn | Ký quỹ, số dư và lịch sử đã chạy thật khi đăng nhập, xem [F13](escrow.md). TimeCoin đến từ làm việc và 50 coin chào mừng sau khi xác minh email, không nạp và không rút |
-| Ưu đãi, đánh giá, tố cáo | Đổi ưu đãi, đăng ký sự kiện, đánh giá theo hợp đồng, minh chứng và tiếp nhận khiếu nại | Cần F05, F07, F08 và thông báo F15. Chưa tải tệp lên máy chủ |
+| Ưu đãi | Đổi ưu đãi, đăng ký sự kiện | Xem trước |
+| Đánh giá và tố cáo | Sau đăng nhập dùng đánh giá hợp đồng, tố cáo, minh chứng và hàng đợi ADMIN | [F08](disputes.md). Khách xem bản mẫu |
 | Trợ lý, xác minh kỹ năng | Trợ lý nổi trả lời theo mẫu, chứng chỉ đã tải lên còn riêng tư | Cần nối F10 theo JWT của F01 và luồng ký và cấp chứng thực F11. Chatbot độc lập vẫn ở `Demo_Web.cmd` |
 
 Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ nhớ của trình duyệt. Thông tin ở đó như số dư, tin nhắn, đối tác và hợp đồng không thuộc tài khoản vừa tạo. Chỉ hồ sơ và xác thực sử dụng API thật trong bản tích hợp này.

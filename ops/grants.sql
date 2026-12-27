@@ -120,3 +120,9 @@ GRANT SELECT ON tb.match_pair,tb.reputation TO tb_backend;
 GRANT SELECT, INSERT(job_id,worker_id) ON tb.job_invite TO tb_backend;
 GRANT UPDATE(open_to_work) ON tb.member_profile TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.free_with(uuid,uuid[]),tb.find_jobs(text,uuid) TO tb_backend;
+
+-- F08. Không được sửa/xóa lịch sử hoặc tự đặt trạng thái, phân công, loại tranh chấp.
+GRANT INSERT(reporter_id,target_id,booking_id,job_id,contract_id,category,reason) ON tb.report TO tb_backend;
+GRANT SELECT ON tb.report_event TO tb_backend;
+GRANT SELECT,INSERT ON tb.report_image TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.change_report(uuid,uuid,integer,text,text,bigint) TO tb_backend;

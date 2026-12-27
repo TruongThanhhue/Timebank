@@ -1,6 +1,6 @@
 'use strict';
 
-function createJobsWorkspace(api, memberId, catalog, showMember) {
+function createJobsWorkspace(api, memberId, catalog, showMember, report) {
   const el = key => document.getElementById('jb-' + key);
   const dialog = el('dialog'), post = el('post'), apply = el('apply'), filters = el('filter');
   const results = el('results'), context = el('context'), detail = el('detail');
@@ -177,6 +177,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember) {
     } else {
       if (job.myStatus) actions.append(badge(job.myStatus));
       const canSend = !job.myStatus && job.state==='OPEN' && quota.used<quota.dailyLimit;
+      actions.append(button('Tố cáo tin',()=>report(job),'jb-quiet'));
       actions.append(button(canSend?'Ứng tuyển':'Xem chi tiết',()=>inspect(job),canSend?'jb-primary':''));
     }
     card.append(actions);

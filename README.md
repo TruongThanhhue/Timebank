@@ -6,6 +6,10 @@
 
 Mở **Demo_F04.cmd** để dựng lại ứng dụng và chạy với PostgreSQL tạm. Tạo hai tài khoản, thêm kỹ năng vào hồ sơ bên cung cấp, rồi vào **Đặt lịch** trên cả hai tài khoản để thêm giờ rảnh. Xem [hướng dẫn thử, API và tích hợp Git](docs/scheduling.md). Nếu chỉ có JDK 21, dùng **Test_F04_Core.cmd** để chạy kiểm tra nghiệp vụ.
 
+## F08 · Tố cáo và xử lý tranh chấp
+
+Đăng nhập để mở **Đánh giá → Gửi tố cáo** hoặc chọn **Tố cáo tin** trong **Việc làm**. Quản trị viên mở **Trang quản trị → Xem tố cáo**. Xem [demo hai tài khoản, API và kiểm thử](docs/disputes.md).
+
 ## F12 · Việc làm và ứng tuyển
 
 Dựng lại bằng `powershell.exe -NoProfile -File ./build.ps1`, sau đó chạy demo như bên dưới. Đăng nhập, mở **Việc làm → Đăng nhu cầu**. Dùng tài khoản khác để gửi đơn. Xem [hướng dẫn thử, giới hạn và API](docs/jobs.md).

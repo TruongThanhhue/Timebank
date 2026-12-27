@@ -220,7 +220,7 @@ async function test() {
     await el('#view-admin').waitFor();
     await el('#admin-accounts tr').first().waitFor();
     assert.equal(await el('#view-admin article').count(), 5);
-    assert.equal(await el('#view-admin').getByText('Đang phát triển').count(), 3);
+    assert.equal(await el('#view-admin').getByText('Đang phát triển').count(), 1);
     await screenshot('admin');
     await click('#admin-doc-open');
     const doc = el('#admin-doc-list .doc-row').filter({hasText:'Chứng chỉ lập trình Java'});
@@ -429,6 +429,7 @@ async function test() {
     assert.deepEqual(errors,[]);
     await require("./jobs-check.cjs")(browser,origin,runtime);
     await require("./matching-check.cjs")(browser,origin,runtime);
+    await require("./disputes-check.cjs")(browser,origin,runtime);
     console.log('PASS team UI desktop + mobile, real registration, login, profile, skills, preferences, guest, forgot, previews, admin and user menus');
   } finally {
     await browser.close();

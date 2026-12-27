@@ -101,7 +101,7 @@ public class SecurityConfig {
                                 "/", "/index.html", "/identity.js", "/identity.css",
                                 "/preview.js", "/navigation.js", "/credentials.js", "/credentials.css",
                                 "/review.js", "/review.css", "/sharing.js", "/sharing.css", "/scheduling.js", "/scheduling.css",
-                                "/jobs.js", "/jobs.css", "/wallet.html", "/wallet.js", "/negotiation.js", "/escrow.js",
+                                "/disputes.js", "/disputes.css", "/jobs.js", "/jobs.css", "/wallet.html", "/wallet.js", "/negotiation.js", "/escrow.js",
                                 "/matching.js", "/matching.css", "/assets/**").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/register",
