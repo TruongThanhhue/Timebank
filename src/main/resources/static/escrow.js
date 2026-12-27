@@ -17,6 +17,14 @@ function createEscrowWorkspace(api, reloadWallet) {
   const time = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short'});
   // pending: thao tác đang chờ bấm xác nhận. runs: chỉ lần tải mới nhất được vẽ.
   let pending = null, busy = false, runs = 0, pages = 1;
+  // Tới giờ hẹn và hết khung giờ thì nút bấm đổi, nên phải tải lại. Mỗi giây so giờ một lần: tab ẩn hay máy vừa ngủ dậy vẫn kịp.
+  let nextChange = Infinity;
+  const left = (e, at) => at ? new Date(at) - new Date(e.now) : 0; // số ms còn lại theo giờ máy chủ
+  setInterval(() => {
+    if (Date.now() < nextChange) return;
+    nextChange = Date.now() + 60000; // tải lỗi thì phút sau thử lại
+    load().catch(() => {});
+  },1000);
 
   function node(type, text, name) {
     const element = document.createElement(type);
@@ -135,7 +143,8 @@ function createEscrowWorkspace(api, reloadWallet) {
     const row = node('div',null,'flex flex-wrap items-center gap-2');
     if (pending && pending.id === e.submissionId) {
       const action = pending.action, isFile = action === 'SUBMIT' && !e.offline;
-      const field = action === 'SUBMIT' || action === 'DISPUTE' ? node('input',null,'text-xs border border-slate-200 rounded-lg px-2 py-1') : null;
+      const field = action === 'SUBMIT' || action === 'DISPUTE' // giữ nguyên ô cũ để tải lại danh sách không mất nội dung đang nhập
+        ? pending.field ??= node('input',null,'text-xs border border-slate-200 rounded-lg px-2 py-1') : null;
       const fieldError = field ? node('span',null,'w-full text-xs font-semibold text-rose-700') : null;
       if (fieldError) { fieldError.setAttribute('role','alert'); fieldError.hidden = true; }
       row.append(node('span',question[action](e),'text-xs font-semibold text-slate-700'));
@@ -150,10 +159,10 @@ function createEscrowWorkspace(api, reloadWallet) {
       if (fieldError) row.append(fieldError);
     } else {
       const noSlot = e.actions.includes('HOLD') && !slot(e);
-      const tooEarly = e.startsAt && new Date(e.startsAt) > Date.now();
+      const tooEarly = e.state === 'HELD' && left(e,e.startsAt) > 0;
+      if (tooEarly && (e.offline || !e.employer)) row.append(node('span','Bắt đầu được từ ' + time.format(new Date(e.startsAt)),'text-xs text-slate-600'));
       if (noSlot) row.append(node('span','Hãy chốt giờ bắt đầu trong Tin nhắn trước khi ký quỹ.','text-xs text-slate-600'));
-      else e.actions.filter(a => a !== 'DISPUTE' || !tooEarly).forEach((action,i) => row.append(['START','CHECK_IN','CHECK_IN_CODE'].includes(action) && tooEarly
-        ? node('span','Bắt đầu được từ ' + time.format(new Date(e.startsAt)),'text-xs text-slate-600') : button((e.offline && visitLabels[action]) || labels[action],() => {
+      else e.actions.forEach((action,i) => row.append(button((e.offline && visitLabels[action]) || labels[action],() => {
         if (e.offline && visitLabels[action]) {
           if (!visits) return status('Hãy tải lại trang để xác nhận QR hoặc OTP.',true);
           return visits.open(e, action.startsWith('CHECK_IN'), action === 'CHECK_IN_CODE' || action === 'OTP');
@@ -161,7 +170,7 @@ function createEscrowWorkspace(api, reloadWallet) {
         if (action === 'FILE') return download(e);
         pending = {id:e.submissionId, action, key:crypto.randomUUID(), state:e.state, termsHash:e.termsHash};
         load();
-      },i === 0 && action !== 'CANCEL')));
+      },i === 0 && action !== 'CANCEL' && !tooEarly)));
     }
     if (row.childNodes.length) box.append(row);
     return box;
@@ -192,7 +201,9 @@ function createEscrowWorkspace(api, reloadWallet) {
         loadPages(api,'escrows',pages,'submissionId',pending?.id),api('me/wallet')]);
       if (run !== runs) return;
       const rows = due.rows.concat(all.rows.filter(e => !due.rows.some(d => d.submissionId === e.submissionId)));
-      const stale = dropStale(rows);
+      const stale = dropStale(rows), typing = pending?.field && pending.field === document.activeElement;
+      nextChange = Date.now() + Math.min(...rows.filter(e => e.state === 'HELD')
+        .flatMap(e => [left(e,e.startsAt),left(e,e.endsAt)]).filter(ms => ms > 0)); // không còn mốc nào thì là Infinity
       const line = node('p',null,'text-sm font-semibold text-emerald-700');
       line.id = 'escrow-status';
       line.setAttribute('role','status');
@@ -202,6 +213,7 @@ function createEscrowWorkspace(api, reloadWallet) {
         ...waitingNote(rows),
         ...rows.map(card));
       if (all.more) list.append(button('Tải thêm khoản ký quỹ',() => { pages++; load().catch(() => {}); }));
+      if (typing) pending.field.focus({preventScroll:true});
       if (stale) status('Hợp đồng vừa thay đổi. Hãy xem lại trước khi thao tác.',true);
       if (!rows.length) list.append(node('p','Chưa có khoản ký quỹ. Khoản mới xuất hiện sau khi người thuê chọn ứng viên.','text-sm text-slate-500'));
     } catch (error) {
@@ -211,5 +223,5 @@ function createEscrowWorkspace(api, reloadWallet) {
       throw error;
     }
   }
-  return {load: () => load().catch(() => {}), reset: () => { visits?.close(); pending = null; runs++; pages = 1; }};
+  return {load: () => load().catch(() => {}), reset: () => { visits?.close(); pending = null; runs++; pages = 1; nextChange = Infinity; }};
 }

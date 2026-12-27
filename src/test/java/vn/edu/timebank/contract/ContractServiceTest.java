@@ -30,10 +30,14 @@ class ContractServiceTest {
     private final Instant submitted = Instant.parse("2026-12-26T10:30:00Z");
 
     private Contract sample(UUID id, String state, boolean canAutoRelease) {
+        return sample(id, state, canAutoRelease, false, false);
+    }
+
+    private Contract sample(UUID id, String state, boolean canAutoRelease, boolean offline, boolean tooEarly) {
         return new Contract(
                 id, UUID.randomUUID(), "Ôn tập Java", "java", 0,
                 employer, "Minh An", worker, "Thu Hà",
-                45L, state, false, signed, starts, ends,
+                45L, state, offline, signed, starts, ends, tooEarly,
                 "SUBMITTED".equals(state) ? submitted : null,
                 "SUBMITTED".equals(state), canAutoRelease,
                 0L, 0L, "{\"Giá\":45}", "hash-1"
@@ -120,6 +124,30 @@ class ContractServiceTest {
         assertEquals(10, DisputeReason.of("a" + "😀".repeat(9)).value().codePointCount(0, DisputeReason.of("a" + "😀".repeat(9)).value().length()));
         String maxWithEmoji = "😀".repeat(500) + "a".repeat(500);
         assertEquals(1000, DisputeReason.of(maxWithEmoji).value().codePointCount(0, DisputeReason.of(maxWithEmoji).value().length()));
+    }
+
+    /** Chỉ người làm tại chỗ, chưa Check-in, trước giờ hẹn mới bị từ chối. Các trường hợp khác không bị chặn lây. */
+    @Test
+    void onlyOnsiteWorkerWaitsForTheAppointmentToDispute() {
+        var store = new FakeStore();
+        var service = new ContractService(store);
+        UUID id = UUID.randomUUID();
+        String reason = "Người thuê không đưa mã Check-in";
+
+        store.contracts.put(id, sample(id, "HELD", false, true, true));
+        var early = assertThrows(DomainException.class, () -> service.dispute(UUID.randomUUID(), worker, id, reason));
+        assertEquals("TOO_EARLY", early.code());
+        assertEquals(DomainException.Kind.CONFLICT, early.kind());
+        assertEquals(0, store.disputeCalls.get());
+
+        service.dispute(UUID.randomUUID(), employer, id, reason);
+        store.contracts.put(id, sample(id, "HELD", false, false, true));    // việc trực tuyến
+        service.dispute(UUID.randomUUID(), worker, id, reason);
+        store.contracts.put(id, sample(id, "STARTED", false, true, true));  // đã Check-in
+        service.dispute(UUID.randomUUID(), worker, id, reason);
+        store.contracts.put(id, sample(id, "HELD", false, true, false));    // đã tới giờ
+        service.dispute(UUID.randomUUID(), worker, id, reason);
+        assertEquals(4, store.disputeCalls.get());
     }
 
     @Test

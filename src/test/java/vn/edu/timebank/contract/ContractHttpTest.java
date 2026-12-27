@@ -395,15 +395,23 @@ class ContractHttpTest {
         assertEquals("SUBMITTED", expect(200, null, "GET", own, boss, null).get("state").asText());
     }
 
-    /** Người thuê không đưa mã Check-in: người làm mở tranh chấp, từ đó người thuê không tự hủy để lấy lại tiền được. */
+    /** Người thuê không đưa mã Check-in: từ giờ hẹn người làm mở tranh chấp, sau đó người thuê không tự hủy để lấy lại tiền được. */
     @Test
     void workerCanDisputeWhenNoCheckInCodeIsGiven() throws Exception {
         User boss = register(true);
         User worker = register(false);
         String id = createHeldContract(boss, worker, "OFFLINE");
         String own = "contracts/" + id;
+        UUID key = UUID.randomUUID();
+        var body = Map.of("reason", "Tôi đã đến nơi nhưng không được đưa mã");
+        int notes = freezeNotifications(boss.id()) + freezeNotifications(worker.id());
+        assertEquals("TOO_EARLY", expect(409, key, "POST", own + "/dispute", worker, body).get("code").asText());
+        assertEquals("HELD", expect(200, null, "GET", own, boss, null).get("state").asText()); // chưa tới giờ: không đổi gì
+        assertEquals(0, disputeCount(id));
+        assertEquals(notes, freezeNotifications(boss.id()) + freezeNotifications(worker.id()));
+
         db.queryForList("SELECT tb.test_arrive(?::uuid)", id);
-        expect(200, UUID.randomUUID(), "POST", own + "/dispute", worker, Map.of("reason", "Tôi đã đến nơi nhưng không được đưa mã"));
+        expect(200, key, "POST", own + "/dispute", worker, body); // lần bị từ chối không giữ khóa
         assertEquals("FROZEN", expect(200, null, "GET", own, boss, null).get("state").asText());
         expect(409, UUID.randomUUID(), "POST", "escrows/" + id + "/cancel", boss, Map.of("penalty", 0));
         expect(409, null, "POST", own + "/check-in/otp", boss, null);

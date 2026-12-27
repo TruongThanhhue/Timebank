@@ -29,7 +29,7 @@ module.exports = async page => {
   const opened = (entering,issuing) => page.evaluate(([a,b]) =>
     fixture.dialog.open(fixture.record,a,b),[entering,issuing]);
   const upload = async url => modal.locator('[type=file]').setInputFiles({
-    name:'moc.gif', mimeType:'image/gif', buffer:Buffer.from(url.split(',')[1],'base64')
+    name:'moc', mimeType:url.slice(5,url.indexOf(';')), buffer:Buffer.from(url.split(',')[1],'base64')
   });
   for (const entering of [true,false]) {
     const label = entering ? 'Check-in' : 'Check-out';
@@ -49,7 +49,16 @@ module.exports = async page => {
     assert.equal(await input.inputValue(),'');
     if (entering) {
       await click('Quét QR');
-    } else await upload(url);
+    } else await upload(await page.evaluate(async () => { // mã nhỏ trong ảnh chụp lớn, chỉ lượt đọc ở cỡ to hơn mới thấy
+      const qr = new Image(), photo = Object.assign(document.createElement('canvas'),{width:3200,height:2000});
+      qr.src = fixture.qr;
+      await qr.decode();
+      const draw = photo.getContext('2d');
+      draw.fillStyle = '#777';
+      draw.fillRect(0,0,3200,2000);
+      draw.drawImage(qr,1500,800,165,165);
+      return photo.toDataURL('image/jpeg',0.9);
+    }));
     await modal.getByText(/Đã đọc QR/).waitFor();
     if (entering) assert.equal(await page.evaluate(() => fixture.track.readyState),'ended');
     assert.equal(await input.inputValue(),'012345');
@@ -63,5 +72,5 @@ module.exports = async page => {
     assert.ok(sent.headers['Idempotency-Key']);
   }
   assert.equal(await page.evaluate(() => fixture.calls.length),4);
-  console.log('PASS F14 scan, image, wrong phase, manual validation, leading zero, explicit consent, mobile width');
+  console.log('PASS F14 scan, image, small code in a large photo, wrong phase, manual validation, leading zero, explicit consent, mobile width');
 };

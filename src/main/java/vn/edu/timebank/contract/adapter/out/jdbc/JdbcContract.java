@@ -45,7 +45,7 @@ public class JdbcContract implements ContractStore {
                 SELECT c.id, c.job_id, b.title, c.skill_code, c.required_level,
                        c.employer_id, b.employer_name, c.worker_id, b.worker_name,
                        c.amount, b.state, b.offline, c.signed_at,
-                       s.starts_at, s.ends_at, hist.submitted_at AS submitted_at,
+                       s.starts_at, s.ends_at, s.starts_at > statement_timestamp() AS too_early, hist.submitted_at AS submitted_at,
                        tb.has_evidence(c.id) AS has_evidence,
                        tb.can_auto_release(c.id) AS can_auto_release,
                        b.penalty_due, b.penalty_paid, b.terms, c.terms_hash
@@ -153,6 +153,7 @@ public class JdbcContract implements ContractStore {
                 instant(r.getTimestamp("signed_at")),
                 instant(r.getTimestamp("starts_at")),
                 instant(r.getTimestamp("ends_at")),
+                r.getBoolean("too_early"), // giờ của PostgreSQL, null là hợp đồng cũ không có lịch
                 instant(r.getTimestamp("submitted_at")),
                 r.getBoolean("has_evidence"),
                 r.getBoolean("can_auto_release"),

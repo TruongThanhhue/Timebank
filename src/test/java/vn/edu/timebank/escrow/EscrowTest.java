@@ -12,13 +12,14 @@ import static vn.edu.timebank.escrow.domain.EscrowState.*;
 class EscrowTest {
     private final UUID employer = UUID.randomUUID(), worker = UUID.randomUUID();
     private final Instant submitted = Instant.parse("2026-12-24T00:00:00Z");
+    private final Instant starts = Instant.parse("2026-12-26T09:00:00Z"), ends = starts.plusSeconds(7200);
     private final CancellationPolicy policy = new CancellationPolicy(0, 1000, 3000);
 
     private Escrow escrow(EscrowState state) { return escrow(state, false); }
-    private Escrow escrow(EscrowState state, boolean offline) { return escrow(state, offline, false); }
-    private Escrow escrow(EscrowState state, boolean offline, boolean slotOver) {
+    private Escrow escrow(EscrowState state, boolean offline) { return escrow(state, offline, starts); } // đúng giờ hẹn
+    private Escrow escrow(EscrowState state, boolean offline, Instant now) {
         return new Escrow(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "Java", 0, employer, "A",
-                worker, "B", 45, state, submitted, 4, 2, offline, policy, "{}", "hash", null, slotOver);
+                worker, "B", 45, state, submitted, 4, 2, offline, policy, "{}", "hash", starts, ends, now);
     }
 
     @Test void penaltyGrowsWithProgress() {
@@ -36,10 +37,16 @@ class EscrowTest {
         assertEquals(List.of("DISPUTE"), escrow(STARTED).actions(employer));          // V37: không tự hủy
         assertEquals(List.of("OTP", "DISPUTE"), escrow(STARTED, true).actions(employer));
         assertEquals(List.of("SUBMIT", "CANCEL", "DISPUTE"), escrow(STARTED).actions(worker));
-        assertEquals(List.of("REFUND"), escrow(HELD, false, true).actions(worker));     // qua khung giờ
         assertEquals(List.of("CHECK_IN", "REFUND", "DISPUTE"), escrow(HELD, true).actions(worker)); // không được đưa mã thì tranh chấp
-        assertEquals(List.of("REFUND", "DISPUTE"), escrow(HELD, true, true).actions(worker));
-        assertEquals(List.of("CANCEL"), escrow(HELD, true, true).actions(employer));    // hết giờ thì không cấp mã nữa
+        assertEquals(List.of("CHECK_IN_CODE", "CANCEL"), escrow(HELD, true).actions(employer));
+        Instant before = starts.minusMillis(1);                                         // trước giờ: chưa bắt đầu, chưa tranh chấp
+        for (boolean offline : new boolean[]{false, true}) {
+            assertEquals(List.of("REFUND"), escrow(HELD, offline, before).actions(worker));
+            assertEquals(List.of("CANCEL"), escrow(HELD, offline, before).actions(employer));
+        }
+        assertEquals(List.of("REFUND"), escrow(HELD, false, ends).actions(worker));     // hết khung giờ
+        assertEquals(List.of("REFUND", "DISPUTE"), escrow(HELD, true, ends).actions(worker));
+        assertEquals(List.of("CANCEL"), escrow(HELD, true, ends).actions(employer));    // hết giờ thì không cấp mã nữa
         for (var state : List.of(CLOSED, FROZEN, RELEASED, REFUNDED, CANCELLED, RESOLVED))
             assertTrue(escrow(state).actions(employer).isEmpty() && escrow(state).actions(worker).isEmpty());
     }

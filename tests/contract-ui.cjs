@@ -74,7 +74,14 @@ async function flush() {
   for (let i = 0; i < 8; i++) await new Promise(r => setImmediate(r));
 }
 
+// rows: danh sách máy chủ trả về, hoặc hàm dựng danh sách theo giờ máy chủ ở mỗi lần tải.
 function mount(rows) {
+  const list = () => typeof rows === 'function' ? rows() : rows;
+  let clock = Date.now(), tick, loads = 0;
+  class Clock extends Date { // đồng hồ của máy đang mở trang
+    constructor(...args) { super(...(args.length ? args : [clock])); }
+    static now() { return clock; }
+  }
   const root = new FakeElement('div');
   root.id = 'escrow-list';
   const postCalls = [];
@@ -90,8 +97,8 @@ function mount(rows) {
       return null;
     }
     if (route === 'me/wallet') return { balance: 100, creditLimit: 0 };
-    if (route.startsWith('escrows?state=SUBMITTED')) return rows.filter(r => r.state === 'SUBMITTED');
-    if (route.startsWith('escrows')) return rows;
+    if (route.startsWith('escrows?state=SUBMITTED')) return list().filter(r => r.state === 'SUBMITTED');
+    if (route.startsWith('escrows')) { loads++; return list(); }
     return [];
   };
   const loadPages = async (fn, p) => ({ rows: await fn(p), more: false });
@@ -101,11 +108,13 @@ function mount(rows) {
     showToast: (msg, type) => toasts.push({ msg, type }),
     crypto,
     URL: { createObjectURL: () => 'blob:test', revokeObjectURL: () => {} },
-    Intl, Date, JSON, Object, Array, Promise, Error, TypeError, String, setTimeout
+    Intl, Date: Clock, JSON, Object, Array, Promise, Error, TypeError, String, setTimeout,
+    setInterval: run => { tick = run; }
   };
   const createEscrowWorkspace = vm.runInNewContext(escrowCode + '\ncreateEscrowWorkspace;', sandbox);
   const ws = createEscrowWorkspace(api, async () => {});
-  return { ws, root, postCalls, toasts };
+  const wait = async ms => { clock += ms; tick(); await flush(); }; // để thời gian trôi, không dựng lại màn hình
+  return { ws, root, document, postCalls, toasts, wait, loads: () => loads };
 }
 
 function mountNavigation(options = {}) {
@@ -241,7 +250,9 @@ function item(overrides) {
     actions: ['RELEASE', 'FILE', 'DISPUTE'],
     terms: JSON.stringify({ 'Bắt đầu': '09:00 26/12/2026', 'Kết thúc': '11:00 26/12/2026' }),
     termsHash: 'abcdef1234567890',
-    startsAt: '2026-12-26T02:00:00Z'
+    startsAt: '2026-12-26T02:00:00Z',
+    endsAt: '2026-12-26T04:00:00Z',
+    now: '2026-12-26T02:30:00Z'
   }, overrides);
 }
 
@@ -285,17 +296,60 @@ test('F14 UI: ba danh sách chờ duyệt (toàn duyệt tay, toàn có hạn, h
   );
 });
 
-test('F14 UI: việc tại chỗ không được đưa mã Check-in thì tới giờ hẹn mới hiện Mở tranh chấp', async () => {
-  for (const [minutes, arrived] of [[30, false], [-30, true]]) {
-    const { ws, root } = mount([item({ state: 'HELD', employer: false, offline: true, actions: ['CHECK_IN', 'REFUND', 'DISPUTE'],
-      startsAt: new Date(Date.now() + minutes * 60000).toISOString() })]);
-    ws.load();
-    await flush();
-    const buttons = root.findAll(el => el.tagName === 'BUTTON').map(el => el.textContent);
-    assert.equal(buttons.includes('Mở tranh chấp'), arrived);
-    assert.equal(buttons.includes('Check-in'), arrived);
-    assert.ok(buttons.includes('Trả lại toàn bộ'));
-  }
+test('F14 UI: mở màn hình một lần, qua giờ hẹn rồi hết khung giờ thì nút tự đổi, nội dung đang nhập còn nguyên', async () => {
+  const starts = Date.parse('2026-12-26T02:00:00Z'), ends = starts + 2 * 3600000, iso = ms => new Date(ms).toISOString();
+  let server = starts - 60 * 86400000; // giờ máy chủ, khác hẳn đồng hồ của máy đang mở trang. Hẹn xa 60 ngày
+  const other = item({ state: 'STARTED', employer: false, actions: ['SUBMIT', 'CANCEL', 'DISPUTE'] });
+  const page = mount(() => [other, item({ state: 'HELD', employer: false, offline: true, startsAt: iso(starts), endsAt: iso(ends), now: iso(server),
+    actions: server < starts ? ['REFUND'] : server < ends ? ['CHECK_IN', 'REFUND', 'DISPUTE'] : ['REFUND', 'DISPUTE'] })]);
+  const pass = ms => { server += ms; return page.wait(ms); };
+  const buttons = () => page.root.findAll(el => el.tagName === 'ARTICLE')[1].findAll(el => el.tagName === 'BUTTON').map(el => el.textContent);
+  page.ws.load();
+  await flush();
+  page.root.findAll(el => el.tagName === 'BUTTON' && el.textContent === 'Mở tranh chấp')[0].click(); // mở biểu mẫu ở hợp đồng khác
+  await flush();
+  const input = page.root.findAll(el => el.tagName === 'INPUT')[0];
+  input.value = 'Đang gõ dở lý do';
+  page.document.activeElement = input;
+
+  const opened = page.loads();
+  await pass(60 * 86400000 - 1);
+  assert.deepEqual(buttons(), ['Trả lại toàn bộ']);
+  assert.match(page.root.textContent, /Bắt đầu được từ/);
+  assert.equal(page.loads(), opened, 'chưa tới mốc thì không tải lại');
+
+  await pass(1);
+  assert.deepEqual(buttons(), ['Check-in', 'Trả lại toàn bộ', 'Mở tranh chấp']);
+  assert.doesNotMatch(page.root.textContent, /Bắt đầu được từ/);
+  assert.equal(page.root.findAll(el => el.tagName === 'INPUT')[0], input, 'vẫn là ô cũ nên chữ, tệp và con trỏ còn nguyên');
+  assert.equal(input.focused, true);
+
+  await pass(2 * 3600000);
+  assert.deepEqual(buttons(), ['Trả lại toàn bộ', 'Mở tranh chấp']);
+  await pass(86400000);
+  assert.equal(page.loads(), opened + 2, 'mỗi mốc tải lại đúng một lần');
+});
+
+test('F14 UI: tới mốc mà mất mạng thì phút sau tự thử lại, đăng xuất thì thôi', async () => {
+  let server = Date.parse('2026-12-26T02:00:00Z'), online = true;
+  const page = mount(() => {
+    if (!online) throw new TypeError('Failed to fetch');
+    return [item({ state: 'HELD', actions: ['CANCEL'], startsAt: new Date(server + 1000).toISOString(), endsAt: null, now: new Date(server).toISOString() })];
+  });
+  page.ws.load();
+  await flush();
+  online = false;
+  await page.wait(1000);
+  assert.match(page.root.textContent, /Mất kết nối/);
+  online = true;
+  await page.wait(59999);
+  assert.match(page.root.textContent, /Mất kết nối/);
+  await page.wait(1);
+  assert.doesNotMatch(page.root.textContent, /Mất kết nối/);
+  page.ws.reset();
+  const before = page.loads();
+  await page.wait(86400000);
+  assert.equal(page.loads(), before);
 });
 
 test('F14 UI (H10 & H12): chặn ký tự điều khiển, U+0085, U+FE0F, khoảng trắng Unicode và đếm đúng điểm mã', async () => {

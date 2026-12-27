@@ -19,7 +19,7 @@ public final class EscrowService implements EscrowUseCase {
         return store.ofMember(actor, before, state).stream().map(e -> new EscrowView(e.submissionId(), e.contractId(), e.jobTitle(),
                 e.isEmployer(actor) ? e.workerName() : e.employerName(), e.isEmployer(actor), e.amount(),
                 e.state().name(), e.penalty(), e.paidPenalty(), e.offline(), e.autoReleaseAt(), e.actions(actor),
-                e.terms(), e.termsHash(), e.startsAt())).toList();
+                e.terms(), e.termsHash(), e.startsAt(), e.endsAt(), e.now())).toList();
     }
 
     @Override public UUID hold(UUID key, UUID actor, UUID submissionId, String seenTerms) {
