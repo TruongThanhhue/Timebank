@@ -54,7 +54,8 @@ module.exports = async page => {
     if (entering) assert.equal(await page.evaluate(() => fixture.track.readyState),'ended');
     assert.equal(await input.inputValue(),'012345');
     assert.equal(await page.evaluate(() => fixture.calls.at(-1).body),undefined);
-    await click('Xác nhận ' + label);
+    if (entering) await click('Xác nhận ' + label);
+    else await input.press('Enter');
     await modal.waitFor({state:'detached'});
     const sent = await page.evaluate(() => fixture.calls.at(-1));
     assert.ok(sent.route.endsWith('/'+label.toLowerCase()+'/otp/verify'));

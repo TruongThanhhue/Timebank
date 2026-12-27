@@ -37,6 +37,9 @@ class EscrowTest {
         assertEquals(List.of("OTP", "DISPUTE"), escrow(STARTED, true).actions(employer));
         assertEquals(List.of("SUBMIT", "CANCEL", "DISPUTE"), escrow(STARTED).actions(worker));
         assertEquals(List.of("REFUND"), escrow(HELD, false, true).actions(worker));     // qua khung giờ
+        assertEquals(List.of("CHECK_IN", "REFUND", "DISPUTE"), escrow(HELD, true).actions(worker)); // không được đưa mã thì tranh chấp
+        assertEquals(List.of("REFUND", "DISPUTE"), escrow(HELD, true, true).actions(worker));
+        assertEquals(List.of("CANCEL"), escrow(HELD, true, true).actions(employer));    // hết giờ thì không cấp mã nữa
         for (var state : List.of(CLOSED, FROZEN, RELEASED, REFUNDED, CANCELLED, RESOLVED))
             assertTrue(escrow(state).actions(employer).isEmpty() && escrow(state).actions(worker).isEmpty());
     }

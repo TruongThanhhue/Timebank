@@ -12,7 +12,7 @@ Dựng lại bằng `powershell.exe -NoProfile -File ./build.ps1`, sau đó ch�
 
 ## F14 · Nghiệm thu hai phía
 
-Vào **Kí quỹ & Ví** bằng hai tài khoản. Việc trực tuyến thì người làm nộp tệp. Việc tại chỗ thì người thuê bấm **Lấy mã nghiệm thu** rồi đọc mã 6 số cho người làm nhập. Người thuê duyệt là coin về ví người làm, im lặng quá 48 giờ thì hệ thống tự giải ngân. Xem [quy tắc, API và mã lỗi](docs/contract.md).
+Vào **Kí quỹ & Ví** bằng hai tài khoản. Việc trực tuyến thì người làm bấm **Bắt đầu làm** rồi nộp tệp. Việc tại chỗ có hai mốc: người thuê bấm **Tạo mã Check-in** khi bắt đầu và **Tạo mã Check-out** khi xong, người làm quét QR hoặc nhập mã 6 số. Người thuê duyệt là coin về ví người làm, im lặng quá 48 giờ thì hệ thống tự giải ngân. Xem [quy tắc, API và mã lỗi](docs/contract.md).
 
 ## F02 · Tìm kiếm và ghép cặp
 

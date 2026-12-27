@@ -285,6 +285,19 @@ test('F14 UI: ba danh sách chờ duyệt (toàn duyệt tay, toàn có hạn, h
   );
 });
 
+test('F14 UI: việc tại chỗ không được đưa mã Check-in thì tới giờ hẹn mới hiện Mở tranh chấp', async () => {
+  for (const [minutes, arrived] of [[30, false], [-30, true]]) {
+    const { ws, root } = mount([item({ state: 'HELD', employer: false, offline: true, actions: ['CHECK_IN', 'REFUND', 'DISPUTE'],
+      startsAt: new Date(Date.now() + minutes * 60000).toISOString() })]);
+    ws.load();
+    await flush();
+    const buttons = root.findAll(el => el.tagName === 'BUTTON').map(el => el.textContent);
+    assert.equal(buttons.includes('Mở tranh chấp'), arrived);
+    assert.equal(buttons.includes('Check-in'), arrived);
+    assert.ok(buttons.includes('Trả lại toàn bộ'));
+  }
+});
+
 test('F14 UI (H10 & H12): chặn ký tự điều khiển, U+0085, U+FE0F, khoảng trắng Unicode và đếm đúng điểm mã', async () => {
   const contractId = crypto.randomUUID();
   const ctx = mount([

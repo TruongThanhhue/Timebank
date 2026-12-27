@@ -29,7 +29,7 @@ public class JdbcContract implements ContractStore {
             entry("SLOT_REQUIRED", "Thiếu lịch đã ký quỹ. Hãy liên hệ quản trị viên."),
             entry("EVIDENCE_REQUIRED", "Việc tại chỗ cần mã OTP, việc trực tuyến cần tệp kết quả."),
             entry("CHECK_IN_REQUIRED", "Việc tại chỗ cần xác nhận Check-in trước khi bắt đầu."),
-            entry("OTP_NOT_ALLOWED", "Chỉ người thuê được cấp mã đúng giai đoạn của việc tại chỗ."),
+            entry("OTP_NOT_ALLOWED", "Không cấp được mã ở bước này. Nếu người làm vừa xác nhận xong, hãy đóng hộp mã để xem trạng thái mới."),
             entry("IDEMPOTENCY_CONFLICT", "Yêu cầu trước đã được ghi nhận, nội dung mới chưa được lưu.")
     );
 

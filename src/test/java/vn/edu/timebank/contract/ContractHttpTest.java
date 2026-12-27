@@ -395,6 +395,20 @@ class ContractHttpTest {
         assertEquals("SUBMITTED", expect(200, null, "GET", own, boss, null).get("state").asText());
     }
 
+    /** Người thuê không đưa mã Check-in: người làm mở tranh chấp, từ đó người thuê không tự hủy để lấy lại tiền được. */
+    @Test
+    void workerCanDisputeWhenNoCheckInCodeIsGiven() throws Exception {
+        User boss = register(true);
+        User worker = register(false);
+        String id = createHeldContract(boss, worker, "OFFLINE");
+        String own = "contracts/" + id;
+        db.queryForList("SELECT tb.test_arrive(?::uuid)", id);
+        expect(200, UUID.randomUUID(), "POST", own + "/dispute", worker, Map.of("reason", "Tôi đã đến nơi nhưng không được đưa mã"));
+        assertEquals("FROZEN", expect(200, null, "GET", own, boss, null).get("state").asText());
+        expect(409, UUID.randomUUID(), "POST", "escrows/" + id + "/cancel", boss, Map.of("penalty", 0));
+        expect(409, null, "POST", own + "/check-in/otp", boss, null);
+    }
+
     /** H11: gửi lại cùng một mã OTP sai bằng cùng Idempotency-Key chỉ tính 1 lượt; đổi mã cùng khóa báo 409; 5 lượt độc lập vẫn khóa. */
     @Test
     void otpRetryWithSameKeyCountsOnceAndRejectsConflictingCode() throws Exception {

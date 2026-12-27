@@ -33,7 +33,9 @@ public record Escrow(UUID submissionId, UUID contractId, UUID jobId, String jobT
             case READY -> employer ? List.of("HOLD") : List.of();
             case HELD -> {
                 if (employer) yield offline && !slotOver ? List.of("CHECK_IN_CODE", "CANCEL") : List.of("CANCEL");
-                yield slotOver ? List.of("REFUND") : List.of(offline ? "CHECK_IN" : "START", "REFUND");
+                if (!offline) yield slotOver ? List.of("REFUND") : List.of("START", "REFUND");
+                // Việc tại chỗ cần mã của người thuê mới bắt đầu được. Không được đưa mã thì người làm mở tranh chấp.
+                yield slotOver ? List.of("REFUND", "DISPUTE") : List.of("CHECK_IN", "REFUND", "DISPUTE");
             }
             case STARTED -> employer
                     ? (offline ? List.of("OTP", "DISPUTE") : List.of("DISPUTE")) // đã bắt đầu: người thuê không tự hủy

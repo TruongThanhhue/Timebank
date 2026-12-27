@@ -152,7 +152,7 @@ function createEscrowWorkspace(api, reloadWallet) {
       const noSlot = e.actions.includes('HOLD') && !slot(e);
       const tooEarly = e.startsAt && new Date(e.startsAt) > Date.now();
       if (noSlot) row.append(node('span','Hãy chốt giờ bắt đầu trong Tin nhắn trước khi ký quỹ.','text-xs text-slate-600'));
-      else e.actions.forEach((action,i) => row.append(['START','CHECK_IN','CHECK_IN_CODE'].includes(action) && tooEarly
+      else e.actions.filter(a => a !== 'DISPUTE' || !tooEarly).forEach((action,i) => row.append(['START','CHECK_IN','CHECK_IN_CODE'].includes(action) && tooEarly
         ? node('span','Bắt đầu được từ ' + time.format(new Date(e.startsAt)),'text-xs text-slate-600') : button((e.offline && visitLabels[action]) || labels[action],() => {
         if (e.offline && visitLabels[action]) {
           if (!visits) return status('Hãy tải lại trang để xác nhận QR hoặc OTP.',true);

@@ -84,6 +84,7 @@ function createVisitDialog(api, refresh) {
       const w = canvas.width = Math.max(1, Math.round(width * scale));
       const h = canvas.height = Math.max(1, Math.round(height * scale));
       const ctx = canvas.getContext('2d', {willReadFrequently:true});
+      ctx.imageSmoothingQuality = 'high'; // ảnh lớn, chụp thiếu sáng: thu nhỏ kỹ thì mới đọc được
       ctx.drawImage(source, 0, 0, w, h);
       const qr = jsQR(ctx.getImageData(0, 0, w, h).data, w, h);
       if (!qr) return false;
@@ -128,7 +129,7 @@ function createVisitDialog(api, refresh) {
       const image = file.files[0];
       file.value = '';
       if (!image) return;
-      if (image.size > 5 * 1024 * 1024) return note('Ảnh QR tối đa 5 MB.', true);
+      if (image.size > 20 * 1024 * 1024) return note('Ảnh QR tối đa 20 MB.', true); // ảnh chỉ đọc tại máy, không tải lên
       let bitmap;
       try {
         bitmap = await createImageBitmap(image);
@@ -203,6 +204,7 @@ function createVisitDialog(api, refresh) {
       Object.assign(input, {type:'text', inputMode:'numeric', maxLength:6, autocomplete:'one-time-code', placeholder:'000000'});
       input.setAttribute('aria-label', 'OTP 6 số');
       input.oninput = () => { stopCamera(); note(''); };
+      input.onkeydown = event => { if (event.key === 'Enter') submit(); };
       video.playsInline = video.muted = video.hidden = true;
       Object.assign(file, {type:'file', accept:'image/png,image/jpeg,image/webp,image/gif', hidden:true, onchange:readImage});
       const options = el('div');

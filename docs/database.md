@@ -148,6 +148,8 @@ from=17   # số migration lớn nhất đã cài
 
 V39 là [F14](contract.md): view giờ nộp kết quả, và bảng ghi từng lượt nhập OTP để gửi lại cùng một mã sai chỉ tính một lượt. Phải chạy lại `ops/grants.sql` để ứng dụng đọc được view. Database từng cài gói F14 thử (đã có `tb.contract_submission_time` hoặc `tb.otp_attempt`) vẫn đặt `from=38`. V39 dùng lại phần đang có và giữ nguyên dữ liệu.
 
+V40 là hai mốc Check-in và Check-out của [F14](contract.md): mỗi mã OTP thuộc một mốc, việc tại chỗ phải Check-in mới bắt đầu được. Triển khai cùng lúc với giao diện mới và chạy lại `ops/grants.sql`. Việc đang làm từ trước vẫn Check-out được bằng mã cũ còn hạn. Việc đã ký quỹ nhưng chưa bắt đầu thì phải Check-in.
+
 Kiểm tra bằng tài khoản ứng dụng: `GET /api/v1/escrows` phải trả 200.
 
 ### Tạo admin đầu tiên và đổi vai trò
