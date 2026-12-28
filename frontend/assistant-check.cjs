@@ -1,6 +1,7 @@
 // F10 trên trình duyệt thật, không có khóa AI: khách xem bản mẫu, thành viên hỏi trợ lý thật.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const {poster,setTime,logout} = require('./helper.cjs');
 
 module.exports = async (browser, origin, runtime) => {
   assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/);
@@ -20,15 +21,16 @@ module.exports = async (browser, origin, runtime) => {
       headers:{'Content-Type':'application/json',...(jwt && {Authorization:'Bearer '+jwt})}});
     return r.json();
   },[route,data,jwt]);
+  const signIn = async user => ({...user,jwt:(await api('auth/login',user)).accessToken});
   async function member(name) {
-    const email = 'f10-ui-'+name+stamp+'@example.test';
-    await api('auth/register',{email,password});
-    return {email,jwt:(await api('auth/login',{email,password})).accessToken};
+    const user = {email:'f10-ui-'+name+stamp+'@example.test',password};
+    await api('auth/register',user);
+    return signIn(user);
   }
   async function login(user) {
-    if (!await page.isVisible('#login-email')) await page.click('#header-login-btn'); // vừa đăng xuất thì đã ở màn đăng nhập
+    if (!await page.isVisible('#login-email')) await page.click('#header-login-btn'); // đang xem với tư cách khách
     await page.fill('#login-email',user.email);
-    await page.fill('#login-password',password);
+    await page.fill('#login-password',user.password);
     await page.click('#form-login [type=submit]');
     await page.waitForSelector('#view-profile');
   }
@@ -40,6 +42,7 @@ module.exports = async (browser, origin, runtime) => {
   try {
     // 1. Khách: bản mẫu, không gọi API.
     await page.goto(origin+'/');
+    await page.click('[data-click=browseAsGuest]');
     assert.match(await page.textContent('#ai-widget-wrapper>button'),/Trợ lý mẫu/);
     await toggle();
     await page.click('#ai-quick button >> nth=0');
@@ -47,7 +50,7 @@ module.exports = async (browser, origin, runtime) => {
     assert.equal(sent.length,0);
 
     // 2. Thành viên hỏi luật bằng chữ dính liền.
-    const owner = await member('chu'), user = await member('hoi');
+    const owner = await signIn(poster()), user = await member('hoi');
     const title = 'Phiên dịch tiếng Thụy Điển <b>'+stamp+'</b>';
     await api('jobs',{title,description:'Dịch thư mời',skillCode:'english',workMode:'ONLINE',requiredLevel:0,price:37,maxApplicants:5,
       deadline:new Date(Date.now()+86400000).toISOString()},owner.jwt);
@@ -121,8 +124,7 @@ module.exports = async (browser, origin, runtime) => {
     await page.fill('#ai-chat-input','ví của tôi');
     await page.keyboard.press('Enter');
     await last.getByText('Đang tra dữ liệu…').waitFor();
-    await page.click('#header-profile-btn');
-    await page.click('[data-click="handleLogout"]:visible');
+    await logout(page);
     release();
     await login(owner);
     await toggle();
@@ -140,13 +142,13 @@ module.exports = async (browser, origin, runtime) => {
     const day=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
     const shift=page.getByRole('button',{name:'Ca dự kiến'}).first();
     await shift.click();
-    await modal.getByLabel('Bắt đầu').fill(day+'T19:00');
-    await modal.getByLabel('Kết thúc').fill(day+'T21:00');
+    await setTime(modal.locator('input[type=datetime-local]').nth(0),day+'T19:00');
+    await setTime(modal.locator('input[type=datetime-local]').nth(1),day+'T21:00');
     await modal.getByText('Lưu ca dự kiến').click();
     await modal.waitFor({state:'detached'});
     await shift.click();
-    await page.waitForFunction(time=>document.querySelector('dialog.as-dialog input')?.value===time,day+'T19:00');
-    assert.equal(await modal.getByLabel('Kết thúc').inputValue(),day+'T21:00');
+    await page.waitForFunction(time=>document.querySelector('dialog.as-dialog input[type=datetime-local]')?.value===time,day+'T19:00');
+    assert.equal(await modal.locator('input[type=datetime-local]').nth(1).inputValue(),day+'T21:00');
     await modal.getByText('Đóng').click();
     assert.deepEqual(failures,[]);
     console.log('PASS F10: guest preview, glued words, job suggestion, follow-up, open job, lost network, lost reply, planned shift, logout, 320/390/1440px');

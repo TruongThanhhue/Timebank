@@ -19,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -111,6 +112,16 @@ public final class TestApi implements AutoCloseable {
         String email = prefix + "-" + UUID.randomUUID() + "@example.test";
         expect(201, "POST", "auth/register", null, Map.of("email", email, "password", PASSWORD));
         return login(email, PASSWORD);
+    }
+
+    /** Đã xác minh email nên có 50 coin, đăng tin được. */
+    public User welcomed(String prefix) throws Exception {
+        User user = register(prefix);
+        welcome(app, user.id());
+        return user;
+    }
+    public static void welcome(ApplicationContext app, String member) {
+        app.getBean("businessJdbc", JdbcTemplate.class).queryForList("SELECT tb.confirm_email(?::uuid)", member);
     }
 
     public User login(String email, String password) throws Exception {

@@ -53,6 +53,8 @@ View `tb.rating_board` là chỗ quan trọng nhất. Nó biến mỗi hợp đ�
 7. ADMIN chỉ ẩn được **chữ**, số sao vẫn tính. Đánh giá do mình viết hoặc viết về mình thì không ẩn được.
 8. Tài khoản đã hủy thì điểm và nhận xét không còn công khai. Phiếu họ đã cho người khác vẫn tính.
 
+9. Bị ADMIN phạt trừ sao (V49, [tố cáo](disputes.md) và [cảnh báo gian lận](notifications.md)) thì điểm ở cả hai vai giảm đúng số đó, thấp nhất là 1. Số phiếu và nhận xét không đổi.
+
 [F02](matching.md) xét chủ tin bằng điểm khi thuê, xét người làm bằng điểm khi làm.
 
 ## Mã lỗi

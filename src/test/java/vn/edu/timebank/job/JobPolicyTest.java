@@ -12,9 +12,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class JobPolicyTest {
     private static final UUID OWNER=UUID.randomUUID(), WORKER=UUID.randomUUID();
     private static final Instant END=Instant.parse("2027-01-01T10:00:00Z");
-    private static final Job.Terms TERMS=new Job.Terms(" Ôn Java ","Bài tập","JAVA",WorkMode.ONLINE,0,20,1,END);
+    private static final Job.Terms TERMS=new Job.Terms(" Ôn Java ","Bài tập","JAVA",WorkMode.ONLINE,0,20,1,END,null);
     private Job sample(Job.State status,long total) {
-        return new Job(UUID.randomUUID(),OWNER,"A",TERMS,"Java",status,0,total,0,null);
+        return new Job(UUID.randomUUID(),OWNER,"A",TERMS,"Java",status,0,total,0,null,null);
     }
     @Test void validatesTextAndDeadline() {
         assertEquals("java",TERMS.skillCode());

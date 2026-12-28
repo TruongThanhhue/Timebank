@@ -355,9 +355,9 @@ function createDisputeWorkspace(api, member, isAdmin, ratings) {
           node('p','Giá trị hợp đồng · '+r.amount+' TimeCoin'));
       }
       if (r.award!=null) side.append(node('p','Phần trả cho người làm · '+r.award+' TimeCoin'));
-      const change=async (action,note,award,image)=>{
+      const change=async (action,note,award,image,fine)=>{
         const path=(admin?'admin/':'')+'disputes/'+id+'/'+action;
-        await api(path,'POST',await payload({revision:r.revision,note,award},image));
+        await api(path,'POST',await payload({revision:r.revision,note,award,fine},image));
         if (v===version) await detail(id,'Đã cập nhật hồ sơ.',images);
       };
       function quick(label,action,warning) {
@@ -387,17 +387,34 @@ function createDisputeWorkspace(api, member, isAdmin, ratings) {
         award.max=r.amount;
         const line=field('Phần trả cho người làm (0 – '+r.amount+' TimeCoin)',award);
         if (money) form.append(line);
+        // Chỉ xác nhận vi phạm mới phạt. Để cả ba ở mức không thì là chỉ ghi nhận vi phạm.
+        const fine=node('fieldset',null,'fine'), coins=node('input'), lock=node('input');
+        const stars=select('Trừ sao uy tín',{0:'Không trừ',0.5:'Trừ 0,5 sao',1:'Trừ 1 sao',2:'Trừ 2 sao'},'0');
+        Object.assign(coins,{type:'number',min:0,max:100,step:1,value:0,required:true});
+        lock.type='checkbox';
+        const lockLine=node('label');
+        lockLine.append(lock,'Khóa tài khoản (mở lại được ở Trang quản trị)');
+        fine.append(node('legend','Hình phạt cho người bị tố cáo'),field('Trừ TimeCoin, cộng cho người tố cáo (0 – 100)',coins),
+          field('Trừ sao uy tín',stars),lockLine,
+          node('small','Chỉ trừ được trong số dư họ đang có. Người bị phạt nhận thông báo, không thấy tên người tố cáo.'));
+        if (!money) form.append(fine);
         action.onchange=()=>{
           line.hidden=!(money && action.value==='RESOLVE');
           award.required=!line.hidden;
+          fine.hidden=fine.disabled=action.value!=='RESOLVE';
         };
         action.onchange();
         note(form,money?'Lý do gửi cho cả hai bên':'Lý do gửi cho người nộp đơn',false);
         send(form,'Xác nhận xử lý',async fields=>{
           const amount=line.hidden?undefined:Number(award.value);
-          if (action.value!=='REQUEST_INFO' && !window.confirm(amount==null?'Chốt kết quả xử lý đơn này?':
-              'Trả '+amount+' TimeCoin cho người làm và hoàn '+(r.amount-amount)+' cho người thuê?')) return;
-          await change(action.value,fields.note.value,amount);
+          const punish=!money && action.value==='RESOLVE'?{coins:Number(coins.value),stars:Number(stars.value),lock:lock.checked}:undefined;
+          const parts=!punish?[]:[punish.coins && 'trừ '+punish.coins+' TimeCoin cộng cho người tố cáo',
+            punish.stars && 'trừ '+String(punish.stars).replace('.',',')+' sao uy tín',punish.lock && 'khóa tài khoản'].filter(Boolean);
+          if (action.value!=='REQUEST_INFO' && !window.confirm(amount!=null?
+              'Trả '+amount+' TimeCoin cho người làm và hoàn '+(r.amount-amount)+' cho người thuê?':
+              parts.length?'Phạt '+(r.target_name||'thành viên')+': '+parts.join(', ')+'?':
+              punish?'Xác nhận vi phạm mà không phạt?':'Chốt kết quả xử lý đơn này?')) return;
+          await change(action.value,fields.note.value,amount,undefined,punish);
         });
         side.append(form);
       } else if (!admin && !accused && waiting) {

@@ -1,6 +1,7 @@
 package vn.edu.timebank.job.adapter.in.web;
 
 import java.security.Principal;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -17,10 +18,10 @@ public class JobController {
     private static UUID actor(Principal user) { return UUID.fromString(user.getName()); }
 
     @PostMapping("/jobs") @ResponseStatus(HttpStatus.CREATED)
-    public JobView post(Principal user, @RequestBody Post body) { return jobs.post(actor(user),body); }
+    public JobView post(Principal user, @RequestBody Draft body) { return jobs.post(actor(user),body.post()); }
     @PatchMapping("/jobs/{id}")
-    public JobView edit(Principal user, @PathVariable UUID id, @RequestParam int revision, @RequestBody Post body) {
-        return jobs.edit(actor(user),id,revision,body);
+    public JobView edit(Principal user, @PathVariable UUID id, @RequestParam int revision, @RequestBody Draft body) {
+        return jobs.edit(actor(user),id,revision,body.post());
     }
     @PostMapping("/jobs/{id}/close")
     public JobView close(Principal user, @PathVariable UUID id, @RequestParam int revision) {
@@ -36,6 +37,11 @@ public class JobController {
             @RequestParam(defaultValue="recent") String sort,@RequestParam(defaultValue="0") int page,
             @RequestParam(defaultValue="12") int size) {
         return jobs.search(actor(user),new Filter(mine,keyword,skillCode,mode,state,sort),page,size);
+    }
+    @GetMapping("/jobs/nearby")
+    public List<NearbyJob> nearby(Principal user,@RequestParam double latitude,@RequestParam double longitude,
+            @RequestParam(defaultValue="5") int radius) {
+        return jobs.nearby(actor(user),latitude,longitude,radius);
     }
     @GetMapping("/me/job-quota")
     public Quota quota(Principal user) { return jobs.quota(actor(user)); }

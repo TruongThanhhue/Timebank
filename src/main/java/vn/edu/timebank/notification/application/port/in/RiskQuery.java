@@ -1,5 +1,6 @@
 package vn.edu.timebank.notification.application.port.in;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -15,4 +16,8 @@ public interface RiskQuery {
     long scan();
     /** state là ACKNOWLEDGED (đã xem) hoặc DISMISSED (bỏ qua, phải có lý do). */
     void review(UUID admin, UUID alert, String state, String reason);
+    /** coins và stars bằng 0, lock là false: chỉ nhắc nhở. Tiền phạt về quỹ. */
+    record Penalty(UUID member, long coins, BigDecimal stars, boolean lock, String reason) {}
+    /** Xử lý một người trong cảnh báo. Cảnh báo chuyển sang HANDLED. */
+    void handle(UUID admin, UUID alert, Penalty penalty);
 }

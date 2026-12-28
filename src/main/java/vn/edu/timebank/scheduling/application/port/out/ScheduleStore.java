@@ -11,6 +11,9 @@ public interface ScheduleStore {
     /** Giao dịch ghi giữ khóa đến commit; khóa nhiều thành viên theo một thứ tự toàn cục. */
     void lockMembers(List<UUID> ids);
     List<Availability> availability(UUID member, TimeRange window);
+    /** Giờ làm các việc đã chốt trong chat hoặc đã ký quỹ, từ bây giờ trở đi. */
+    record Work(String title, TimeRange range, boolean held) {}
+    List<Work> work(UUID member);
     Availability add(Availability availability);
     boolean remove(UUID member, UUID id);
     List<TimeRange> commonFree(UUID first, UUID second, TimeRange window, UUID exceptBooking);

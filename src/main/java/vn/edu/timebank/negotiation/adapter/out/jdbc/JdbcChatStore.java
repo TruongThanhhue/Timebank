@@ -24,6 +24,7 @@ public class JdbcChatStore implements ChatStore {
                 SELECT s.id, j.title AS "jobTitle", j.price AS "jobPrice", p.display_name AS "partnerName",
                        j.employer_id=? AS employer, s.status IN ('SUBMITTED','ACCEPTED') AS open,
                        s.status IN ('SUBMITTED','ACCEPTED') AND j.open AS "canOffer",
+                       s.message AS letter, s.submitted_at AS "appliedAt",
                        m.hours AS "agreedHours", m.price AS "agreedPrice", m.starts_at AS "agreedStartsAt"
                 FROM tb.job_submission s
                 JOIN tb.job j ON j.id=s.job_id
@@ -83,6 +84,10 @@ public class JdbcChatStore implements ChatStore {
 
     @Override public void close(UUID room, String status) {
         jdbc.update("UPDATE tb.negotiation_message SET status='COUNTERED' WHERE room_id=? AND status=?", room, status);
+    }
+
+    @Override public boolean bothFree(UUID room, long offerId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT tb.can_agree(?,?)", Boolean.class, room, offerId));
     }
 
     @Override public void accept(UUID room, long offerId) {

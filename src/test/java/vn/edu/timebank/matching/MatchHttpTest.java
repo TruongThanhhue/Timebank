@@ -30,6 +30,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.timebank.TimeBankApplication;
+import vn.edu.timebank.support.TestApi;
 import vn.edu.timebank.matching.application.port.in.MatchUseCase;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -74,6 +75,7 @@ class MatchHttpTest {
         var login = Map.of("email", "f02-" + UUID.randomUUID() + "@example.test", "password", "TimeBank123!");
         var id = UUID.fromString(expect(201, "POST", "auth/register", null, login).get("memberId").asText());
         var user = new User(id, expect(200, "POST", "auth/login", null, login).get("accessToken").asText(), login.get("email"));
+        TestApi.welcome(app, id.toString()); // có 50 coin để đăng tin
         if (skill != null) expect(200, "POST", "profile/me/skills", user, Map.of("skillCode", skill, "level", level));
         return user;
     }

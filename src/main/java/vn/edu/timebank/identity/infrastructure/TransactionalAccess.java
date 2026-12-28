@@ -29,4 +29,7 @@ public class TransactionalAccess implements AccessQuery, AccessPolicy, AdminAcco
     @Override public boolean canApprove(UUID actorId, UUID ownerId) { return access.canApprove(actorId, ownerId); }
     @Override public boolean canEditProfile(UUID actorId, UUID targetId) { return access.canEditProfile(actorId, targetId); }
     @Override public List<AccountSummary> list(UUID actorId, int page, int size) { return admin.list(actorId, page, size); }
+
+    @Override @Transactional(transactionManager = "businessTx")
+    public void unlock(UUID actorId, UUID memberId) { admin.unlock(actorId, memberId); }
 }

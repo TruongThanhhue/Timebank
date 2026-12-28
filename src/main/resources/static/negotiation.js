@@ -8,6 +8,7 @@ function createNegotiationWorkspace(api, memberId) {
   let rooms = [], roomId = null, shown = '', timer = null, pages = 1;
   // roomId: phòng đang hiện. target: phòng muốn mở, chỉ thành roomId khi đã tải xong. runs: chỉ lần tải mới nhất được vẽ.
   let target = null, runs = 0, sending = false, autoFailed = false;
+  let begin = null; // tin muốn thương lượng nhưng chưa có đơn: tin nhắn đầu tiên sẽ là lời ứng tuyển
   const drafts = new Map(); // mã phòng -> nội dung đang soạn
 
   function node(type, text, name) {
@@ -39,7 +40,13 @@ function createNegotiationWorkspace(api, memberId) {
       b.onclick = () => run(() => open(room.id));
       return b;
     }));
-    if (!rooms.length) el('rooms').textContent = 'Chưa có cuộc trao đổi. Phòng chat xuất hiện sau khi có đơn ứng tuyển.';
+    if (!rooms.length) el('rooms').append(node('p','Chưa có cuộc trao đổi. Bấm Thương lượng ở một việc làm để bắt đầu.','p-4'));
+    if (begin) {
+      el('head').textContent = begin.ownerName + ' • ' + begin.terms.title + ' • Giá đăng ' + begin.terms.price + ' TimeCoin';
+      el('chat').hidden = false;
+      el('offer').hidden = true;
+      return;
+    }
     const room = rooms.find(r => r.id === roomId);
     el('head').textContent = room ? room.partnerName + ' • ' + room.jobTitle + ' • Giá đăng ' + room.jobPrice + ' TimeCoin' +
       (room.agreedPrice ? ' • ✓ Đã chốt ' + room.agreedHours + ' giờ, ' + room.agreedPrice + ' TimeCoin' + (room.agreedStartsAt ? ', bắt đầu ' + time.format(new Date(room.agreedStartsAt)) : room.canOffer ? '. Hãy chốt lại kèm giờ bắt đầu' : '') : room.open && !room.canOffer ? ' • Giá đã khóa' : '') : 'Chọn một cuộc trao đổi';
@@ -77,11 +84,17 @@ function createNegotiationWorkspace(api, memberId) {
   function lock() {
     for (const id of ['chat','offer']) el(id).querySelector('[type=submit]').disabled = sending || target !== roomId;
   }
+  function hint(text) {
+    return node('p',text,'text-center text-sm text-slate-500 py-6 px-4');
+  }
   const fields = () => ({text:el('chat').elements.text, hours:el('offer').elements.hours,
     price:el('offer').elements.price, start:el('offer').elements.start});
+  function keep() {
+    if (roomId) drafts.set(roomId,Object.fromEntries(Object.entries(fields()).map(([k,input]) => [k,input.value])));
+  }
   function show(id) { // cất nháp của phòng cũ, lấy nháp của phòng mới
     const form = fields();
-    if (roomId) drafts.set(roomId,Object.fromEntries(Object.entries(form).map(([k,input]) => [k,input.value])));
+    keep();
     roomId = id;
     shown = '';
     const draft = drafts.get(id) || {text:'', hours:1, price:rooms.find(r => r.id === id).jobPrice, start:''};
@@ -99,10 +112,13 @@ function createNegotiationWorkspace(api, memberId) {
       if (id !== roomId) show(id);
       drawRooms();
       // Vẽ lại cả khi tin nhắn không đổi nhưng nút Chấp nhận phải ẩn: giá vừa khóa hoặc đề xuất vừa hết hạn, quá giờ hẹn.
-      const next = JSON.stringify([roomId,el('offer').hidden,messages,messages.map(offerState)]);
+      const next = JSON.stringify([roomId,begin?.id,el('offer').hidden,messages,messages.map(offerState)]);
       if (next === shown) return; // không có gì mới thì giữ nguyên vị trí cuộn
       shown = next;
-      el('messages').replaceChildren(...messages.map(drawMessage));
+      const room = rooms.find(r => r.id === roomId);
+      const letter = room && {senderId:room.employer ? null : memberId(), text:room.letter, sentAt:room.appliedAt}; // lời ứng tuyển mở đầu cuộc trao đổi
+      el('messages').replaceChildren(...(letter ? [letter,...messages] : messages).map(drawMessage));
+      if (begin) el('messages').append(hint('Gửi tin nhắn đầu tiên để bắt đầu thương lượng. Tin nhắn này cũng là đơn ứng tuyển, tính 1 trong 5 lượt mỗi ngày. Gửi xong bạn đề xuất được giờ làm và giá.'));
       el('messages').scrollTop = el('messages').scrollHeight;
     } catch (error) {
       if (run !== runs) return;
@@ -111,6 +127,7 @@ function createNegotiationWorkspace(api, memberId) {
     } finally { lock(); }
   }
   function open(id) {
+    begin = null;
     target = id;
     lock();
     return refresh();
@@ -129,7 +146,23 @@ function createNegotiationWorkspace(api, memberId) {
     await refresh();
   }
 
+  /** Tin nhắn đầu tiên cho một tin chưa có phòng: nộp đơn, máy chủ trả về mã phòng vừa mở. */
+  async function first(input) {
+    if (sending) return;
+    const job = begin;
+    sending = true;
+    lock();
+    try {
+      const made = await api('jobs/' + job.id + '/applications','POST',{revision:job.revision, message:input.value});
+      input.value = '';
+      if (begin === job) { begin = null; target = made.id; }
+    } catch (error) {
+      throw error instanceof TypeError ? new Error('Mất kết nối, chưa rõ đã gửi được chưa. Hãy tải lại trang trước khi gửi lại.') : error;
+    } finally { sending = false; lock(); }
+    await refresh();
+  }
   el('chat').onsubmit = () => run(() => {
+    if (begin) return first(fields().text);
     const room = roomId, input = fields().text, text = input.value;
     return post(room,'/messages',{text},() => { // chỉ xóa đúng bản nháp vừa gửi
       if (roomId === room && input.value === text) input.value = '';
@@ -142,17 +175,25 @@ function createNegotiationWorkspace(api, memberId) {
   });
   el('more').onclick = () => { pages++; return run(refresh); };
 
-  /** room: phòng cần mở ngay, khi đi tới từ thông báo. */
-  function load(room) {
+  /** room: phòng cần mở ngay, khi đi tới từ thông báo. job: tin muốn thương lượng mà chưa nộp đơn. */
+  function load(room, job) {
     clearInterval(timer);
-    if (room) { target = room; lock(); }
+    begin = null;
+    if (job) {
+      keep();
+      begin = job;
+      roomId = target = null;
+      shown = '';
+      fields().text.value = 'Chào ' + job.ownerName + ', mình quan tâm tới việc “' + job.terms.title.slice(0,120) + '”. Mình muốn trao đổi thêm về thời gian và mức ' + job.terms.price + ' TimeCoin.';
+      lock();
+    } else if (room) { target = room; lock(); }
     timer = setInterval(() => visible() ? run(refresh,true) : clearInterval(timer),3000);
     return run(refresh);
   }
   function reset() {
     clearInterval(timer);
     rooms = [];
-    roomId = target = null;
+    roomId = target = begin = null;
     runs++;
     pages = 1;
     drafts.clear();

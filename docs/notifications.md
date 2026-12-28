@@ -12,7 +12,7 @@ Bản thử nạp dữ liệu giả trên một cụm PostgreSQL tạm, mở web
 |---|---|
 | mai@demo.test | Mở chuông để xem đơn ứng tuyển, đề xuất mới, ví và lời nhắc giờ học. Đánh dấu một tin rồi đăng nhập lại để kiểm tra |
 | bao@demo.test | Đăng nhập ở cửa sổ riêng. Vào Tin nhắn và nhắn cho Mai ở phòng Hướng dẫn Java cơ bản. Chuông của Mai cập nhật mà không cần tải lại |
-| admin@demo.test | Vào Trang quản trị → Giám sát gian lận → Xem cảnh báo. Có ba cảnh báo mới: Mai và Bảo thuê qua lại, ba tài khoản dồn xu cho Lê Gom Xu, hai tài khoản của Mai chung hộp thư. Bấm **Đã xem**, hoặc ghi lý do rồi bấm **Bỏ qua** |
+| admin@demo.test | Vào Trang quản trị → Giám sát gian lận → Xem cảnh báo. Có ba cảnh báo mới: Mai và Bảo thuê qua lại, ba tài khoản dồn xu cho Lê Gom Xu, hai tài khoản của Mai chung hộp thư. Bấm **Đã xem**, ghi lý do rồi bấm **Bỏ qua**, hoặc bấm **Xử lý** cạnh tên người gian lận |
 
 ## Nguồn dữ liệu và thời gian
 
@@ -54,9 +54,11 @@ Mọi API có tiền tố `/api/v1`, yêu cầu Bearer JWT của F01 và lấy n
 | FUNNEL | Từ 3 người, mỗi người dồn ít nhất 80% số xu đã chi cho cùng một người |
 | CLONE | Nhiều tài khoản chung một hộp thư |
 
-Cảnh báo lưu ở `tb.risk_alert` với ba trạng thái: NEW (cần xem), ACKNOWLEDGED (đã xem), DISMISSED (đã bỏ qua, lý do 10 đến 500 ký tự). Cảnh báo đã xử lý chỉ mở lại khi nhóm chung hộp thư có thêm người, hoặc số hợp đồng mới nhiều bằng số đã xem.
+Cảnh báo lưu ở `tb.risk_alert` với bốn trạng thái: NEW (cần xem), ACKNOWLEDGED (đã xem), DISMISSED (đã bỏ qua, lý do 10 đến 500 ký tự), HANDLED (đã xử lý, V49). **Đã xem** chỉ là đánh dấu để theo dõi tiếp, không xử lý ai.
 
-Cảnh báo chỉ để rà soát, F15 không tự khóa tài khoản hay sửa điểm uy tín. Người làm giỏi có ba khách mới cũng có thể rơi vào FUNNEL, khi đó quản trị viên ghi lý do rồi bỏ qua. Quản trị viên không thấy và không xử lý được cảnh báo về chính mình.
+**Xử lý** chọn từng người trong cảnh báo: nhắc nhở, trừ 0–100 TimeCoin về quỹ (không vượt số dư), trừ sao uy tín hoặc khóa tài khoản, luôn kèm lý do. Mỗi người bị xử lý một lần cho mỗi lần cảnh báo được tìm thấy. API là `POST /admin/alerts/{id}/penalties`. Cảnh báo đã xử lý chỉ mở lại khi nhóm chung hộp thư có thêm người, hoặc số hợp đồng mới nhiều bằng số đã xem.
+
+Hệ thống không tự khóa tài khoản hay sửa điểm uy tín, quản trị viên quyết định. Người làm giỏi có ba khách mới cũng có thể rơi vào FUNNEL, khi đó quản trị viên ghi lý do rồi bỏ qua. Quản trị viên không thấy và không xử lý được cảnh báo về chính mình.
 
 ## Tích hợp
 

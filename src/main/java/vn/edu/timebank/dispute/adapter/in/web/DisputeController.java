@@ -25,7 +25,8 @@ public class DisputeController {
         public Integer revision;
         public String note;
         public Long award;
-        Step value() { return new Step(revision,note,award); }
+        public Fine fine;
+        Step value() { return new Step(revision,note,award,fine); }
     }
     private final Disputes cases;
     public DisputeController(Disputes cases) { this.cases=cases; }

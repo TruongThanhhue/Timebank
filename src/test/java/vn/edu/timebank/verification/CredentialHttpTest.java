@@ -316,6 +316,7 @@ class CredentialHttpTest {
         denied(() -> db.queryForObject("SELECT tb.apply_for_job(?,?)",Object.class,worker,job));
         jobs.apply(worker,job);
         // F12 must be able to commit an actual specialist application through the V13 signer.
+        vn.edu.timebank.support.TestApi.welcome(app,get("profile/me",admin).get("memberId").asText()); // có 50 coin để đăng tin
         var specialist = post("jobs",admin,"""
                 {"title":"Java F12","description":"Ôn Java","skillCode":"java","workMode":"ONLINE",
                  "requiredLevel":2,"price":30,"maxApplicants":1,"deadline":"2099-06-01T00:00:00Z"}

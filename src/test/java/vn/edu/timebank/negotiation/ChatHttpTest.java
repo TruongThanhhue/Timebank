@@ -20,6 +20,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import vn.edu.timebank.TimeBankApplication;
+import vn.edu.timebank.support.TestApi;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Chỉ chạy với DB tạm của tools/identity.ps1, migration V27 và quyền tb_backend. */
@@ -58,8 +59,8 @@ class ChatHttpTest {
         var body=Map.of("email","f03-"+UUID.randomUUID()+"@example.test","password","TimeBank123!");
         String id=expect(201,"POST","auth/register",null,body).get("memberId").asText();
         String jwt=expect(200,"POST","auth/login",null,body).get("accessToken").asText();
-        User user = new User(id,jwt);
-        return user;
+        TestApi.welcome(app,id); // có 50 coin để đăng tin
+        return new User(id,jwt);
     }
 
     private static JsonNode get(User user,String path) throws Exception { return expect(200,"GET",path,user,null); }

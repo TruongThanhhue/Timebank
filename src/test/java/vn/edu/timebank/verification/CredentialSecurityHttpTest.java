@@ -141,7 +141,7 @@ class CredentialSecurityHttpTest {
         assertEquals("UNISSUED", api.get(path + "/proof", owner).get("state").asText());
         assertTrue(api.get("profile/me", owner).get("skills").isEmpty());
         assertTrue(api.get("profiles/" + owner.id() + "/credentials", admin).get("items").isEmpty());
-        var job = api.expect(201, "POST", "jobs", api.register("boss"), Map.of("title", "Dạy Java", "description", "Cần chứng thực",
+        var job = api.expect(201, "POST", "jobs", api.welcomed("boss"), Map.of("title", "Dạy Java", "description", "Cần chứng thực",
                 "skillCode", "java", "workMode", "ONLINE", "requiredLevel", 1, "price", 10, "maxApplicants", 1,
                 "deadline", java.time.Instant.now().plusSeconds(3600).toString()));
         api.refuse(403, "SKILL_NOT_VERIFIED", "POST", "jobs/" + job.get("id").asText() + "/applications", owner,

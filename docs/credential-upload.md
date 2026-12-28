@@ -6,7 +6,7 @@ Thành viên tải lên chứng chỉ để chuẩn bị xác minh kỹ năng. M
 
 1. Trên Windows, chạy `Test_F01_F09.cmd` sau khi sửa nguồn để cập nhật JAR. Lần đầu cần Maven tải cả Apache PDFBox. Mở `Demo_F01_F09.cmd` rồi vào [trang chủ](http://127.0.0.1:8080).
 2. Đăng ký tài khoản A, vào **Hồ sơ → Chứng chỉ của tôi**. Chọn một PDF không khóa, PNG hoặc JPEG, tối đa 5 MiB và 10 trang. Ảnh tối đa 16 triệu điểm ảnh, mỗi chiều không quá 10.000 px. Giao diện gửi tệp đến máy chủ để tạo ảnh xem trước trang đầu trong bộ nhớ.
-3. Nhập tên, chọn kỹ năng và cấp đề nghị. Bấm **Lưu chứng chỉ**. Kiểm tra mục **Đã xác minh** vẫn giữ số cũ. Mở **Xem bản gốc**, chuyển trang PDF hoặc chọn **Tải bản gốc**.
+3. Nhập tên, chọn kỹ năng và cấp muốn được chứng thực (1–3). Việc chuyên môn đòi chứng thực đủ cấp nên cần biết bạn xin cấp nào. Bấm **Lưu chứng chỉ**. Kiểm tra mục **Đã xác minh** vẫn giữ số cũ. Mở **Xem bản gốc**, chuyển trang PDF hoặc chọn **Tải bản gốc**.
 4. Đăng xuất rồi đăng ký tài khoản B. Danh sách của B trống. Đăng nhập lại A để xem tệp của A trong cùng lần chạy.
 5. Với tài khoản đã được cấp vai trò ADMIN, vào **Trang quản trị → Quản lý chứng chỉ → Xem chứng chỉ**. Chọn **Thẩm định** để xem phiên bản đã gửi của thành viên khác. Demo thông thường không tạo sẵn admin. Bài kiểm thử trình duyệt bên dưới tự tạo dữ liệu thử và kiểm tra cả vai trò này.
 
@@ -43,7 +43,7 @@ Mỗi người lưu tối đa 20 chứng chỉ trong 24 giờ (`TOO_MANY_UPLOADS
 
 ## Dữ liệu và ranh giới PR
 
-- `tb.credential_document` lưu chủ, tiêu đề, kỹ năng, cấp đề nghị và trạng thái. Đây là metadata có thể truy vấn. Không nhập mã số văn bằng vào tiêu đề.
+- `tb.credential_document` lưu chủ, tiêu đề, kỹ năng, cấp muốn được chứng thực và trạng thái. Đây là metadata có thể truy vấn. Không nhập mã số văn bằng vào tiêu đề.
 - `tb.credential_file` lưu bản gốc đã mã hóa AES-256-GCM trong PostgreSQL. Mỗi tệp dùng nonce ngẫu nhiên riêng. ID hồ sơ, ID chủ, loại tệp và phiên bản gắn với dữ liệu xác thực. SHA-256 dùng để đối chiếu nội dung sau giải mã. Không lưu tên tệp gốc hay tạo URL công khai.
 - `tb.credential_access_log` lưu người thao tác, tài liệu, hành động, thời gian và kết quả cho phép. Ghi cả lần từ chối đọc tài liệu có thật, ở mọi API chứng chỉ, thẩm định, chứng thực và chia sẻ. ADMIN mở bản gốc khi thẩm định được ghi là `ORIGINAL`. Lưu hồ sơ, tệp và nhật ký tải lên trong cùng giao dịch. Vai trò ứng dụng chỉ ghi thêm vào nhật ký.
 - [PR09](credential-review.md) thêm che thông tin, xác nhận và xét duyệt. [PR10](credential-signing.md) dùng Ed25519 và Hash Chain với SHA-256. PR08 không công bố ảnh hay gửi tệp cho chatbot.

@@ -101,7 +101,7 @@ class RegressionTest {
     private final AuthService auth = new AuthService(members, members, new AuthFakes.Profiles(), new AuthFakes.Hasher(),
             tokens, mail, new AuthFakes.Sessions(), clock);
     private String verifyToken;
-    private final AccountService accounts = new AccountService(members, members, tokens, (email, token) -> verifyToken = token, clock);
+    private final AccountService accounts = new AccountService(members, members, tokens, (email, token) -> verifyToken = token, new AuthFakes.Hasher(), clock);
 
     private static void rejected(Executable call) { assertThrows(DomainException.class, call); }
 
@@ -115,15 +115,15 @@ class RegressionTest {
     /** B03. Tài khoản bị quản trị viên khóa thì đơn vẫn chờ xét, nhưng không chọn được nữa. */
     @Test void b03_accept_applicantWithDisabledAccount_isRefused() {
         UUID owner = UUID.randomUUID(), worker = UUID.randomUUID(), id = UUID.randomUUID();
-        var terms = new Job.Terms("A", "B", "java", WorkMode.ONLINE, 0, 1, 1, NOW.plusSeconds(60));
-        var job = new Job(id, owner, "A", terms, "Java", Job.State.FULL, 1, 1, 0, null);
+        var terms = new Job.Terms("A", "B", "java", WorkMode.ONLINE, 0, 1, 1, NOW.plusSeconds(60), null);
+        var job = new Job(id, owner, "A", terms, "Java", Job.State.FULL, 1, 1, 0, null, null);
         var store = mock(JobStore.class);
         when(store.find(id, owner)).thenReturn(Optional.of(job));
         when(store.submission(id)).thenReturn(Optional.of(
                 new Submission(id, id, "A", worker, "B", "", Submission.Status.SUBMITTED, NOW, true)));
         var people = mock(JobMembers.class);
         when(people.active(owner)).thenReturn(true);
-        assertEquals("WORKER_INACTIVE", assertThrows(DomainException.class, () -> new JobService(store, people, null, clock)
+        assertEquals("WORKER_INACTIVE", assertThrows(DomainException.class, () -> new JobService(store, people, null, anyone -> 100, clock)
                 .decide(owner, id, JobUseCase.Decision.ACCEPT)).code());
         verify(store, never()).updateStatus(any(), any(), any());
     }
@@ -167,8 +167,8 @@ class RegressionTest {
         var people = mock(JobMembers.class);
         when(people.active(any())).thenReturn(true);
         when(people.knownSkill(any())).thenReturn(true);
-        new JobService(mock(JobStore.class), people, null, Clock.fixed(NOW, java.time.ZoneOffset.UTC)).post(UUID.randomUUID(),
-                new JobUseCase.Post(title, description, "java", WorkMode.ONLINE, 0, 1, 1, NOW.plusSeconds(60)));
+        new JobService(mock(JobStore.class), people, null, anyone -> 100, Clock.fixed(NOW, java.time.ZoneOffset.UTC)).post(UUID.randomUUID(),
+                new JobUseCase.Post(title, description, "java", WorkMode.ONLINE, 0, 1, 1, NOW.plusSeconds(60), null, null));
     }
 
     /** Tên tiếng Việt, tiếng Nhật và emoji ghép vẫn dùng được. */
@@ -399,7 +399,7 @@ class RegressionTest {
         var id = auth.register("a@example.com", "matkhau123");
         var inside = new ArrayList<Boolean>();
         new TransactionalAccount(members, members, tokens,
-                (email, token) -> inside.add(TransactionSynchronizationManager.isActualTransactionActive()), clock, new FakeTransactions())
+                (email, token) -> inside.add(TransactionSynchronizationManager.isActualTransactionActive()), new AuthFakes.Hasher(), clock, new FakeTransactions())
                 .sendVerification(id);
         assertEquals(List.of(false), inside);
         assertEquals(1, members.tokensOf(id).size());

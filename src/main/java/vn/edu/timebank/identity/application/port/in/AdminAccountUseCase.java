@@ -4,12 +4,14 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** Trang quản trị, chỉ đọc, tài khoản mới nhất trước. Cấp hoặc thu hồi quyền ADMIN làm bằng ops/promote-admin.sql. */
+/** Trang quản trị, tài khoản mới nhất trước. Khóa tài khoản làm ở phần Gian lận và Tố cáo, vì phải kèm lý do. Cấp hoặc thu hồi quyền ADMIN làm bằng ops/promote-admin.sql. */
 public interface AdminAccountUseCase {
 
-    /** active giữ để tương thích. accountStatus: INACTIVE hoặc ACTIVE. */
+    /** accountStatus: ACTIVE, LOCKED (quản trị viên khóa) hoặc CLOSED (chủ tự hủy). online: đang mở trang web. */
     record AccountSummary(UUID memberId, String email, String role, boolean active, String accountStatus,
-                          Instant createdAt) {}
+                          Instant createdAt, boolean online, Instant seenAt) {}
 
     List<AccountSummary> list(UUID actorId, int page, int size);
+
+    void unlock(UUID actorId, UUID memberId);
 }

@@ -130,7 +130,7 @@ function mountNavigation(options = {}) {
   };
   for (const id of [
     'toast-container', 'mobile-menu', 'auth-screen', 'app-shell',
-    'preview-note', 'ai-widget-wrapper', 'ai-chat-panel',
+    'preview-note', 'ai-widget-wrapper', 'ai-chat-panel', 'account-menu', 'header-profile-btn',
     'view-home', 'view-wallet', 'view-events', 'view-admin',
     'view-profile', 'view-jobs', 'view-negotiation', 'view-scheduling'
   ]) getEl(id);
@@ -145,6 +145,7 @@ function mountNavigation(options = {}) {
   };
   const identity = {
     loggedIn: () => options.loggedIn !== false,
+    loadHome: () => calls.push('loadHome'),
     isAdmin: () => Boolean(options.admin),
     openAuthScreen: () => calls.push('openAuthScreen'),
     denyAdmin: () => calls.push('denyAdmin'),
@@ -199,6 +200,7 @@ function mountNavigation(options = {}) {
     releaseEscrow: noop,
     openDisputeFromEscrow: noop,
     copyVoucherCode: noop,
+    clockAll: noop,
     switchReviewTab: noop,
     toggleAiChat: noop,
     askAiQuick: noop,

@@ -1,0 +1,93 @@
+/* Menu tài khoản, Cài đặt, Trang chủ và Việc ở gần của thành viên, ô giờ 24 giờ */
+#header-settings-btn {display:grid; place-items:center; width:38px; height:38px; flex-shrink:0; color:#165b5e; background:#f2f9f8; border:1px solid #cbe5e1; border-radius:50%}
+#header-settings-btn:hover,#header-settings-btn[aria-current] {background:#dcf4ee}
+#header-settings-btn svg {width:19px; height:19px}
+#account-menu {position:absolute; right:0; top:calc(100% + 8px); z-index:60; width:190px; padding:6px; background:#fff; border:1px solid #d6e6e6; border-radius:14px; box-shadow:0 14px 40px rgb(16 39 59 / 18%)}
+#account-menu button {display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:9px; font-size:.86rem; font-weight:600; color:#20384a; text-align:left}
+#account-menu button:hover {background:#eefcfc; color:#147376}
+#account-menu button:last-child {color:#b12c45}
+#account-menu button:last-child:hover {background:#fff1f3}
+#account-menu svg {width:17px; height:17px}
+header:has(#header-admin-btn:not([hidden])) #header-user-name {max-width:66px}
+#header-profile-btn[aria-expanded=true] svg {transform:rotate(180deg)}
+
+.home-card {display:flex; flex-direction:column; gap:.7rem; padding:1.15rem; background:#fff; border:1px solid #dfe8ee; border-radius:1rem; box-shadow:0 1px 3px #0f172a0d; font-size:.85rem; overflow-wrap:anywhere}
+.home-card:hover {border-color:#76e2e0}
+.home-card h3 {font-size:1rem; font-weight:700; line-height:1.4; color:#0f172a}
+.home-line,.home-actions {display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap}
+.home-tag {padding:.2rem .6rem; border-radius:1rem; font-size:.72rem; font-weight:700; color:#147376; background:#eefcfc}
+.home-score {font-size:.76rem; color:#475569}
+.home-text {display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; color:#475569; line-height:1.6}
+.home-price {color:#975300; background:#fffbeb; padding:.2rem .55rem; border-radius:.5rem}
+.home-dim {font-size:.76rem; color:#5b6b7e}
+.home-actions {justify-content:flex-end; margin-top:auto; padding-top:.7rem; border-top:1px solid #eef2f6}
+.home-actions button,#nearby-gps,#home-gift button {padding:.42rem .8rem; border-radius:.55rem; font-size:.78rem; font-weight:650; color:#23435b; background:#fff; border:1px solid #dbe4ee}
+.home-actions button:hover,#nearby-gps:hover {background:#f1f7fa}
+.home-actions .home-main,#home-gift button {color:#fff; background:#147376; border-color:#147376}
+.home-actions .home-main:hover,#home-gift button:hover {background:#165b5e}
+.home-pill {flex-shrink:0; padding:.38rem .85rem; border-radius:2rem; font-size:.76rem; font-weight:600; color:#475569; background:#f1f5f9}
+.home-pill[aria-pressed=true] {color:#fff; background:#147376}
+#home-gift {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.7rem; padding:.8rem 1rem; font-size:.86rem; color:#7a4a00; background:#fffbeb; border:1px solid #fde4a3; border-radius:1rem}
+.gps-empty {grid-column:1/-1; padding:1.6rem; text-align:center; font-size:.86rem; line-height:1.6; color:#54647a; background:#fff; border:1px dashed #cfdae7; border-radius:1rem}
+#nearby-place {line-height:1.5}
+#nearby-place.gps-bad {color:#b12c45}
+.leaflet-popup-content .home-card {border:0; box-shadow:none; padding:.2rem}
+#jb-place {display:grid; gap:.55rem; padding:.9rem; border:1px solid #cddae3; border-radius:12px; font-size:13px}
+#jb-map {height:210px; border-radius:10px; overflow:hidden; background:#e8eef3}
+#jb-budget {font-size:13px; line-height:1.6; color:#275959}
+#jb-budget.low {color:#8a4b00}
+#jb-budget.over {color:#b12c45; font-weight:600}
+
+.clock24 {display:flex; align-items:center; gap:.3rem; min-width:0}
+.clock24 input {flex:1 1 7.6rem; min-width:7.6rem!important}
+.clock24 select {flex:0 0 auto; width:3.9rem!important; padding-inline:.45rem!important}
+#ng-offer .clock24 {display:inline-flex}
+#ng-offer .clock24 :is(input,select) {padding:.25rem .4rem; border:1px solid #76e2e0; border-radius:.5rem; background:#fff; font-weight:600}
+
+#view-settings {max-width:1060px; margin:auto; font-size:.86rem; color:#334155}
+#view-settings h1 {font-size:1.6rem; font-weight:800; color:#0f172a}
+#settings-message {min-height:1.5rem; margin:.3rem 0; font-weight:600}
+.set-grid {columns:2; column-gap:1.2rem}
+.set-card {break-inside:avoid; margin-bottom:1.2rem; padding:1.35rem; background:#fff; border:1px solid #dfe7ef; border-radius:1.1rem; overflow-wrap:anywhere}
+.set-card h2 {display:flex; align-items:center; gap:.55rem; margin-bottom:.7rem; font-size:1.05rem; font-weight:750; color:#0f172a}
+.set-card h2 svg {width:20px; height:20px; color:#147376}
+.set-card form {display:grid; gap:.85rem; margin-top:.8rem}
+.set-card label {display:grid; gap:.35rem; font-size:.79rem; font-weight:600}
+.set-card p {line-height:1.6; font-size:.8rem; color:#52647a}
+.set-card :is(input:not([type=checkbox]),select) {width:100%; padding:.62rem .75rem; font-size:.86rem; font-weight:400; color:#1e293b; background:#fff; border:1px solid #cbd5e1; border-radius:.7rem}
+.set-card button {justify-self:start; margin-top:.2rem; padding:.6rem 1rem; border-radius:.7rem; font-size:.82rem; font-weight:650; color:#fff; background:#147376}
+.set-card button:hover {background:#165b5e}
+.set-card button.set-danger {margin-top:.8rem; color:#b12c45; background:#fff1f3; border:1px solid #ffd0d8}
+.set-card .set-check {display:flex; align-items:flex-start; font-weight:450; line-height:1.55}
+.set-check input {margin-top:.25rem; accent-color:#147376}
+#email-state {display:inline-block; padding:.15rem .55rem; border-radius:1rem; font-size:.72rem; font-weight:650; color:#096453; background:#e1f7ee}
+#email-state.wait {color:#934900; background:#fff3d7}
+
+#admin-accounts .online::before {content:''; display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:#94a3b8}
+#admin-accounts .online.yes::before {background:#10b981}
+#admin-accounts button {padding:.3rem .7rem; border:1px solid #b4d9da; border-radius:.6rem; font-size:.76rem; font-weight:650; color:#147376}
+
+/* Giao diện tối: đảo màu cả trang rồi đảo lại ảnh và bản đồ. Hộp thoại nằm ở lớp trên cùng nên phải đảo riêng. */
+html[data-theme=dark],html[data-theme=dark] dialog {filter:invert(.92) hue-rotate(180deg)}
+html[data-theme=dark] dialog::backdrop {background:rgb(0 0 0 / 60%)}
+html[data-theme=dark] :is(img,.leaflet-container,canvas,video) {filter:invert(1) hue-rotate(180deg)}
+
+@media(max-width:820px) {.set-grid {columns:1}}
+#view-scheduling label:has(.clock24),#jb-post label:has(.clock24) {grid-column:1/-1}
+#toast-container {top:auto!important; bottom:1.25rem; left:1.25rem; right:auto!important} /* không che menu tài khoản và chuông */
+@media(max-width:639px) {#toast-container {bottom:5rem; max-width:calc(100vw - 2.5rem)}}
+
+/* Hình phạt trong đơn tố cáo và cảnh báo gian lận */
+.ds-fine {display:grid; gap:.7rem; padding:.9rem; border:1px solid #f3c6cf; border-radius:.8rem; background:#fffafb}
+.ds-fine legend {padding:0 .35rem; font-weight:700; color:#8f2438}
+.ds-fine label:has([type=checkbox]),.risk-lock {display:flex!important; align-items:center; gap:.5rem}
+.ds-fine [type=checkbox],.risk-lock input {width:auto!important; min-height:0!important}
+.risk-punish {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; margin:.6rem 0; padding:.9rem; border:1px solid #f3c6cf; border-radius:.8rem; background:#fffafb}
+.risk-punish > :is(strong,.risk-lock,label:has(textarea)) {grid-column:1/-1}
+.risk-punish label {display:grid; gap:.3rem; font-size:.78rem; font-weight:600}
+.risk-punish :is(input:not([type=checkbox]),select,textarea) {width:100%; padding:.5rem .65rem; border:1px solid #cbd5e1; border-radius:.6rem; background:#fff; font-weight:400}
+.risk-done {padding:.5rem .7rem; border-radius:.6rem; background:#f1f5f9}
+#risk-panel .nt-links .risk-act {padding:.4rem .8rem; text-decoration:none; color:#b12c45; background:#fff1f3; border:1px solid #ffd0d8}
+.risk-punish button {justify-self:start; padding:.55rem 1rem; border-radius:.6rem; font-size:.8rem; font-weight:650; color:#23435b; background:#fff; border:1px solid #dbe4ee}
+.risk-punish [type=submit] {color:#fff; background:#b12c45; border-color:#b12c45}
+@media(max-width:520px) {.risk-punish {grid-template-columns:1fr}}

@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
+const {poster,logout} = require('./helper.cjs');
 
 module.exports = async (browser, origin, runtime) => {
   assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/);
@@ -10,7 +11,7 @@ module.exports = async (browser, origin, runtime) => {
   const pages = [], failures = [];
   const shot = (page,name) => page.screenshot({path:path.join(runtime,'f02-'+name+'.png')});
   const click = (p,text) => p.getByRole('button',{name:text,exact:true}).click();
-  async function account(name, skill, level) {
+  async function account(name, skill, level, user) {
     const p=await browser.newPage({viewport:{width:1440,height:1024},locale:'vi-VN',reducedMotion:'reduce',timezoneId:'Asia/Ho_Chi_Minh'});
     pages.push(p);
     p.on('pageerror',error=>failures.push(error.message));
@@ -18,14 +19,19 @@ module.exports = async (browser, origin, runtime) => {
     p.setDefaultTimeout(8000);
     await p.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
     await p.goto(origin+'/');
-    await p.click('#header-login-btn');
-    await p.click('#auth-tab-register');
-    await p.fill('#reg-email','match-'+randomUUID()+'@example.test');
-    await p.fill('#reg-name',name);
-    const password='TimeBank'+Date.now();
-    await p.fill('#reg-pass',password);
-    await p.fill('#reg-pass2',password);
-    await p.click('#form-register [type=submit]');
+    if (user) {
+      await p.fill('#login-email',user.email);
+      await p.fill('#login-password',user.password);
+      await p.click('#form-login [type=submit]');
+    } else {
+      const password='TimeBank'+Date.now();
+      await p.click('#auth-tab-register');
+      await p.fill('#reg-email','match-'+randomUUID()+'@example.test');
+      await p.fill('#reg-name',name);
+      await p.fill('#reg-pass',password);
+      await p.fill('#reg-pass2',password);
+      await p.click('#form-register [type=submit]');
+    }
     await p.waitForSelector('#view-profile');
     if (skill) {
       await p.selectOption('#new-skill-input',skill);
@@ -48,7 +54,7 @@ module.exports = async (browser, origin, runtime) => {
   });
   const search = async (p,text) => { await p.fill('#mt-panel [name=keyword]',text); await click(p,'Tìm'); await loaded(p); };
   try {
-    const a=await account('Lê Hoàng Phúc'), b=await account(worker,'guitar',4);
+    const a=await account(null,null,0,poster()), b=await account(worker,'guitar',4);
     await a.click('#jb-create');
     await a.fill('#jb-post [name=title]',title);
     await a.fill('#jb-post [name=description]','Mình muốn học bốn hợp âm cơ bản để đệm hát ở buổi liên hoan lớp.');
@@ -113,8 +119,7 @@ module.exports = async (browser, origin, runtime) => {
     await click(a,'Về tin của tôi');
     await a.getByRole('button',{name:'Ứng viên (1)'}).waitFor();
 
-    await b.click('#header-profile-btn');
-    await b.click('[data-click="handleLogout"]:visible');
+    await logout(b);
     assert.equal(await panel(b).textContent(),'');
     assert.deepEqual(failures,[]);
     console.log('PASS F02: match reasons, typo search, opt-in, invitation pinned, apply, reset, 320/390/1440px');

@@ -17,6 +17,8 @@ public interface JobStore {
     void lock(UUID job);
     Optional<Job> find(UUID id, UUID viewer);
     List<Job> search(UUID viewer, Search search, int offset, int limit);
+    record Near(Job job, double km) {}
+    List<Near> nearby(UUID viewer, Job.Place from, int radiusKm, int limit);
     Usage usage(UUID actor);
     Optional<Submission> submission(UUID id);
     List<Submission> submissions(UUID job, UUID worker, int offset, int limit);

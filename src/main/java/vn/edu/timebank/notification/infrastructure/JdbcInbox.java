@@ -1,8 +1,10 @@
 package vn.edu.timebank.notification.infrastructure;
 
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import vn.edu.timebank.notification.application.port.in.Inbox;
@@ -80,5 +82,24 @@ public class JdbcInbox implements Inbox, RiskQuery {
         if (!Boolean.TRUE.equals(db.queryForObject("SELECT tb.review_alert(?,?,?,?)",Boolean.class,admin,alert,state,
                 text.isEmpty() ? null : text)))
             throw conflict("ALERT_CHANGED","Cảnh báo không còn hoặc đã được xử lý. Hãy làm mới danh sách.");
+    }
+
+    @Override public void handle(UUID admin,UUID alert,Penalty p) {
+        String text=p.reason()==null ? "" : p.reason().strip();
+        int length=text.codePointCount(0,text.length());
+        if (length<10 || length>500) throw invalid("ALERT_REASON","Ghi lý do xử lý từ 10 đến 500 ký tự.");
+        if (p.coins()<0 || p.coins()>100) throw invalid("FINE","Phạt từ 0 đến 100 TimeCoin.");
+        try {
+            if (!Boolean.TRUE.equals(db.queryForObject("SELECT tb.handle_alert(?,?,?,?,?,?,?)",Boolean.class,
+                    admin,alert,p.member(),p.coins(),p.stars(),p.lock(),text)))
+                throw conflict("ALERT_CHANGED","Cảnh báo đã thay đổi hoặc người này đã được xử lý. Hãy làm mới danh sách.");
+        } catch (DataAccessException e) {
+            throw switch (e.getMostSpecificCause() instanceof SQLException cause ? String.valueOf(cause.getSQLState()) : "") {
+                case "F4901" -> conflict("FINE_OVER_BALANCE","Người này không đủ TimeCoin để phạt mức đó. Hãy giảm số TimeCoin phạt.");
+                case "F4902" -> conflict("ADMIN_ACCOUNT","Không khóa được tài khoản quản trị viên.");
+                case "23502","23514" -> invalid("FINE","Mức phạt không hợp lệ.");
+                default -> e;
+            };
+        }
     }
 }

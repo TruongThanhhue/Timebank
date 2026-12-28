@@ -226,6 +226,7 @@ function createAssistantWorkspace(api, openJob, openMember, skills) {
     d.append(node('strong',job.terms.title),node('p','Giờ Việt Nam. Trợ lý dùng ca này để tìm việc theo lịch rảnh. Hai bên vẫn chốt giờ trong Tin nhắn.'));
     const form=node('form');
     const from=field(form,'Bắt đầu','datetime-local'),to=field(form,'Kết thúc','datetime-local');
+    [from,to].forEach(clock24);
     const path='assistant/jobs/'+job.id+'/slot';
     const local=time=>new Date(Date.parse(time)+7*3600000).toISOString().slice(0,16); // giờ Việt Nam cho ô datetime-local
     run(d,async live=>{

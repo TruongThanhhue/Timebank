@@ -12,6 +12,7 @@ import org.junit.jupiter.params.provider.*;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
 import vn.edu.timebank.TimeBankApplication;
+import vn.edu.timebank.support.TestApi;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Lỗi cũ chỉ thấy khi có từ điển và tin thật trong PostgreSQL. Mã F10-xx theo báo cáo kiểm thử 28/12/2026. */
@@ -43,7 +44,7 @@ class AssistantRegressionHttpTest {
     }
     private static String member() throws Exception {
         var login = Map.of("email", "f10old-" + UUID.randomUUID() + "@example.test", "password", "TimeBank123!");
-        expect(201, "POST", "auth/register", null, login);
+        TestApi.welcome(app, expect(201, "POST", "auth/register", null, login).get("memberId").asText()); // có 50 coin để đăng tin
         return expect(200, "POST", "auth/login", null, login).get("accessToken").asText();
     }
     private static String job(String owner, String title, String skill) throws Exception {

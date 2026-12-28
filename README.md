@@ -30,9 +30,9 @@ Mở **Ưu đãi** để đổi quà bằng TimeCoin kiếm được từ việc
 
 Mở **Demo_F01_F09.cmd** rồi truy cập [TimeBank](http://127.0.0.1:8080). Script khởi tạo PostgreSQL tạm, tài khoản ứng dụng và khóa JWT ngẫu nhiên. Khi chưa có JAR, script sẽ gọi Maven. Dùng Ctrl+C trong cửa sổ demo để dừng. Dữ liệu demo chỉ tồn tại trong lần chạy đó.
 
-1. Trang chủ mở ở chế độ xem trước theo thiết kế của nhóm. Chọn **Đăng nhập / Đăng ký**, chuyển sang **Đăng ký** rồi dùng email thử. Ứng dụng đưa bạn vào hồ sơ sau khi tạo tài khoản.
-2. Đổi tên hiển thị, thêm giới thiệu và chọn hình thức làm việc. Chọn Java làm kỹ năng ưu tiên, tự khai mức 3 rồi cập nhật lên 4.
-3. Đăng xuất, chọn **Quên mật khẩu**. Mở liên kết ở dòng `[DEV MAIL]` trong cửa sổ demo. Đặt mật khẩu mới rồi đăng nhập lại. Dùng dữ liệu giả vì liên kết hiển thị trên máy chạy demo.
+1. Trang mở ra ở màn hình đăng nhập. Chuyển sang **Đăng ký** rồi dùng email thử. Ứng dụng đưa bạn vào hồ sơ sau khi tạo tài khoản. Mở liên kết xác minh ở dòng `[DEV MAIL]` trong cửa sổ demo để nhận 50 coin, chưa xác minh thì ví là 0 và chưa đăng tin được.
+2. Đổi tên hiển thị, thêm giới thiệu và chọn hình thức làm việc. Tự khai Java mức 3 rồi cập nhật lên 4.
+3. Bấm tên ở góc phải rồi **Đăng xuất**, chọn **Quên mật khẩu**. Mở liên kết ở dòng `[DEV MAIL]` trong cửa sổ demo. Đặt mật khẩu mới rồi đăng nhập lại. Dùng dữ liệu giả vì liên kết hiển thị trên máy chạy demo.
 
 Nếu cổng 8080 đã dùng, có thể chọn cổng khác từ thư mục dự án.
 
@@ -42,7 +42,7 @@ powershell.exe -NoProfile -File .\tools\identity.ps1 -Demo -Port 8081
 
 ### Thử tải chứng chỉ
 
-Chỉ dùng tệp mẫu trong demo. Mở **Hồ sơ → Chứng chỉ của tôi**, chọn PDF, PNG hoặc JPG, nhập tên, kỹ năng và cấp đề nghị rồi bấm **Lưu chứng chỉ**. Mở **Xem bản gốc** để xem từng trang hoặc tải lại. Dữ liệu thử và khóa mã hóa biến mất khi dừng demo. Chế độ này bỏ qua ClamAV.
+Chỉ dùng tệp mẫu trong demo. Mở **Hồ sơ → Chứng chỉ của tôi**, chọn PDF, PNG hoặc JPG, nhập tên, kỹ năng và cấp muốn được chứng thực rồi bấm **Lưu chứng chỉ**. Mở **Xem bản gốc** để xem từng trang hoặc tải lại. Dữ liệu thử và khóa mã hóa biến mất khi dừng demo. Chế độ này bỏ qua ClamAV.
 
 ### Che thông tin và gửi xét duyệt
 

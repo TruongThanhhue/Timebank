@@ -44,7 +44,7 @@ limit = 60 giây qua tôi đã gửi 20 tin ở phòng này? → 429
 
 send   = write → limit → kiểm tra chữ  → add
 offer  = Offer.check → write → limit   → close("PENDING")  → add
-accept = write → offer.checkAccept     → close("ACCEPTED") → accept
+accept = write → offer.checkAccept → hai bên rảnh? → close("ACCEPTED") → accept
 ```
 
 Viết tay `send` thì dùng `body.isBlank()` là đủ ý. Bản thật thay bằng mẫu `INVISIBLE` để chặn thêm ký tự ẩn.
@@ -55,7 +55,7 @@ Viết tay `send` thì dùng `body.isBlank()` là đủ ý. Bản thật thay b�
 
 1. Mọi thao tác ghi đi qua `write`: **khóa phòng → đúng người → phòng còn mở**. Đơn bị từ chối hoặc rút thì chỉ còn đọc được.
 2. Phản đề xuất là một đề xuất **mới**. Đề xuất cũ chuyển từ PENDING sang COUNTERED, không bị sửa giá.
-3. Chỉ chấp nhận được khi đề xuất **của người kia**, còn **PENDING**, **chưa quá 24 giờ** và giờ bắt đầu chưa qua.
+3. Chỉ chấp nhận được khi đề xuất **của người kia**, còn **PENDING**, **chưa quá 24 giờ**, giờ bắt đầu chưa qua và cả hai đang rảnh giờ đó.
 4. Đã chốt (ACCEPTED) mà chưa ký quỹ thì vẫn chốt lại được, ví dụ khi một bên bận giờ đó. Thỏa thuận cũ giữ hiệu lực tới khi bên kia chấp nhận bản mới. Ký quỹ rồi thì khóa hẳn.
 5. Mỗi người gửi tối đa 20 tin một phút trong một phòng, tính cả đề xuất. Quá thì trả 429 `CHAT_LIMIT`. Đổi con số ở `ChatService.PER_MINUTE`.
 6. Tin chỉ có khoảng trắng hoặc ký tự ẩn (như U+200B, U+3164) bị từ chối với 400 `INVALID_TEXT`.
@@ -102,7 +102,7 @@ stateDiagram-v2
 
 - Khi hai bên chốt, F03 chỉ lưu thỏa thuận. Người thuê bấm **Ký quỹ** ở F13 để khóa TimeCoin. Ký quỹ xong thì không đổi giá được nữa.
 - Từ V28, `tb.hold` ký quỹ theo giá trong đề xuất ACCEPTED. Xem [F13](escrow.md).
-- Đề xuất có giờ bắt đầu, giờ kết thúc bằng bắt đầu cộng số giờ. Chat không kiểm tra lịch bận, việc đó làm lúc ký quỹ.
+- Đề xuất có giờ bắt đầu, giờ kết thúc bằng bắt đầu cộng số giờ. Từ V49, bấm **Chấp nhận** thì `tb.can_agree` khóa lịch hai người rồi kiểm tra: một trong hai đang bận thì trả 409 `SLOT_TAKEN`, còn rảnh thì giờ đó tự thành [giờ bận](scheduling.md) của cả hai. Ký quỹ vẫn kiểm tra lại lần nữa.
 
 ## Demo bằng hai tài khoản
 

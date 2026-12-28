@@ -32,6 +32,15 @@ INSERT INTO tb.member_profile(member_id, display_name) VALUES
     ('aaaaaaaa-0000-4000-8000-000000000007','Lê Thu Hà');
 SELECT tb.test_finished('aaaaaaaa-0000-4000-8000-000000000006','aaaaaaaa-0000-4000-8000-000000000007',0);
 
+-- Người thuê đã xác minh email nên có 50 coin để đăng tin, cùng mật khẩu, cho các kịch bản trong frontend.
+INSERT INTO tb.member(id) SELECT ('aaaaaaaa-0000-4000-8000-0000000001'||to_char(n,'FM00'))::uuid FROM generate_series(1,20) n;
+INSERT INTO tb.account(id, email, password_hash) SELECT ('aaaaaaaa-0000-4000-8000-0000000001'||to_char(n,'FM00'))::uuid,
+    'thue'||n||'@example.test','$2a$10$rhFV9k/RmvzFRzG6idqup.fp3cE50z4QcnosfVK6Meq0NwlKTPaxS' FROM generate_series(1,20) n;
+INSERT INTO tb.member_profile(member_id, display_name)
+    SELECT id,'Người thuê '||substr(email,5,length(email)-17) FROM tb.account WHERE email LIKE 'thue%@example.test';
+SELECT tb.confirm_email(id) FROM tb.account WHERE email LIKE 'thue%@example.test';
+DELETE FROM tb.notification WHERE member_id IN (SELECT id FROM tb.account WHERE email LIKE 'thue%@example.test'); -- hộp thư trống như người mới
+
 -- Stable jobs for the signed skill HTTP/JDBC tests.
 INSERT INTO tb.job(id,employer_id,title,description,skill_code,required_level,work_mode,price)
     SELECT ('bbbbbbbb-1111-4000-8000-00000000000'||n)::uuid,

@@ -10,9 +10,9 @@ import vn.edu.timebank.shared.domain.DomainException;
 
 // Lọc trong bộ nhớ: đủ cho quy mô đồ án; chuyển xuống SQL khi một ví có hàng chục nghìn dòng.
 public class StatementService implements StatementUseCase {
-    /** Các lý do ghi sổ, khớp transfer_reason_check của tb.transfer. WELCOME có từ V30. Thêm lý do ở SQL thì thêm ở đây. */
+    /** Các lý do ghi sổ, khớp transfer_reason_check của tb.transfer. WELCOME có từ V30, FINE từ V49. Thêm lý do ở SQL thì thêm ở đây. */
     private static final Set<String> REASONS = Set.of("HOLD", "PAYOUT", "FEE", "REFUND", "PENALTY",
-            "REDEEM", "TOPUP", "REVERSAL", "WELCOME");
+            "REDEEM", "TOPUP", "REVERSAL", "WELCOME", "FINE");
     private final LedgerPort ledger;
     public StatementService(LedgerPort ledger) { this.ledger = ledger; }
 

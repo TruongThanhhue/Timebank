@@ -1,5 +1,6 @@
 package vn.edu.timebank.dispute.application.port.in;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -8,7 +9,10 @@ public interface Disputes {
     enum Category { NO_SHOW, HARASSMENT, FRAUD, PAYMENT_DISPUTE, MISREPRESENTATION, OTHER }
     enum Decision { CLAIM, REQUEST_INFO, REJECT, RESOLVE }
     record Submission(UUID targetId, UUID bookingId, UUID contractId, UUID jobId, Category category, String reason) {}
-    record Step(Integer revision, String note, Long award) {}
+    /** Phạt người bị tố cáo khi chấp nhận đơn: coins trả cho người tố cáo, stars trừ vào điểm uy tín. */
+    record Fine(long coins, BigDecimal stars, boolean lock) {}
+    /** fine là null khi không phạt. */
+    record Step(Integer revision, String note, Long award, Fine fine) {}
     record Receipt(UUID id) {}
     record Detail(Map<String,Object> report, List<Map<String,Object>> events) {}
     record Evidence(Map<String,Object> contract, List<Map<String,Object>> messages) {}

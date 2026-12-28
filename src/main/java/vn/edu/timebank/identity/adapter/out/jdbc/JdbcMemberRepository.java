@@ -9,6 +9,7 @@ import vn.edu.timebank.identity.domain.PasswordResetToken.Kind;
 import vn.edu.timebank.identity.domain.Role;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -139,8 +140,43 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
     }
 
     @Override
-    public java.util.List<Member> findPage(int limit, int offset) {
-        return jdbc.query(MEMBER_COLUMNS + "order by created_at desc, id desc limit ? offset ?", MEMBER, limit, offset);
+    public String newEmail(UUID id) {
+        return jdbc.queryForObject("select new_email from tb.account where id = ?", String.class, id);
+    }
+
+    @Override
+    public void saveNewEmail(UUID id, String email) {
+        jdbc.update("update tb.account set new_email = ? where id = ?", email, id);
+    }
+
+    @Override
+    public void changeEmail(UUID id) {
+        try {
+            jdbc.queryForList("select tb.change_email(?)", id);
+        } catch (DuplicateKeyException e) {
+            throw DomainException.conflict("EMAIL_TAKEN", "Email này vừa có tài khoản khác dùng. Hãy chọn email khác.");
+        }
+    }
+
+    @Override
+    public void presence(UUID id, boolean online) {
+        jdbc.update("insert into tb.presence values (?, ?, now()) on conflict (member_id) "
+                + "do update set online = excluded.online, seen_at = excluded.seen_at", id, online);
+    }
+
+    @Override
+    public List<Account> findPage(int limit, int offset) {
+        return jdbc.query("select a.*, a.closed_at is not null as closed, p.seen_at, "
+                        + "a.active and p.online and p.seen_at > now() - interval '2 minutes' as online "
+                        + "from tb.account a left join tb.presence p on p.member_id = a.id "
+                        + "order by a.created_at desc, a.id desc limit ? offset ?",
+                (rs, n) -> new Account(MEMBER.mapRow(rs, n), rs.getBoolean("closed"), rs.getBoolean("online"),
+                        JdbcTime.fromDb(rs, "seen_at")), limit, offset);
+    }
+
+    @Override
+    public boolean unlock(UUID admin, UUID id) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("select tb.unlock_account(?, ?)", Boolean.class, admin, id));
     }
 
     // ---- ResetTokenRepository ----

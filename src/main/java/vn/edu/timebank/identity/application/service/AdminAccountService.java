@@ -30,8 +30,16 @@ public final class AdminAccountService implements AdminAccountUseCase {
             throw DomainException.invalid("INVALID_PAGING", "page >= 0 và 1 <= size <= " + MAX_PAGE_SIZE);
         }
         return members.findPage(size, page * size).stream()
-                .map(m -> new AccountSummary(m.id(), m.email(), m.role().name(), m.isActive(),
-                        m.isActive() ? "ACTIVE" : "INACTIVE", m.createdAt()))
+                .map(a -> new AccountSummary(a.member().id(), a.member().email(), a.member().role().name(),
+                        a.member().isActive(), a.member().isActive() ? "ACTIVE" : a.closed() ? "CLOSED" : "LOCKED",
+                        a.member().createdAt(), a.online(), a.seenAt()))
                 .toList();
+    }
+
+    @Override
+    public void unlock(UUID actorId, UUID memberId) {
+        if (!members.unlock(actorId, memberId)) {
+            throw DomainException.conflict("NOT_LOCKED", "Tài khoản này không bị khóa. Hãy tải lại danh sách.");
+        }
     }
 }

@@ -8,8 +8,8 @@ import vn.edu.timebank.shared.domain.DomainException;
 /** Mã một lần gửi qua email. Chỉ lưu mã băm; mã gốc chỉ nằm trong email gửi cho chủ tài khoản. */
 public final class PasswordResetToken {
 
-    /** Thư nào: đặt lại mật khẩu hay xác minh email. Mã mới chỉ thay mã cũ cùng loại. */
-    public enum Kind { RESET, VERIFY }
+    /** Thư nào: đặt lại mật khẩu, xác minh email hay đổi sang email mới. Mã mới chỉ thay mã cũ cùng loại. */
+    public enum Kind { RESET, VERIFY, EMAIL }
 
     public static final Duration TTL = Duration.ofMinutes(30);
 

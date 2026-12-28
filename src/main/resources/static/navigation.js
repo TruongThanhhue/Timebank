@@ -5,10 +5,7 @@ function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.className = 'px-4 py-3 rounded-2xl shadow-lg text-sm text-white font-medium fade-in ' +
     (colors[type] || colors.info);
-  const realEvents = state.currentView === 'events' && identity.loggedIn() && typeof identity.loadRewards === 'function';
-  const real = ['profile','admin','scheduling','jobs','negotiation','disputes'].includes(state.currentView) ||
-    (state.currentView === 'wallet' && identity.loggedIn()) || realEvents || type === 'session';
-  toast.textContent = real ? message : 'Mô phỏng · ' + message;
+  toast.textContent = identity.loggedIn() || type === 'session' ? message : 'Mô phỏng · ' + message; // khách chỉ thao tác trên dữ liệu mẫu
   document.getElementById('toast-container').appendChild(toast);
   if (type !== 'session') setTimeout(() => toast.remove(), 3600); // báo hết phiên thì giữ tới khi đăng nhập lại
 }
@@ -30,12 +27,19 @@ function toggleMobileMenu(force) {
   document.querySelector('[data-click="toggleMobileMenu"]').setAttribute('aria-expanded', String(!menu.classList.contains('hidden')));
 }
 
+/** Menu ở tên tài khoản: Xem hồ sơ và Đăng xuất. */
+function toggleAccountMenu(force) {
+  const menu = document.getElementById('account-menu'), open = typeof force === 'boolean' ? force : menu.hidden;
+  menu.hidden = !open;
+  document.getElementById('header-profile-btn').setAttribute('aria-expanded',String(open));
+}
+
 function navigate(view, options) {
   if (view === 'review' && identity.loggedIn()) view = 'disputes';
   // Guests keep the isolated posting preview. Signed-in members use F12.
   if (view === 'post' && identity.loggedIn()) view = 'jobs';
   if (view === 'chat' && identity.loggedIn()) view = 'negotiation'; // F03 thật, khách xem bản mẫu
-  if (['profile','scheduling','jobs','negotiation','disputes'].includes(view) && !identity.loggedIn()) {
+  if (['profile','settings','scheduling','jobs','negotiation','disputes'].includes(view) && !identity.loggedIn()) {
     identity.openAuthScreen('login');
     return;
   }
@@ -45,14 +49,13 @@ function navigate(view, options) {
   }
   if (!document.getElementById('view-' + view)) return;
   toggleMobileMenu(false);
+  toggleAccountMenu(false);
   if (view !== 'admin') identity.closeRisk?.();
   state.currentView = view;
   document.getElementById('auth-screen').classList.add('hidden');
   document.getElementById('app-shell').hidden = false;
-  const realView = ['profile','admin','scheduling','jobs','negotiation','disputes'].includes(view);
-  const realEvents = view === 'events' && identity.loggedIn() && typeof identity.loadRewards === 'function';
-  document.getElementById('preview-note').hidden = realView || (view === 'wallet' && identity.loggedIn()) || realEvents;
-  document.getElementById('ai-widget-wrapper').hidden = realView && !identity.loggedIn();
+  document.getElementById('preview-note').hidden = identity.loggedIn(); // đăng nhập rồi thì mọi trang đều là dữ liệu thật
+  document.getElementById('ai-widget-wrapper').hidden = false;
   document.getElementById('ai-chat-panel').classList.add('hidden');
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('hidden',v.id !== 'view-' + view));
   document.querySelectorAll('header [data-click="navigate"]').forEach(b => {
@@ -60,8 +63,12 @@ function navigate(view, options) {
     else b.removeAttribute('aria-current');
   });
   switch (view) {
-    case 'home': renderHomeJobs(); break;
-    case 'nearby': setTimeout(() => { if (state.currentView === view) initOrUpdateNearbyMap(); },60); break;
+    case 'home': if (identity.loggedIn()) identity.loadHome(); else renderHomeJobs(); break;
+    case 'nearby':
+      if (identity.loggedIn()) identity.loadNearby();
+      else setTimeout(() => { if (state.currentView === view && !identity.loggedIn()) initOrUpdateNearbyMap(); },60);
+      break;
+    case 'settings': identity.loadSettings(); break;
     case 'chat': renderChatList(); renderActiveChat(); break;
     case 'wallet':
       if (identity.loggedIn()) {
@@ -80,7 +87,7 @@ function navigate(view, options) {
       if (typeof identity.loadGiftAdmin === 'function') identity.loadGiftAdmin();
       break;
     case 'jobs': if (options?.jobId) identity.openJob(options.jobId); else identity.loadJobs(); break;
-    case 'negotiation': identity.loadNegotiation(options?.room); break;
+    case 'negotiation': identity.loadNegotiation(options?.room,options?.job); break;
     case 'scheduling': identity.loadScheduling(); break;
   }
   window.scrollTo({top:0});
@@ -90,8 +97,9 @@ function navigate(view, options) {
 // Các thuộc tính data-* chỉ chọn hành động có trong danh sách, không thực thi mã trong HTML.
 const clicks = {
   reviewCases: kind => navigate('disputes',{kind}),
-  navigate, toggleMobileMenu, openJobModal, closeJobModal, startNegotiationFromJob,
-  selectCategory, focusJobOnMap, resetNearbyFilters, selectConversation, sendNegotiationProposal,
+  navigate, toggleMobileMenu, toggleAccountMenu, openJobModal, closeJobModal, startNegotiationFromJob,
+  selectCategory, focusJobOnMap, selectConversation, sendNegotiationProposal,
+  resetNearbyFilters: () => identity.loggedIn() ? identity.clearNearby() : resetNearbyFilters(),
   // Chuyển tab trong Ký quỹ & Ví: tải đồng bộ cả thẻ số dư ví lẫn danh sách hợp đồng để không lệch với API.
   switchWalletTab: tab => {
     switchWalletTab(tab);
@@ -135,16 +143,19 @@ const submits = {
   handleLoginSubmit: identity.login, handleRegisterSubmit: identity.register,
   requestReset: identity.requestReset, completeForgotPassword: identity.resetPassword,
   saveProfileEdit: identity.saveProfile, savePreferences: identity.savePreferences,
+  changeEmail: identity.changeEmail, changePassword: identity.changePassword,
   handleAddProfileSkill: identity.addSkill,
   handlePostJobSubmit, handleSendPeerMessage, handleReviewSubmit,
   handleReportSubmit, handleAiSubmit: event => identity.loggedIn() ? identity.assistant.ask() : handleAiSubmit(event)
 };
-const updates = {renderHomeJobs, renderChatList,
+const updates = {renderChatList,
+  renderHomeJobs: () => identity.loggedIn() ? identity.searchHome() : renderHomeJobs(),
   filterTransactions: () => identity.loggedIn()
     ? identity.loadWallet().catch(() => showToast('Không tải được ví.','error')) : renderTransactions(),
-  updatePostPreview, updateNearbyFilters};
+  updatePostPreview, updateNearbyFilters: () => identity.loggedIn() ? identity.filterNearby() : updateNearbyFilters()};
 
 document.addEventListener('click', event => {
+  if (!event.target.closest('#account-box')) toggleAccountMenu(false);
   const button = event.target.closest('[data-click]');
   if (!button || button.disabled) return;
   const action = button.dataset.click;
@@ -164,13 +175,14 @@ for (const type of ['change','input']) {
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
   toggleMobileMenu(false);
+  toggleAccountMenu(false);
   closeJobModal();
   document.getElementById('ai-chat-panel').classList.add('hidden');
 });
 
 // Làm mới cả nội dung đã nhập trong bản xem trước khi chuyển tài khoản.
 const previewTemplates = Array.from(
-  document.querySelectorAll('.page-view:not(#view-profile):not(#view-scheduling):not(#view-jobs):not(#view-disputes):not(#view-negotiation),#ai-widget-wrapper,#job-modal'),
+  document.querySelectorAll('.page-view:not(#view-profile):not(#view-settings):not(#view-scheduling):not(#view-jobs):not(#view-disputes):not(#view-negotiation),#ai-widget-wrapper,#job-modal'),
   node => node.cloneNode(true)
 );
 function resetPreview() {
@@ -187,6 +199,7 @@ function resetPreview() {
   switchReviewTab('review');
   syncWalletDisplays();
   renderAiMessages();
+  clockAll(); // các màn hình vừa dựng lại có ô ngày giờ mới
 }
 resetPreview();
 identity.start();

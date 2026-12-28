@@ -25,6 +25,8 @@ const identity = (() => {
   }, () => profile?.skills.filter(s=>s.selfDeclaredLevel!=null) || []);
   const scheduling = createSchedulingWorkspace(api,() => profile?.memberId, id => members.open(id));
   const negotiation = createNegotiationWorkspace(api,() => profile?.memberId);
+  const home = createHome(api,() => profile?.memberId,() => catalog);
+  const nearby = createNearby(api,home.card,display.radius);
   const escrow = createEscrowWorkspace(api,() => loadWallet(),ratings);
   const rewards = createRewards(api,() => loadWallet());
   const members = createMemberProfile(api,() => profile?.memberId, id => {
@@ -57,7 +59,19 @@ const identity = (() => {
     target.classList.toggle('text-brand-700', !error);
   }
 
+  // Còn mở trang thì báo mỗi 45 giây, máy chủ coi là ngoại tuyến sau 2 phút không thấy báo.
+  let pulse = null;
+  function beat() {
+    api('account/presence','POST',{online:true},false,{},true).catch(error => { if (error.status === 401) clearInterval(pulse); });
+  }
+  function leave() { // keepalive để lời báo vẫn gửi xong khi trang đang đóng
+    clearInterval(pulse);
+    if (token) fetch('/api/v1/account/presence',{method:'POST',keepalive:true,body:'{"online":false}',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'}}).catch(() => {});
+  }
+
   function clearSession() {
+    leave();
     token = profile = resetToken = null;
     pendingMember = null;
     inbox.reset();
@@ -68,6 +82,8 @@ const identity = (() => {
     disputes.reset();
     assistant.reset();
     negotiation.reset();
+    home.reset();
+    nearby.reset();
     escrow.reset();
     rewards.reset();
     walletRun++;
@@ -75,13 +91,13 @@ const identity = (() => {
     resetPreview();
     catalog = [];
     if (el('edit-profile-modal').open) el('edit-profile-modal').close();
-    for (const id of ['form-login','form-register','fp-step-1','fp-step-3','preferences-form','skills-form','edit-form']) {
+    for (const id of ['form-login','form-register','fp-step-1','fp-step-3','preferences-form','skills-form','edit-form','email-form','password-form']) {
       el(id).reset();
     }
     for (const id of ['prof-name','prof-avatar','prof-bio','prof-skills-list','verified-list','prof-status',
         'prof-headline','prof-mode','prof-count','prof-verified','prof-preferred','header-user-name',
         'header-avatar-initials','preferred','new-skill-input','profile-message','edit-error','skill-count',
-        'admin-accounts','admin-message']) {
+        'admin-accounts','admin-message','settings-message','email-now','email-state','email-wait']) {
       el(id).replaceChildren();
     }
     document.querySelectorAll('.reg-skill-btn').forEach(b => b.setAttribute('aria-pressed','false'));
@@ -132,10 +148,11 @@ const identity = (() => {
     } catch (error) {
       const target = !el('auth-screen').classList.contains('hidden') ? 'auth-message'
         : el('edit-profile-modal').open ? 'edit-error'
-        : !el('view-admin').classList.contains('hidden') ? 'admin-message' : 'profile-message';
+        : !el('view-admin').classList.contains('hidden') ? 'admin-message'
+        : !el('view-settings').classList.contains('hidden') ? 'settings-message' : 'profile-message';
       const text = error instanceof TypeError ? 'Không thể kết nối tới máy chủ. Hãy thử lại.' : error.message;
       notify(target, text, true);
-      if (target === 'profile-message' || target === 'admin-message') showToast(text, 'error');
+      if (!['auth-message','edit-error'].includes(target)) showToast(text, 'error');
     } finally {
       buttons.forEach(b => b.disabled = false);
       busy = false;
@@ -184,7 +201,7 @@ const identity = (() => {
 
   function syncHeader() {
     el('header-login-btn').hidden = !!profile;
-    el('header-profile-btn').hidden = !profile;
+    el('header-profile-btn').hidden = el('header-settings-btn').hidden = !profile;
     for (const id of ['header-admin-btn','header-admin-badge','mobile-admin-btn','prof-role']) {
       el(id).hidden = !isAdmin();
     }
@@ -212,31 +229,57 @@ const identity = (() => {
 
   // Luật chống bỏ tài khoản: xác minh email mới có coin chào mừng, hủy tài khoản phải hết nợ.
   async function showAccount() {
-    const verified = (await api('account')).emailVerified;
+    const account = await api('account'), verified = account.emailVerified;
+    el('email-now').textContent = account.email;
     el('verify-email').hidden = verified;
-    el('email-state').textContent = verified ? 'Email đã xác minh.' : 'Xác minh email để nhận 50 coin chào mừng.';
+    el('email-state').textContent = verified ? 'Đã xác minh' : 'Chưa xác minh. Xác minh để nhận 50 TimeCoin';
+    el('email-state').classList.toggle('wait',!verified);
+    el('email-wait').hidden = !account.newEmail;
+    el('email-wait').textContent = 'Đang chờ xác nhận email mới: ' + account.newEmail + '. Hãy mở liên kết trong hộp thư đó.';
     el('close-account').textContent = 'Hủy tài khoản';
   }
+  function loadSettings() {
+    notify('settings-message');
+    showAccount().catch(error => notify('settings-message',error instanceof TypeError ? 'Không thể kết nối tới máy chủ.' : error.message,true));
+  }
   function sendVerification() {
-    return perform('profile-message', async () => {
+    return perform('settings-message', async () => {
       await api('account/verification','POST');
-      notify('profile-message','Đã gửi liên kết xác minh. Hãy mở email trong 30 phút.');
+      notify('settings-message','Đã gửi liên kết xác minh. Hãy mở email trong 30 phút.');
+    });
+  }
+  function changeEmail() {
+    const form = el('email-form'), {email, password} = form.elements;
+    return perform('settings-message', async () => {
+      await api('account/email','POST',{password:password.value,newEmail:email.value.trim()});
+      form.reset();
+      await showAccount();
+      notify('settings-message','Đã gửi liên kết tới hộp thư mới. Email cũ vẫn dùng để đăng nhập tới khi bạn bấm liên kết đó.');
+    });
+  }
+  function changePassword() {
+    const {old, fresh, again} = el('password-form').elements;
+    return perform('settings-message', async () => {
+      if (fresh.value !== again.value) throw new Error('Mật khẩu nhập lại không khớp.');
+      await api('account/password','POST',{oldPassword:old.value,newPassword:fresh.value});
+      token = null; // phiên cũ đã hết hiệu lực
+      logout('Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.');
     });
   }
   function verifyEmail() {
     return perform('auth-message', async () => {
       await api('auth/email/verify','POST',{token:verifyToken});
-      notify('auth-message','Đã xác minh email. Đăng nhập để xem ví.');
+      notify('auth-message','Đã xác minh email. Hãy đăng nhập bằng email này.');
     });
   }
   function closeAccount() {
     const button = el('close-account');
     if (button.textContent === 'Hủy tài khoản') { // bấm lần hai mới hủy
       button.textContent = 'Bấm lần nữa để hủy';
-      notify('profile-message','Hủy rồi vẫn mở lại được bằng Quên mật khẩu. Ví và lịch sử giữ nguyên.');
+      notify('settings-message','Hủy rồi vẫn mở lại được bằng Quên mật khẩu. Ví và lịch sử giữ nguyên.');
       return;
     }
-    return perform('profile-message', async () => {
+    return perform('settings-message', async () => {
       await api('account/close','POST');
       logout('Đã hủy tài khoản. Muốn quay lại, hãy dùng Quên mật khẩu.');
     });
@@ -319,16 +362,20 @@ const identity = (() => {
       render(p);
       fillOptions();
       assistant.start();
-      navigate('profile');
+      navigate(onboarding ? 'profile' : display.start());
       inbox.start();
-      showAccount().catch(() => {});
+      beat();
+      pulse = setInterval(beat,45000);
       loadWallet().catch(() => showToast('Không tải được ví. Hãy đăng nhập lại để thử.', 'error'));
       if (pendingMember) {
         members.open(pendingMember);
         pendingMember = null;
       }
       notify('profile-message',warning,!!warning);
-      showToast(warning || (onboarding ? 'Đã tạo tài khoản.' : 'Đăng nhập thành công.'),warning ? 'error' : 'success');
+      // Chưa xác minh email thì chưa được tặng coin, nên gửi thư xác minh ngay khi vừa đăng ký.
+      const mailed = onboarding && await api('account/verification','POST').then(() => true,() => false);
+      showToast(warning || (onboarding ? 'Đã tạo tài khoản. ' + (mailed ? 'Hãy mở liên kết trong email' : 'Hãy xác minh email ở Cài đặt') +
+        ' để nhận 50 TimeCoin.' : 'Đăng nhập thành công.'),warning ? 'error' : 'success');
     } catch (error) {
       clearSession();
       throw error;
@@ -467,10 +514,11 @@ const identity = (() => {
   }
 
   function savePreferences() {
-    return perform('profile-message', async () => {
+    return perform('settings-message', async () => {
       render(await api('profile/me/preferences','PUT',{
         preferredSkill:el('preferred').value || null, showEmployer:el('showEmployer').checked
       }));
+      notify('settings-message','Đã lưu tùy chọn.');
       showToast('Đã lưu tùy chọn.','success');
     });
   }
@@ -480,20 +528,32 @@ const identity = (() => {
     return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('vi-VN');
   }
 
-  /** Danh sách tài khoản (chỉ đọc). Dữ liệu đưa vào bảng bằng textContent, không dùng innerHTML. */
+  /** Danh sách tài khoản, mở khóa được tài khoản đã bị phạt khóa. Dữ liệu đưa vào bảng bằng textContent, không dùng innerHTML. */
   function loadAdmin() {
     return perform('admin-message', async () => {
       const accounts = await api('admin/accounts?page=0&size=20');
       const rows = accounts.map(a => {
         const tr = document.createElement('tr');
         tr.className = 'border-t border-slate-100';
-        const status = a.active ? 'Đang hoạt động' : 'Đã vô hiệu hóa';
-        const cells = [a.email, a.role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên', status, formatDate(a.createdAt)];
+        const status = {ACTIVE:'Bình thường',LOCKED:'Bị khóa',CLOSED:'Đã hủy'}[a.accountStatus];
+        const seen = a.online ? 'Trực tuyến' : 'Ngoại tuyến' + (a.seenAt ? ', lần cuối ' + new Date(a.seenAt).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'}) : '');
+        const cells = [a.email, a.role === 'ADMIN' ? 'Quản trị viên' : 'Thành viên', status, seen, formatDate(a.createdAt), ''];
         for (const text of cells) {
           const td = document.createElement('td');
           td.className = 'py-2 pr-4 break-all';
           td.textContent = text;
           tr.append(td);
+        }
+        tr.children[3].className += a.online ? ' online yes' : ' online';
+        if (a.accountStatus === 'LOCKED') {
+          const unlock = document.createElement('button');
+          unlock.type = 'button';
+          unlock.textContent = 'Mở khóa';
+          unlock.onclick = async () => {
+            await perform('admin-message',() => api('admin/accounts/' + a.memberId + '/unlock','POST'));
+            await loadAdmin();
+          };
+          tr.lastChild.append(unlock);
         }
         return tr;
       });
@@ -535,6 +595,9 @@ const identity = (() => {
   return {
     openAuthScreen, switchAuthMode, logout, register,
     guest() { clearSession(); navigate('home'); }, requestReset, resetPassword, sendVerification, closeAccount, edit, saveProfile, savePreferences,
+    loadSettings, changeEmail, changePassword,
+    loadHome: () => home.load(), searchHome: home.search,
+    loadNearby: () => nearby.load(catalog), filterNearby: nearby.changed, clearNearby: nearby.clear,
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
     addSkill: () => changeSkill(),
     loggedIn: () => !!profile, assistant, openJob: jobs.open,
@@ -545,7 +608,7 @@ const identity = (() => {
       syncHeader();
       if (resetToken) openAuthScreen('forgot');
       else if (verifyToken) { openAuthScreen('login'); verifyEmail(); }
-      else if (!followProfileLink()) navigate('home');
+      else if (!followProfileLink()) openAuthScreen('login'); // vào web là tới đăng nhập, khách bấm “Xem với tư cách Khách”
     }
   };
 })();

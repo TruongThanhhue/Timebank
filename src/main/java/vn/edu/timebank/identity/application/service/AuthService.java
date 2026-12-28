@@ -104,6 +104,9 @@ public final class AuthService implements AuthUseCase {
         }
         Optional<Member> member = members.findByEmail(normalized);
         boolean matches = hasher.matches(password, member.map(Member::passwordHash).orElse(dummyHash));
+        if (matches && member.filter(m -> !m.isActive() && !members.isClosed(m.id())).isPresent()) { // đúng mật khẩu mới được biết là bị khóa
+            throw DomainException.unauthenticated("ACCOUNT_LOCKED", "Tài khoản đã bị quản trị viên khóa vì vi phạm quy định.");
+        }
         if (!matches || member.filter(Member::isActive).isEmpty()) {
             throw loginFailed();
         }

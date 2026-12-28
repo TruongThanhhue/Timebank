@@ -102,9 +102,10 @@ public class JdbcDisputes implements ReportStore {
             """,actor,id);
         return new History(rows.getFirst(),events);
     }
-    @Override public void change(UUID actor,UUID id,String action,int revision,String text,Long award,byte[] image) {
+    @Override public void change(UUID actor,UUID id,String action,int revision,String text,Long award,Fine fine,byte[] image) {
         try {
-            db.queryForList("SELECT tb.change_report(?,?,?,?,?,?)",id,actor,revision,action,text,award);
+            db.queryForList("SELECT tb.change_report(?,?,?,?,?,?,?,?,?)",id,actor,revision,action,text,award,
+                    fine.coins(),fine.stars(),fine.lock());
             store(id,revision+1,image);
         } catch(DataAccessException ex) { throw translate(ex); }
     }
@@ -133,7 +134,9 @@ public class JdbcDisputes implements ReportStore {
             case "F0804" -> forbidden("REPORT_DENIED","Bạn không được xử lý đơn này.");
             case "F0805","P0001","40P01" -> conflict("CASE_CHANGED","Thao tác không còn phù hợp. Hãy tải lại hồ sơ.");
             case "F0806","23514" -> invalid("NOTE","Kiểm tra lại nội dung đơn.");
-            case "F0807" -> invalid("AWARD","Số tiền phân xử không hợp lệ.");
+            case "F4901" -> conflict("FINE_OVER_BALANCE","Người bị tố cáo không đủ TimeCoin để phạt mức này. Hãy giảm số TimeCoin phạt.");
+            case "F4902" -> conflict("ADMIN_ACCOUNT","Không khóa được tài khoản quản trị viên.");
+            case "F0807" -> invalid("AWARD","Số tiền phân xử hoặc mức phạt không hợp lệ.");
             case "23505" -> conflict("DUPLICATE","Đã có đơn cho đối tượng này. Hãy kiểm tra Đơn của tôi.");
             default -> throw ex;
         };

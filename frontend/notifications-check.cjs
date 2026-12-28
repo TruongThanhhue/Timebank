@@ -1,12 +1,12 @@
 // F15. Trình duyệt thật, hai phiên riêng và một quản trị viên trên cụm SQL tạm.
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const {randomUUID} = require('node:crypto');
+const {poster,logout:signOut} = require('./helper.cjs');
 
 module.exports = async (browser,origin,runtime)=>{
   assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/);
   assert.equal(process.env.BUSINESS_DB_USER,'tb_app_test');
-  const pages=[],errors=[], id='inbox-'+randomUUID().slice(0,8);
+  const pages=[],errors=[];
   const shot=(page,name)=>page.screenshot({path:path.join(runtime,'f15-'+name+'.png')});
   async function tab() {
     const p=await browser.newPage({viewport:{width:1440,height:920},locale:'vi-VN',
@@ -28,13 +28,8 @@ module.exports = async (browser,origin,runtime)=>{
     assert.ok(res.ok(),route+' '+res.status());
     return res.status()===204?null:res.json();
   }
-  async function create(suffix) {
-    const auth={email:id+suffix+'@example.test',password:'TrangThai123'};
-    await post('auth/register',auth);
-    return {...auth,token:(await post('auth/login',auth)).accessToken};
-  }
+  const signIn=async auth=>({...auth,token:(await post('auth/login',auth)).accessToken});
   async function login(p,user) {
-    if(!await p.isVisible('#login-email')) await p.click('#header-login-btn');
     await p.fill('#login-email',user.email);
     await p.fill('#login-password',user.password);
     await p.click('#form-login [type=submit]');
@@ -43,8 +38,7 @@ module.exports = async (browser,origin,runtime)=>{
     await p.waitForFunction(()=>document.getElementById('nt-connection').textContent.includes('trực tiếp'));
   }
   async function logout(p){
-    await p.click('#header-profile-btn');
-    await p.click('[data-click="handleLogout"]:visible');
+    await signOut(p);
     await p.waitForSelector('#login-email');
     assert.ok(!await p.isVisible('#nt-bell'));
     assert.equal(await p.locator('#nt-list > li').count(),0);
@@ -58,7 +52,9 @@ module.exports = async (browser,origin,runtime)=>{
   }
   try {
     const a=await tab(), b=await tab();
-    const owner=await create(''),worker=await create('+worker');
+    const boss=poster(), extra={...boss,email:boss.email.replace('@','+worker@')};
+    await post('auth/register',extra);
+    const owner=await signIn(boss), worker=await signIn(extra);
     await login(a,owner); await login(b,worker);
     const title='Hướng dẫn Java <b>nhóm 1</b>';
     const job=await post('jobs',{title,description:'Ôn bài cuối kỳ',skillCode:'java',workMode:'ONLINE',requiredLevel:0,
