@@ -1,8 +1,9 @@
 # Run in a separate PowerShell process. Uses a disposable PostgreSQL cluster under .runtime.
-param([switch]$Offline, [switch]$Demo, [switch]$WithBrowser, [int]$Port = 8080,
+param([switch]$Offline, [switch]$Demo, [switch]$WithBrowser, [switch]$DemoF08, [int]$Port = 8080,
       [string]$PgBin = 'C:\Program Files\PostgreSQL\17\bin')
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\project-env.ps1"
+if ($DemoF08 -and !$Demo) { throw "Use -DemoF08 with -Demo only" }
 if ($Port -lt 1 -or $Port -gt 65535) { throw 'Invalid HTTP port' }
 $base = Join-Path $env:TEMP ('identity-' + [guid]::NewGuid().ToString('N'))
 $data = Join-Path $base 'data'
@@ -49,6 +50,7 @@ try {
             Invoke-IdentitySql $_.FullName
         }
     Invoke-IdentitySql 'ops/grants.sql'
+    if ($DemoF08) { Invoke-IdentitySql "tests/demo-f08.sql" }
     $env:BUSINESS_DB_URL = "jdbc:postgresql://127.0.0.1:$dbPort/postgres"
     $env:BUSINESS_DB_USER = 'tb_app_test'
     $env:BUSINESS_DB_PASSWORD = [guid]::NewGuid().ToString('N')
@@ -97,7 +99,7 @@ try {
     if ($Demo) {
         if (!(Test-Path 'target\timebank.jar')) { & "$project\build.ps1" -Offline:$Offline }
         Write-Host "Demo F01/F09  $env:APP_BASE_URL  |  Ctrl+C to stop"
-        & "$env:JAVA_HOME\bin\java.exe" -jar target\timebank.jar "--server.port=$Port"
+        & "$env:JAVA_HOME\bin\java.exe" -jar target\timebank.jar "--server.port=$Port" "--server.address=127.0.0.1"
         if ($LASTEXITCODE) { throw 'Demo failed' }
     } else {
         & "$project\build.ps1" -Offline:$Offline -IdentityTests

@@ -9,7 +9,9 @@ const identity = (() => {
   let catalog = [];
   let busy = false;
   const documents = createCredentialWorkspace(api);
-  const jobs = createJobsWorkspace(api,() => profile?.memberId,() => catalog,id => members.open(id));
+  const disputes = createDisputeWorkspace(api,() => profile?.memberId,() => isAdmin());
+  const jobs = createJobsWorkspace(api,() => profile?.memberId,() => catalog,id => members.open(id),
+    job => navigate('disputes',{job}));
   const scheduling = createSchedulingWorkspace(api,() => profile?.memberId, id => members.open(id));
   const negotiation = createNegotiationWorkspace(api,() => profile?.memberId);
   const escrow = createEscrowWorkspace(api,() => loadWallet());
@@ -17,7 +19,7 @@ const identity = (() => {
   const members = createMemberProfile(api,() => profile?.memberId, id => {
     navigate('scheduling');
     scheduling.choosePeer(id);
-  });
+  },target => navigate('disputes',{target}));
   let pendingMember = null;
 
   function followProfileLink() {
@@ -52,6 +54,7 @@ const identity = (() => {
     documents.reset();
     scheduling.reset();
     jobs.reset();
+    disputes.reset();
     negotiation.reset();
     escrow.reset();
     rewards.reset();
@@ -521,7 +524,7 @@ const identity = (() => {
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
     addSkill: () => changeSkill(),
     loggedIn: () => !!profile,
-    isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load, loadJobs: jobs.load, loadNegotiation: negotiation.load,
+    isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load, loadJobs: jobs.load, loadDisputes: disputes.load, loadNegotiation: negotiation.load,
     loadRewards: rewards.load, loadGiftAdmin: rewards.loadAdmin,
     loadWallet, downloadStatement, reloadEscrow: () => escrow.load(), loadEscrow: () => { escrow.load(); loadWallet().catch(() => showToast('Không tải được ví.', 'error')); },
     start() {

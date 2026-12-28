@@ -6,7 +6,7 @@ function showToast(message, type = 'info') {
   toast.className = 'px-4 py-3 rounded-2xl shadow-lg text-sm text-white font-medium fade-in ' +
     (colors[type] || colors.info);
   const realEvents = state.currentView === 'events' && identity.loggedIn() && typeof identity.loadRewards === 'function';
-  const real = ['profile','admin','scheduling','jobs','negotiation'].includes(state.currentView) ||
+  const real = ['profile','admin','scheduling','jobs','negotiation','disputes'].includes(state.currentView) ||
     (state.currentView === 'wallet' && identity.loggedIn()) || realEvents;
   toast.textContent = real ? message : 'Mô phỏng · ' + message;
   document.getElementById('toast-container').appendChild(toast);
@@ -30,11 +30,12 @@ function toggleMobileMenu(force) {
   document.querySelector('[data-click="toggleMobileMenu"]').setAttribute('aria-expanded', String(!menu.classList.contains('hidden')));
 }
 
-function navigate(view) {
+function navigate(view, options) {
+  if (view === 'review' && identity.loggedIn()) view = 'disputes';
   // Guests keep the isolated posting preview. Signed-in members use F12.
   if (view === 'post' && identity.loggedIn()) view = 'jobs';
   if (view === 'chat' && identity.loggedIn()) view = 'negotiation'; // F03 thật, khách xem bản mẫu
-  if (['profile','scheduling','jobs','negotiation'].includes(view) && !identity.loggedIn()) {
+  if (['profile','scheduling','jobs','negotiation','disputes'].includes(view) && !identity.loggedIn()) {
     identity.openAuthScreen('login');
     return;
   }
@@ -47,14 +48,14 @@ function navigate(view) {
   state.currentView = view;
   document.getElementById('auth-screen').classList.add('hidden');
   document.getElementById('app-shell').hidden = false;
-  const realView = ['profile','admin','scheduling','jobs','negotiation'].includes(view);
+  const realView = ['profile','admin','scheduling','jobs','negotiation','disputes'].includes(view);
   const realEvents = view === 'events' && identity.loggedIn() && typeof identity.loadRewards === 'function';
   document.getElementById('preview-note').hidden = realView || (view === 'wallet' && identity.loggedIn()) || realEvents;
   document.getElementById('ai-widget-wrapper').hidden = realView;
   document.getElementById('ai-chat-panel').classList.add('hidden');
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('hidden',v.id !== 'view-' + view));
   document.querySelectorAll('header [data-click="navigate"]').forEach(b => {
-    if (b.dataset.arg === ({jobs:'post',negotiation:'chat'}[view] || view)) b.setAttribute('aria-current','page');
+    if (b.dataset.arg === ({jobs:'post',negotiation:'chat',disputes:'review'}[view] || view)) b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   });
   switch (view) {
@@ -69,6 +70,7 @@ function navigate(view) {
       if (identity.loggedIn() && typeof identity.loadRewards === 'function') identity.loadRewards();
       else { renderVouchers(); renderEvents(); }
       break;
+    case 'disputes': identity.loadDisputes(options); break;
     case 'review': renderSubmittedReviews(); renderDisputes(); break;
     case 'admin':
       identity.loadAdmin();
@@ -84,6 +86,7 @@ function navigate(view) {
 
 // Các thuộc tính data-* chỉ chọn hành động có trong danh sách, không thực thi mã trong HTML.
 const clicks = {
+  reviewCases: kind => navigate('disputes',{kind}),
   navigate, toggleMobileMenu, openJobModal, closeJobModal, startNegotiationFromJob,
   selectCategory, focusJobOnMap, resetNearbyFilters, selectConversation, sendNegotiationProposal,
   // Chuyển tab trong Ký quỹ & Ví: tải đồng bộ cả thẻ số dư ví lẫn danh sách hợp đồng để không lệch với API.
@@ -162,7 +165,7 @@ document.addEventListener('keydown', event => {
 
 // Làm mới cả nội dung đã nhập trong bản xem trước khi chuyển tài khoản.
 const previewTemplates = Array.from(
-  document.querySelectorAll('.page-view:not(#view-profile):not(#view-scheduling):not(#view-jobs):not(#view-negotiation),#ai-widget-wrapper,#job-modal'),
+  document.querySelectorAll('.page-view:not(#view-profile):not(#view-scheduling):not(#view-jobs):not(#view-disputes):not(#view-negotiation),#ai-widget-wrapper,#job-modal'),
   node => node.cloneNode(true)
 );
 function resetPreview() {

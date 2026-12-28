@@ -16,14 +16,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class SqlOwnershipTest {
     private static final Path ROOT = Path.of("src/main/java/vn/edu/timebank");
     /** Những bảng nhiều module cùng dùng. Muốn thêm dòng ở đây thì hãy thử gọi application.port.in của module kia trước. */
-    private static final Map<String, Set<String>> SHARED = Map.of(
-            "account", Set.of("identity", "community"),
-            "member_profile", Set.of("identity", "job", "matching", "negotiation", "reward", "verification"), // tên hiển thị
-            "skill", Set.of("identity", "verification", "example"),
-            "job", Set.of("job", "matching", "negotiation"),
-            "job_submission", Set.of("job", "negotiation", "escrow"),
-            "job_schedule", Set.of("escrow", "contract"),
-            "escrow_board", Set.of("escrow", "contract"));
+    private static final Map<String, Set<String>> SHARED = Map.ofEntries(
+            Map.entry("account", Set.of("identity", "community", "dispute")),
+            Map.entry("member_profile", Set.of("identity", "job", "matching", "negotiation", "reward", "verification", "dispute")), // tên hiển thị
+            Map.entry("skill", Set.of("identity", "verification", "example")),
+            Map.entry("job", Set.of("job", "matching", "negotiation", "dispute")),
+            Map.entry("job_submission", Set.of("job", "negotiation", "escrow", "dispute")),
+            Map.entry("job_schedule", Set.of("escrow", "contract")),
+            Map.entry("escrow_board", Set.of("escrow", "contract")),
+            Map.entry("report", Set.of("community", "dispute")),
+            Map.entry("ruling", Set.of("community", "dispute")),
+            Map.entry("booking", Set.of("scheduling", "dispute")),
+            Map.entry("contract", Set.of("contract", "dispute")),
+            Map.entry("job_board", Set.of("job", "dispute")),
+            Map.entry("job_search_key", Set.of("job", "dispute")),
+            // Bằng chứng để phân xử, F08 chỉ đọc.
+            Map.entry("negotiation_message", Set.of("negotiation", "dispute")),
+            Map.entry("evidence_file", Set.of("contract", "dispute")),
+            Map.entry("contract_submission_time", Set.of("contract", "dispute")));
 
     @Test
     void tablesUsedBySeveralModulesAreListedHere() throws IOException {

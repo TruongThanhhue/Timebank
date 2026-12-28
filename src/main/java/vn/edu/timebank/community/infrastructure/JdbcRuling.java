@@ -22,13 +22,14 @@ public class JdbcRuling implements RulingUseCase {
         // Chỉ ADMIN thấy dữ liệu. UNCLEAR: có lệnh tranh chấp nhưng không còn đơn tranh chấp tương ứng (dữ liệu trước V32).
         return db.queryForList("""
             SELECT r.* FROM (
-                SELECT contract_id,reporter_id,kind,reason FROM tb.report
+                SELECT contract_id,reporter_id,kind,reason FROM tb.report WHERE contract_id IS NOT NULL AND ? NOT IN (reporter_id,target_id)
+                    AND status IN ('SUBMITTED','UNDER_REVIEW','NEED_MORE_INFO')
                 UNION ALL
                 SELECT c.contract_id,c.actor_id,'UNCLEAR','Tranh chấp cũ không rõ lý do. Hãy hỏi lại người mở.'
                 FROM tb.command c WHERE c.action='DISPUTE' AND NOT EXISTS (SELECT 1 FROM tb.report d
                     WHERE d.contract_id=c.contract_id AND d.reporter_id=c.actor_id AND d.kind='DISPUTE')) r
             WHERE EXISTS (SELECT 1 FROM tb.account WHERE id=? AND role='ADMIN' AND active)
-              AND NOT EXISTS (SELECT 1 FROM tb.ruling x WHERE x.contract_id=r.contract_id)""", admin);
+              AND NOT EXISTS (SELECT 1 FROM tb.ruling x WHERE x.contract_id=r.contract_id)""", admin, admin);
     }
     public void resolve(UUID key, UUID admin, UUID contract, long award, String reason) {
         run("SELECT tb.admin_resolve(?,?,?,?,?)", key, admin, contract, award, reason);

@@ -130,3 +130,9 @@ GRANT INSERT(name,description,cost,stock,per_member,expires_at), UPDATE(stock,ac
 GRANT SELECT, UPDATE(status,handled_by) ON tb.redemption TO tb_backend;
 GRANT SELECT ON tb.reversal TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.gift_coins(uuid) TO tb_backend;
+
+-- F08. Không được sửa/xóa lịch sử hoặc tự đặt trạng thái, phân công, loại tranh chấp.
+GRANT INSERT(reporter_id,target_id,booking_id,job_id,contract_id,category,reason) ON tb.report TO tb_backend;
+GRANT SELECT ON tb.report_event TO tb_backend;
+GRANT SELECT,INSERT ON tb.report_image TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.change_report(uuid,uuid,integer,text,text,bigint),tb.can_claim(tb.report) TO tb_backend;

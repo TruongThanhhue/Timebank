@@ -7,6 +7,7 @@
 | Kỹ năng | `tb.skill.code` là mã chung. `tb.member_skill.self_declared_level` của F09 từ 1 đến 5. `tb.verified_skill` của F11 từ 1 đến 3. |
 | F04 | Dùng chung `tb.availability` và `tb.free_time` từ V6. V15 bổ sung `tb.booking`, `tb.booking_event` và khóa theo thành viên. [Quy tắc giữ chỗ](scheduling.md). |
 | F07 dự kiến | `tb.review` đã thuộc F11. Dành tên `tb.contract_review` cho đánh giá sau hợp đồng. |
+| F08 | [Tố cáo và tranh chấp](disputes.md) dùng chung `tb.report` với ví, theo dõi qua `tb.report_event`, chỉ F13 phân xử tiền. |
 | F12 | V16 mở rộng `tb.job` và giữ khóa đôi của `tb.application`. Bảng `tb.job_submission` lưu lời ứng tuyển và trạng thái. Xem [quy tắc ứng tuyển](jobs.md). |
 | F02 | V38 thêm view `tb.match_pair` (cặp tin và người nộp đơn được), `tb.reputation`, bảng `tb.job_invite`, cột `member_profile.open_to_work`, hàm `tb.free_with` (giờ rảnh chung, dùng `tb.scheduling_free` của F04), `tb.find_jobs` và hai chỉ mục theo người trên `tb.contract`. Đổi luật nộp đơn của F12 thì sửa cả `tb.match_pair`. Xem [quy tắc ghép cặp](matching.md). |
 | F03 | V27 thêm `tb.negotiation_message`. Mã phòng chat là `tb.job_submission.id`. Thỏa thuận cuối là dòng có `status` ACCEPTED. Xem [quy tắc thương lượng](negotiation.md). |

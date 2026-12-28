@@ -81,5 +81,20 @@ LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog,tb,pg_temp AS $$
     UPDATE job_schedule SET starts_at=now()-interval '3 hours',ends_at=now()-interval '1 hour'
     WHERE job_id=(SELECT job_id FROM contract WHERE id=p_contract)
 $$;
-REVOKE ALL ON FUNCTION tb.test_earn(uuid),tb.test_arrive(uuid),tb.test_many_rooms(uuid,uuid,integer),tb.test_slot_over(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION tb.test_earn(uuid),tb.test_arrive(uuid),tb.test_many_rooms(uuid,uuid,integer),tb.test_slot_over(uuid) TO tb_app_test;
+-- Hợp đồng 50 TimeCoin đã nộp bài, để DisputeHttpTest thử tố cáo và tranh chấp.
+CREATE FUNCTION tb.test_submitted(p_employer uuid,p_worker uuid) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog,tb,pg_temp AS $$
+DECLARE j uuid; c uuid;
+BEGIN
+    PERFORM confirm_email(p_employer);
+    INSERT INTO job(employer_id,title,description,skill_code,work_mode,required_level,price)
+        VALUES(p_employer,'Việc của F08','Mô tả','java','ONLINE',0,50) RETURNING id INTO j;
+    PERFORM apply_for_job(p_worker,j);
+    INSERT INTO job_submission(job_id,worker_id,message,status,submitted_at) VALUES(j,p_worker,'Nhận','ACCEPTED',now()); -- phòng chat
+    c := hold(gen_random_uuid(),p_employer,j,p_worker);
+    PERFORM progress(gen_random_uuid(),p_worker,c,'START');
+    PERFORM submit_file(gen_random_uuid(),p_worker,c,'xong');
+    RETURN c;
+END $$;
+REVOKE ALL ON FUNCTION tb.test_earn(uuid),tb.test_arrive(uuid),tb.test_many_rooms(uuid,uuid,integer),tb.test_slot_over(uuid),tb.test_submitted(uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION tb.test_earn(uuid),tb.test_arrive(uuid),tb.test_many_rooms(uuid,uuid,integer),tb.test_slot_over(uuid),tb.test_submitted(uuid,uuid) TO tb_app_test;

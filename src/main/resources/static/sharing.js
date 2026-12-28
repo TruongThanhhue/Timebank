@@ -1,7 +1,7 @@
 'use strict';
 
 // Only authenticated profile links contain the member id. Image URLs are never copied.
-function createMemberProfile(api, currentMember, schedule) {
+function createMemberProfile(api, currentMember, schedule, report) {
   const $ = key => document.getElementById('member-' + key);
   const sheet = $('sheet'), viewer = $('viewer');
   let member = null, index = 0, page = 1, card = null;
@@ -121,6 +121,7 @@ function createMemberProfile(api, currentMember, schedule) {
     reset();
     member = id;
     $('title').textContent = 'Hồ sơ thành viên';
+    $('report').hidden = member === currentMember();
     $('schedule').hidden = member === currentMember();
     $('copy-box').hidden = member !== currentMember();
     if (!$('copy-box').hidden) $('link').value = location.origin + location.pathname + '#member=' + id;
@@ -139,6 +140,11 @@ function createMemberProfile(api, currentMember, schedule) {
       $('link').select();
       $('copy-msg').textContent = 'Hãy sao chép liên kết đang được chọn.';
     }
+  };
+  $('report').onclick = () => {
+    const target = {id:member, name:$('title').textContent};
+    reset();
+    report(target);
   };
   $('schedule').onclick = () => {
     const partner = member;
