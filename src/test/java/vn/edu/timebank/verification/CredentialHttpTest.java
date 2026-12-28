@@ -144,6 +144,7 @@ class CredentialHttpTest {
         }
         assertEquals("RETURNED",post(path+"/decision",admin,decision,200).get("state").asText());
         assertEquals("Che mã số",get(path,owner).at("/decision/feedback").asText());
+        assertTrue(get("me/notifications",owner).toString().contains("cần chỉnh sửa"));
         post(path+"/draft",owner,draft.replace(":0,",":1,"),200);
         send(request(page+1,owner),409);
         post(path+"/submit",owner,confirm.replace(":1,",":2,"),400);
@@ -158,6 +159,7 @@ class CredentialHttpTest {
             send(request(path+"/2/pages/"+i+"?original=true",admin),200);
         }
         assertEquals("APPROVED",post(path+"/decision",admin,accept,200).get("state").asText());
+        assertTrue(get("me/notifications",owner).toString().contains("đã được duyệt"));
         post(path+"/decision",admin,accept,409);
         String doc = "credentials/"+item.get("id").asText();
         assertEquals("PRIVATE",get(doc,owner).get("status").asText());

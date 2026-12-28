@@ -220,7 +220,8 @@ async function test() {
     await el('#view-admin').waitFor();
     await el('#admin-accounts tr').first().waitFor();
     assert.equal(await el('#view-admin article').count(), 6);
-    assert.equal(await el('#view-admin').getByText('Đang phát triển').count(), 1);
+    assert.equal(await el('#view-admin').getByText('Đang phát triển').count(), 0);
+    assert.ok(await el('#risk-open').isVisible());
     await screenshot('admin');
     await click('#admin-doc-open');
     const doc = el('#admin-doc-list .doc-row').filter({hasText:'Chứng chỉ lập trình Java'});
@@ -434,6 +435,8 @@ async function test() {
     await require("./reward-check.cjs")(browser,origin,runtime);
     await require("./ratings-check.cjs")(browser,origin,runtime);
     await require("./assistant-check.cjs")(browser,origin,runtime);
+    await require("./notifications-check.cjs")(browser,origin,runtime);
+    await require("./notifications-regression.cjs")(browser,origin);
     console.log('PASS team UI desktop + mobile, real registration, login, profile, skills, preferences, guest, forgot, previews, admin and user menus');
   } finally {
     await browser.close();
