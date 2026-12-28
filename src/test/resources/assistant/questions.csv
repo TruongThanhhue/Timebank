@@ -1,0 +1,123 @@
+# nhóm|câu hỏi|công cụ|đích
+# HELP: đích là chữ có trong tiêu đề hướng dẫn. JOBS: đích là chữ có trong tiêu đề tin phải nằm trong 3 tin đầu,
+# hoặc =<=N, =>=N, =ONLINE, =OFFLINE là điều kiện mọi tin trả về phải thỏa. NONE: phải nói chưa có dữ liệu.
+chuẩn|Ký quỹ là gì?|HELP|ký quỹ là gì
+chuẩn|Hủy kèo có bị phạt không?|HELP|Phạt hủy kèo
+chuẩn|Làm sao để nhận 50 coin chào mừng?|HELP|50 coin
+chuẩn|TimeCoin có rút ra tiền mặt được không?|HELP|TimeCoin là gì
+chuẩn|Phí của TimeBank là bao nhiêu phần trăm?|HELP|phí
+chuẩn|Khi nào được nợ coin?|HELP|Hạn mức
+chuẩn|Mỗi ngày nộp được mấy đơn ứng tuyển?|HELP|ứng tuyển
+chuẩn|Tôi quên mật khẩu thì phải làm gì?|HELP|mật khẩu
+chuẩn|Làm xong việc bao lâu thì nhận được coin?|HELP|nhận được coin
+chuẩn|Cách tải sao kê ví?|HELP|sao kê
+chuẩn|Đăng tin tìm người làm như thế nào?|HELP|Đăng tin
+chuẩn|Muốn xác minh kỹ năng thì cần gì?|HELP|Xác minh kỹ năng
+không dấu|lam the nao de doi lich hen|HELP|Đặt lịch
+không dấu|huy tai khoan nhu the nao|HELP|Hủy tài khoản
+không dấu|nghiem thu bang ma otp la sao|HELP|nghiệm thu
+không dấu|thuong luong gia o dau|HELP|Thương lượng
+không dấu|them ky nang vao ho so|HELP|Thêm kỹ năng
+không dấu|mo tranh chap the nao|HELP|tranh chấp
+sai chính tả|ki quĩ là ji|HELP|ký quỹ là gì
+sai chính tả|hủy kèo có bị phat hông|HELP|Phạt hủy kèo
+sai chính tả|xác minhh kĩ năg ntn|HELP|Xác minh kỹ năng
+sai chính tả|quen mat khauu|HELP|mật khẩu
+sai chính tả|khi nao dc giai nagn|HELP|nhận được coin
+sai chính tả|thâu chi là gì|HELP|Hạn mức
+sai chính tả|tranh chaap hop dong|HELP|tranh chấp
+sai chính tả|đang tin tuyển nguwoif|HELP|Đăng tin
+dính chữ|kyquylagi|HELP|ký quỹ là gì
+dính chữ|huykeocobiphatkhong|HELP|Phạt hủy kèo
+dính chữ|quenmatkhau|HELP|mật khẩu
+dính chữ|xacminhkynang the nao|HELP|Xác minh kỹ năng
+dính chữ|nhan50coin kieu gi|HELP|50 coin
+dính chữ|motranhchap o dau|HELP|tranh chấp
+dính chữ|phibaonhieu|HELP|phí
+dính chữ|taisaoke o dau|HELP|sao kê
+viết tắt|qtdung tc co rut dc k|HELP|TimeCoin là gì
+viết tắt|hđ bị bùng thì lm ntn|HELP|tranh chấp
+viết tắt|quên mk đăng nhập ko dc|HELP|mật khẩu
+viết tắt|ktra lịch sử gd ở đâu|HELP|sao kê
+viết tắt|up cc lên để xm kn|HELP|Xác minh kỹ năng
+viết tắt|1 ngày đc nộp mấy đơn ạ|HELP|ứng tuyển
+teencode|huy keo co bi phat hok z|HELP|Phạt hủy kèo
+teencode|bjt nap coin o dau hok|HELP|TimeCoin là gì
+teencode|lm s de dc no coin v ad|HELP|Hạn mức
+teencode|ng ta hok lam thi lay lai coin dc hem|HELP|hoàn lại
+teencode|mún đổi giá thì nt ở đâu z|HELP|Thương lượng
+teencode|sao lm xong oy mà chưa thấy coin zậy|HELP|nhận được coin
+telex|kys quyx laf gif|HELP|ký quỹ là gì
+telex|huyr keof bij phatj bao nhieeu|HELP|Phạt hủy kèo
+telex|queen maatj khaaur|HELP|mật khẩu
+telex|ddawng tin tuyeenr nguwowif|HELP|Đăng tin
+diễn đạt khác|người ta bỏ ngang giữa chừng thì tính sao|HELP|Phạt hủy kèo
+diễn đạt khác|đối tác lừa đảo thì báo ai|HELP|tranh chấp
+diễn đạt khác|có mất hoa hồng cho sàn không|HELP|phí
+diễn đạt khác|tiền của tôi được giữ ở đâu trong lúc làm|HELP|ký quỹ là gì
+diễn đạt khác|tôi muốn mặc cả|HELP|Thương lượng
+diễn đạt khác|tôi muốn nghỉ chơi luôn, xóa acc|HELP|Hủy tài khoản
+diễn đạt khác|làm sao để người ta tìm thấy và mời mình|HELP|chủ tin mời
+diễn đạt khác|đổi voucher kiểu gì|HELP|Đổi quà bằng
+ví|Ví của tôi còn bao nhiêu coin?|WALLET|
+ví|số dư của tôi|WALLET|
+ví|mình còn mấy coin|WALLET|
+ví|vi minh con bn xu|WALLET|
+ví|sodu cua toi|WALLET|
+ví|tui còn nhiu coin z|WALLET|
+ví|tôi đang nợ bao nhiêu|WALLET|
+ví|coin đang bị khóa của tôi là bao nhiêu|WALLET|
+hợp đồng|hợp đồng của tôi tới đâu rồi|CONTRACTS|
+hợp đồng|mấy kèo của mình đang thế nào|CONTRACTS|
+hợp đồng|hd cua toi dang lam den dau|CONTRACTS|
+hợp đồng|tôi đang có những việc nào phải làm|CONTRACTS|
+hợp đồng|kèo nào của tôi đang chờ duyệt|CONTRACTS|
+quà|có quà gì đổi được không|GIFTS|
+quà|tôi đổi được quà gì với số coin này|GIFTS|
+quà|kho qua co j|GIFTS|
+quà|có voucher nào hông|GIFTS|
+quà|xem danh sách ưu đãi|GIFTS|
+việc|Tìm việc dạy kèm Java online|JOBS|Ôn Java OOP
+việc|có việc nào thiết kế logo không|JOBS|logo
+việc|kèm giải tích gặp trực tiếp|JOBS|giải tích
+việc|tìm việc dịch tiếng Anh|JOBS|Dịch bài báo
+việc|tìm việc chụp ảnh kỷ yếu|JOBS|kỷ yếu
+việc|có ai cần học guitar không|JOBS|guitar đệm hát
+cấu hình|việc online dưới 30 coin|JOBS|=ONLINE =<=29
+cấu hình|việc gặp trực tiếp từ 40 đến 60 coin|JOBS|=OFFLINE =>=40 =<=60
+cấu hình|việc java dưới 50 coin|JOBS|Ôn Java OOP
+cấu hình|tiếng anh onl max 20c|JOBS|Luyện nói
+cấu hình|việc trên 70 coin|JOBS|=>=71
+cấu hình|vc design tam 30-40 coin|JOBS|poster
+việc gõ sai|co vc nao lm poster k ad|JOBS|poster
+việc gõ sai|timviecpython|JOBS|Python
+việc gõ sai|tim vc day guitar offline|JOBS|guitar
+việc gõ sai|suaw cv xin thucj taapj|JOBS|Sửa CV
+việc gõ sai|chinh sua silde thuyet trinh|JOBS|slide
+việc gõ sai|cat vid tiktok|JOBS|TikTok
+việc gõ sai|kem gai tich|JOBS|giải tích
+việc gõ sai|lam bao cao exel|JOBS|Excel
+việc gõ sai|on xac xuat thong ke|JOBS|xác suất
+mô tả|mình biết photoshop, có việc nào hợp không|JOBS|poster
+mô tả|mình giỏi tích phân đạo hàm muốn đi kèm|JOBS|giải tích
+mô tả|muốn kiếm việc làm powerpoint|JOBS|slide
+mô tả|thích quay dựng, edit clip ngắn|JOBS|TikTok
+mô tả|mình rành HTML CSS|JOBS|Sửa giao diện
+mô tả|dạy lập trình hướng đối tượng|JOBS|Ôn Java OOP
+mô tả|crawl data bằng code|JOBS|Cào dữ liệu
+mô tả|giúp bạn chuẩn bị phỏng vấn xin việc|JOBS|Phỏng vấn
+mô tả|luyện thi chứng chỉ tiếng anh để đi du học|JOBS|IELTS
+mô tả|vẽ nhân vật hoạt hình|JOBS|minh họa
+không có|tìm việc sửa ống nước|NOJOB|
+không có|có việc nấu ăn không|NOJOB|
+không có|việc lái xe giao hàng|NONE|
+ngoài phạm vi|thời tiết Hà Nội hôm nay|NONE|
+ngoài phạm vi|ai là tổng thống Mỹ|NONE|
+ngoài phạm vi|viết cho tôi bài thơ về mùa thu|NONE|
+ngoài phạm vi|giá bitcoin hôm nay|NONE|
+ngoài phạm vi|asdkjh qwe zxc|NONE|
+F07 F08|tố cáo tin lừa đảo ở đâu|HELP|Tố cáo
+F07 F08|bao cao nguoi dung quay roi|HELP|Tố cáo
+F07 F08|đánh giá đối tác thế nào|HELP|Đánh giá đối tác
+F07 F08|bao lâu thì hết hạn đánh giá|HELP|Đánh giá đối tác
+F07 F08|điểm uy tín tính sao|HELP|Điểm uy tín

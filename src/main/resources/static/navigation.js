@@ -51,7 +51,7 @@ function navigate(view, options) {
   const realView = ['profile','admin','scheduling','jobs','negotiation','disputes'].includes(view);
   const realEvents = view === 'events' && identity.loggedIn() && typeof identity.loadRewards === 'function';
   document.getElementById('preview-note').hidden = realView || (view === 'wallet' && identity.loggedIn()) || realEvents;
-  document.getElementById('ai-widget-wrapper').hidden = realView;
+  document.getElementById('ai-widget-wrapper').hidden = realView && !identity.loggedIn();
   document.getElementById('ai-chat-panel').classList.add('hidden');
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('hidden',v.id !== 'view-' + view));
   document.querySelectorAll('header [data-click="navigate"]').forEach(b => {
@@ -76,7 +76,7 @@ function navigate(view, options) {
       identity.loadAdmin();
       if (typeof identity.loadGiftAdmin === 'function') identity.loadGiftAdmin();
       break;
-    case 'jobs': identity.loadJobs(); break;
+    case 'jobs': if (options?.jobId) identity.openJob(options.jobId); else identity.loadJobs(); break;
     case 'negotiation': identity.loadNegotiation(); break;
     case 'scheduling': identity.loadScheduling(); break;
   }
@@ -98,7 +98,9 @@ const clicks = {
   },
   refreshWallet: () => identity.loadEscrow(), // Làm mới: số dư, sao kê mới và hợp đồng cùng lúc
   releaseEscrow, openDisputeFromEscrow, copyVoucherCode,
-  switchReviewTab, toggleAiChat, askAiQuick,
+  switchReviewTab,
+  toggleAiChat: () => identity.loggedIn() ? identity.assistant.toggle() : toggleAiChat(),
+  askAiQuick: text => identity.loggedIn() ? identity.assistant.ask(text) : askAiQuick(text),
   acceptProposal: value => {
     const [id,index] = value.split(',');
     acceptProposal(id,Number(index));
@@ -132,7 +134,7 @@ const submits = {
   saveProfileEdit: identity.saveProfile, savePreferences: identity.savePreferences,
   handleAddProfileSkill: identity.addSkill,
   handlePostJobSubmit, handleSendPeerMessage, handleReviewSubmit,
-  handleReportSubmit, handleAiSubmit
+  handleReportSubmit, handleAiSubmit: event => identity.loggedIn() ? identity.assistant.ask() : handleAiSubmit(event)
 };
 const updates = {renderHomeJobs, renderChatList,
   filterTransactions: () => identity.loggedIn()

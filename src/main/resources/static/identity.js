@@ -13,6 +13,10 @@ const identity = (() => {
   const disputes = createDisputeWorkspace(api,() => profile?.memberId,() => isAdmin(),ratings);
   const jobs = createJobsWorkspace(api,() => profile?.memberId,() => catalog,id => members.open(id),
     job => navigate('disputes',{job}));
+  const assistant = createAssistantWorkspace(api, id => navigate('jobs',{jobId:id}), id => {
+    el('ai-chat-panel').classList.add('hidden');
+    members.open(id);
+  }, () => profile?.skills.filter(s=>s.selfDeclaredLevel!=null) || []);
   const scheduling = createSchedulingWorkspace(api,() => profile?.memberId, id => members.open(id));
   const negotiation = createNegotiationWorkspace(api,() => profile?.memberId);
   const escrow = createEscrowWorkspace(api,() => loadWallet(),ratings);
@@ -56,6 +60,7 @@ const identity = (() => {
     scheduling.reset();
     jobs.reset();
     disputes.reset();
+    assistant.reset();
     negotiation.reset();
     escrow.reset();
     rewards.reset();
@@ -307,6 +312,7 @@ const identity = (() => {
       resetPreview();
       render(p);
       fillOptions();
+      assistant.start();
       navigate('profile');
       showAccount().catch(() => {});
       loadWallet().catch(() => showToast('Không tải được ví. Hãy đăng nhập lại để thử.', 'error'));
@@ -524,7 +530,7 @@ const identity = (() => {
     guest() { clearSession(); navigate('home'); }, requestReset, resetPassword, sendVerification, closeAccount, edit, saveProfile, savePreferences,
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
     addSkill: () => changeSkill(),
-    loggedIn: () => !!profile,
+    loggedIn: () => !!profile, assistant, openJob: jobs.open,
     isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load, loadJobs: jobs.load, loadDisputes: disputes.load, loadNegotiation: negotiation.load,
     loadRewards: rewards.load, loadGiftAdmin: rewards.loadAdmin,
     loadWallet, downloadStatement, reloadEscrow: () => escrow.load(), loadEscrow: () => { escrow.load(); loadWallet().catch(() => showToast('Không tải được ví.', 'error')); },

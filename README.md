@@ -81,4 +81,4 @@ Script ưu tiên JDK 21 và PostgreSQL 17 đã cài đặt. Maven lấy từ PAT
 
 Module mẫu `example` hoạt động khi bật profile `example` hoặc `example-postgres`. Endpoint `GET /api/v1/examples/skills/java` đòi hỏi Bearer JWT do F01 cấp.
 
-Bản chatbot độc lập trên máy này được giữ ở `chatbot-demo/`. Mở `Demo_Web.cmd` hoặc `Demo_Chatbot.cmd` ở thư mục gốc như trước. Bản demo đó dùng database và tài khoản mẫu riêng. Nút trợ lý nổi trên giao diện nhóm đang dùng dữ liệu minh họa.
+Bản chatbot độc lập trên máy này được giữ ở `chatbot-demo/`. Mở `Demo_Web.cmd` hoặc `Demo_Chatbot.cmd` ở thư mục gốc như trước. Bản demo đó dùng database và tài khoản mẫu riêng. Trên web chính, [trợ lý F10](docs/assistant.md) dùng tài khoản đang đăng nhập. Khách vẫn thấy bản mẫu. Mở `Demo_F10.cmd` để chạy bản tích hợp với lịch và tin mẫu trên PostgreSQL tạm.

@@ -84,7 +84,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
     if (!memberId()) return;
     fillSkills(post,'Chọn kỹ năng');
     fillSkills(filters,'Tất cả kỹ năng');
-    switchTab('board');
+    return switchTab('board');
   }
   function switchTab(value) {
     tab = value;
@@ -169,6 +169,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
       node('p','Hạn ứng tuyển · '+time(t.deadline),'jb-dim'));
     if (owner) {
       if (job.state==='OPEN') actions.append(button('Gợi ý người',()=>{ suggesting=job; refresh(); }));
+      if (job.state==='OPEN') actions.append(button('Ca dự kiến',()=>identity.assistant.slot(job)));
       if (job.state==='OPEN' && !job.total) actions.append(button('Sửa tin',()=>edit(job)));
       if (!['CLOSED','FILLED'].includes(job.state)) actions.append(button('Đóng tin',()=>
         confirmAction('Đóng tin?', 'Tin sẽ ngừng nhận đơn và từ chối tất cả đơn đang chờ xét.','Đóng tin',
@@ -315,5 +316,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
   filters.onchange = event => { if (event.target.tagName==='SELECT') filters.requestSubmit(); };
   el('prev').onclick = () => { if (page>0) { page--; refresh(); } };
   el('next').onclick = () => { page++; refresh(); };
-  return {load,reset};
+  /** F10: mở thẳng một tin từ khung chat. Chờ danh sách tải xong để biết còn mấy lượt nộp đơn. */
+  async function open(id) { await load(); await openJob(id); }
+  return {load,reset,open};
 }

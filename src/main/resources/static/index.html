@@ -37,6 +37,8 @@
   <script src="/negotiation.js" defer></script>
   <script src="/escrow.js" defer></script>
   <script src="/rewards.js" defer></script>
+  <link rel="stylesheet" href="/assistant.css">
+  <script src="/assistant.js" defer></script>
   <script src="/identity.js" defer></script>
   <script src="/navigation.js" defer></script>
 </head>
@@ -1337,8 +1339,8 @@
             <i data-lucide="bot" class="w-5 h-5"></i>
           </div>
           <div>
-            <div class="text-sm font-bold leading-tight">Trợ lý AI TimeBank</div>
-            <div class="text-[11px] text-brand-100 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Trả lời mẫu, chưa kết nối AI</div>
+            <div id="ai-title" class="text-sm font-bold leading-tight">Trợ lý AI TimeBank</div>
+            <div id="ai-status" class="text-[11px] text-brand-100 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Trả lời mẫu, chưa kết nối AI</div>
           </div>
         </div>
         <button type="button" data-click="toggleAiChat" class="p-1.5 rounded-lg hover:bg-white/20 transition" aria-label="Đóng chat AI">
@@ -1346,17 +1348,18 @@
         </button>
       </div>
 
-      <div id="ai-messages" class="flex-1 p-4 space-y-3 overflow-y-auto thin-scroll bg-slate-50/70 min-h-[240px] max-h-[300px]"></div>
+      <div id="ai-tools" hidden></div>
+      <div id="ai-messages" role="log" aria-label="Tin nhắn trợ lý" class="flex-1 p-4 space-y-3 overflow-y-auto thin-scroll bg-slate-50/70 min-h-[240px] max-h-[300px]"></div>
 
       <!-- Quick AI Prompts -->
-      <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar">
+      <div id="ai-quick" class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar">
         <button type="button" data-click="askAiQuick" data-arg="Cơ chế kí quỹ Escrow hoạt động thế nào?" class="shrink-0 px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-[11px] font-semibold hover:bg-brand-100">Kí quỹ Escrow là gì?</button>
         <button type="button" data-click="askAiQuick" data-arg="Gợi ý mức Coin hợp lý cho gia sư 2 giờ" class="shrink-0 px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-[11px] font-semibold hover:bg-brand-100">Gợi ý giá Coin</button>
         <button type="button" data-click="askAiQuick" data-arg="Cách tố cáo nếu đối tác bùng việc?" class="shrink-0 px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 text-[11px] font-semibold hover:bg-brand-100">Cách tố cáo</button>
       </div>
 
       <form data-submit="handleAiSubmit" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
-        <input type="text" id="ai-chat-input" placeholder="Hỏi AI về TimeBank, giá Coin, việc gần đây..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <input type="text" id="ai-chat-input" maxlength="500" aria-label="Nhập câu hỏi cho trợ lý" placeholder="Hỏi AI về TimeBank, giá Coin, việc gần đây..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
         <button type="submit" class="p-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white transition" aria-label="Gửi câu hỏi AI">
           <i data-lucide="send" class="w-4 h-4"></i>
         </button>
@@ -1366,7 +1369,7 @@
     <!-- Floating Trigger Button -->
     <button type="button" data-click="toggleAiChat" class="group flex items-center gap-2.5 px-4 py-3 rounded-full bg-brand-500 hover:bg-brand-600 text-white shadow-lg shadow-brand-500/30 transition font-semibold text-sm">
       <i data-lucide="sparkles" class="w-5 h-5"></i>
-      <span>Trợ lý mẫu</span>
+      <span id="ai-label">Trợ lý mẫu</span>
     </button>
   </div>
 
