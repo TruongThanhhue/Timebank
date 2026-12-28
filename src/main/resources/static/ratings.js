@@ -133,7 +133,8 @@ function createRatings(api, member, isAdmin) {
     side.append(mine,node('h3','Cách tính'),
       node('p','Mỗi bên đánh giá một lần, trong 14 ngày sau khi hợp đồng giải ngân hoặc phân xử.'),
       node('p','Không ai xem trước được đánh giá của bên kia: hai đánh giá hiện ra cùng lúc, hoặc khi hết hạn.'),
-      node('p','Điểm khi thuê và khi làm tính riêng. Mỗi người chỉ có một phiếu cho mỗi vai, là lần đánh giá mới nhất.'));
+      node('p','Điểm khi thuê và khi làm tính riêng. Mỗi người chỉ có một phiếu cho mỗi vai, là lần đánh giá mới nhất.'),
+      node('p','Quản trị viên xác nhận bạn vi phạm thì có thể trừ thêm sao uy tín.'));
 
     function contract(w) {
       const item = node('div',null,'rt-item');

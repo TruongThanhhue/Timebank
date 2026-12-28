@@ -100,12 +100,13 @@ class EscrowHttpTest {
     private static Instant slot() { return Instant.now().plusSeconds(86400+SLOTS.incrementAndGet()*7200L); }
     private static void agree(Deal d,int price) throws Exception { agree(d,price,slot()); }
     /** B đề xuất 2 giờ với giá mới trong chat F03, A đồng ý. */
-    private static void agree(Deal d,int price,Instant start) throws Exception {
+    private static void agree(Deal d,int price,Instant start) throws Exception { post(204,offer(d,price,start),d.a(),null); }
+    /** Trả về đường dẫn để A đồng ý đề xuất vừa gửi. */
+    private static String offer(Deal d,int price,Instant start) throws Exception {
         String room="negotiations/"+d.room();
         post(204,room+"/offers",d.b(),Map.of("hours",2,"price",price,"startsAt",start.toString()));
         var messages=get(d.a(),room+"/messages");
-        String offer=messages.get(messages.size()-1).get("id").asText();
-        post(204,room+"/offers/"+offer+"/accept",d.a(),null);
+        return room+"/offers/"+messages.get(messages.size()-1).get("id").asText()+"/accept";
     }
     /** Gửi đúng phiên bản điều khoản đang hiện trên màn hình, giống giao diện. */
     private static Map<String,Object> order(Deal d) throws Exception {
@@ -194,16 +195,19 @@ class EscrowHttpTest {
 
     @Test void overdraftDebtAndStrangers() throws Exception {
         var a=welcomed(); var b=register();
-        assertEquals("CREDIT_LIMIT",code(post(409,"escrows",a,order(deal(a,b,51)))));
+        var d=deal(a,b,50); agree(d,51); // đăng tin vừa đủ tiền, thương lượng lên quá số dư
+        assertEquals("CREDIT_LIMIT",code(post(409,"escrows",a,order(d))));
         assertEquals(50,balance(a)); // tài khoản mới chỉ tiêu được quà, không được nợ
         work(a,50); work(a,50);
         assertEquals(0,limit(a));
         work(a,50);
         assertEquals(100,limit(a)); // xong 3 việc cho 3 người, đã kiếm 144
-        assertEquals("CREDIT_LIMIT",code(post(409,"escrows",a,order(deal(a,b,295)))));
+        d=deal(a,b,294); agree(d,295);
+        assertEquals("CREDIT_LIMIT",code(post(409,"escrows",a,order(d))));
+        var small=deal(a,b,1);
         String id=hold(deal(a,b,294)); // 194 coin đang có và 100 được nợ
         assertEquals(-100,balance(a));
-        assertEquals("REPAY_BEFORE_HIRING",code(post(409,"escrows",a,order(deal(a,b,1)))));
+        assertEquals("REPAY_BEFORE_HIRING",code(post(409,"escrows",a,order(small))));
 
         var stranger=register();
         assertEquals(0,get(stranger,"escrows").size());
@@ -315,9 +319,10 @@ class EscrowHttpTest {
         String id=expect(201,key,"POST","escrows",one.a(),body).get("contractId").asText();
         assertEquals(id,expect(201,key,"POST","escrows",one.a(),body).get("contractId").asText());
 
-        var two=deal(welcomed(),worker,20); agree(two,20,start.plusSeconds(3600)); // chồng một giờ
-        assertEquals("SLOT_TAKEN",code(post(409,"escrows",two.a(),order(two))));
-        assertEquals("READY",only(two.a()).get("state").asText());
+        var two=deal(welcomed(),worker,20);
+        String agreed=only(two.a()).get("termsHash").asText();
+        assertEquals("SLOT_TAKEN",code(post(409,offer(two,20,start.plusSeconds(3600)),two.a(),null))); // chồng một giờ
+        assertEquals(agreed,only(two.a()).get("termsHash").asText());
         assertEquals(50,balance(two.a()));
         var next=deal(welcomed(),worker,20); agree(next,20,start.plusSeconds(7200)); // nối tiếp thì được
         hold(next);
@@ -345,19 +350,20 @@ class EscrowHttpTest {
                 java.sql.Timestamp.from(start),java.sql.Timestamp.from(start.plusSeconds(7200))).size());
     }
 
-    @Test void overlappingHoldsAtOnceLeaveNothingBehind() throws Exception {
+    /** Hai người thuê cùng chốt một người làm vào giờ chồng nhau: chỉ một bên chốt được, bên kia giữ nguyên thỏa thuận cũ. */
+    @Test void overlappingAgreementsAtOnceKeepOnlyOne() throws Exception {
         for(int i=0;i<4;i++) {
             var worker=register(); var start=slot();
-            var one=deal(welcomed(),worker,20); agree(one,20,start);
-            var two=deal(welcomed(),worker,20); agree(two,20,start.plusSeconds(1800));
-            var first=order(one); var second=order(two);
+            var one=deal(welcomed(),worker,20); var two=deal(welcomed(),worker,20);
+            var before=List.of(only(one.a()).get("termsHash").asText(),only(two.a()).get("termsHash").asText());
+            String first=offer(one,20,start),second=offer(two,20,start.plusSeconds(1800));
             try(var pool=Executors.newFixedThreadPool(2)) {
-                var x=pool.submit(()->call(UUID.randomUUID(),"POST","escrows",one.a(),first).statusCode());
-                var y=pool.submit(()->call(UUID.randomUUID(),"POST","escrows",two.a(),second).statusCode());
-                assertEquals(List.of(201,409),Stream.of(x.get(),y.get()).sorted().toList());
-                var lost=x.get()==409?one:two;
-                assertEquals(50,balance(lost.a()));
-                assertEquals("READY",only(lost.a()).get("state").asText());
+                var x=pool.submit(()->call(null,"POST",first,one.a(),null).statusCode());
+                var y=pool.submit(()->call(null,"POST",second,two.a(),null).statusCode());
+                assertEquals(List.of(204,409),Stream.of(x.get(),y.get()).sorted().toList());
+                int lost=x.get()==409?0:1;
+                assertEquals(before.get(lost),only(List.of(one,two).get(lost).a()).get("termsHash").asText());
+                hold(one); hold(two); // hai giờ khác nhau nên cả hai đều ký quỹ được
             }
         }
     }

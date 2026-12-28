@@ -137,7 +137,7 @@ GRANT EXECUTE ON FUNCTION tb.gift_coins(uuid) TO tb_backend;
 GRANT INSERT(reporter_id,target_id,booking_id,job_id,contract_id,category,reason) ON tb.report TO tb_backend;
 GRANT SELECT ON tb.report_event TO tb_backend;
 GRANT SELECT,INSERT ON tb.report_image TO tb_backend;
-GRANT EXECUTE ON FUNCTION tb.change_report(uuid,uuid,integer,text,text,bigint),tb.can_claim(tb.report) TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.change_report(uuid,uuid,integer,text,text,bigint,bigint,numeric,boolean),tb.can_claim(tb.report) TO tb_backend;
 -- F10. Không cấp quyền trực tiếp lên chat_thread, service_offer, job_schedule hoặc search_doc.
 GRANT SELECT ON tb.help_doc,tb.dictionary,tb.open_title,tb.assistant_contracts,tb.embedding_queue TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.rankings(text,uuid[],text,text[],float8[],text,real[]),tb.save_embedding(uuid,uuid,text,real[]),
@@ -148,3 +148,9 @@ GRANT EXECUTE ON FUNCTION tb.rankings(text,uuid[],text,text[],float8[],text,real
 GRANT EXECUTE ON FUNCTION tb.read_notice(uuid,bigint),tb.read_inbox(uuid,bigint),
     tb.send_reminders(),tb.risk_pairs(uuid),tb.scan_risks(),tb.risk_alerts(uuid),
     tb.review_alert(uuid,uuid,text,text) TO tb_backend;
+-- V49. Vị trí việc làm, đổi email, giờ bận tự động, xử phạt, trạng thái trực tuyến.
+GRANT INSERT(latitude,longitude),UPDATE(latitude,longitude) ON tb.job TO tb_backend;
+GRANT UPDATE(new_email) ON tb.account TO tb_backend;
+GRANT SELECT,INSERT,UPDATE ON tb.presence TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.change_email(uuid),tb.work_calendar(uuid),tb.can_agree(uuid,bigint),tb.unlock_account(uuid,uuid),
+    tb.handle_alert(uuid,uuid,uuid,bigint,numeric,boolean,text),tb.traded_hours(uuid) TO tb_backend;

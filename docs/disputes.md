@@ -26,9 +26,14 @@ Không chạy tests/demo-f08.sql trên cơ sở dữ liệu dùng lâu dài.
 - Tố cáo thông thường dùng loại REPORT. Người gửi có thể rút trước khi tiếp nhận. Một người gửi tối đa 5 đơn trong 24 giờ trượt, tính cả đơn đã rút. Mỗi người chỉ có một đơn đang mở cho mỗi thành viên, lịch hẹn, tin đăng hoặc hợp đồng. Đơn đã rút hoặc đã kết luận thì gửi đơn mới được. Tranh chấp thì mỗi hợp đồng chỉ có một đơn.
 - Mục Vấn đề thanh toán chỉ phân loại phản ánh. Để đóng băng tiền, mở tranh chấp từ **Kí quỹ & Ví → Hợp đồng Kí quỹ** khi F13 cho phép. Lệnh này dùng loại DISPUTE, không bị chặn bởi hạn mức tố cáo.
 - ADMIN độc lập tiếp nhận đơn. Chỉ người tiếp nhận được yêu cầu bổ sung hoặc kết luận. Yêu cầu bổ sung có thể lặp lại. Người gửi không trả lời thì người tiếp nhận vẫn kết luận được. ADMIN khác bấm **Tiếp nhận thay** được khi người giữ đơn không còn là ADMIN, hoặc khi đơn không có thay đổi trong 48 giờ. Nhờ hai luật này, tiền ký quỹ không bị đóng băng mãi. Người gửi không thấy mã và tên ADMIN xử lý. Mỗi lần thay đổi gửi số revision đang xem. Mọi lý do và nội dung bổ sung dài 10–1.000 ký tự sau khi bỏ khoảng trắng hai đầu. Lý do xử lý hiển thị cho người nộp.
-- Tố cáo không thay đổi ví, không khóa tài khoản và không tự gỡ tin. Với DISPUTE, không rút hay từ chối để tránh làm kẹt tiền. ADMIN nhập số TimeCoin nguyên trả cho người làm, từ 0 đến giá trị hợp đồng. Phân xử không thu phí. Hàm tb.admin_resolve của F13 trả đúng số đó và hoàn phần còn lại cho người thuê. Phán quyết tạo qua API cũ cũng cập nhật lịch sử. Trường hợp UNCLEAR trước V32 cần đối soát riêng qua API quản trị cũ.
+- Gửi tố cáo không làm thay đổi ví, tài khoản hay tin đăng của ai. Khi chọn **Xác nhận vi phạm**, ADMIN chọn thêm được hình phạt cho người bị tố cáo (V49):
+  - trừ 0–100 TimeCoin trả cho người tố cáo, không vượt số dư đang có nên không ai bị phạt thành nợ;
+  - trừ 0,5, 1 hoặc 2 sao uy tín, điểm thấp nhất là 1;
+  - khóa tài khoản, mở lại ở **Trang quản trị → Quản lý người dùng**.
+- Phạt và kết luận nằm trong một giao dịch: phạt lỗi thì đơn còn nguyên. Mỗi lần phạt là một dòng không sửa được trong `tb.penalty`. Người bị phạt nhận thông báo về mức phạt, không biết ai tố cáo và lý do chi tiết. Tranh chấp ký quỹ chỉ chia tiền, không phạt thêm.
+- Với DISPUTE, không rút hay từ chối để tránh làm kẹt tiền. ADMIN nhập số TimeCoin nguyên trả cho người làm, từ 0 đến giá trị hợp đồng. Phân xử không thu phí. Hàm tb.admin_resolve của F13 trả đúng số đó và hoàn phần còn lại cho người thuê. Phán quyết tạo qua API cũ cũng cập nhật lịch sử. Trường hợp UNCLEAR trước V32 cần đối soát riêng qua API quản trị cũ.
 - Trạng thái đi từ SUBMITTED sang UNDER_REVIEW rồi RESOLVED hoặc REJECTED. Khi yêu cầu thêm thông tin, đơn chuyển từ UNDER_REVIEW sang NEED_MORE_INFO, rồi trở lại UNDER_REVIEW sau khi bổ sung hoặc được kết luận luôn. WITHDRAWN chỉ đi từ SUBMITTED. Không tự mở lại đơn đã kết thúc.
-- Hệ thống lưu thông báo cho người gửi vào tb.notification khi quản trị viên cập nhật. Kết quả phân xử được báo cho cả hai bên. Mở lại hồ sơ hoặc tải lại để lấy trạng thái mới. Chưa có thông báo đẩy hoặc tự động xử phạt.
+- Hệ thống lưu thông báo cho người gửi vào tb.notification khi quản trị viên cập nhật. Kết quả phân xử được báo cho cả hai bên. Mở lại hồ sơ hoặc tải lại để lấy trạng thái mới. Hệ thống không tự xử phạt, chỉ ADMIN quyết định.
 
 ## Ai xem được gì
 
@@ -62,7 +67,7 @@ Các đường dẫn dưới đây dùng tiền tố /api/v1 và Bearer JWT củ
 | GET | /admin/disputes | kind, status, page |
 | GET | /admin/disputes/{id}/evidence | page. Chỉ hồ sơ DISPUTE. contract gồm điều khoản, giờ ký quỹ, giờ nộp, dung lượng và SHA-256 của tệp. messages là chat theo thứ tự gửi, mỗi trang 100 tin và một hàng dư |
 | GET | /admin/disputes/{id}/file | Tệp kết quả, luôn tải về, không lưu cache. 404 khi chưa nộp hoặc việc tại chỗ |
-| POST | /admin/disputes/{id}/{action} | CLAIM, REQUEST_INFO, REJECT hoặc RESOLVE. Gửi revision, note trừ CLAIM, award chỉ khi phân xử DISPUTE |
+| POST | /admin/disputes/{id}/{action} | CLAIM, REQUEST_INFO, REJECT hoặc RESOLVE. Gửi revision, note trừ CLAIM, award chỉ khi phân xử DISPUTE, `fine` tùy chọn khi RESOLVE một REPORT: `{"coins":20,"stars":0.5,"lock":false}` |
 
 Ví dụ tạo tố cáo thành viên trong demo khi đăng nhập bằng tài khoản mới
 
@@ -89,4 +94,4 @@ Dừng demo bằng Ctrl+C trước khi chạy
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./tools/identity.ps1
 ~~~
 
-Bộ thử tích hợp chạy tests/dispute.sql, ReportPolicyTest và DisputeHttpTest. Để chạy thêm trình duyệt, cài phụ thuộc theo [hướng dẫn giao diện](frontend.md) rồi thêm -WithBrowser. Bài thử frontend/disputes-check.cjs dùng ba phiên độc lập và lưu ảnh vào .runtime.
+Bộ thử tích hợp chạy tests/dispute.sql, tests/v49.sql (xử phạt), ReportPolicyTest và DisputeHttpTest. Để chạy thêm trình duyệt, cài phụ thuộc theo [hướng dẫn giao diện](frontend.md) rồi thêm -WithBrowser. Bài thử frontend/disputes-check.cjs dùng ba phiên độc lập và lưu ảnh vào .runtime.

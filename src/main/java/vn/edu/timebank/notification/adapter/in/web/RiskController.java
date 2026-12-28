@@ -34,6 +34,12 @@ public class RiskController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void scan() { risk.scan(); }
 
+    @PostMapping("/alerts/{id}/penalties")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void handle(Principal admin,@PathVariable UUID id,@RequestBody RiskQuery.Penalty body) {
+        risk.handle(UUID.fromString(admin.getName()),id,body);
+    }
+
     public record Decision(String state,String reason) {}
 
     @PutMapping("/alerts/{id}")

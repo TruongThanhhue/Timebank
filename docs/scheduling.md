@@ -29,7 +29,7 @@ powershell.exe -NoProfile -File .\tools\identity.ps1 -WithBrowser
 ## Kịch bản trình bày với hai tài khoản
 
 1. Mở hai cửa sổ trình duyệt riêng, có thể dùng một cửa sổ ẩn danh. Tạo tài khoản A và B bằng email thử. Tại **Hồ sơ** của B, thêm kỹ năng **Lập trình Java**.
-2. Cả hai mở **Đặt lịch**. Chọn cùng một ngày mai. A thêm giờ rảnh 08:00–11:00. B thêm giờ rảnh 09:00–12:00, sau đó thêm giờ bận 09:30–10:00.
+2. Cả hai mở **Đặt lịch**. Giờ hiện theo 24 giờ, đổi **Bắt đầu** hoặc **số phút** thì **Kết thúc** tự tính theo. Chọn cùng một ngày mai. A thêm giờ rảnh 08:00–11:00. B thêm giờ rảnh 09:00–12:00, sau đó thêm giờ bận 09:30–10:00.
 3. B bấm **Sao chép mã của tôi**. A dán mã đó vào **Tìm giờ chung**. Cũng có thể dùng liên kết hồ sơ F09 hoặc bấm **Đặt lịch với thành viên này** trên hồ sơ B.
 4. A chọn Java, đặt tên buổi hẹn, chọn 60 phút và tìm trong ngày mai. Hệ thống gợi ý 10:00–11:00. Đoạn 09:00–09:30 chỉ dài 30 phút nên bị bỏ qua.
 5. A bấm **Gửi lời mời**. B bấm **Làm mới** trên lịch tuần có ngày mai rồi **Xác nhận**. A làm mới để xem kết quả. Từ giờ, cả A và B đều bận trong khung đã chốt.
@@ -73,6 +73,7 @@ psql -X -h 127.0.0.1 -U postgres -d timebank -v ON_ERROR_STOP=1 -1 -f src/main/r
 
 - Mỗi người khai báo nhiều khoảng rảnh và bận. Một lần khai báo tối đa 24 giờ. Khoảng tra cứu tối đa 31 ngày. Lịch hẹn ở tương lai trong vòng 365 ngày, dài 15–480 phút, đầu và cuối ở mốc 15 phút.
 - PostgreSQL gộp giờ rảnh từng người, trừ giờ bận, lịch đã chốt và ca hợp đồng có ký quỹ chưa đóng, rồi lấy phần giao. Dùng khoảng nửa mở nên 09:00–10:00 không trùng 10:00–11:00.
+- **Giờ bận tự động (V49).** Hai bên chốt đề xuất ở **Tin nhắn** thì giờ đó thành giờ bận của cả hai, hiện là “Bận (tự động)”. `tb.work_slots` tính giờ này từ đề xuất đã chốt và hợp đồng đang ký quỹ, không chép sang `tb.availability`, nên đổi giờ, rút đơn hay hủy kèo thì lịch tự trống lại.
 - Java làm tròn lên mốc 15 phút, loại buổi không đủ thời lượng. Nếu có giờ mong muốn, xếp theo độ lệch tuyệt đối so với giờ đó. Cùng độ lệch thì chọn giờ sớm hơn. Không nhập giờ ưu tiên thì đưa giờ sớm nhất lên đầu.
 - Người yêu cầu không thể hẹn chính mình. Kỹ năng phải có trên hồ sơ F09 bên cung cấp, tự khai hoặc đã xác minh. Điều này không thay thế điều kiện nhận việc chuyên môn của F11. Giới hạn 10 lời mời tạo thành công trong 60 giây cho mỗi người gửi.
 - Lời mời chờ không giữ chỗ. Chặn lời mời trùng cùng cặp và khoảng giờ. Chỉ người nhận được duyệt hoặc từ chối. Kiểm tra lại giờ trống lúc duyệt. Lời mời quá giờ bắt đầu được hiển thị là hết hạn.
@@ -88,6 +89,7 @@ Mọi đường dẫn dưới đây có tiền tố `/api/v1/scheduling`. Gửi 
 | GET | `/availability?from=…&to=…` | Khoảng rảnh và bận của mình |
 | POST | `/availability` | Thêm khoảng với startsAt, endsAt, busy |
 | DELETE | `/availability/{id}` | Xóa khoảng của mình |
+| GET | `/work` | Giờ bận tự động của mình: title, startsAt, endsAt, held (đã ký quỹ chưa) |
 | GET | `/suggestions` | peerId, from, to, durationMinutes, tùy chọn limit (1–30), preferredAt, replaceId |
 | POST | `/bookings` | Tạo lời mời, trả 201 và version 0 |
 | GET | `/bookings?from=…&to=…` | Lịch của mình giao khoảng tìm kiếm |

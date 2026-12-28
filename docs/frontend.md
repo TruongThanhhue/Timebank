@@ -1,26 +1,29 @@
 # Đối chiếu giao diện TimeBank với backend
 
-Mẫu gốc của nhóm là `thiet ke giao dien timebank-test 1st.html`. Tệp này được giữ nguyên. Trang hoạt động trong Spring Boot là [index.html](../src/main/resources/static/index.html). Chạy [Demo_F01_F09.cmd](../Demo_F01_F09.cmd) rồi mở [trang chủ](http://127.0.0.1:8080/). Mở trực tiếp file HTML trên ổ đĩa sẽ không có kết nối đến API.
+Mẫu gốc của nhóm là `thiet ke giao dien timebank-test 1st.html`. Tệp này được giữ nguyên. Trang hoạt động trong Spring Boot là [index.html](../src/main/resources/static/index.html). Chạy [Demo_F01_F09.cmd](../Demo_F01_F09.cmd) rồi mở [trang chủ](http://127.0.0.1:8080/). Mở trực tiếp file HTML trên ổ đĩa sẽ không có kết nối đến API. Trang mở ra là **Đăng nhập / Đăng ký / Quên mật khẩu**, bấm **Xem với tư cách Khách** để xem bản mẫu.
 
 ## Đã kết nối với PostgreSQL
 
 | Luồng | Cách thử | Dữ liệu thực tế |
 |---|---|---|
+| Trang chủ | Đăng nhập rồi chọn **Trang chủ** | Số giờ đã trao đổi, điểm uy tín và gợi ý lấy từ tài khoản, người mới bắt đầu từ 0. **Thương lượng** mở thẳng phòng ở **Tin nhắn**, tin nhắn đầu tiên cũng là đơn ứng tuyển |
+| Việc ở gần | Chọn **Việc ở gần**, cho phép trình duyệt đọc vị trí, hoặc bấm lên bản đồ để chọn chỗ | Việc trực tiếp có vị trí trong 1–50 km, gần nhất trước. Vị trí người xem không lưu lại. Trình duyệt chỉ cho đọc GPS trên HTTPS hoặc 127.0.0.1 |
+| Cài đặt | Nút bánh răng cạnh chuông | Đổi email, xác minh email, đổi mật khẩu, kỹ năng ưu tiên, hủy tài khoản. Màu nền, cỡ chữ, trang mở sau đăng nhập và bán kính chỉ lưu trong trình duyệt đang dùng |
 | F12 việc làm | Đăng nhập rồi chọn **Việc làm** trên menu chính hoặc di động | Xem [tìm tin, đăng nhu cầu, ứng tuyển và xét đơn](jobs.md). Khách vẫn thấy bản mẫu. |
 | F02 ghép cặp | **Việc làm → Hợp với tôi** để xem việc hợp với mình. **Tin của tôi → Gợi ý người** để tìm và mời người làm | Xem [cách lọc, chấm điểm và quyền riêng tư](matching.md). Người làm tự bật thì chủ tin mới thấy |
-| F01 đăng ký | Chọn **Đăng nhập / Đăng ký**, chuyển sang **Đăng ký**. Nhập họ tên, email, mật khẩu, hình thức làm việc và kỹ năng | API tạo thành viên, tài khoản, hồ sơ mặc định và ví. Giao diện đăng nhập rồi lưu tên, hình thức và các kỹ năng đã chọn |
+| F01 đăng ký | Chuyển sang **Đăng ký**. Nhập họ tên, email, mật khẩu, hình thức làm việc và kỹ năng | API tạo thành viên, tài khoản, hồ sơ mặc định và ví. Giao diện đăng nhập, lưu tên, hình thức, các kỹ năng đã chọn và gửi email xác minh |
 | F01 đăng nhập | Dùng email và mật khẩu vừa đăng ký | API cấp JWT trong 60 phút. Token chỉ ở bộ nhớ của tab. Tải lại trang hoặc đăng xuất sẽ xóa token trong tab |
 | F01 khôi phục | Chọn **Quên mật khẩu**, gửi yêu cầu và mở liên kết ở dòng `[DEV MAIL]` của cửa sổ demo | Liên kết dùng một lần trong 30 phút. Sau khi đổi mật khẩu, các JWT cũ mất hiệu lực. SMTP thật cần cấu hình riêng |
-| F09 hồ sơ | Nhấn ảnh đại diện rồi **Chỉnh sửa hồ sơ** | Tên, giới thiệu, hình thức làm việc, trạng thái tài khoản và chữ viết tắt theo tên |
+| F09 hồ sơ | Nhấn tên ở góc phải, chọn **Xem hồ sơ** rồi **Chỉnh sửa hồ sơ**. **Đăng xuất** nằm cùng menu này | Tên, giới thiệu, hình thức làm việc, trạng thái tài khoản và chữ viết tắt theo tên |
 | F09 kỹ năng | Chọn kỹ năng từ danh mục, đặt mức 1–5, chọn lại để sửa hoặc bấm × để gỡ | Tối đa 30 kỹ năng tự khai. Mức chứng thực 1–3 lấy riêng từ F11, gỡ mức tự khai không xóa chứng thực |
 | F11 chứng chỉ | Mở **Chứng chỉ của tôi** để chọn hoặc kéo thả tệp, xem trước và lưu | Bản gốc mã hóa, danh sách theo tài khoản. Chủ và admin xem từng trang hoặc tải bản gốc. Xem [PR08](credential-upload.md) |
 | F09 và F11 chia sẻ | Sau khi cấp chứng thực, mở **Xem chứng thực**, xác nhận và chọn **Chia sẻ trên hồ sơ**. Trong **Tổng quan**, mở **Xem trước hồ sơ** | [PR11](credential-profile.md) kiểm tra lại chứng thực cho mỗi trang ảnh. Liên kết hồ sơ yêu cầu đăng nhập |
 | F08 tố cáo và tranh chấp | Đăng nhập rồi mở **Đánh giá & Tố cáo**. ADMIN mở **Trang quản trị** để tiếp nhận đơn | [Hồ sơ, ảnh minh chứng và lịch sử xử lý](disputes.md) |
 | F07 đánh giá | Bấm **Đánh giá đối tác** ở khoản đã giải ngân trong **Kí quỹ & Ví**, hoặc mở **Đánh giá & Tố cáo → Đánh giá đối tác**. Điểm và nhận xét hiện trong hồ sơ thành viên | Xem [quy tắc đánh giá](ratings.md). Khách vẫn thấy bản mẫu |
 | F05 ưu đãi | Mở **Ưu đãi** sau khi đăng nhập. ADMIN thêm quà và trao quà trong **Trang quản trị** | Xem [đổi quà, phiếu quà](rewards.md). Khách vẫn thấy bản mẫu |
-| F09 cá nhân hóa | Chọn kỹ năng ưu tiên, bật hoặc tắt hiển thị tên trong gợi ý người thuê | Lưu `preferred_skill`, `preferred_mode` và `show_employer`. F02 dùng cả ba khi gợi ý |
+| F09 cá nhân hóa | Trong **Cài đặt**, chọn kỹ năng ưu tiên, bật hoặc tắt hiển thị tên trong gợi ý người thuê | Lưu `preferred_skill`, `preferred_mode` và `show_employer`. F02 dùng cả ba khi gợi ý |
 
-Tài khoản `ADMIN` thấy nhãn **Quản trị viên**, nút **Trang quản trị** cạnh avatar (và trong menu di động) cùng trang quản trị cơ bản: danh sách tài khoản, hồ sơ chứng chỉ có [chức năng thẩm định](credential-review.md), [quà tặng](rewards.md), [tố cáo và tranh chấp](disputes.md). Chỉ mục giám sát gian lận còn ghi **Đang phát triển**. `USER` và khách không thấy các mục này; việc ẩn chỉ để gọn giao diện, máy chủ vẫn kiểm tra quyền ở mọi API. Mã 403 giữ nguyên phiên và hiện thông báo không đủ quyền; mã 401 đăng xuất kèm thông báo phiên hết hạn. Hiện chưa có menu thả xuống ở avatar, nên nút quản trị đặt cạnh avatar.
+Tài khoản `ADMIN` thấy nhãn **Quản trị viên**, nút **Trang quản trị** cạnh avatar (và trong menu di động) cùng trang quản trị cơ bản: danh sách tài khoản kèm ai đang trực tuyến và nút mở khóa, hồ sơ chứng chỉ có [chức năng thẩm định](credential-review.md), [quà tặng](rewards.md), [tố cáo và tranh chấp](disputes.md), [giám sát gian lận](notifications.md). `USER` và khách không thấy các mục này; việc ẩn chỉ để gọn giao diện, máy chủ vẫn kiểm tra quyền ở mọi API. Mã 403 giữ nguyên phiên và hiện thông báo không đủ quyền; mã 401 đăng xuất kèm thông báo phiên hết hạn.
 
 Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức khởi đầu được ghi rõ là 1/5. Danh mục đầy đủ do API trả về trong hồ sơ. Các yêu cầu lưu thông tin bổ sung được thực hiện sau giao dịch tạo tài khoản. Nếu một yêu cầu lỗi, tài khoản vẫn tồn tại và trang sẽ báo người dùng kiểm tra lại hồ sơ.
 
@@ -32,7 +35,7 @@ Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức k
 | Đăng ký | Số điện thoại, khu vực, điều khoản có phiên bản | Cần thống nhất thông tin cần thu thập và nội dung điều khoản. 50 Coin chào mừng đã cấp thật qua sổ cái sau khi xác minh email |
 | Quên mật khẩu | OTP 6 chữ số trong mẫu | Đã thay bằng liên kết email theo API hiện tại. Không chấp nhận OTP mẫu |
 | Hồ sơ | Khu vực, tiêu đề tùy chọn, xác thực CCCD, huy hiệu, tỷ lệ hoàn thành, thời gian phản hồi | Tiêu đề đang tổng hợp từ kỹ năng. Điểm và nhận xét đã có từ [F07](ratings.md). Các chỉ số còn lại cần nguồn dữ liệu và quy tắc từ F03, F14. Có thể mở hồ sơ từ tên ứng viên trong F12 |
-| Trang chủ và việc ở gần | Các tin mẫu trên trang chủ và bản đồ | Mở **Việc làm** sau khi đăng nhập để xem tin thật của F12. Bản đồ nền cần mạng |
+| Trang chủ và việc ở gần | Không còn | Đăng nhập thì dùng tin và số liệu thật. Khách vẫn xem bản mẫu. Bản đồ nền cần mạng, mất mạng thì danh sách vẫn dùng được |
 | Tin nhắn | Không còn | Chat và thương lượng đã chạy thật khi đăng nhập, xem [F03](negotiation.md). Hợp đồng được tạo khi ký quỹ, rồi nghiệm thu theo [F14](contract.md). Khách vẫn xem bản mẫu |
 | Ký quỹ & Ví | Không còn | Ký quỹ, số dư và lịch sử đã chạy thật khi đăng nhập, xem [F13](escrow.md). TimeCoin đến từ làm việc và 50 coin chào mừng sau khi xác minh email, không nạp và không rút |
 | Ưu đãi, sự kiện | Đổi quà và xem phiếu quà sau đăng nhập | [F05](rewards.md). Đăng ký sự kiện vẫn là bản xem trước |
@@ -52,9 +55,12 @@ Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ n
 
 - [identity.js](../src/main/resources/static/identity.js) gọi API F01 và F09, xử lý lỗi và phiên.
 - [navigation.js](../src/main/resources/static/navigation.js) chuyển màn hình, menu di động và kiểm tra phiên trước khi mở hồ sơ.
+- [home.js](../src/main/resources/static/home.js) vẽ trang chủ của thành viên và thẻ việc. [place.js](../src/main/resources/static/place.js) lấy GPS, vẽ **Việc ở gần** và ô chọn nơi làm việc.
+- [clock.js](../src/main/resources/static/clock.js) thay mọi ô ngày giờ bằng ngày, giờ 00–23 và phút. Trình duyệt tiếng Anh hiện giờ kiểu AM/PM, trong đó 12:44 AM là 0 giờ 44 đêm nên dễ chọn nhầm.
+- [display.js](../src/main/resources/static/display.js) áp dụng màu nền và cỡ chữ. [member.css](../src/main/resources/static/member.css) là kiểu dáng của các phần trên.
 - [preview.js](../src/main/resources/static/preview.js) giữ logic minh họa của nhóm cho các phần chưa kết nối.
 - [identity.css](../src/main/resources/static/identity.css) điều chỉnh bố cục. Tailwind, Lucide, Leaflet, Be Vietnam Pro và hai ảnh của nhóm được đóng gói cục bộ trong `static/assets`.
-- [frontend/build.cjs](../frontend/build.cjs) dựng lại CSS và tài nguyên khi thay đổi lớp Tailwind. [frontend/verify.cjs](../frontend/verify.cjs) kiểm tra trong trình duyệt riêng trên cụm PostgreSQL tạm. JAR đã đóng gói sẵn các tài nguyên, chạy demo không cần npm.
+- [frontend/build.cjs](../frontend/build.cjs) dựng lại CSS và tài nguyên khi thay đổi lớp Tailwind. [frontend/verify.cjs](../frontend/verify.cjs) kiểm tra trong trình duyệt riêng trên cụm PostgreSQL tạm, phần của mục này nằm ở [member-check.cjs](../frontend/member-check.cjs). JAR đã đóng gói sẵn các tài nguyên, chạy demo không cần npm.
 
 ## Ảnh và kết quả kiểm thử
 

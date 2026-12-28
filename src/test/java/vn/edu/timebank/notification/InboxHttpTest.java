@@ -20,6 +20,7 @@ import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext;
 import vn.edu.timebank.TimeBankApplication;
+import vn.edu.timebank.support.TestApi;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Chỉ chạy với DB tạm của tools/identity.ps1, migration F15 và quyền tb_backend. */
@@ -61,14 +62,14 @@ class InboxHttpTest {
         var body=Map.of("email",email,"password","TimeBank123!");
         String id=expect(201,"POST","auth/register",null,body).get("memberId").asText();
         String jwt=expect(200,"POST","auth/login",null,body).get("accessToken").asText();
-        User user = new User(id,jwt);
-        return user;
+        return new User(id,jwt);
     }
 
     private static JsonNode get(User user,String path) throws Exception { return expect(200,"GET",path,user,null); }
 
     /** A đăng tin, B ứng tuyển. Mã đơn chính là mã phòng chat. */
     private static String room(User a,User b) throws Exception {
+        TestApi.welcome(app,a.id()); // 50 coin để đăng tin, kèm một thông báo cộng ví
         String job=expect(201,"POST","jobs",a,Map.of("title","Ôn Java OOP","description","Hướng dẫn bài tập",
                 "skillCode","java","workMode","ONLINE","requiredLevel",0,"price",30,"maxApplicants",2,
                 "deadline",Instant.now().plusSeconds(86400).toString())).get("id").asText();
@@ -83,7 +84,7 @@ class InboxHttpTest {
     @Test void readIsIdempotentPrivateAndBoundedByTheLastSeenId() throws Exception {
         var owner=register(); var worker=register(); var outsider=register();
         var path="negotiations/"+room(owner,worker);
-        assertEquals(1,get(owner,INBOX+"/status").path("unread").asInt());
+        assertEquals(2,get(owner,INBOX+"/status").path("unread").asInt()); // quà 50 coin và đơn ứng tuyển
         expect(204,"POST",path+"/messages",worker,Map.of("text","private message"));
         var rows=get(owner,INBOX+"?size=1");
         assertEquals(1,rows.size());
@@ -103,7 +104,7 @@ class InboxHttpTest {
         expect(204,"POST",path+"/offers",worker,offer(1,20));
         String through=INBOX+"/read-all?through="+head;
         assertEquals(0,expect(200,"PUT",through,outsider,null).get("changed").asInt());
-        assertEquals(1,expect(200,"PUT",through,owner,null).get("changed").asInt());
+        assertEquals(2,expect(200,"PUT",through,owner,null).get("changed").asInt());
         assertEquals(0,expect(200,"PUT",through,owner,null).get("changed").asInt());
         assertEquals(1,get(owner,INBOX+"?unread=true").size());
         assertTrue(get(owner,INBOX+"?unread=true").toString().contains("đề xuất mới"));

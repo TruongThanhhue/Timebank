@@ -243,6 +243,9 @@ function selectCategory(cat) {
 }
 
 function renderHomeJobs() {
+  document.getElementById('home-kpi-hours').textContent = '46.5'; // số mẫu, chỉ khách xem trước mới thấy
+  document.getElementById('home-kpi-stars').textContent = '4.9 ★';
+  document.getElementById('home-kpi-count').textContent = '(28)';
   const q = (document.getElementById('home-search-input')?.value || '').toLowerCase().trim();
   const type = document.getElementById('home-type-filter')?.value || 'all';
   const sort = document.getElementById('home-sort')?.value || 'newest';
@@ -329,7 +332,6 @@ function closeJobModal() {
 }
 
 function startNegotiationFromJob(jobId) {
-  if (identity.loggedIn()) { navigate('jobs'); return; } // đã đăng nhập thì ứng tuyển tin thật
   const j = state.jobs.find(x => x.id === jobId);
   if (!j) return;
   let existing = state.conversations.find(c => c.partner === j.author);
@@ -359,11 +361,7 @@ function startNegotiationFromJob(jobId) {
 function initOrUpdateNearbyMap() {
   try {
     if (!nearbyMap && window.L) {
-      nearbyMap = L.map('nearby-map').setView([21.045, 105.815], 12);
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles © Esri',
-        maxZoom: 18
-      }).on('tileerror', () => { document.getElementById('map-fallback').hidden = false; }).addTo(nearbyMap);
+      nearbyMap = pickMap('nearby-map', {lat: 21.045, lng: 105.815}, 12, () => {});
       nearbyMarkersLayer = L.layerGroup().addTo(nearbyMap);
     }
     if (nearbyMap) {
@@ -771,7 +769,7 @@ function openDisputeFromEscrow(id) {
 function renderTransactions() {
   const filter = document.getElementById('tx-filter')?.value || 'all';
   const tbody = document.getElementById('tx-table-body');
-  const labels = { WELCOME: 'Quà chào mừng', HOLD: 'Kí quỹ', PAYOUT: 'Giải ngân', REDEEM: 'Đổi quà', REFUND: 'Hoàn tiền', PENALTY: 'Tiền phạt', FEE: 'Phí', REVERSAL: 'Đảo giao dịch' };
+  const labels = { WELCOME: 'Quà chào mừng', HOLD: 'Kí quỹ', PAYOUT: 'Giải ngân', REDEEM: 'Đổi quà', REFUND: 'Hoàn tiền', PENALTY: 'Phạt hủy kèo', FINE: 'Phạt vi phạm', FEE: 'Phí', REVERSAL: 'Đảo giao dịch' };
   const rows = state.transactions.filter(t => filter === 'all' || t.type === filter);
   if (!rows.length) { tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-slate-500">' + asText(state.txNote || 'Chưa có giao dịch.') + '</td></tr>'; return; }
   tbody.innerHTML = rows.map(t => `

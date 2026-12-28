@@ -7,7 +7,7 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
   const dateFmt = new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
   const timeFmt = new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   let session = 0, profileRequest = 0, search = 0, working = false;
-  let editing = null, day = '', bookings = [], availability = [], provider = null;
+  let editing = null, day = '', bookings = [], availability = [], work = [], provider = null;
 
   const local = d => new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
   const dateOf = d => local(d).slice(0,10);
@@ -21,6 +21,25 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
     const date = new Date(el(id).value);
     if (!Number.isFinite(date.getTime()) || local(date)!==el(id).value) throw Error('Chọn ngày giờ hợp lệ.');
     return date.toISOString();
+  }
+  // Kết thúc và số phút luôn đi cùng nhau: đổi giờ bắt đầu thì giữ số phút, đổi giờ kết thúc thì tính lại số phút.
+  const minutes = () => (new Date(el('free-to').value)-new Date(el('free-from').value))/60000;
+  function checkFree() {
+    const n=minutes(), check=el('free-check');
+    check.classList.toggle('sc-error',n<=0);
+    check.textContent=Number.isNaN(n)?'':n<=0?'Giờ kết thúc phải sau giờ bắt đầu.':
+      when({startsAt:el('free-from').value,endsAt:el('free-to').value})+' ('+n+' phút)';
+    el('free-add').disabled=!(n>0);
+  }
+  function setEnd() {
+    const start=new Date(el('free-from').value), n=Number(el('free-minutes').value);
+    if (start.getTime() && n>0) el('free-to').value=local(new Date(start.getTime()+n*60000));
+    checkFree();
+  }
+  function setMinutes() {
+    const n=minutes();
+    if (n>0) el('free-minutes').value=n;
+    checkFree();
   }
   function when(b) {
     const start = new Date(b.startsAt), end = new Date(b.endsAt);
@@ -152,7 +171,8 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
       button.setAttribute('aria-pressed',String(day===key));
       button.setAttribute('aria-label',dateFmt.format(d));
       date.textContent=d.getDate();
-      if (bookings.some(b=>overlapsDay(b,d) && ['CONFIRMED','PENDING','RESCHEDULE_PENDING'].includes(b.status)))
+      if (work.some(w=>overlapsDay(w,d)) ||
+          bookings.some(b=>overlapsDay(b,d) && ['CONFIRMED','PENDING','RESCHEDULE_PENDING'].includes(b.status)))
         dot.className='sc-dot';
       button.append(['CN','T2','T3','T4','T5','T6','T7'][d.getDay()],date,dot);
       button.onclick=()=>{
@@ -162,6 +182,7 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
           el('free-from').value=key+(old.slice(10)||'T09:00');
           const nextDay=old.slice(0,10)<end.slice(0,10);
           el('free-to').value=(nextDay?dateOf(shift(d,1)):key)+(end.slice(10)||'T10:00');
+          setMinutes();
         }
         renderCalendar();
       };
@@ -172,7 +193,10 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
     const list=bookings.filter(b=>visible(b) && (!filter || b.status===filter));
     el('period').textContent=(day?dateFmt.format(asDate(day)):'Cả tuần')+' · '+list.length+' lịch hẹn';
     renderList('bookings',list,'Chưa có lịch hẹn phù hợp trong khoảng này.',bookingRow);
-    renderList('availability-list',availability.filter(visible),'Chưa có khung giờ nào trong khoảng này.',a=>
+    const rows=[...work.map(w=>({...w,auto:true})),...availability].filter(visible)
+      .sort((a,b)=>new Date(a.startsAt)-new Date(b.startsAt));
+    renderList('availability-list',rows,'Chưa có khung giờ nào trong khoảng này.',a=>a.auto?
+      row('Bận (tự động)',when(a),'Từ việc “'+a.title+'” · '+(a.held?'đã ký quỹ':'đã chốt giờ')):
       row(a.busy?'Bận':'Rảnh',when(a),'',[
         ['Xóa', async()=>{
           if (!confirm('Xóa khung giờ này? Lịch đã xác nhận vẫn được giữ.')) return;
@@ -188,9 +212,10 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
     if (!Number.isFinite(first.getTime())) throw Error('Chọn ngày bắt đầu tuần.');
     const query=new URLSearchParams({from:first.toISOString(),to:shift(first,7).toISOString()});
     const ticket=session;
-    const data=await Promise.all([api('scheduling/availability?'+query),api('scheduling/bookings?'+query)]);
+    const data=await Promise.all([api('scheduling/availability?'+query),api('scheduling/bookings?'+query),api('scheduling/work')]);
     if (ticket!==session) return;
-    [availability,bookings]=data;
+    [availability,bookings,work]=data;
+    work=work.filter(w=>new Date(w.startsAt)<shift(first,7) && new Date(w.endsAt)>first);
     renderCalendar();
   }
   async function run(task) {
@@ -206,6 +231,7 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
       if (ticket===session) {
         working=false;
         controls.forEach(b=>b.disabled=false);
+        checkFree();
       }
     }
   }
@@ -309,6 +335,9 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
       el('suggestions').scrollIntoView({block:'nearest'});
     });
   };
+  el('free-from').addEventListener('change',setEnd);
+  el('free-to').addEventListener('change',setMinutes);
+  el('free-minutes').oninput=setEnd;
   el('suggest').oninput=clearResults;
   el('peer').oninput=loadPeer;
   el('back').onclick=resetForm;
@@ -318,7 +347,7 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
     day='';
     try {await reload();}
     catch (e) {
-      bookings=[]; availability=[];
+      bookings=[]; availability=[]; work=[];
       for (const id of ['availability-list','days','bookings']) el(id).replaceChildren();
       el('period').textContent='Chưa tải được lịch';
       throw e;
@@ -341,7 +370,8 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
       if (!el('calendar-date').value) {
         const start=defaultTimes();
         el('free-from').value=local(start);
-        el('free-to').value=local(new Date(start.getTime()+3600000));
+        el('free-minutes').value=60;
+        setEnd();
         selectWeek(new Date());
       }
       run(reload);
@@ -358,6 +388,7 @@ function createSchedulingWorkspace(api, currentMember, showProfile) {
       day='';
       bookings=[];
       availability=[];
+      work=[];
       resetForm();
       message();
       el('own-id').textContent='';

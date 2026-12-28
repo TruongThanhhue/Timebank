@@ -38,7 +38,7 @@ class JobSecurityHttpTest {
     }
 
     @Test void apply_toOwnJobOrTwice_isRejectedAndCountedOnce() throws Exception {
-        var owner = api.register("job-owner");
+        var owner = api.welcomed("job-owner");
         var worker = api.register("job-worker");
         String job = create(owner);
         api.refuse(400, "OWN_JOB", "POST", job + "/applications", owner, letter("Tự nhận"));
@@ -52,7 +52,7 @@ class JobSecurityHttpTest {
     }
 
     @Test void changeJob_byAnotherUserOrWithoutToken_isRejectedAndNothingChanges() throws Exception {
-        var owner = api.register("edit-owner");
+        var owner = api.welcomed("edit-owner");
         var stranger = api.register("edit-stranger");
         String job = create(owner);
         var before = api.get(job, owner);
@@ -68,7 +68,7 @@ class JobSecurityHttpTest {
     }
 
     @Test void application_isDecidedAndReadOnlyByItsTwoSides() throws Exception {
-        var owner = api.register("app-owner");
+        var owner = api.welcomed("app-owner");
         var worker = api.register("app-worker");
         var rival = api.register("app-rival");
         String job = create(owner), mine = apply(worker, job, "Thư riêng của tôi");
@@ -87,7 +87,7 @@ class JobSecurityHttpTest {
     }
 
     @Test void createJob_atAndBeyondEveryLimit_followsTheRules() throws Exception {
-        var owner = api.register("limit-owner");
+        var owner = api.welcomed("limit-owner");
         record Bad(String field, Object value) {}
         for (var bad : List.of(new Bad("price", 0), new Bad("price", -5), new Bad("price", 1_000_000_001L), new Bad("price", 1.5),
                 new Bad("title", "x".repeat(161)), new Bad("title", "  "), new Bad("title", "a\0b"), new Bad("description", "x".repeat(3001)),
@@ -96,13 +96,17 @@ class JobSecurityHttpTest {
                 new Bad("deadline", "ngày mai"), new Bad("skillCode", "khong-co"), new Bad("ownerId", UUID.randomUUID().toString())))
             api.expect(400, "POST", "jobs", owner, post(bad.field(), bad.value()));
         assertEquals(0, api.get("jobs?mine=true&state=ALL", owner).get("items").size());
-        for (var ok : List.of(new Bad("price", 1), new Bad("price", 1_000_000_000L), new Bad("title", "ộ".repeat(160)),
+        for (var ok : List.of(new Bad("price", 1), new Bad("price", 50), new Bad("title", "ộ".repeat(160)),
                 new Bad("description", "x".repeat(3000)), new Bad("maxApplicants", 50)))
             api.expect(201, "POST", "jobs", owner, post(ok.field(), ok.value()));
+        // Ví có 50 coin, chưa được nợ. Người chưa xác minh email có 0 coin.
+        for (var price : List.of(51, 1_000_000_000L))
+            api.refuse(409, "NOT_ENOUGH_COINS", "POST", "jobs", owner, post("price", price));
+        api.refuse(409, "NOT_ENOUGH_COINS", "POST", "jobs", api.register("no-coin"), post("price", 1));
     }
 
     @Test void search_withSqlOrWildcardKeyword_isTreatedAsPlainText() throws Exception {
-        var owner = api.register("find-owner");
+        var owner = api.welcomed("find-owner");
         create(owner);
         for (String keyword : List.of("' OR 1=1 --", "%", "_", "\\", "'; DROP TABLE tb.job; --")) {
             var found = api.get("jobs?mine=true&keyword=" + java.net.URLEncoder.encode(keyword, "UTF-8"), owner);

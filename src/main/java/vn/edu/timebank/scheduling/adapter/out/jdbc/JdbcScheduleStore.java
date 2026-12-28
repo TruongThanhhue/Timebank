@@ -53,6 +53,9 @@ public class JdbcScheduleStore implements ScheduleStore {
         return jdbc.query("select * from tb.availability where member_id=? and starts_at<? and ends_at>? order by starts_at,id",
                 AVAILABILITY,member,db(w.end()),db(w.start()));
     }
+    @Override public List<Work> work(UUID member) {
+        return jdbc.query("select * from tb.work_calendar(?)",(rs,n)->new Work(rs.getString("title"),range(rs),rs.getBoolean("held")),member);
+    }
     @Override public Availability add(Availability a) {
         try {
             jdbc.update("insert into tb.availability(id,member_id,starts_at,ends_at,busy) values (?,?,?,?,?)",

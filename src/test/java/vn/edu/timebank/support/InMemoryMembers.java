@@ -53,10 +53,27 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
         members.put(id, Member.restore(m.id(), m.email(), m.passwordHash(), active,
                 m.createdAt(), m.role()));
     }
-    @Override public List<Member> findPage(int limit, int offset) {
+    private final Map<UUID, String> newEmails = new HashMap<>();
+    private final Map<UUID, Boolean> online = new HashMap<>();
+    @Override public String newEmail(UUID id) { return newEmails.get(id); }
+    @Override public void saveNewEmail(UUID id, String email) { newEmails.put(id, email); }
+    @Override public void changeEmail(UUID id) {
+        String email = newEmails.remove(id);
+        if (findByEmail(email).isPresent()) throw DomainException.conflict("EMAIL_TAKEN", "dup");
+        Member m = members.get(id);
+        members.put(id, Member.restore(id, email, m.passwordHash(), m.isActive(), m.createdAt(), m.role()));
+        confirmEmail(id);
+    }
+    @Override public void presence(UUID id, boolean on) { online.put(id, on); }
+    @Override public boolean unlock(UUID admin, UUID id) {
+        if (members.get(id).isActive() || closed.contains(id)) return false;
+        setActive(id, true);
+        return true;
+    }
+    @Override public List<Account> findPage(int limit, int offset) {
         return members.values().stream()
                 .sorted(java.util.Comparator.comparing(Member::createdAt).thenComparing(Member::id).reversed())
-                .skip(offset).limit(limit).map(InMemoryMembers::copy).toList();
+                .skip(offset).limit(limit).map(m -> new Account(copy(m), closed.contains(m.id()), online.getOrDefault(m.id(), false), null)).toList();
     }
 
     /** Giả lập ops/promote-admin.sql: vai trò chỉ đổi từ bên ngoài ứng dụng. */

@@ -1,6 +1,7 @@
 // F15. Các lỗi giao diện tìm thấy khi kiểm thử ngày 28/12: đánh dấu nhầm tin, treo khi mở nhiều tab, mất chữ khi hết phiên.
 const {randomUUID} = require('node:crypto');
 const assert = require('node:assert/strict');
+const {poster} = require('./helper.cjs');
 const password = 'TrangThai123';
 
 module.exports = async (browser,origin)=>{
@@ -12,10 +13,11 @@ module.exports = async (browser,origin)=>{
     const text = await r.text();
     return text ? JSON.parse(text) : null;
   }
+  const signIn = async user => ({...user,token:(await call('POST','auth/login',null,user)).accessToken});
   async function member() {
     const user = {email:'fix-'+randomUUID()+'@example.test',password};
     await call('POST','auth/register',null,user);
-    return {...user,token:(await call('POST','auth/login',null,user)).accessToken};
+    return signIn(user);
   }
   async function room(boss,worker,title) {
     const job = await call('POST','jobs',boss,{title,description:'Hướng dẫn',skillCode:'java',workMode:'ONLINE',
@@ -27,7 +29,6 @@ module.exports = async (browser,origin)=>{
     const p = await ctx.newPage();
     p.setDefaultTimeout(10000);
     await p.goto(origin+'/',{timeout:12000});
-    await p.click('#header-login-btn');
     await p.fill('#login-email',user.email);
     await p.fill('#login-password',password);
     await p.click('#form-login [type=submit]');
@@ -44,7 +45,7 @@ module.exports = async (browser,origin)=>{
 
   /** Người thuê có 30 thông báo: 5 việc, mỗi việc có 1 đơn, 4 đề xuất và 1 tin nhắn. */
   async function busyInbox(ctx) {
-    const boss = await member(), workers = [], rooms = [];
+    const boss = await signIn(poster()), workers = [], rooms = [];
     for(let i=0;i<5;i++) {
       workers.push(await member());
       rooms.push(await room(boss,workers[i],'Việc số '+(i+1)));
@@ -102,7 +103,7 @@ module.exports = async (browser,origin)=>{
 
   // F15-06: bảy tab cùng tài khoản. Chỉ tab đang hiện giữ kết nối, tab quay lại thì tự nối và cập nhật.
   await inContext(async ctx=>{
-    const user = await member(), tabs = [];
+    const user = await signIn(poster()), tabs = [];
     for(let i=0;i<7;i++) {
       if(i) await setHidden(tabs[i-1],true);
       tabs.push(await login(ctx,user));
@@ -116,7 +117,7 @@ module.exports = async (browser,origin)=>{
 
   // F15-09: hết phiên thì chỉ báo, không đẩy ra màn đăng nhập, không xóa chữ đang gõ.
   await inContext(async ctx=>{
-    const user = await member(), p = await login(ctx,user);
+    const user = await signIn(poster()), p = await login(ctx,user);
     await p.click('[data-click="openEditProfileModal"]:visible');
     await p.locator('#edit-profile-modal textarea').first().fill('Đoạn giới thiệu đang viết dở');
     await p.route('**/api/v1/**',r=>r.fulfill({status:401,contentType:'application/json',body:'{}'}));

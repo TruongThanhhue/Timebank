@@ -41,7 +41,7 @@ const ctx = vm.createContext({document, Option, URLSearchParams, confirm:()=>tru
   URL:{createObjectURL(data) {calendar=data;return 'blob:test';}},setTimeout(){} });
 vm.runInContext(read('scheduling.js'),ctx);
 const a='10000000-0000-4000-8000-000000000001', b='20000000-0000-4000-8000-000000000002';
-let me=a, booking, availability=[], lastQuery, incoming;
+let me=a, booking, availability=[], work=[], lastQuery, incoming;
 const stamp=hours=>new Date(Math.floor(Date.now()/900000)*900000+hours*3600000).toISOString();
 const slot = {startsAt:stamp(24),endsAt:stamp(25)};
 const replacement = {startsAt:stamp(27),endsAt:stamp(28)};
@@ -53,6 +53,7 @@ async function api(url,verb='GET',body) {
     if (verb==='POST') availability.push({id:'f',...body});
     return availability;
   }
+  if (route==='scheduling/work') return work;
   if (route==='scheduling/suggestions') {
     lastQuery=new URLSearchParams(query);
     return [lastQuery.has('replaceId')?replacement:slot];

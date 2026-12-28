@@ -21,5 +21,7 @@ public interface ChatStore {
     /** Tin nhắn thường thì hours, price, startsAt là null. */
     void add(UUID room, UUID me, String text, Integer hours, Long price, Instant startsAt);
     void close(UUID room, String status);                       // đề xuất đang ở status này thành COUNTERED
+    /** Cả hai còn rảnh trong khung giờ của đề xuất. Giữ khóa lịch của hai bên tới hết giao dịch. */
+    boolean bothFree(UUID room, long offerId);
     void accept(UUID room, long offerId);
 }

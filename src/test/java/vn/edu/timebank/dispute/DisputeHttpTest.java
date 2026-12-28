@@ -348,7 +348,9 @@ class DisputeHttpTest {
     /** Từng chỉ tìm được khi gõ đúng hoa thường và đủ dấu. */
     @Test void searchIgnoresCaseAndVietnameseMarks() throws Exception {
         String code=UUID.randomUUID().toString().substring(0,8);
-        String id=expect(201,"POST","jobs",register(),Map.of("title","HỌC ĐẠI SỐ "+code,"description","Bài tập","skillCode","java",
+        var owner=register();
+        db.queryForList("SELECT tb.confirm_email(?::uuid)",owner.id()); // có 50 coin để đăng tin
+        String id=expect(201,"POST","jobs",owner,Map.of("title","HỌC ĐẠI SỐ "+code,"description","Bài tập","skillCode","java",
                 "workMode","ONLINE","requiredLevel",0,"price",10,"maxApplicants",2,
                 "deadline",java.time.Instant.now().plusSeconds(86400).toString())).get("id").asText();
         var reader=register();

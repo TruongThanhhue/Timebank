@@ -1,7 +1,6 @@
 package vn.edu.timebank.identity.adapter.in.web;
 
 import java.security.Principal;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -11,17 +10,33 @@ import vn.edu.timebank.identity.application.port.in.AccountUseCase;
 @RequestMapping("/api/v1")
 public class AccountController {
     record VerifyRequest(String token) {}
+    record EmailRequest(String password, String newEmail) {}
+    record PasswordRequest(String oldPassword, String newPassword) {}
+    record PresenceRequest(boolean online) {}
     private final AccountUseCase account;
     public AccountController(AccountUseCase account) { this.account = account; }
     private static UUID actor(Principal user) { return UUID.fromString(user.getName()); }
 
     @GetMapping("/account")
-    public Map<String, Boolean> status(Principal user) {
-        return Map.of("emailVerified", account.emailVerified(actor(user)));
-    }
+    public AccountUseCase.Status status(Principal user) { return account.status(actor(user)); }
+
     @PostMapping("/account/verification")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void send(Principal user) { account.sendVerification(actor(user)); }
+
+    @PostMapping("/account/email")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void email(Principal user, @RequestBody EmailRequest body) {
+        account.changeEmail(actor(user), body.password(), body.newEmail());
+    }
+    @PostMapping("/account/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void password(Principal user, @RequestBody PasswordRequest body) {
+        account.changePassword(actor(user), body.oldPassword(), body.newPassword());
+    }
+    @PostMapping("/account/presence")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void presence(Principal user, @RequestBody PresenceRequest body) { account.presence(actor(user), body.online()); }
 
     @PostMapping("/account/close")
     @ResponseStatus(HttpStatus.NO_CONTENT)

@@ -204,7 +204,7 @@ function createInbox(api, isAdmin, subscribe, showMember) {
   // Bảng cảnh báo gian lận của quản trị viên.
   const kinds={PAIR:'Thuê qua lại',REPEAT:'Thuê một chiều từ 10 lần',RING:'Vòng tròn ba người',
     FUNNEL:'Nhiều người dồn xu cho một người',CLONE:'Chung hộp thư'};
-  const states={NEW:'new',ACKNOWLEDGED:'seen',DISMISSED:'dismissed'};
+  const states={NEW:'new',ACKNOWLEDGED:'seen',HANDLED:'handled',DISMISSED:'dismissed'};
   function closeRisk() {
     ++review;
     alerts=[]; shown='NEW'; limit=10;
@@ -219,6 +219,35 @@ function createInbox(api, isAdmin, subscribe, showMember) {
       await loadRisk(false);
     } catch(e) { el('risk-status').textContent=failure(e); }
   }
+  /** Biểu mẫu xử lý một người trong cảnh báo. Bỏ trống hết hình phạt thì chỉ gửi nhắc nhở. */
+  function punishForm(alert,m) {
+    const form=node('form',null,'risk-punish'), coins=node('input'), stars=node('select'), lock=node('input'), reason=node('textarea');
+    const line=(text,input)=>{ const label=node('label',text); label.append(input); return label; };
+    Object.assign(coins,{type:'number',min:0,max:Math.min(100,m.coins),step:1,value:0,required:true});
+    for(const [value,text] of [[0,'Không trừ'],[0.5,'Trừ 0,5 sao'],[1,'Trừ 1 sao'],[2,'Trừ 2 sao']]) stars.add(new Option(text,value));
+    lock.type='checkbox';
+    Object.assign(reason,{required:true,minLength:10,maxLength:1000,rows:2,placeholder:'Bằng chứng và lý do, từ 10 ký tự. Người bị xử lý không thấy phần này.'});
+    const send=button('Xác nhận xử lý');
+    send.type='submit';
+    form.append(node('strong','Xử lý '+m.name),line('Trừ TimeCoin về quỹ (0 – '+coins.max+')',coins),line('Trừ sao uy tín',stars));
+    const lockLine=node('label',null,'risk-lock');
+    lockLine.append(lock,'Khóa tài khoản, mở lại được ở bảng Tài khoản');
+    form.append(lockLine,line('Lý do',reason),send,button('Đóng',()=>form.remove()));
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const body={member:m.id,coins:Number(coins.value),stars:Number(stars.value),lock:lock.checked,reason:reason.value};
+      const parts=[body.coins && 'trừ '+body.coins+' TimeCoin',body.stars && 'trừ '+String(body.stars).replace('.',',')+' sao uy tín',
+        body.lock && 'khóa tài khoản'].filter(Boolean);
+      if(!confirm(parts.length?'Phạt '+m.name+': '+parts.join(', ')+'?':'Chỉ gửi nhắc nhở cho '+m.name+'?')) return;
+      send.disabled=true;
+      try {
+        await api('admin/alerts/'+alert.id+'/penalties','POST',body);
+        showToast('Đã xử lý '+m.name+'. Xem lại ở mục Đã xử lý.','success');
+        await loadRisk(false);
+      } catch(err) { send.disabled=false; el('risk-status').textContent=failure(err); showToast(failure(err),'error'); }
+    };
+    return form;
+  }
   function alertCard(alert) {
     const li=node('li');
     li.append(node('strong',kinds[alert.kind]),node('span',alert.kind==='CLONE'?alert.members.length+' tài khoản':
@@ -227,8 +256,20 @@ function createInbox(api, isAdmin, subscribe, showMember) {
     const people=node('div',null,'nt-links');
     alert.members.forEach((m,i)=>people.append(m.active?
       button(m.name+' · '+m.id.slice(0,8)+(alert.kind==='FUNNEL' && !i?' (người nhận)':''),()=>showMember(m.id)):
-      node('span',m.name+' · '+m.id.slice(0,8)+' (đã đóng)')));
+      node('span',m.name+' · '+m.id.slice(0,8)+' (đã đóng hoặc bị khóa)')));
     li.append(people);
+    if(alert.state!=='DISMISSED') {
+      const todo=node('div',null,'nt-links');
+      for(const m of alert.members) if(!m.admin && !m.handled) {
+        const open=button('Xử lý '+m.name,()=>{ li.querySelector('.risk-punish')?.remove(); todo.after(punishForm(alert,m)); });
+        open.className='risk-act';
+        todo.append(open);
+      }
+      if(todo.childNodes.length) li.append(todo);
+    }
+    for(const p of alert.penalties) li.append(node('p','Đã xử lý '+p.name+' lúc '+time.format(new Date(p.at))+': '+
+      ([p.coins && 'trừ '+p.coins+' TimeCoin',p.stars && 'trừ '+String(p.stars).replace('.',',')+' sao',p.locked && 'khóa tài khoản']
+        .filter(Boolean).join(', ') || 'nhắc nhở')+'. Lý do: '+p.reason,'risk-done'));
     if(alert.contracts) {
       const proof=node('details');
       proof.append(node('summary','Hợp đồng làm bằng chứng'),...alert.contracts.map(c=>
@@ -237,8 +278,8 @@ function createInbox(api, isAdmin, subscribe, showMember) {
       li.append(proof);
     }
     li.append(node('small','Phát hiện '+time.format(new Date(alert.foundAt))));
-    if(alert.reason) li.append(node('p',(alert.state==='NEW'?'Lần trước bỏ qua: ':'Lý do: ')+alert.reason+' · '+alert.reviewer));
-    if(alert.state==='DISMISSED') return li;
+    if(alert.reason) li.append(node('p',(alert.state==='DISMISSED'?'Lý do: ':'Lần trước bỏ qua: ')+alert.reason+' · '+alert.reviewer));
+    if(alert.state==='DISMISSED' || alert.state==='HANDLED') return li;
     const form=node('form',null,'risk-form'), reason=node('input');
     reason.required=true; reason.minLength=10; reason.maxLength=500;
     reason.placeholder='Lý do bỏ qua, từ 10 ký tự';

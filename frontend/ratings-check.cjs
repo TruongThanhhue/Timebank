@@ -14,7 +14,6 @@ module.exports = async (browser, origin, runtime) => {
     p.setDefaultTimeout(8000);
     await p.route('**/*',route => route.request().url().startsWith(origin+'/') ? route.continue() : route.abort());
     await p.goto(origin+'/'+link);
-    if (!link) await p.click('#header-login-btn');
     await p.fill('#login-email',email);
     await p.fill('#login-password','TrangThai123');
     await p.click('#form-login [type=submit]');
@@ -84,7 +83,7 @@ module.exports = async (browser, origin, runtime) => {
 
     // Đăng xuất thì không còn gì của tài khoản vừa rồi.
     await worker.click('#header-profile-btn');
-    await worker.click('[data-click="handleLogout"]:visible');
+    await worker.click('#account-menu [data-click=handleLogout]');
     assert.equal(await b.textContent(),'');
     assert.deepEqual(failures,[]);
     console.log('PASS F07: rate from escrow, blind until both, scores, profile, hide and show, reset, 320/390/1440px');

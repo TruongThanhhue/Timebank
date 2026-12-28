@@ -40,7 +40,7 @@ class RegressionHttpTest {
 
     /** B02. Trước đây chủ tin hủy tài khoản thì đơn kẹt ở SUBMITTED và không rút được. */
     @Test void b02_pendingApplication_afterTheOwnerClosesTheAccount_isDecided() throws Exception {
-        var owner = api.register("bug-owner");
+        var owner = api.welcomed("bug-owner");
         var worker = api.register("bug-worker");
         apply(worker, job(owner));
         api.expect(204, "POST", "account/close", owner, null);
@@ -50,7 +50,7 @@ class RegressionHttpTest {
     /** B03. Nhận một người đã hủy tài khoản: tin khóa ở FILLED, người còn lại bị từ chối, không ai làm việc.
      *  Từ V42, hủy tài khoản thì đơn của mình tự rút. */
     @Test void b03_accept_applicantWhoClosedTheAccount_isRefused() throws Exception {
-        var owner = api.register("bug-boss");
+        var owner = api.welcomed("bug-boss");
         var gone = api.register("bug-gone");
         String job = job(owner), letter = apply(gone, job);
         api.expect(204, "POST", "account/close", gone, null);

@@ -122,7 +122,7 @@ Tài khoản mới bỏ đi chỉ làm hệ thống thiệt tối đa 50 coin, t
 
 ## Demo bằng hai tài khoản
 
-1. A bấm **Gửi email xác minh** trong hồ sơ và mở liên kết để nhận 50 coin (bản demo in liên kết ra cửa sổ chạy ứng dụng). A đăng tin 30 TimeCoin ở **Việc làm**. B ứng tuyển.
+1. A bấm **Gửi email xác minh** trong **Cài đặt** và mở liên kết để nhận 50 coin (bản demo in liên kết ra cửa sổ chạy ứng dụng). A đăng tin 30 TimeCoin ở **Việc làm**. B ứng tuyển.
 2. Ở **Tin nhắn**, B chọn giờ bắt đầu (demo thì chọn cách hiện tại khoảng 5 phút) và đề xuất 45, A chấp nhận.
 3. Ở **Việc làm**, A chọn B. Vào **Kí quỹ & Ví**, bấm **Ký quỹ**. Ví A còn 5.
 4. Chờ tới giờ hẹn thì nút **Bắt đầu làm** tự hiện (đừng tải lại trang, vì phải đăng nhập lại). B bấm nút đó, rồi bấm **Hủy kèo** để xem mức phạt 4 và bấm **Thôi**. A không tự hủy được nữa, chỉ còn **Mở tranh chấp**.

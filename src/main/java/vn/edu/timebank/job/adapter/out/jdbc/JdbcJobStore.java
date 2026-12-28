@@ -18,16 +18,17 @@ public class JdbcJobStore implements JobStore {
     public JdbcJobStore(@Qualifier("businessJdbc") JdbcTemplate jdbc) { this.jdbc=jdbc; }
 
     private static final String BOARD = """
-        SELECT j.*,mine.status AS my_status FROM tb.job_board j
+        SELECT j.*,mine.status AS my_status,mine.id AS my_room FROM tb.job_board j
         LEFT JOIN tb.job_submission mine ON mine.job_id=j.id AND mine.worker_id=?
         """;
     private static final RowMapper<Job> JOB = (r,n) -> new Job(r.getObject("id",UUID.class),
             r.getObject("employer_id",UUID.class),r.getString("owner_name"),
             new Job.Terms(r.getString("title"),r.getString("description"),r.getString("skill_code"),
                     WorkMode.valueOf(r.getString("work_mode")),r.getInt("required_level"),r.getLong("price"),
-                    r.getInt("max_applicants"),r.getTimestamp("deadline").toInstant()),
+                    r.getInt("max_applicants"),r.getTimestamp("deadline").toInstant(),
+                    r.getObject("latitude")==null ? null : new Job.Place(r.getDouble("latitude"),r.getDouble("longitude"))),
             r.getString("skill_name"),Job.State.valueOf(r.getString("state")),r.getInt("pending"),
-            r.getLong("total"),r.getInt("revision"),r.getString("my_status"));
+            r.getLong("total"),r.getInt("revision"),r.getString("my_status"),r.getObject("my_room",UUID.class));
     private static final String APPLICATIONS = """
         SELECT a.id,a.job_id,j.title,a.worker_id,p.display_name,a.message,a.status,a.submitted_at,j.open
         FROM tb.job_submission a JOIN tb.job j ON j.id=a.job_id
@@ -48,17 +49,19 @@ public class JdbcJobStore implements JobStore {
     @Override public void create(UUID id, UUID owner, Job.Terms t) {
         jdbc.update("""
             INSERT INTO tb.job(id,employer_id,title,description,skill_code,work_mode,required_level,price,
-                max_applicants,deadline) VALUES(?,?,?,?,?,?,?,?,?,?)
+                max_applicants,deadline,latitude,longitude) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
             """,id,owner,t.title(),t.description(),t.skillCode(),t.workMode().name(),t.requiredLevel(),
-                t.price(),t.maxApplicants(),t.deadline().atOffset(ZoneOffset.UTC));
+                t.price(),t.maxApplicants(),t.deadline().atOffset(ZoneOffset.UTC),latitude(t),longitude(t));
     }
     @Override public void edit(UUID id, Job.Terms t) {
         jdbc.update("""
             UPDATE tb.job SET title=?,description=?,skill_code=?,work_mode=?,required_level=?,price=?,
-                max_applicants=?,deadline=?,revision=revision+1 WHERE id=?
+                max_applicants=?,deadline=?,latitude=?,longitude=?,revision=revision+1 WHERE id=?
             """,t.title(),t.description(),t.skillCode(),t.workMode().name(),t.requiredLevel(),t.price(),
-                t.maxApplicants(),t.deadline().atOffset(ZoneOffset.UTC),id);
+                t.maxApplicants(),t.deadline().atOffset(ZoneOffset.UTC),latitude(t),longitude(t),id);
     }
+    private static Double latitude(Job.Terms t) { return t.place()==null ? null : t.place().latitude(); }
+    private static Double longitude(Job.Terms t) { return t.place()==null ? null : t.place().longitude(); }
     @Override public void close(UUID id) {
         jdbc.update("UPDATE tb.job SET open=false,revision=revision+1 WHERE id=?",id);
     }
@@ -84,6 +87,18 @@ public class JdbcJobStore implements JobStore {
         args.add(limit);
         args.add(offset);
         return jdbc.query(sql+" LIMIT ? OFFSET ?",JOB,args.toArray());
+    }
+    /** Công thức haversine, đường kính Trái Đất 12742 km. Lọc theo vĩ độ trước (1 độ khoảng 111 km) để dùng được chỉ mục. */
+    @Override public List<Near> nearby(UUID viewer, Job.Place from, int radiusKm, int limit) {
+        double band=radiusKm/111.0;
+        return jdbc.query("SELECT * FROM (SELECT b.*,"+"""
+            12742*asin(least(1,sqrt(power(sin(radians(latitude-?)/2),2)
+                +cos(radians(?))*cos(radians(latitude))*power(sin(radians(longitude-?)/2),2)))) AS km
+            """+"FROM ("+BOARD+"""
+            ) b WHERE state='OPEN' AND employer_id<>? AND latitude BETWEEN ?::numeric AND ?::numeric) found
+            WHERE km<=? ORDER BY km,id LIMIT ?
+            """,(r,n)->new Near(JOB.mapRow(r,n),r.getDouble("km")),from.latitude(),from.latitude(),from.longitude(),
+                viewer,viewer,from.latitude()-band,from.latitude()+band,radiusKm,limit);
     }
     @Override public Usage usage(UUID actor) {
         return jdbc.queryForObject("""

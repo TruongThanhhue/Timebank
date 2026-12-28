@@ -18,7 +18,6 @@ module.exports = async (browser, origin) => {
       });
     }
     await page.goto(origin+'/');
-    await page.click('#header-login-btn');
     await page.click('#auth-tab-register');
     await page.fill('#reg-email','contract-'+randomUUID()+'@example.test');
     await page.fill('#reg-name','Người làm F14');

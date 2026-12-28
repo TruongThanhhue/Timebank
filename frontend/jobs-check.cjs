@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
+const {poster,logout} = require('./helper.cjs');
 
 module.exports = async (browser, origin, runtime) => {
   assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/);
@@ -9,7 +10,7 @@ module.exports = async (browser, origin, runtime) => {
   const pages = [], failures = [];
   const shot = (page,name) => page.screenshot({path:path.join(runtime,'f12-'+name+'.png')});
   const click = (p,text) => p.getByRole('button',{name:text,exact:true}).click();
-  async function account(name) {
+  async function account(name,user) {
     const p=await browser.newPage({viewport:{width:1440,height:1024},locale:'vi-VN',reducedMotion:'reduce',timezoneId:'Asia/Ho_Chi_Minh'});
     pages.push(p);
     p.on('pageerror',error=>failures.push(error.message));
@@ -17,14 +18,19 @@ module.exports = async (browser, origin, runtime) => {
     p.setDefaultTimeout(8000);
     await p.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
     await p.goto(origin+'/');
-    await p.click('#header-login-btn');
-    await p.click('#auth-tab-register');
-    await p.fill('#reg-email','jobs-'+randomUUID()+'@example.test');
-    await p.fill('#reg-name',name);
-    const password='TimeBank'+Date.now();
-    await p.fill('#reg-pass',password);
-    await p.fill('#reg-pass2',password);
-    await p.click('#form-register [type=submit]');
+    if (user) {
+      await p.fill('#login-email',user.email);
+      await p.fill('#login-password',user.password);
+      await p.click('#form-login [type=submit]');
+    } else {
+      const password='TimeBank'+Date.now();
+      await p.click('#auth-tab-register');
+      await p.fill('#reg-email','jobs-'+randomUUID()+'@example.test');
+      await p.fill('#reg-name',name);
+      await p.fill('#reg-pass',password);
+      await p.fill('#reg-pass2',password);
+      await p.click('#form-register [type=submit]');
+    }
     await p.waitForSelector('#view-profile');
     await p.click('[data-nav="post"]');
     await p.waitForSelector('#jb-quota strong');
@@ -54,7 +60,7 @@ module.exports = async (browser, origin, runtime) => {
     assert.match(await p.textContent('#jb-quota'),/4\/5/);
   }
   try {
-    const a=await account('Mai Quốc Anh');
+    const a=await account(null,poster());
     await publish(a,'Góp ý CV thực tập','cv','Mình muốn rà lại phần dự án và cách mô tả kinh nghiệm trước khi ứng tuyển.',20,3);
     await publish(a,'Luyện nói tiếng Anh theo cặp','english','Cùng luyện phỏng vấn trong 45 phút và góp ý cách phát âm.',45,2);
     await publish(a,'Hướng dẫn làm báo cáo Excel','excel','Cần hỗ trợ tổng hợp số liệu bằng PivotTable và biểu đồ cho bài tập nhóm.',40,4);
@@ -120,8 +126,7 @@ module.exports = async (browser, origin, runtime) => {
     await d.locator('#jb-results').getByText('Đã rút',{exact:true}).waitFor();
     await a.click('[data-tab="posts"]');
     await card(a).getByText('Đang nhận đơn',{exact:true}).waitFor();
-    await a.click('#header-profile-btn');
-    await a.click('[data-click="handleLogout"]:visible');
+    await logout(a);
     assert.equal(await a.locator('#jb-results').textContent(),'');
     assert.deepEqual(failures,[]);
     console.log('PASS F12: 4 accounts, full, withdrawal, no repeat, acceptance, undo by both sides, reset, 320/390/1440px');

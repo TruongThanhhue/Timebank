@@ -182,6 +182,7 @@ public final class SchedulingChecks {
         public List<Availability> availability(UUID m,TimeRange w) {
             return slots.values().stream().filter(a -> a.member().equals(m) && a.range().overlaps(w)).toList();
         }
+        public List<Work> work(UUID m) { return List.of(); }
         public Availability add(Availability a) { slots.put(a.id(),a); return a; }
         public boolean remove(UUID m,UUID id) {
             var a = slots.get(id);

@@ -18,6 +18,11 @@
   <script src="/assets/visit.js" defer></script>
   <script src="/assets/lucide.min.js" defer></script>
   <script src="/assets/leaflet.js" defer></script>
+  <link rel="stylesheet" href="/member.css">
+  <script src="/clock.js" defer></script>
+  <script src="/place.js" defer></script>
+  <script src="/home.js" defer></script>
+  <script src="/display.js" defer></script>
   <script src="/preview.js" defer></script>
   <link rel="stylesheet" href="/review.css">
   <link rel="stylesheet" href="/sharing.css">
@@ -287,6 +292,9 @@
           <button type="button" id="nt-bell" hidden aria-label="Thông báo" aria-haspopup="dialog" aria-controls="nt-dialog">
             <i data-lucide="bell" aria-hidden="true"></i><span id="nt-count" hidden></span>
           </button>
+          <button type="button" id="header-settings-btn" hidden data-click="navigate" data-arg="settings" aria-label="Cài đặt" title="Cài đặt">
+            <i data-lucide="settings" aria-hidden="true"></i>
+          </button>
           <!-- Login / Register Button (only when logged out) -->
           <button type="button" id="header-login-btn" data-click="openAuthScreen" data-arg="login" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-xs font-semibold text-white shadow-xs transition whitespace-nowrap">
             <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Đăng nhập / Đăng ký
@@ -297,12 +305,19 @@
             <i data-lucide="shield" class="w-3.5 h-3.5"></i> Trang quản trị
           </button>
 
-          <!-- User Profile Avatar Button (only when logged in) -->
-          <button type="button" id="header-profile-btn" hidden aria-label="Hồ sơ của tôi" data-click="navigate" data-arg="profile" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border border-slate-200 hover:border-brand-400 bg-white transition" title="Hồ sơ cá nhân & Đăng xuất">
-            <div class="w-7 h-7 rounded-full bg-brand-500 text-white text-xs font-bold flex items-center justify-center shrink-0" id="header-avatar-initials"></div>
-            <span class="hidden lg:inline text-xs font-semibold text-slate-700 max-w-[140px] truncate" id="header-user-name"></span>
-            <span id="header-admin-badge" hidden class="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">Quản trị viên</span>
-          </button>
+          <!-- Bấm vào tên mở menu 2 lựa chọn (chỉ hiện khi đã đăng nhập) -->
+          <div id="account-box" class="relative">
+            <button type="button" id="header-profile-btn" hidden aria-label="Tài khoản của tôi" aria-expanded="false" aria-controls="account-menu" data-click="toggleAccountMenu" class="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full border border-slate-200 hover:border-brand-400 bg-white transition">
+              <div class="w-7 h-7 rounded-full bg-brand-500 text-white text-xs font-bold flex items-center justify-center shrink-0" id="header-avatar-initials"></div>
+              <span class="hidden lg:inline text-xs font-semibold text-slate-700 max-w-[140px] truncate" id="header-user-name"></span>
+              <span id="header-admin-badge" hidden class="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">Quản trị viên</span>
+              <i data-lucide="chevron-down" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+            <div id="account-menu" hidden>
+              <button type="button" data-click="navigate" data-arg="profile"><i data-lucide="user-round"></i>Xem hồ sơ</button>
+              <button type="button" data-click="handleLogout"><i data-lucide="log-out"></i>Đăng xuất</button>
+            </div>
+          </div>
 
           <!-- Mobile Menu Toggle -->
           <button type="button" data-click="toggleMobileMenu" class="xl:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Mở menu">
@@ -323,6 +338,7 @@
           <button type="button" data-click="navigate" data-arg="events" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="gift" class="w-4 h-4 text-brand-600"></i> Sự kiện & Ưu đãi</button>
           <button type="button" data-click="navigate" data-arg="review" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="star" class="w-4 h-4 text-brand-600"></i> Đánh giá & Tố cáo</button>
           <button type="button" data-click="navigate" data-arg="profile" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="user" class="w-4 h-4 text-brand-600"></i> Hồ sơ cá nhân</button>
+          <button type="button" data-click="navigate" data-arg="settings" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-slate-50 hover:bg-brand-50 text-slate-700"><i data-lucide="settings" class="w-4 h-4 text-brand-600"></i> Cài đặt</button>
           <button type="button" id="mobile-admin-btn" hidden data-click="navigate" data-arg="admin" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium bg-brand-50 hover:bg-brand-100 text-brand-800"><i data-lucide="shield" class="w-4 h-4 text-brand-600"></i> Trang quản trị</button>
         </div>
         <div class="mt-2 pt-2 border-t border-slate-100 flex gap-2">
@@ -344,7 +360,7 @@
           <div class="lg:col-span-7 p-6 sm:p-8 space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold">
               <span class="w-2 h-2 rounded-full bg-brand-500"></span>
-              Việc làm mẫu tại Tây Hồ, Hà Nội
+              <span id="home-place">Việc làm mẫu tại Tây Hồ, Hà Nội</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
               Trao đổi thời gian & kỹ năng minh bạch cùng <span class="text-brand-600">TimeBank</span>
@@ -376,7 +392,7 @@
             </div>
             <div class="min-w-0">
               <div class="text-xs text-slate-500 truncate">Số dư khả dụng</div>
-              <div class="text-xl font-extrabold text-slate-900"><span id="home-kpi-coin">480</span> Coin</div>
+              <div class="text-xl font-extrabold text-slate-900"><span id="home-kpi-coin">—</span> Coin</div>
             </div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
@@ -385,7 +401,7 @@
             </div>
             <div class="min-w-0">
               <div class="text-xs text-slate-500 truncate">Đang kí quỹ Escrow</div>
-              <div class="text-xl font-extrabold text-slate-900"><span id="home-kpi-escrow">220</span> Coin</div>
+              <div class="text-xl font-extrabold text-slate-900"><span id="home-kpi-escrow">—</span> Coin</div>
             </div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
@@ -394,7 +410,7 @@
             </div>
             <div class="min-w-0">
               <div class="text-xs text-slate-500 truncate">Giờ đã trao đổi</div>
-              <div class="text-xl font-extrabold text-slate-900">46.5 giờ</div>
+              <div class="text-xl font-extrabold text-slate-900"><span id="home-kpi-hours">—</span> giờ</div>
             </div>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center gap-3.5">
@@ -403,9 +419,14 @@
             </div>
             <div class="min-w-0">
               <div class="text-xs text-slate-500 truncate">Uy tín cộng đồng</div>
-              <div class="text-xl font-extrabold text-slate-900">4.9 ★ <span class="text-xs font-medium text-slate-400">(28)</span></div>
+              <div class="text-xl font-extrabold text-slate-900"><span id="home-kpi-stars">—</span> <span id="home-kpi-count" class="text-xs font-medium text-slate-500"></span></div>
             </div>
           </div>
+        </div>
+
+        <div id="home-gift" hidden>
+          <span>Xác minh email để nhận <strong>50 TimeCoin</strong> chào mừng.</span>
+          <button type="button" data-click="navigate" data-arg="settings">Xác minh ngay</button>
         </div>
 
         <!-- Search & Category Filter Bar -->
@@ -432,7 +453,7 @@
         <!-- Job Cards Grid -->
         <div>
           <div class="flex items-center justify-between mb-3">
-            <h2 class="text-lg font-bold text-slate-900">Công việc nổi bật quanh bạn</h2>
+            <h2 id="home-list-title" class="text-lg font-bold text-slate-900">Công việc nổi bật quanh bạn</h2>
             <span id="home-job-count" class="text-xs font-semibold text-slate-500"></span>
           </div>
           <div id="home-jobs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -444,11 +465,12 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 class="text-2xl font-extrabold text-slate-900">Tìm kiếm công việc ở gần</h1>
-            <p class="text-sm text-slate-500">Khám phá việc làm trực tiếp quanh khu vực Hà Nội theo bán kính và ngân sách Coin.</p>
+            <p class="text-sm text-slate-500">Việc làm trực tiếp quanh bạn, lọc theo bán kính và mức Coin.</p>
           </div>
           <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-sm">
-            <i data-lucide="navigation" class="w-4 h-4 text-brand-500"></i>
-            Vị trí của bạn: Tây Hồ, Hà Nội
+            <i data-lucide="navigation" class="w-4 h-4 text-brand-500 shrink-0"></i>
+            <span id="nearby-place" role="status">Vị trí mẫu: Tây Hồ, Hà Nội</span>
+            <button type="button" id="nearby-gps" hidden>Định vị lại</button>
           </div>
         </div>
 
@@ -456,7 +478,7 @@
         <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Bán kính tìm kiếm: <span id="nearby-radius-label" class="text-brand-600">8 km</span></label>
-            <input type="range" id="nearby-radius" min="2" max="15" value="8" data-input="updateNearbyFilters" class="w-full accent-brand-500" />
+            <input type="range" id="nearby-radius" min="1" max="50" value="8" data-input="updateNearbyFilters" class="w-full accent-brand-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Danh mục</label>
@@ -490,10 +512,10 @@
           <!-- Leaflet Map -->
           <div class="lg:col-span-7 bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm">
             <div id="nearby-map" class="w-full h-[460px] rounded-xl overflow-hidden bg-slate-100"></div>
-            <p id="map-fallback" hidden class="mt-2 text-xs text-slate-500">Chưa tải được bản đồ nền. Bạn vẫn có thể lọc các việc mẫu trong danh sách.</p>
+            <p id="map-fallback" hidden class="mt-2 text-xs text-slate-500">Chưa tải được bản đồ nền. Bạn vẫn có thể lọc việc trong danh sách.</p>
             <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-brand-500 inline-block"></span> Điểm công việc quanh bạn</span>
-              <span>Nhấn vào điểm đánh dấu trên bản đồ để xem nhanh và thương lượng</span>
+              <span>Bấm vào điểm đánh dấu để xem việc, bấm chỗ khác trên bản đồ để đổi vị trí của bạn</span>
             </div>
           </div>
         </div>
@@ -555,8 +577,20 @@
             <label>Chứng thực kỹ năng<select name="requiredLevel">
               <option value="0">Phổ thông</option><option value="1">Từ cấp 1</option><option value="2">Từ cấp 2</option><option value="3">Cấp 3</option>
             </select></label>
-            <label>Suất chờ xét (1–50)<input type="number" name="maxApplicants" min="1" max="50" step="1" value="5" required></label>
+            <label class="jb-wide">Suất chờ xét (1–50)<input type="number" name="maxApplicants" min="1" max="50" step="1" value="5" required></label>
             <label>Hạn ứng tuyển<input name="deadline" type="datetime-local" required></label>
+            <p class="jb-wide" id="jb-budget" role="status"></p>
+            <div class="jb-wide" id="jb-place" hidden>
+              <input type="hidden" name="latitude"><input type="hidden" name="longitude">
+              <strong>Nơi làm việc</strong>
+              <p id="jb-place-text" role="status" class="jb-dim"></p>
+              <div class="jb-line">
+                <button type="button" id="jb-here"><i data-lucide="locate-fixed"></i>Dùng vị trí hiện tại</button>
+                <button type="button" id="jb-noplace" class="jb-quiet" hidden>Bỏ vị trí</button>
+              </div>
+              <div id="jb-map" aria-label="Bấm bản đồ để chọn nơi làm việc"></div>
+              <p class="jb-dim">Chỉ lưu vị trí gần đúng, khoảng 100 m. Người tìm việc ở gần thấy điểm này trên bản đồ.</p>
+            </div>
             <p class="jb-wide jb-hint">Bạn có thể xét nhiều đơn và chọn một người. Sau đơn đầu tiên, bạn chỉ có thể xét đơn hoặc đóng tin.</p>
             <button class="jb-primary jb-wide" id="jb-save" type="submit">Đăng tin</button>
           </form>
@@ -847,7 +881,8 @@
               <option value="PAYOUT">Giải ngân / Nhận Coin</option>
               <option value="WELCOME">Quà chào mừng</option>
               <option value="REFUND">Hoàn tiền</option>
-              <option value="PENALTY">Tiền phạt</option>
+              <option value="PENALTY">Phạt hủy kèo</option>
+              <option value="FINE">Phạt vi phạm</option>
               <option value="REDEEM">Đổi quà</option>
               <option value="REVERSAL">Đảo giao dịch</option>
             </select>
@@ -885,7 +920,7 @@
         <div id="gift-panel" class="space-y-6" hidden>
           <div>
             <h1 class="text-2xl font-extrabold text-slate-900">Ưu đãi và quà tặng</h1>
-            <p class="text-sm text-slate-500">Dùng TimeCoin kiếm được từ việc làm để đổi quà. TimeCoin chào mừng không đổi quà được.</p>
+            <p class="text-sm text-slate-500">Dùng TimeCoin kiếm được từ việc làm để đổi quà.</p>
           </div>
           <section class="doc-card" aria-labelledby="gift-title">
             <div class="doc-heading"><h2 id="gift-title">Quà đang có</h2><p>Bạn đổi được <strong id="gift-coins">…</strong></p></div>
@@ -1064,8 +1099,8 @@
         <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Chức năng quản trị">
           <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 class="font-bold text-slate-900">Quản lý người dùng</h2>
-            <p class="mt-1 text-sm text-slate-600">Xem danh sách tài khoản và vai trò. Cấp hoặc thu hồi quyền quản trị làm bằng script quản trị cơ sở dữ liệu.</p>
-            <span class="mt-3 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Chỉ xem</span>
+            <p class="mt-1 text-sm text-slate-600">Xem ai đang trực tuyến, trạng thái tài khoản và mở khóa. Cấp quyền quản trị làm bằng script cơ sở dữ liệu.</p>
+            <a href="#admin-accounts-title" class="doc-button secondary mt-3">Xem tài khoản <i data-lucide="arrow-down"></i></a>
           </article>
           <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 class="font-bold text-slate-900">Quản lý chứng chỉ</h2>
@@ -1098,11 +1133,12 @@
             <h2 id="risk-title" tabindex="-1">Giám sát giao dịch và tài khoản</h2>
             <button type="button" class="doc-button secondary" id="risk-refresh">Làm mới</button>
           </div>
-          <p class="doc-note">Mỗi cảnh báo dựa trên hợp đồng đã giải ngân trong 30 ngày và cần được kiểm tra thêm. Hệ thống không tự khóa tài khoản hay trừ điểm.</p>
+          <p class="doc-note">Mỗi cảnh báo dựa trên hợp đồng đã giải ngân trong 30 ngày. Hệ thống không tự phạt: hãy xem bằng chứng, rồi bấm Xử lý cạnh tên người gian lận hoặc Bỏ qua nếu là giao dịch thật.</p>
           <p id="risk-status" role="status"></p>
           <div class="nt-controls">
             <button type="button" aria-pressed="true" id="risk-new">Cần xem (<span id="risk-new-count">0</span>)</button>
             <button type="button" aria-pressed="false" id="risk-seen">Đã xem (<span id="risk-seen-count">0</span>)</button>
+            <button type="button" aria-pressed="false" id="risk-handled">Đã xử lý (<span id="risk-handled-count">0</span>)</button>
             <button type="button" aria-pressed="false" id="risk-dismissed">Đã bỏ qua (<span id="risk-dismissed-count">0</span>)</button>
           </div>
           <ul id="risk-list"></ul>
@@ -1139,10 +1175,11 @@
         </section>
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="admin-accounts-title">
           <h2 id="admin-accounts-title" class="font-bold text-slate-900">Tài khoản (20 mới nhất)</h2>
+          <p class="doc-note">Trực tuyến nghĩa là đang mở TimeBank và đã đăng nhập. Đóng trang hoặc đăng xuất thì chuyển thành ngoại tuyến ngay, mất mạng thì sau tối đa 2 phút.</p>
           <div class="mt-3 overflow-x-auto">
             <table class="w-full text-left text-sm">
               <thead class="text-xs uppercase text-slate-500">
-                <tr><th class="py-2 pr-4">Email</th><th class="py-2 pr-4">Vai trò</th><th class="py-2 pr-4">Trạng thái</th><th class="py-2">Ngày tạo</th></tr>
+                <tr><th class="py-2 pr-4">Email</th><th class="py-2 pr-4">Vai trò</th><th class="py-2 pr-4">Tài khoản</th><th class="py-2 pr-4">Trực tuyến</th><th class="py-2 pr-4">Ngày tạo</th><th class="py-2"></th></tr>
               </thead>
               <tbody id="admin-accounts"></tbody>
             </table>
@@ -1186,12 +1223,14 @@
             <div id="sc-bookings" class="sc-list" aria-live="polite"></div>
             <hr>
             <h2><i data-lucide="clock-3"></i>Giờ rảnh và giờ bận</h2>
-            <p>Thêm giờ rảnh để nhận lời mời. Các khoảng bận sẽ được trừ tự động.</p>
+            <p>Thêm giờ rảnh để nhận lời mời. Chốt giờ một việc làm thì khoảng đó tự chuyển thành bận cho cả hai bên.</p>
             <form id="sc-availability">
               <label>Bắt đầu <input id="sc-free-from" type="datetime-local" required></label>
               <label>Kết thúc <input id="sc-free-to" type="datetime-local" required></label>
+              <label>Kéo dài (phút) <input id="sc-free-minutes" type="number" min="1" step="1" required></label>
               <label>Trạng thái <select id="sc-free-busy"><option value="false">Rảnh</option><option value="true">Bận</option></select></label>
-              <button type="submit" class="sc-secondary"><i data-lucide="plus"></i>Thêm khung giờ</button>
+              <p id="sc-free-check" class="sc-full" role="status"></p>
+              <button type="submit" id="sc-free-add" class="sc-full sc-secondary"><i data-lucide="plus"></i>Thêm khung giờ</button>
             </form>
             <div id="sc-availability-list" class="sc-list" aria-live="polite"></div>
           </section>
@@ -1211,7 +1250,7 @@
               <label class="sc-full">Nội dung buổi hẹn <input id="sc-title" required maxlength="160" placeholder="Ví dụ, ôn thi Java OOP"></label>
               <label>Tìm từ <input id="sc-find-from" type="datetime-local" required></label>
               <label>Tìm đến <input id="sc-find-to" type="datetime-local" required></label>
-              <label>Thời lượng (phút) <input id="sc-duration" type="number" min="15" max="480" step="15" value="60" required></label>
+              <label class="sc-full">Thời lượng (phút) <input id="sc-duration" type="number" min="15" max="480" step="15" value="60" required></label>
               <label>Giờ ưu tiên (nếu có) <input id="sc-preferred" type="datetime-local"></label>
               <label class="sc-full">Ghi chú (nếu có) <input id="sc-note" maxlength="500" placeholder="Địa điểm hoặc nội dung cần chuẩn bị"></label>
               <button class="sc-full sc-primary" type="submit"><i data-lucide="search"></i>Gợi ý khung giờ</button>
@@ -1247,17 +1286,11 @@
                 <button type="button" data-click="openEditProfileModal" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
                   <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Chỉnh sửa hồ sơ
                 </button>
-                <button type="button" data-click="handleLogout" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 inline-flex items-center gap-1.5">
-                  <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Đăng xuất
+                <button type="button" data-click="navigate" data-arg="settings" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
+                  <i data-lucide="settings" class="w-3.5 h-3.5"></i> Cài đặt
                 </button>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-              <span id="email-state"></span>
-              <button type="button" id="verify-email" data-click="sendVerification" hidden class="px-3 py-1.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold">Gửi email xác minh</button>
-              <button type="button" id="close-account" data-click="closeAccount" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold text-slate-700">Hủy tài khoản</button>
-            </div>
-
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-center sm:text-left">
             <div><div class="text-xs text-slate-500">Kỹ năng tự khai</div><div id="prof-count" class="mt-1 text-sm font-bold text-slate-900"></div></div>
             <div><div class="text-xs text-slate-500">Đã xác minh</div><div id="prof-verified" class="mt-1 text-sm font-bold text-slate-900"></div></div>
@@ -1301,10 +1334,11 @@
                 </label>
                 <div class="doc-selects">
                   <label>Kỹ năng<select id="doc-skill" name="skillCode" required></select></label>
-                  <label>Cấp đề nghị<select id="doc-level" name="level" required>
+                  <label>Cấp muốn được chứng thực<select id="doc-level" name="level" required aria-describedby="doc-level-note">
                     <option value="1">Cấp 1 / 3</option><option value="2">Cấp 2 / 3</option><option value="3">Cấp 3 / 3</option>
                   </select></label>
                 </div>
+                <p class="doc-note" id="doc-level-note">Quản trị viên đối chiếu bản gốc rồi công nhận cấp này. Tin yêu cầu chứng thực từ cấp mấy thì bạn cần được công nhận từ cấp đó mới ứng tuyển được.</p>
                 <p class="doc-note" id="doc-hint">Tệp được gửi đến TimeBank để xem trước. Chọn “Lưu chứng chỉ” để lưu vào hồ sơ.</p>
                 <button type="submit" id="doc-save" class="doc-button" disabled><i data-lucide="upload"></i>Lưu chứng chỉ</button>
               </div>
@@ -1325,13 +1359,6 @@
               <p id="prof-bio" class="text-sm text-slate-600 leading-relaxed">
               </p>
             </div>
-          <form id="preferences-form" data-submit="savePreferences" class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
-            <h3 class="text-sm font-bold text-slate-900">Tùy chọn gợi ý</h3>
-            <label for="preferred" class="block text-xs text-slate-600">Ưu tiên công việc theo kỹ năng</label>
-            <select id="preferred" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
-            <label class="flex items-start gap-2 text-xs text-slate-600"><input type="checkbox" class="accent-teal-600 mt-0.5" id="showEmployer">Hiện tên tôi khi tin của tôi được gợi ý cho người khác. Trang Việc làm luôn hiện tên người đăng.</label>
-            <button class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">Lưu tùy chọn</button>
-          </form>
         </div>
         <div class="lg:col-span-8 space-y-5">
           <section class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
@@ -1364,6 +1391,59 @@
         </div>
       </div>
     </div>
+
+      <!-- ==================== CÀI ĐẶT ==================== -->
+      <div id="view-settings" class="page-view hidden fade-in">
+        <h1>Cài đặt</h1>
+        <p id="settings-message" role="status"></p>
+        <div class="set-grid">
+          <section class="set-card" aria-labelledby="set-email">
+            <h2 id="set-email"><i data-lucide="mail"></i>Email</h2>
+            <p><strong id="email-now"></strong> <span id="email-state"></span></p>
+            <p id="email-wait" hidden></p>
+            <button type="button" id="verify-email" data-click="sendVerification" hidden>Gửi email xác minh</button>
+            <form id="email-form" data-submit="changeEmail">
+              <label>Email mới <input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+              <label>Mật khẩu hiện tại <input type="password" name="password" required autocomplete="current-password"></label>
+              <button type="submit">Đổi email</button>
+              <p>Email chỉ đổi sau khi bạn bấm liên kết gửi tới hộp thư mới. Quà 50 TimeCoin chỉ nhận một lần.</p>
+            </form>
+          </section>
+          <section class="set-card" aria-labelledby="set-password">
+            <h2 id="set-password"><i data-lucide="key-round"></i>Mật khẩu</h2>
+            <form id="password-form" data-submit="changePassword">
+              <label>Mật khẩu hiện tại <input type="password" name="old" required autocomplete="current-password"></label>
+              <label>Mật khẩu mới <input type="password" name="fresh" required minlength="8" autocomplete="new-password"></label>
+              <label>Nhập lại mật khẩu mới <input type="password" name="again" required minlength="8" autocomplete="new-password"></label>
+              <button type="submit">Đổi mật khẩu</button>
+              <p>Đổi xong, mọi thiết bị đang đăng nhập đều phải đăng nhập lại.</p>
+            </form>
+          </section>
+          <section class="set-card" aria-labelledby="set-display">
+            <h2 id="set-display"><i data-lucide="palette"></i>Hiển thị</h2>
+            <form id="display-form">
+              <label>Giao diện <select name="theme"><option value="light">Sáng</option><option value="dark">Tối</option></select></label>
+              <label>Cỡ chữ <select name="size"><option value="90">Nhỏ</option><option value="100">Vừa</option><option value="112">Lớn</option><option value="125">Rất lớn</option></select></label>
+              <label>Trang mở sau khi đăng nhập <select name="start"><option value="profile">Hồ sơ</option><option value="home">Trang chủ</option><option value="jobs">Việc làm</option><option value="negotiation">Tin nhắn</option><option value="scheduling">Đặt lịch</option></select></label>
+              <label>Bán kính tìm việc ở gần <select name="radius"><option value="3">3 km</option><option value="8">8 km</option><option value="15">15 km</option><option value="30">30 km</option><option value="50">50 km</option></select></label>
+              <p>Áp dụng ngay và chỉ lưu trên trình duyệt này.</p>
+            </form>
+          </section>
+          <section class="set-card" aria-labelledby="set-jobs">
+            <h2 id="set-jobs"><i data-lucide="briefcase"></i>Gợi ý việc làm</h2>
+            <form id="preferences-form" data-submit="savePreferences">
+              <label>Ưu tiên công việc theo kỹ năng <select id="preferred"></select></label>
+              <label class="set-check"><input type="checkbox" id="showEmployer"><span>Hiện tên tôi khi tin của tôi được gợi ý cho người khác. Trang Việc làm luôn hiện tên người đăng.</span></label>
+              <button type="submit">Lưu tùy chọn</button>
+            </form>
+          </section>
+          <section class="set-card" aria-labelledby="set-close">
+            <h2 id="set-close"><i data-lucide="user-x"></i>Hủy tài khoản</h2>
+            <p>Cần trả hết nợ và không còn hợp đồng đang ký quỹ. Sau này vẫn mở lại được bằng Quên mật khẩu.</p>
+            <button type="button" id="close-account" data-click="closeAccount" class="set-danger">Hủy tài khoản</button>
+          </section>
+        </div>
+      </div>
     </main>
   </div>
 

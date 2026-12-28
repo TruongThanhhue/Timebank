@@ -20,6 +20,7 @@ public class TransactionalScheduling implements SchedulingUseCase {
         core = new SchedulingService(store,members,clock);
     }
     @Override public List<AvailabilityView> availability(UUID a, Instant f, Instant t) { return core.availability(a,f,t); }
+    @Override public List<WorkSlot> work(UUID a) { return core.work(a); }
     @Override public List<Slot> suggestions(UUID a, UUID p, Instant f, Instant t, int m, int l,
                                             Instant preferred, UUID replaceId) {
         return core.suggestions(a,p,f,t,m,l,preferred,replaceId);

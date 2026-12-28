@@ -50,6 +50,8 @@ class ChatServiceTest {
         public void close(UUID room, String status) {
             for (int i = 0; i < rows.size(); i++) if (status.equals(status(i))) set(i, "COUNTERED");
         }
+        boolean free = true;
+        public boolean bothFree(UUID room, long i) { return free; }
         public void accept(UUID room, long i) { set((int) i, "ACCEPTED"); }
     }
 
@@ -75,6 +77,17 @@ class ChatServiceTest {
         chat.offer(a, id, 2, 30, START);
         at(NOW.plusSeconds(86_399)).accept(b, id, 2);
         assertEquals("ACCEPTED", store.status(2));
+    }
+
+    /** Khung giờ đã bận thì không chốt được, đề xuất vẫn chờ để hai bên đổi giờ. */
+    @Test void busySlotIsNotAgreed() {
+        chat.offer(a, id, 2, 30, START);
+        store.free = false;
+        fails("SLOT_TAKEN", () -> chat.accept(b, id, 0));
+        assertEquals("PENDING", store.status(0));
+        store.free = true;
+        chat.accept(b, id, 0);
+        assertEquals("ACCEPTED", store.status(0));
     }
 
     @Test void rejectsBadInput() {

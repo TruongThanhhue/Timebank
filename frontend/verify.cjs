@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
 const fs = require('node:fs');
 const path = require('node:path');
+const {setTime,logout} = require('./helper.cjs');
 const origin = process.argv[2];
 const runtime = path.resolve(__dirname, '../.runtime');
 assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/);
@@ -35,11 +36,13 @@ async function test() {
     const email = 'team-ui@example.test';
     const password = 'TimeBank' + Date.now();
     await page.goto(origin+'/');
+    await el('#form-login').waitFor(); // mở trang là vào thẳng đăng nhập
+    await screenshot('login');
+    await click('[data-click="browseAsGuest"]');
     await el('#view-home article').first().waitFor();
     await screenshot('home');
     await el('#home-search-input').fill('từ khóa thử trước đăng nhập');
     await click('#header-login-btn');
-    await screenshot('login');
     await click('#auth-tab-register');
     await screenshot('register');
     await el('#reg-email').fill(email);
@@ -59,10 +62,13 @@ async function test() {
     await el('#edit-mode').selectOption('OFFLINE');
     await click('#edit-form [type=submit]');
     await el('#edit-profile-modal').waitFor({state:'hidden'});
+    await click('#header-settings-btn');
     await el('#preferred').selectOption('java');
     await el('#showEmployer').check();
     await click('#preferences-form button');
     await page.waitForFunction(() => !document.getElementById('save-skill').disabled);
+    await click('#header-profile-btn');
+    await click('#account-menu [data-arg="profile"]');
     await el('#new-skill-input').selectOption('java');
     await el('#level').selectOption('4');
     await click('#save-skill');
@@ -167,7 +173,7 @@ async function test() {
     await screenshot('mobile-profile');
     await el('#prof-skills-list [aria-label*="Python"]').click();
     await el('#prof-count').getByText('1').waitFor();
-    await click('[data-click="handleLogout"]');
+    await logout(page);
     assert.equal(await el('#toast-container>div').count(),0);
     assert.equal(await el('#home-search-input').inputValue(),'');
     assert.equal(await el('#doc-list .doc-row').count(),0);
@@ -393,14 +399,15 @@ async function test() {
     });
     for (const screen of [page, visitor]) {
       await screen.locator('#sc-days button').first().waitFor();
-      await screen.locator('#sc-free-from').fill(tomorrow+'T09:00');
-      await screen.locator('#sc-free-to').fill(tomorrow+'T11:00');
+      await setTime(screen.locator('#sc-free-from'),tomorrow+'T09:00');
+      await setTime(screen.locator('#sc-free-to'),tomorrow+'T11:00');
+      assert.equal(await screen.locator('#sc-free-minutes').inputValue(),'120');
       await screen.locator('#sc-availability [type=submit]').click();
       await screen.locator('#sc-availability-list .sc-row').first().waitFor();
     }
     await guest('#sc-skill').selectOption('java');
     await guest('#sc-title').fill('Ôn tập Java OOP');
-    await guest('#sc-preferred').fill(tomorrow+'T10:00');
+    await setTime(guest('#sc-preferred'),tomorrow+'T10:00');
     await guest('#sc-suggest [type=submit]').click();
     await guest('#sc-suggestions button').first().click();
     await guest('#sc-bookings').getByText('Chờ xác nhận').waitFor();
@@ -415,6 +422,7 @@ async function test() {
     }
     await screenshot('scheduling');
     await click('#header-profile-btn');
+    await click('#account-menu [data-arg="profile"]');
     await visitor.close();
     console.log('PASS F04 profile, availability, invitation, acceptance and mobile');
     console.log('PASS PR11 opt-in, two member sessions, masked image, 320/390px and withdrawal');
@@ -437,6 +445,7 @@ async function test() {
     await require("./assistant-check.cjs")(browser,origin,runtime);
     await require("./notifications-check.cjs")(browser,origin,runtime);
     await require("./notifications-regression.cjs")(browser,origin);
+    await require("./member-check.cjs")(browser,origin,runtime);
     console.log('PASS team UI desktop + mobile, real registration, login, profile, skills, preferences, guest, forgot, previews, admin and user menus');
   } finally {
     await browser.close();

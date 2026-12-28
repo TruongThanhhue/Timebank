@@ -29,6 +29,9 @@ public class SchedulingController {
     @DeleteMapping("/availability/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remove(Principal actor,@PathVariable UUID id) { useCase.removeAvailability(member(actor),id); }
 
+    @GetMapping("/work")
+    public List<SchedulingUseCase.WorkSlot> work(Principal actor) { return useCase.work(member(actor)); }
+
     @GetMapping("/suggestions")
     public List<SchedulingUseCase.Slot> suggestions(Principal actor,@RequestParam UUID peerId,
         @RequestParam Instant from,@RequestParam Instant to,@RequestParam int durationMinutes,

@@ -1,5 +1,6 @@
 package vn.edu.timebank.dispute.application.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -42,7 +43,9 @@ public final class ReportService implements Disputes {
             case "REQUEST_INFO","SUPPLEMENT","RESOLVE","REJECT" -> ReportPolicy.note(step.note());
             default -> throw invalid("ACTION","Thao tác không hợp lệ.");
         };
-        store.change(actor,id,action,step.revision(),text,step.award(),image);
+        var fine=step.fine()==null ? new ReportStore.Fine(0,BigDecimal.ZERO,false)
+                : new ReportStore.Fine(step.fine().coins(),step.fine().stars(),step.fine().lock());
+        store.change(actor,id,action,step.revision(),text,step.award(),fine,image);
     }
     @Override public byte[] image(UUID actor,UUID id,int revision) { return store.image(actor,id,revision); }
 

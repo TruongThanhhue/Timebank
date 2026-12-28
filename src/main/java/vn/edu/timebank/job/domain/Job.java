@@ -10,11 +10,19 @@ import static vn.edu.timebank.shared.domain.DomainException.*;
 
 /** V2 allows a single contract. Capacity is the number of pending applications, not hires. */
 public record Job(UUID id, UUID ownerId, String ownerName, Terms terms, String skillName,
-                  State state, int pending, long total, int revision, String myStatus) {
+                  State state, int pending, long total, int revision, String myStatus, UUID myRoom) {
     public enum State { OPEN, FULL, EXPIRED, CLOSED, FILLED }
 
+    /** Nơi làm việc trên bản đồ, database giữ 3 số lẻ (khoảng 110 m) nên không lộ đúng số nhà. */
+    public record Place(double latitude, double longitude) {
+        public Place {
+            if (!(Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180)) // NaN cũng bị từ chối
+                throw invalid("INVALID_PLACE","Vị trí không hợp lệ.");
+        }
+    }
+    /** place chỉ có ở việc trực tiếp, và có thể trống. */
     public record Terms(String title, String description, String skillCode, WorkMode workMode,
-                        int requiredLevel, long price, int maxApplicants, Instant deadline) {
+                        int requiredLevel, long price, int maxApplicants, Instant deadline, Place place) {
         public Terms {
             title = text(title,160,"Tiêu đề");
             description = text(description,3000,"Mô tả");

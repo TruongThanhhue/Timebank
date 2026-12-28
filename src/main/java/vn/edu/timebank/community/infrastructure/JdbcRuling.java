@@ -16,7 +16,7 @@ public class JdbcRuling implements RulingUseCase {
     public JdbcRuling(@Qualifier("businessJdbc") JdbcTemplate db) { this.db = db; }
 
     public Map<String, Object> summary(UUID member) {
-        return db.queryForMap("SELECT held,earned FROM tb.member_summary(?)", member);
+        return db.queryForMap("SELECT held,earned,tb.traded_hours(?) AS hours FROM tb.member_summary(?)", member, member);
     }
     public List<Map<String, Object>> reports(UUID admin) {
         // Chỉ ADMIN thấy dữ liệu. UNCLEAR: có lệnh tranh chấp nhưng không còn đơn tranh chấp tương ứng (dữ liệu trước V32).

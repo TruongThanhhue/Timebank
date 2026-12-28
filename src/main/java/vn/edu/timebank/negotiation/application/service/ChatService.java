@@ -52,6 +52,9 @@ public final class ChatService implements ChatUseCase {
         write(me, room, true);
         store.offer(room, offerId).orElseThrow(() -> notFound("OFFER_NOT_FOUND", "Không tìm thấy đề xuất."))
                 .checkAccept(me, clock.instant());
+        // Chốt xong thì khung giờ này tự thành giờ bận của cả hai (tb.work_slots), nên phải còn trống.
+        if (!store.bothFree(room, offerId)) throw conflict("SLOT_TAKEN",
+                "Một trong hai bên đã bận khung giờ này. Xem mục Giờ rảnh và bận trong Đặt lịch, rồi đề xuất giờ khác.");
         store.close(room, "ACCEPTED");                          // thỏa thuận cũ (nếu có) hết hiệu lực
         store.accept(room, offerId);
     }

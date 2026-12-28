@@ -76,6 +76,11 @@ public final class SchedulingService implements SchedulingUseCase {
         if (!store.remove(actor,id)) throw DomainException.notFound("AVAILABILITY_NOT_FOUND","Không tìm thấy khung giờ.");
     }
 
+    @Override public List<WorkSlot> work(UUID actor) {
+        active(actor);
+        return store.work(actor).stream().map(w -> new WorkSlot(w.title(),w.range().start(),w.range().end(),w.held())).toList();
+    }
+
     @Override public List<Slot> suggestions(UUID actor, UUID peer, Instant from, Instant to, int minutes,
                                              int limit, Instant preferredAt, UUID replaceId) {
         pair(actor, peer);

@@ -13,8 +13,8 @@ Mở [TimeBank](http://127.0.0.1:8080). Giữ cửa sổ server mở. Thông bá
 
 ## Thử bằng ba tài khoản
 
-1. Mở ba phiên trình duyệt độc lập. Mỗi phiên đăng ký bằng email thử khác nhau. Đăng nhập trước khi chọn **Việc làm**. Trang chủ và bản đồ là dữ liệu minh họa.
-2. A chọn **Đăng nhu cầu**. Nhập tiêu đề, mô tả, kỹ năng Java, trực tuyến, 30 TimeCoin, phổ thông, 1 suất và hạn ngày mai. Chọn **Đăng tin**. Tin hiện ở **Tin của tôi**.
+1. Mở ba phiên trình duyệt độc lập. Mỗi phiên đăng ký bằng email thử khác nhau. Đăng nhập trước khi chọn **Việc làm**. A xác minh email trước để có 50 TimeCoin.
+2. A chọn **Đăng nhu cầu**. Nhập tiêu đề, mô tả, kỹ năng Java, trực tuyến, 30 TimeCoin, phổ thông, 1 suất và hạn ngày mai. Nhập quá số dư thì biểu mẫu báo ngay và không cho đăng. Chọn **Đăng tin**. Tin hiện ở **Tin của tôi**.
 3. B mở **Tìm việc**, bấm **Làm mới**, chọn tin của A, bấm **Ứng tuyển**, viết lời và **Gửi đơn**. B có 4/5 lượt còn lại.
 4. C chọn bộ lọc **Hết suất** và chỉ thấy nút **Xem chi tiết**. Nếu C gửi từ cửa sổ mở trước B, API trả HTTP 409.
 5. B mở **Đơn đã gửi** và **Rút đơn**. C chuyển về **Đang nhận đơn**, làm mới rồi nộp được. B vẫn còn 4/5 lượt và không thể nộp lại cho tin đó.
@@ -23,6 +23,8 @@ Mở [TimeBank](http://127.0.0.1:8080). Giữ cửa sổ server mở. Thông bá
 ## Quy tắc chống spam
 
 - Một tài khoản đăng tối đa **10 tin trong 60 phút gần nhất**, tính cả tin đã đóng. Giới hạn ở JobService, khóa theo chủ tin tại JdbcJobStore. Chỉ được sửa trước khi có đơn đầu tiên. Revision chặn các bản chỉnh sửa lỗi thời.
+- **Thù lao không vượt khả năng chi trả** (V49): số dư cộng hạn mức nợ của F13, ví đang âm thì chưa đăng được. Đăng tin chưa trừ tiền, tiền chỉ bị giữ lúc ký quỹ. Trước đây chỉ kiểm tra lúc ký quỹ nên người 0 coin vẫn đăng được. `JobService` hỏi qua cổng `JobBudget`.
+- Việc trực tiếp chọn được **nơi làm việc** bằng GPS hoặc bản đồ. Database làm tròn 3 số lẻ, khoảng 110 m, để không lộ số nhà. Bỏ trống thì tin không hiện ở **Việc ở gần**.
 - Mỗi thành viên gửi tối đa **5 đơn thành công mỗi ngày**, đặt lại lúc 00:00 theo Asia/Ho_Chi_Minh. Cấu hình ở tb.job_daily_limit(). Lượt đã gửi được tính cả khi bị từ chối hoặc rút. Đơn thất bại không mất lượt. Mỗi người chỉ nộp một lần cho mỗi tin.
 - Mỗi tin có **1 tới 50 suất chờ xét**. Đầy suất chuyển FULL. Từ chối hoặc rút sẽ trả suất. Tin hết hạn chuyển EXPIRED khi đọc và không nhận đơn. Chủ tin vẫn có thể xét các đơn đã nộp đúng hạn. Đóng tin từ chối các đơn chờ.
 - Chủ tin chọn **một người** theo khóa UNIQUE(job_id) của hợp đồng V2. Đơn được chọn thành ACCEPTED, các đơn còn chờ thành REJECTED, tin thành FILLED. Không tự chuyển tiền, lập hợp đồng hay tạo lịch hẹn. **Chưa ký quỹ thì hai bên còn đổi ý được** (V42): người làm rút đơn (`withdraw`) hoặc chủ tin bỏ chọn (`reject`), bên kia nhận thông báo và tin nhận đơn trở lại. Người đã bị từ chối không nộp lại được. Ký quỹ rồi thì chỉ còn các nút ở **Kí quỹ & Ví**. F13 chỉ được giữ tiền cho ứng viên đã chọn qua luồng riêng.
@@ -53,6 +55,7 @@ Các đường dẫn dưới dùng tiền tố `/api/v1` và Bearer JWT. JSON kh
 |---|---|---|
 | POST | /jobs | Tạo tin, trả 201 |
 | GET | /jobs | Lọc bằng keyword, skillCode, mode, mine, state, sort, page, size |
+| GET | /jobs/nearby?latitude=21.03&longitude=105.78&radius=5 | Việc trực tiếp đang mở của người khác trong 1–50 km, gần nhất trước, tối đa 50 |
 | GET | /jobs/{jobId} | Chi tiết và trạng thái đơn của mình |
 | PATCH | /jobs/{jobId}?revision=0 | Gửi đầy đủ các trường tin với phiên bản đang xem |
 | POST | /jobs/{jobId}/close?revision=0 | Đóng tin |
@@ -74,13 +77,15 @@ Ví dụ JSON đăng tin, thay deadline bằng thời gian tương lai.
  "deadline":"2030-01-15T18:00:00+07:00"}
 ```
 
+Việc trực tiếp (`OFFLINE`) gửi thêm được `latitude` và `longitude`, có đủ cả hai hoặc bỏ cả hai.
+
 Ví dụ gửi đơn với revision do GET /jobs/{jobId} trả về.
 
 ```json
 {"revision":0,"message":"Mình có thể ôn phần kế thừa và đa hình."}
 ```
 
-Lỗi trả về code và message. HTTP 400 khi đầu vào sai hoặc tự nộp, 401 thiếu phiên, 403 sai quyền hoặc thiếu chứng thực, 404 không tìm thấy, 409 hết suất, trùng, tin đã thay đổi hoặc tài khoản người nộp đã bị vô hiệu hóa (`WORKER_INACTIVE`), 429 vượt hạn mức.
+Lỗi trả về code và message. HTTP 400 khi đầu vào sai hoặc tự nộp, 401 thiếu phiên, 403 sai quyền hoặc thiếu chứng thực, 404 không tìm thấy, 409 hết suất, trùng, không đủ TimeCoin (`NOT_ENOUGH_COINS`), tin đã thay đổi hoặc tài khoản người nộp đã bị vô hiệu hóa (`WORKER_INACTIVE`), 429 vượt hạn mức.
 
 ## Kiểm thử trước khi mở pull request
 

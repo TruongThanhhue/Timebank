@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const {randomUUID}=require('node:crypto');
+const {poster}=require('./helper.cjs');
 module.exports=async (browser,origin,runtime,demo=false)=>{
   assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/);
   assert.equal(process.env.BUSINESS_DB_USER,'tb_app_test');
@@ -18,7 +19,6 @@ module.exports=async (browser,origin,runtime,demo=false)=>{
     p.on('response',r=>{if (r.status()>=400 && r.url().startsWith(origin+'/')) errors.push(r.status()+' '+new URL(r.url()).pathname);});
     await p.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
     await p.goto(origin+'/');
-    await p.click('#header-login-btn');
     if (name) {
       await p.click('#auth-tab-register');
       await p.fill('#reg-email','f08-'+randomUUID()+'@example.test');
@@ -100,7 +100,7 @@ module.exports=async (browser,origin,runtime,demo=false)=>{
   }
   const title=demo?'Hướng dẫn Java OOP trực tuyến':'F08 Java '+randomUUID().slice(0,8);
   if (!demo) {
-    const owner=await session('Nguyễn Văn Bình');
+    const owner=await session(null,poster().email);
     await owner.click('[data-nav="post"]');
     await owner.click('#jb-create');
     await owner.fill('#jb-post [name=title]',title);

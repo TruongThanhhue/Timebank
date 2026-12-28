@@ -71,12 +71,23 @@ class AdminAccountServiceTest {
         assertEquals(first, service.list(admin.id(), 0, 20)); // đọc lại không đổi chỗ
     }
 
-    @Test void accountStatusIsActiveOrInactive() {
+    /** Bị khóa, tự hủy và đang trực tuyến là ba chuyện khác nhau. */
+    @Test void statusTellsLockedClosedAndOnlineApart() {
         Member admin = add("admin@example.com", Role.ADMIN);
         members.insert(Member.restore(UUID.randomUUID(), "disabled@example.com", "h", false, Instant.EPOCH, Role.USER));
         java.util.function.Function<String, String> status = email -> service.list(admin.id(), 0, 100).stream()
                 .filter(a -> a.email().equals(email)).findFirst().orElseThrow().accountStatus();
-        assertEquals("INACTIVE", status.apply("disabled@example.com"));
+        assertEquals("LOCKED", status.apply("disabled@example.com"));
         assertEquals("ACTIVE", status.apply("admin@example.com"));
+        var row = service.list(admin.id(), 0, 100).stream().filter(a -> a.memberId().equals(admin.id())).findFirst().orElseThrow();
+        assertFalse(row.online()); // chưa mở trang lần nào
+
+        Member locked = members.findByEmail("disabled@example.com").orElseThrow();
+        service.unlock(admin.id(), locked.id());
+        assertEquals("ACTIVE", status.apply("disabled@example.com"));
+        assertEquals("NOT_LOCKED", codeOf(() -> service.unlock(admin.id(), locked.id())));
+        members.close(locked.id());
+        assertEquals("CLOSED", status.apply("disabled@example.com"));
+        assertEquals("NOT_LOCKED", codeOf(() -> service.unlock(admin.id(), locked.id())));
     }
 }

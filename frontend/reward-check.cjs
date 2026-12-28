@@ -2,6 +2,7 @@
 // f05@example.test đã kiếm 48 TimeCoin (tests/roles.sql). Database này còn quà của các bài thử Java, nên chỉ xét quà do bài này tạo.
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const {setTime} = require('./helper.cjs');
 const {randomUUID} = require('node:crypto');
 
 module.exports = async (browser, origin, runtime) => {
@@ -16,7 +17,6 @@ module.exports = async (browser, origin, runtime) => {
     p.setDefaultTimeout(8000);
     await p.route('**/*',route => route.request().url().startsWith(origin+'/') ? route.continue() : route.abort());
     await p.goto(origin+'/');
-    await p.click('#header-login-btn');
     await p.fill('#login-email',email);
     await p.fill('#login-password','TrangThai123');
     await p.click('#form-login [type=submit]');
@@ -39,7 +39,7 @@ module.exports = async (browser, origin, runtime) => {
       await f('cost').fill(String(cost));
       await f('stock').fill(String(stock));
       await f('description').fill('Nhận tại văn phòng đoàn khoa, tầng 2.');
-      await f('expiresAt').fill('2030-01-31T17:00');
+      await setTime(f('expiresAt'),'2030-01-31T17:00');
       await admin.click('#gift-form [type=submit]');
       await row(admin,'#gift-admin-list',name).waitFor();
     }
@@ -109,7 +109,7 @@ module.exports = async (browser, origin, runtime) => {
 
     // Đăng xuất thì khách xem lại bản mẫu, không còn quà và phiếu của tài khoản vừa rồi.
     await me.click('#header-profile-btn');
-    await me.click('[data-click="handleLogout"]:visible');
+    await me.click('#account-menu [data-click=handleLogout]');
     await me.click('[data-click="browseAsGuest"]');
     await me.click('[data-nav="events"]');
     await me.waitForSelector('#vouchers-grid > div');

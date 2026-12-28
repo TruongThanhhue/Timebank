@@ -31,7 +31,10 @@ Dùng JSON UTF-8. Đường dẫn bắt đầu bằng `/api/v1`. Sau đăng nh�
 | POST `/auth/password/forgot` | `{"email":"an@example.test"}` | 202, thông báo chung |
 | POST `/auth/password/reset` | `{"token":"…","password":"MatKhauMoi123"}` | 204 |
 | POST `/auth/email/verify` | `{"token":"…"}` lấy từ liên kết `#verify=…` | 204, tặng 50 coin nếu hộp thư chưa nhận |
-| GET `/account` | | 200, `{"emailVerified":true}` |
+| GET `/account` | | 200, `{"email":"an@example.test","emailVerified":true,"newEmail":null}` |
+| POST `/account/email` | `{"password":"…","newEmail":"moi@example.test"}` | 204, gửi liên kết tới hộp thư mới. Bấm liên kết mới đổi, trước đó vẫn đăng nhập bằng email cũ |
+| POST `/account/password` | `{"oldPassword":"…","newPassword":"…"}` | 204, mọi phiên cũ hết hiệu lực |
+| POST `/account/presence` | `{"online":true}` | 204, trang đang mở tự gọi mỗi 45 giây |
 | POST `/account/verification` | | 204, gửi email xác minh, cách nhau 60 giây |
 | POST `/account/close` | | 204. Còn nợ: 409 `DEBT_OPEN`. Còn ký quỹ: 409 `ESCROW_OPEN` |
 | GET `/profile/me` | | 200, hồ sơ riêng, trạng thái tài khoản và `role` (`USER` hoặc `ADMIN`) |
@@ -40,7 +43,8 @@ Dùng JSON UTF-8. Đường dẫn bắt đầu bằng `/api/v1`. Sau đăng nh�
 | GET `/skills` | | 200, danh mục có code, name, category |
 | POST `/profile/me/skills` | `{"skillCode":"java","level":3}` | 200, thêm hoặc cập nhật |
 | DELETE `/profile/me/skills/java` | | 200, gỡ mức tự khai |
-| GET `/admin/accounts?page=0&size=20` | | 200 danh sách tài khoản **mới nhất trước** (email, vai trò, `active`, `accountStatus` = `ACTIVE` hoặc `INACTIVE`). Chỉ `ADMIN`; khách 401, `USER` 403 |
+| GET `/admin/accounts?page=0&size=20` | | 200 danh sách tài khoản **mới nhất trước** (email, vai trò, `accountStatus` = `ACTIVE`, `LOCKED` hoặc `CLOSED`, `online`, `seenAt`). Chỉ `ADMIN`; khách 401, `USER` 403 |
+| POST `/admin/accounts/{id}/unlock` | | 204, mở tài khoản bị phạt khóa |
 | GET `/profiles/{memberId}` | | 200, tên, giới thiệu, hình thức làm việc và kỹ năng của thành viên đang hoạt động |
 
 Các thao tác ghi lấy thành viên từ JWT. JSON có thuộc tính lạ bị từ chối. Hồ sơ công khai chỉ dành cho thành viên đã đăng nhập. Các trường email, trạng thái tài khoản, kỹ năng ưu tiên và lựa chọn hiển thị người thuê được giữ riêng. Mặc định tên là “Thành viên”.
@@ -60,6 +64,12 @@ Các lỗi nghiệp vụ trả về `code` và `message`. HTTP 400 cho dữ li�
 - Thư được gửi sau khi giao dịch đã xong. **Quên mật khẩu** trả 202 ngay, thư đi ở luồng riêng, nên không nhìn thời gian phản hồi mà đoán được email có thật.
 - Hủy chỉ ghi `closed_at` và tắt `active`, không xóa. Mọi thứ chưa ký quỹ của người đó đều dừng (V42): tin đóng và đơn ở tin đó thành `REJECTED`, đơn mình gửi thành `WITHDRAWN`, lịch hẹn sắp tới bị hủy và báo cho đối tác, chia sẻ chứng chỉ tắt. Mở lại tài khoản thì phải tự bật lại. Đăng ký lại bằng email đó báo `EMAIL_TAKEN`.
 - Muốn quay lại thì dùng **Quên mật khẩu**: tài khoản cũ được mở, ví và lịch sử giữ nguyên, không tặng coin lần nữa. Tài khoản bị quản trị vô hiệu hóa (không có `closed_at`) thì không mở lại được bằng cách này.
+
+## Đổi email, trạng thái trực tuyến và khóa tài khoản (V49)
+
+- Quà 50 coin: một lần cho mỗi hộp thư **và** một lần cho mỗi tài khoản, nên đổi sang hộp thư khác không nhận thêm.
+- Đang trực tuyến là chuyện khác với tài khoản có hoạt động hay không. Trang đang mở báo mỗi 45 giây vào `tb.presence`, đóng tab hoặc đăng xuất thì báo rời đi. Quá 2 phút không báo thì tính là ngoại tuyến.
+- Tài khoản bị phạt khóa: tin và đơn đang chờ dừng lại như khi hủy tài khoản, phiên cũ hết hiệu lực. Đăng nhập đúng mật khẩu nhận 401 `ACCOUNT_LOCKED`, sai mật khẩu thì vẫn chỉ báo sai thông tin để người lạ không dò được. Không khóa được ADMIN.
 
 ## Phân quyền USER và ADMIN (PR07)
 

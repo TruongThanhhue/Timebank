@@ -12,7 +12,8 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
   const local = date => new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
   const matching = createMatching(api,openJob,id => showMember(id),() => switchTab('posts')); // F02 tự vẽ trong #mt-panel
   let tab = 'board', page = 0, reviewing = null, suggesting = null, editing = null, applying = null;
-  let quota, request = 0, session = 0, saving = false;
+  const place = createPlacePicker(post);
+  let quota, wallet = null, request = 0, session = 0, saving = false;
 
   function node(type, text, name) {
     const element = document.createElement(type);
@@ -65,7 +66,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
     session++;
     request++;
     tab = 'board';
-    reviewing = suggesting = editing = applying = quota = null;
+    reviewing = suggesting = editing = applying = quota = wallet = null;
     matching.hide();
     saving = false;
     page = 0;
@@ -140,18 +141,40 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
       if (ticket===request && !dialog.open) inspect(job);
     } catch (e) { if (ticket===request) message(e.message,true); }
   }
+  /** Số coin còn đăng được: số dư cộng phần được nợ. Máy chủ tính lại y như vậy (LedgerJobBudget). */
+  function drawBudget() {
+    const price = Number(post.elements.price.value), box = el('budget'), coin = n => n.toLocaleString('vi-VN')+' TimeCoin';
+    box.className = 'jb-wide';
+    el('save').disabled = false;
+    if (!wallet) { box.textContent = ''; return; }
+    const most = wallet.balance<0 ? 0 : wallet.balance+wallet.creditLimit;
+    box.textContent = 'Số dư của bạn: '+coin(wallet.balance)+(wallet.creditLimit ? ', được nợ thêm '+coin(wallet.creditLimit) : '')+'.';
+    if (price>most && !(editing && price<=editing.terms.price)) { // sửa tin mà không tăng giá thì vẫn cho lưu
+      box.classList.add('over');
+      box.textContent = 'Không đủ TimeCoin. '+box.textContent+(most ? ' Hãy đặt thù lao tối đa '+coin(most)+'.' : wallet.balance<0 ? ' Hãy trả hết nợ trước khi đăng tin.'
+        : ' Hãy xác minh email để nhận 50 TimeCoin hoặc nhận việc để kiếm thêm.');
+      el('save').disabled = true;
+    } else if (price>wallet.balance) {
+      box.classList.add('low');
+      box.textContent += ' Khi ký quỹ tin này, ví sẽ âm '+coin(price-wallet.balance)+'.';
+    }
+  }
   function edit(job) {
     editing = job || null;
     post.reset();
+    place.clear();
     const fields = post.elements;
-    fields.deadline.min = local(new Date(Date.now()+60000));
     if (job) {
       for (const [key,value] of Object.entries(job.terms))
-        fields[key].value = key==='deadline' ? local(new Date(value)) : value;
+        fields[key].value = key==='deadline' ? local(new Date(value)) : value ?? '';
     } else fields.deadline.value = local(new Date(Date.now()+7*86400000));
     el('save').textContent = job ? 'Lưu thay đổi' : 'Đăng tin';
     modal(job ? 'Sửa tin' : 'Đăng nhu cầu','post');
     fields.title.focus();
+    place.show();
+    drawBudget();
+    const ticket = session;
+    api('me/wallet').then(w => { if (ticket===session) { wallet = w; drawBudget(); } }).catch(() => {}); // không tải được thì máy chủ vẫn kiểm tra
   }
   function review(job) {
     reviewing = job;
@@ -288,6 +311,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
       if (id===session) {
         saving = false;
         dialog.querySelectorAll('button').forEach(b => b.disabled = false);
+        if (dialog.open && !post.hidden) drawBudget();
       }
     }
   }
@@ -296,6 +320,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
     const data = Object.fromEntries(new FormData(post));
     for (const key of ['price','requiredLevel','maxApplicants']) data[key]=Number(data[key]);
     data.deadline = new Date(data.deadline).toISOString();
+    Object.assign(data,place.value());
     save(editing?'jobs/'+editing.id+'?revision='+editing.revision:'jobs',editing?'PATCH':'POST',data,
       editing?'Đã lưu thay đổi.':'Đã đăng nhu cầu.','posts');
   };
@@ -304,6 +329,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
     if (applying) save('jobs/'+applying.id+'/applications','POST',
       {revision:applying.revision,message:apply.elements.message.value},'Đã gửi đơn ứng tuyển.','sent');
   };
+  post.elements.price.oninput = drawBudget;
   dialog.oncancel = event => { if (saving) event.preventDefault(); };
   el('dismiss').onclick = el('cancel').onclick = () => dialog.close();
   el('create').onclick = () => edit();
