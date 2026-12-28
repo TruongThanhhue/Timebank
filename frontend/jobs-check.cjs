@@ -81,7 +81,7 @@ module.exports = async (browser, origin, runtime) => {
     await send(b);
     await shot(b,'sent');
     await a.click('#jb-refresh');
-    await card(a).getByText('Hết suất',{exact:true}).waitFor();
+    await card(a).getByText('Đã đủ đơn chờ xét').waitFor();
     await click(b,'Rút đơn');
     await b.click('#jb-proceed');
     await b.locator('#jb-results').getByText('Đã rút',{exact:true}).waitFor();
@@ -102,7 +102,7 @@ module.exports = async (browser, origin, runtime) => {
     await c.click('#jb-refresh');
     await c.locator('#jb-results').getByText('Được chọn',{exact:true}).waitFor();
     await a.click('[data-tab="posts"]');
-    await card(a).getByText('Đã chọn người',{exact:true}).waitFor();
+    await card(a).getByText('Đã chọn được người').waitFor();
 
     // Chưa ký quỹ thì cả hai bên còn đổi ý được, tin nhận đơn trở lại.
     await click(card(a),'Ứng viên (2)');

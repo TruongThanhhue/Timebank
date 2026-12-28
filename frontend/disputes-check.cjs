@@ -35,6 +35,12 @@ module.exports=async (browser,origin,runtime,demo=false)=>{
     await p.locator('#toast-container>div').first().waitFor({state:'hidden'});
     return p;
   }
+  /** Trang Tố cáo mở từ Hồ sơ. */
+  async function report(p) {
+    await p.click('#header-profile-btn');
+    await p.click('#account-menu [data-arg=profile]');
+    await p.locator('#view-profile').getByRole('button',{name:'Tố cáo',exact:true}).click();
+  }
   // Tranh chấp ký quỹ của hai người trong tests/roles.sql: bên kia đọc được lý do, ADMIN đọc được chat và tệp kết quả.
   async function dispute() {
     const boss=await session(null,'f08-thue@example.test'), worker=await session(null,'f08-lam@example.test');
@@ -92,7 +98,7 @@ module.exports=async (browser,origin,runtime,demo=false)=>{
     await click(judge,'Xác nhận xử lý');
     await judge.getByText('Hồ sơ đã kết thúc.').waitFor();
 
-    await worker.click('[data-nav="review"]');
+    await report(worker);
     await click(w,'Xem hồ sơ');
     await w.getByText('Bài đủ nội dung nhưng nộp phần kết muộn.').waitFor();
     await w.getByText('Phần trả cho người làm · 40 TimeCoin').waitFor();
@@ -112,7 +118,7 @@ module.exports=async (browser,origin,runtime,demo=false)=>{
     await owner.locator('#jb-results').getByText(title,{exact:true}).first().waitFor();
   }
   const p=await session('Mai Quốc Anh'), u=root(p);
-  await p.click('[data-nav="review"]');
+  await report(p);
   await click(u,'+ Gửi tố cáo');
   await u.locator('[aria-label="Chọn đối tượng"]').waitFor();
   await p.click('[data-nav="post"]');

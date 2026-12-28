@@ -40,7 +40,7 @@ Dùng JSON UTF-8. Đường dẫn bắt đầu bằng `/api/v1`. Sau đăng nh�
 | GET `/profile/me` | | 200, hồ sơ riêng, trạng thái tài khoản và `role` (`USER` hoặc `ADMIN`) |
 | PUT `/profile/me` | `{"displayName":"Minh An","bio":"Dạy Java","preferredMode":"ONLINE"}` | 200, hồ sơ vừa cập nhật |
 | PUT `/profile/me/preferences` | `{"preferredSkill":"java","showEmployer":false}` | 200, hồ sơ vừa cập nhật |
-| GET `/skills` | | 200, danh mục có code, name, category |
+| GET `/skills` | | 200, danh mục có code, name, category. Không cần đăng nhập, vì biểu mẫu đăng ký dùng |
 | POST `/profile/me/skills` | `{"skillCode":"java","level":3}` | 200, thêm hoặc cập nhật |
 | DELETE `/profile/me/skills/java` | | 200, gỡ mức tự khai |
 | GET `/admin/accounts?page=0&size=20` | | 200 danh sách tài khoản **mới nhất trước** (email, vai trò, `accountStatus` = `ACTIVE`, `LOCKED` hoặc `CLOSED`, `online`, `seenAt`). Chỉ `ADMIN`; khách 401, `USER` 403 |

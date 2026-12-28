@@ -174,7 +174,7 @@ function createEscrowWorkspace(api, reloadWallet, ratings) {
         load();
       },i === 0 && action !== 'CANCEL' && !tooEarly)));
     }
-    if (toRate.includes(e.contractId)) row.append(button('Đánh giá đối tác',() => navigate('disputes',{rate:e.contractId}))); // F07
+    if (toRate.includes(e.contractId)) row.append(button('Đánh giá đối tác',() => navigate('profile',{rate:e.contractId}))); // F07
     if (row.childNodes.length) box.append(row);
     return box;
   }

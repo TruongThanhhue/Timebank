@@ -28,7 +28,7 @@ function pickMap(element, at, zoom, pick) {
   return map;
 }
 
-// Trang "Việc ở gần" của thành viên. Khách vẫn xem bản mẫu trong preview.js.
+// Tab "Việc ở gần" trong trang Việc làm của thành viên. Khách vẫn xem bản mẫu trong preview.js.
 function createNearby(api, card, radius) {
   const el = id => document.getElementById(id);
   let me = null, jobs = [], map = null, layer = null, runs = 0, timer = null;
@@ -113,6 +113,7 @@ function createNearby(api, card, radius) {
       coin.replaceChildren(new Option('Mọi mức Coin',0),...[10,30,50,100].map(n => new Option('Từ ' + n + ' Coin trở lên',n)));
       el('nearby-radius').value = radius();
       el('nearby-gps').hidden = false;
+      el('nearby-title').hidden = true; // tiêu đề và các tab đã có ở phần đầu trang Việc làm
       el('nearby-gps').onclick = find;
     }
     setTimeout(() => { // chờ màn hình hiện ra thì Leaflet mới đo đúng kích thước
@@ -147,7 +148,7 @@ function createPlacePicker(form) {
   function set(place, text) {
     fields.latitude.value = place ? place.lat.toFixed(3) : '';
     fields.longitude.value = place ? place.lng.toFixed(3) : '';
-    el('place-text').textContent = text || (place ? 'Đã chọn nơi làm việc.' : 'Chưa chọn. Tin sẽ không hiện ở trang Việc ở gần.');
+    el('place-text').textContent = text || (place ? 'Đã chọn nơi làm việc.' : 'Chưa chọn. Tin sẽ không hiện ở tab Việc ở gần.');
     el('noplace').hidden = !place;
     drawPin();
   }

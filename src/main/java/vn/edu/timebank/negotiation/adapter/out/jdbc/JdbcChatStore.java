@@ -21,7 +21,7 @@ public class JdbcChatStore implements ChatStore {
 
     @Override public List<Map<String, Object>> rooms(UUID me, UUID before) {
         return jdbc.queryForList("""
-                SELECT s.id, j.title AS "jobTitle", j.price AS "jobPrice", p.display_name AS "partnerName",
+                SELECT s.id, j.title AS "jobTitle", j.price AS "jobPrice", p.display_name AS "partnerName", p.member_id AS "partnerId",
                        j.employer_id=? AS employer, s.status IN ('SUBMITTED','ACCEPTED') AS open,
                        s.status IN ('SUBMITTED','ACCEPTED') AND j.open AS "canOffer",
                        s.message AS letter, s.submitted_at AS "appliedAt",
@@ -40,7 +40,8 @@ public class JdbcChatStore implements ChatStore {
     @Override public List<Map<String, Object>> messages(UUID room) {
         return jdbc.queryForList("""
                 SELECT id, sender_id AS "senderId", body AS text, hours, price, starts_at AS "startsAt",
-                       status, sent_at AS "sentAt"
+                       status, sent_at AS "sentAt", with_profile AS profile,
+                       EXISTS (SELECT FROM tb.sent_cv c WHERE c.room_id=latest.room_id AND c.sender_id=latest.sender_id) AND with_profile AS cv
                 FROM (SELECT * FROM tb.negotiation_message WHERE room_id=?
                       ORDER BY coalesce(status,'')='PENDING' DESC, id DESC LIMIT 200) latest
                 ORDER BY id
@@ -80,6 +81,20 @@ public class JdbcChatStore implements ChatStore {
                 VALUES(?,?,?,?,?,?,?)
                 """, room, me, text, hours, price, startsAt == null ? null : Timestamp.from(startsAt),
                 hours == null ? null : "PENDING");
+    }
+
+    @Override public void addProfile(UUID room, UUID me, String text) {
+        jdbc.update("INSERT INTO tb.negotiation_message(room_id,sender_id,body,with_profile) VALUES(?,?,?,true)", room, me, text);
+    }
+
+    @Override public Resume resume(UUID me) {
+        return jdbc.queryForObject("SELECT skills, rating, done, cv FROM tb.member_resume WHERE member_id=?",
+                (r, n) -> new Resume(List.of((String[]) r.getArray(1).getArray()), r.getString(2), r.getInt(3), r.getBoolean(4)), me);
+    }
+
+    @Override public Optional<byte[]> cv(UUID room, UUID sender) {
+        return jdbc.query("SELECT bytes FROM tb.sent_cv WHERE room_id=? AND sender_id=?",
+                (r, n) -> r.getBytes(1), room, sender).stream().findFirst();
     }
 
     @Override public void close(UUID room, String status) {

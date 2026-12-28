@@ -35,7 +35,6 @@ function toggleAccountMenu(force) {
 }
 
 function navigate(view, options) {
-  if (view === 'review' && identity.loggedIn()) view = 'disputes';
   // Guests keep the isolated posting preview. Signed-in members use F12.
   if (view === 'post' && identity.loggedIn()) view = 'jobs';
   if (view === 'chat' && identity.loggedIn()) view = 'negotiation'; // F03 thật, khách xem bản mẫu
@@ -58,8 +57,9 @@ function navigate(view, options) {
   document.getElementById('ai-widget-wrapper').hidden = false;
   document.getElementById('ai-chat-panel').classList.add('hidden');
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('hidden',v.id !== 'view-' + view));
+  document.getElementById('jb-top').hidden = !identity.loggedIn() || !['jobs','nearby'].includes(view);
   document.querySelectorAll('header [data-click="navigate"]').forEach(b => {
-    if (b.dataset.arg === ({jobs:'post',negotiation:'chat',disputes:'review'}[view] || view)) b.setAttribute('aria-current','page');
+    if (b.dataset.arg === ({jobs:'post',nearby:'post',negotiation:'chat'}[view] || view)) b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   });
   switch (view) {
@@ -68,7 +68,8 @@ function navigate(view, options) {
       if (identity.loggedIn()) identity.loadNearby();
       else setTimeout(() => { if (state.currentView === view && !identity.loggedIn()) initOrUpdateNearbyMap(); },60);
       break;
-    case 'settings': identity.loadSettings(); break;
+    case 'profile': identity.profileTab(options?.rate == null ? 'overview' : 'rating',options?.rate); break;
+    case 'settings': identity.loadSettings(options?.more); break;
     case 'chat': renderChatList(); renderActiveChat(); break;
     case 'wallet':
       if (identity.loggedIn()) {
@@ -86,7 +87,7 @@ function navigate(view, options) {
       identity.loadAdmin();
       if (typeof identity.loadGiftAdmin === 'function') identity.loadGiftAdmin();
       break;
-    case 'jobs': if (options?.jobId) identity.openJob(options.jobId); else identity.loadJobs(); break;
+    case 'jobs': if (options?.jobId) identity.openJob(options.jobId); else identity.loadJobs(options?.tab,options?.note); break;
     case 'negotiation': identity.loadNegotiation(options?.room,options?.job); break;
     case 'scheduling': identity.loadScheduling(); break;
   }
@@ -96,6 +97,8 @@ function navigate(view, options) {
 
 // Các thuộc tính data-* chỉ chọn hành động có trong danh sách, không thực thi mã trong HTML.
 const clicks = {
+  profileTab: name => identity.profileTab(name),
+  moreSettings: () => navigate('settings',{more:true}),
   reviewCases: kind => navigate('disputes',{kind}),
   navigate, toggleMobileMenu, toggleAccountMenu, openJobModal, closeJobModal, startNegotiationFromJob,
   selectCategory, focusJobOnMap, selectConversation, sendNegotiationProposal,

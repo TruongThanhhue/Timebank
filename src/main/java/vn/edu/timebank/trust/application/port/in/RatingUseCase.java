@@ -14,5 +14,7 @@ public interface RatingUseCase {
     List<Map<String, Object>> reputation(UUID member);          // điểm uy tín theo từng vai
     List<Map<String, Object>> about(UUID member, int page);     // ai cũng xem được, không có tên người viết
 
+    List<Map<String, Object>> given(UUID member, int page);     // người này đã đánh giá người khác thế nào, không có tên người được đánh giá
+
     void hide(UUID admin, UUID rating, boolean hidden);         // chỉ ADMIN: ẩn hoặc hiện lại lời nhận xét
 }

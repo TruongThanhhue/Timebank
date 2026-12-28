@@ -22,6 +22,7 @@ public final class RatingService implements RatingUseCase {
     @Override public List<Map<String, Object>> received(UUID me, int page) { return ratings.received(me, offset(page)); }
     @Override public List<Map<String, Object>> reputation(UUID member) { return ratings.reputation(member); }
     @Override public List<Map<String, Object>> about(UUID member, int page) { return ratings.about(member, offset(page)); }
+    @Override public List<Map<String, Object>> given(UUID member, int page) { return ratings.given(member, offset(page)); }
 
     @Override public void hide(UUID admin, UUID rating, boolean hidden) {
         if (!ratings.hide(admin, rating, hidden))

@@ -17,7 +17,7 @@ class SqlOwnershipTest {
     private static final Path ROOT = Path.of("src/main/java/vn/edu/timebank");
     /** Những bảng nhiều module cùng dùng. Muốn thêm dòng ở đây thì hãy thử gọi application.port.in của module kia trước. */
     private static final Map<String, Set<String>> SHARED = Map.ofEntries(
-            Map.entry("account", Set.of("identity", "community", "dispute", "trust")),
+            Map.entry("account", Set.of("identity", "community", "dispute", "trust", "portfolio", "verification")), // tài khoản còn dùng không
             Map.entry("member_profile", Set.of("identity", "job", "matching", "negotiation", "reward", "verification", "dispute")), // tên hiển thị
             Map.entry("skill", Set.of("identity", "verification", "example", "assistant")),
             Map.entry("job", Set.of("job", "matching", "negotiation", "dispute")),

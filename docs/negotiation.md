@@ -4,7 +4,7 @@
 
 **Một đơn ứng tuyển là một phòng chat. Trong phòng, hai bên nhắn tin, gửi đề xuất (giờ bắt đầu + số giờ + TimeCoin), và bên kia chấp nhận.**
 
-Có 5 thao tác, ứng với 5 hàm trong `ChatUseCase`:
+Có 5 thao tác chính và 2 thao tác gửi hồ sơ, ứng với 7 hàm trong `ChatUseCase`:
 
 | Hàm | HTTP (tiền tố `/api/v1/negotiations`) | Ý nghĩa |
 |---|---|---|
@@ -13,6 +13,8 @@ Có 5 thao tác, ứng với 5 hàm trong `ChatUseCase`:
 | `send` | POST `/{roomId}/messages` `{"text":"Chào bạn"}` | Nhắn tin |
 | `offer` | POST `/{roomId}/offers` `{"hours":2,"price":30,"startsAt":"2026-12-27T02:30:00Z"}` | Đề xuất hoặc phản đề xuất |
 | `accept` | POST `/{roomId}/offers/{offerId}/accept` | Chốt |
+| `sendProfile` | POST `/{roomId}/profile` | Gửi kỹ năng, điểm uy tín, số việc đã làm và CV của tôi thành một tin nhắn |
+| `cv` | GET `/{roomId}/cv/{senderId}` | Tải CV của người **đã gửi hồ sơ vào phòng này** |
 
 Thao tác ghi thành công trả 204. `roomId` chính là `tb.job_submission.id` của F12.
 
@@ -23,7 +25,7 @@ Thao tác ghi thành công trả 204. `roomId` chính là `tb.job_submission.id`
 | File trong `negotiation/` | Chỉ cần nhớ |
 |---|---|
 | `domain/Offer` | Hai luật: `check` khi gửi đề xuất, `checkAccept` khi chấp nhận |
-| `application/port/in/ChatUseCase` | 5 hàm cho bên ngoài gọi |
+| `application/port/in/ChatUseCase` | 7 hàm cho bên ngoài gọi |
 | `application/port/out/ChatStore` | Những gì service cần từ database, kèm `Room` (hai bên, còn mở, còn đổi giá) |
 | `application/service/ChatService` | Ghép các bước nghiệp vụ |
 | `infrastructure/TransactionalChat` | Bọc service trong `@Transactional` |
@@ -58,7 +60,8 @@ Viết tay `send` thì dùng `body.isBlank()` là đủ ý. Bản thật thay b�
 3. Chỉ chấp nhận được khi đề xuất **của người kia**, còn **PENDING**, **chưa quá 24 giờ**, giờ bắt đầu chưa qua và cả hai đang rảnh giờ đó.
 4. Đã chốt (ACCEPTED) mà chưa ký quỹ thì vẫn chốt lại được, ví dụ khi một bên bận giờ đó. Thỏa thuận cũ giữ hiệu lực tới khi bên kia chấp nhận bản mới. Ký quỹ rồi thì khóa hẳn.
 5. Mỗi người gửi tối đa 20 tin một phút trong một phòng, tính cả đề xuất. Quá thì trả 429 `CHAT_LIMIT`. Đổi con số ở `ChatService.PER_MINUTE`.
-6. Tin chỉ có khoảng trắng hoặc ký tự ẩn (như U+200B, U+3164) bị từ chối với 400 `INVALID_TEXT`.
+6. **CV chỉ gửi khi người viết chủ động bấm.** Phòng chưa nhận tin **Gửi CV và kỹ năng** thì đối tác gọi API cũng nhận 404 `CV_NOT_FOUND`. View `tb.sent_cv` giữ luật này. Gỡ CV thì các phòng cũ cũng không tải được nữa, thay CV thì phòng cũ tải được bản mới.
+7. Tin chỉ có khoảng trắng hoặc ký tự ẩn (như U+200B, U+3164) bị từ chối với 400 `INVALID_TEXT`.
 
 **So với UML 03:** UML ghi không chốt lại cùng bài. Quy tắc đang dùng: mỗi bài chỉ có **một hợp đồng**. Trước khi ký quỹ, hai bên được điều chỉnh, lần nào cũng phải được bên kia chấp nhận và được lưu thành một phiên bản trong `tb.agreement`.
 
@@ -70,6 +73,18 @@ stateDiagram-v2
   ACCEPTED --> COUNTERED: chốt lại trước ký quỹ
 ```
 
+## Câu gợi ý khi mở phòng
+
+Trên ô soạn có các nút điền sẵn câu, người dùng sửa rồi mới gửi. Bấm hai lần không lặp câu.
+
+| Người làm | Người thuê |
+|---|---|
+| Hỏi chi tiết công việc | Hỏi kinh nghiệm |
+| Thương lượng giá, có sẵn giá đăng của tin | Hỏi thời gian |
+| **Gửi CV và kỹ năng**: gửi kèm một tin tóm tắt hồ sơ, có nút **Xem hồ sơ** và **Tải CV** | Thương lượng giá |
+
+`sendProfile` đi đúng nhịp của `send`: `write → limit → đọc tóm tắt từ tb.member_resume → addProfile`. Nội dung do máy chủ ghép nên không ai tự nhận kỹ năng đã xác minh được. Hồ sơ chưa có kỹ năng lẫn CV thì trả 409 `EMPTY_PROFILE`.
+
 ## Câu hỏi vấn đáp thường gặp
 
 **Vì sao chỉ có một bảng?** Phòng chat đã có sẵn là đơn ứng tuyển. Đề xuất là một tin nhắn có thêm `hours`, `price`, `status`. `CHECK (num_nulls(...) IN (0,3))` bảo đảm ba cột này cùng có hoặc cùng trống. Cột `starts_at` là giờ bắt đầu, trống ở tin nhắn thường.
@@ -78,7 +93,7 @@ stateDiagram-v2
 
 **Vì sao khóa và đọc là hai câu SQL, không gộp làm một?** Khi phải chờ khóa, câu SQL đang chờ vẫn thấy `job.open` của lúc nó bắt đầu, tức là trước khi ký quỹ xong. Gộp lại thì vẫn đổi được giá của tin đã ký quỹ. Bài thử `offerDuringAnOpenHoldIsRefused` bắt lỗi này.
 
-**Vì sao `TransactionalChat` viết lại đủ 5 hàm, không `extends ChatService` cho ngắn?** `@Transactional` đặt trên lớp con không áp dụng cho hàm thừa kế từ lớp cha. Viết như vậy vẫn chạy nhưng không có giao dịch nào được mở.
+**Vì sao `TransactionalChat` viết lại đủ các hàm, không `extends ChatService` cho ngắn?** `@Transactional` đặt trên lớp con không áp dụng cho hàm thừa kế từ lớp cha. Viết như vậy vẫn chạy nhưng không có giao dịch nào được mở.
 
 **Vì sao cần `@Transactional`?** `offer` ghi hai lần: đóng đề xuất cũ và thêm đề xuất mới. Nếu lần hai lỗi thì lần một được hoàn tác. Khóa `FOR UPDATE` cũng chỉ giữ đến hết giao dịch.
 

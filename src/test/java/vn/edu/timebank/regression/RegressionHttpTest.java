@@ -173,9 +173,8 @@ class RegressionHttpTest {
     /** Chứng chỉ đã ký và đang chia sẻ trên hồ sơ công khai. Trả về "credentials/{id}". */
     private static String shared(User owner, User admin) throws Exception {
         String path = api.approved(owner, admin, RegressionTest.heavyPdf(1));
-        var issued = api.expect(200, "POST", path + "/proof", admin, TestApi.proof(0, "ISSUE", ""));
-        api.expect(200, "PUT", path + "/sharing", owner, Map.of("credentialId", issued.get("credentialId").asText(),
-                "revision", 1, "expectedSequence", issued.get("sequence").asLong(), "expectedChange", 0));
+        api.expect(200, "POST", path + "/proof", admin, TestApi.proof(0, "ISSUE", ""));
+        api.expect(204, "PUT", path + "/public", owner, Map.of("visible", true));
         return path;
     }
 
@@ -202,8 +201,6 @@ class RegressionHttpTest {
         api.expect(204, "POST", "auth/password/reset", null, Map.of("token", TestApi.resetMail(owner.email()), "password", TestApi.PASSWORD));
         owner = api.login(owner.email(), TestApi.PASSWORD);
         assertEquals(0, api.get(publicList, admin).get("items").size());
-        var setting = api.get(path + "/sharing", owner);
-        assertFalse(setting.get("enabled").asBoolean());
-        assertEquals(2, setting.get("change").asInt()); // lịch sử chia sẻ còn nguyên, thêm một dòng tắt
+        assertFalse(api.get(path, owner).get("visible").asBoolean());
     }
 }

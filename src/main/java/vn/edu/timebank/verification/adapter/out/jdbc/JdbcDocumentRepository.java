@@ -21,7 +21,7 @@ public class JdbcDocumentRepository implements DocumentRepository {
 
     private static final String SELECT = """
             SELECT d.id, d.owner_id, p.display_name, d.title, d.skill_code, s.label,
-                   d.requested_level, d.status, f.media_type, f.byte_count, f.page_count, d.created_at,
+                   CASE WHEN rv.review_state='APPROVED' THEN coalesce(rv.level,d.requested_level) END AS level, d.is_public, f.media_type, f.byte_count, f.page_count, d.created_at,
                    COALESCE(rv.review_state,'NEW') AS review_state
             FROM tb.credential_document d
             JOIN tb.credential_file f ON f.document_id=d.id AND f.version=1
@@ -31,8 +31,8 @@ public class JdbcDocumentRepository implements DocumentRepository {
             """;
     private static final RowMapper<Document> ROW = (r, n) -> new Document(
             r.getObject("id", UUID.class), r.getObject("owner_id", UUID.class), r.getString("display_name"),
-            r.getString("title"), r.getString("skill_code"), r.getString("label"), r.getInt("requested_level"),
-            r.getString("status"), r.getString("media_type"), r.getInt("byte_count"), r.getInt("page_count"),
+            r.getString("title"), r.getString("skill_code"), r.getString("label"), r.getObject("level", Integer.class),
+            r.getBoolean("is_public"), r.getString("media_type"), r.getInt("byte_count"), r.getInt("page_count"),
             r.getTimestamp("created_at").toInstant(), r.getString("review_state"));
 
     @Override public boolean hasSkill(String skill) {
@@ -48,12 +48,12 @@ public class JdbcDocumentRepository implements DocumentRepository {
                 """, Integer.class, owner);
     }
 
-    @Override public void insert(UUID id, UUID owner, String title, String skill, int level, String mediaType,
+    @Override public void insert(UUID id, UUID owner, String title, String skill, boolean visible, String mediaType,
                                  int bytes, int pages, SealedFile file) {
         jdbc.update("""
-                INSERT INTO tb.credential_document(id,owner_id,title,skill_code,requested_level)
+                INSERT INTO tb.credential_document(id,owner_id,title,skill_code,is_public)
                 VALUES (?,?,?,?,?)
-                """, id, owner, title, skill, level);
+                """, id, owner, title, skill, visible);
         jdbc.update("""
                 INSERT INTO tb.credential_file(document_id,version,media_type,byte_count,page_count,sha256,nonce,ciphertext)
                 VALUES (?,1,?,?,?,?,?,?)

@@ -26,11 +26,12 @@ public class JdbcReviewRepository implements ReviewRepository {
 
     @Override public Review latest(UUID document) {
         return jdbc.query("""
-                SELECT id,revision,review_state,decided_at,evidence_ok,image_ok,issuer,valid_until,feedback
+                SELECT id,revision,review_state,decided_at,evidence_ok,image_ok,level,issuer,valid_until,feedback
                 FROM tb.latest_redaction WHERE document_id=?
                 """, (r, n) -> {
             var decision = r.getTimestamp("decided_at") == null ? null : new Review.Decision(
-                    r.getBoolean("evidence_ok"), r.getBoolean("image_ok"), r.getString("issuer"),
+                    r.getBoolean("evidence_ok"), r.getBoolean("image_ok"),
+                    r.getObject("level", Integer.class), r.getString("issuer"),
                     r.getObject("valid_until", LocalDate.class), r.getString("feedback"));
             State state = State.valueOf(r.getString("review_state"));
             return new Review(r.getObject("id", UUID.class), r.getInt("revision"), state, decision);
@@ -64,9 +65,9 @@ public class JdbcReviewRepository implements ReviewRepository {
     }
     @Override public void decide(UUID version, UUID reviewer, Review.Decision decision) {
         jdbc.update("""
-                INSERT INTO tb.redaction_decision(version_id, reviewer_id, evidence_ok, image_ok, issuer, valid_until, feedback)
-                VALUES (?,?,?,?,?,?,?)
-                """, version, reviewer, decision.evidenceOk(), decision.imageOk(), decision.issuer(),
+                INSERT INTO tb.redaction_decision(version_id, reviewer_id, evidence_ok, image_ok, level, issuer, valid_until, feedback)
+                VALUES (?,?,?,?,?,?,?,?)
+                """, version, reviewer, decision.evidenceOk(), decision.imageOk(), decision.level(), decision.issuer(),
                 decision.validUntil(), decision.feedback());
     }
 }

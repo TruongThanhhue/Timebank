@@ -19,13 +19,13 @@ GRANT SELECT ON tb.skill,tb.job,tb.verified_skill TO tb_backend;
 
 -- F01 và F09 sau V9. Trigger mở ví chạy với quyền chủ sở hữu.
 -- F11. Chỉ backend truy cập bản gốc đã mã hóa. Nhật ký chỉ được ghi thêm.
-GRANT SELECT, INSERT (id,owner_id,title,skill_code,requested_level) ON tb.credential_document TO tb_backend;
+GRANT SELECT, INSERT (id,owner_id,title,skill_code,is_public), UPDATE (is_public) ON tb.credential_document TO tb_backend;
 GRANT SELECT, INSERT ON tb.credential_file TO tb_backend;
 GRANT SELECT ON tb.latest_redaction TO tb_backend;
--- V14. Only the backend can append consent. Withdrawal never overwrites history.
-GRANT SELECT ON tb.profile_consent,tb.shared_credential TO tb_backend;
-GRANT INSERT(document_id,owner_id,version_id,proof_id,proof_seq,change_no,enabled)
-    ON tb.profile_consent TO tb_backend;
+-- V50. Lịch sử đồng ý chia sẻ của V14 chỉ còn để tra cứu, chủ bật tắt bằng cột is_public ở trên.
+REVOKE ALL ON tb.profile_consent FROM tb_backend;
+REVOKE INSERT (requested_level) ON tb.credential_document FROM tb_backend;
+REVOKE INSERT (document_id,owner_id,version_id,proof_id,proof_seq,change_no,enabled) ON tb.profile_consent FROM tb_backend;
 GRANT SELECT, INSERT ON tb.redaction_version,tb.redaction_page,tb.redaction_seen,
     tb.redaction_submission,tb.redaction_decision TO tb_backend;
 GRANT INSERT (actor_id,document_id,action,allowed) ON tb.credential_access_log TO tb_backend;
@@ -154,3 +154,7 @@ GRANT UPDATE(new_email) ON tb.account TO tb_backend;
 GRANT SELECT,INSERT,UPDATE ON tb.presence TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.change_email(uuid),tb.work_calendar(uuid),tb.can_agree(uuid,bigint),tb.unlock_account(uuid,uuid),
     tb.handle_alert(uuid,uuid,uuid,bigint,numeric,boolean,text),tb.traded_hours(uuid) TO tb_backend;
+-- V50. Ảnh hồ sơ, CV và việc đã làm, đã đăng.
+GRANT SELECT,DELETE,INSERT(member_id,kind,bytes),UPDATE(bytes,updated_at) ON tb.member_media TO tb_backend;
+GRANT SELECT ON tb.member_work,tb.sent_cv,tb.member_resume TO tb_backend;
+GRANT INSERT(with_profile) ON tb.negotiation_message TO tb_backend;

@@ -63,6 +63,7 @@ async function test() {
     await click('#edit-form [type=submit]');
     await el('#edit-profile-modal').waitFor({state:'hidden'});
     await click('#header-settings-btn');
+    await click('#set-more summary');
     await el('#preferred').selectOption('java');
     await el('#showEmployer').check();
     await click('#preferences-form button');
@@ -121,7 +122,6 @@ async function test() {
     await el('#doc-thumb').waitFor();
     await el('#doc-title').fill('Chứng chỉ lập trình Java');
     await el('#doc-skill').selectOption('java');
-    await el('#doc-level').selectOption('2');
     await page.evaluate(() => window.scrollTo(0,0));
     await screenshot('credential-upload');
     await click('#doc-save');
@@ -164,9 +164,9 @@ async function test() {
     await click('#rv-close');
     for (const width of [320,360,375,390]) {
       await page.setViewportSize({width,height:844});
-      assert.ok(await el('#profile-documents').evaluate(e => e.scrollWidth <= e.clientWidth+1), 'F11 overflow '+width);
+      assert.ok(await el('#profile-credentials').evaluate(e => e.scrollWidth <= e.clientWidth+1), 'F11 overflow '+width);
     }
-    await el('#profile-documents').evaluate(e=>window.scrollTo(0,e.offsetTop-130));
+    await el('#profile-credentials').evaluate(e=>window.scrollTo(0,e.offsetTop-130));
     await screenshot('credential-mobile');
     await click('#overview-tab');
     await page.setViewportSize({width:390,height:844});
@@ -204,8 +204,8 @@ async function test() {
     await click('[data-click="browseAsGuest"]');
     await screenshot('mobile-home');
     await page.setViewportSize({width:1440,height:920});
-    for (const name of ['post','chat','wallet','events','review','nearby','home']) {
-      await click('[data-nav="'+name+'"]');
+    for (const name of ['post','nearby','chat','wallet','events','home']) {
+      await click(name==='nearby' ? '#view-post [data-arg="nearby"]' : '[data-nav="'+name+'"]'); // Việc ở gần nằm trong Việc làm
       await el('#view-'+name).waitFor();
       if (name==='nearby') await el('#nearby-map.leaflet-container').waitFor();
       assert.ok(await el('#preview-note').isVisible());
@@ -247,6 +247,7 @@ async function test() {
     await click('#rv-toggle');
     await el('#rv-issuer').fill('Trung tâm đào tạo mẫu');
     await el('#rv-expiry').fill('2099-12-31');
+    await el('#rv-level').selectOption('2'); // cấp do quản trị viên chọn khi duyệt
     await el('#rv-evidence').check();
     await el('#rv-image').check();
     await screenshot('review-admin');
@@ -326,13 +327,12 @@ async function test() {
     }
     await screenshot('proof-owner');
     await click('#rv-proof-details summary');
-    assert.ok(await el('#rv-publish').isDisabled());
-    await el('#rv-consent').check();
-    await el('#rv-publish').scrollIntoViewIfNeeded();
-    await screenshot('sharing-consent');
-    await click('#rv-publish');
-    await el('#rv-visibility').filter({hasText:'Đang chia sẻ'}).waitFor();
     await click('#rv-close');
+    const share = el('#doc-list .doc-switch'); // chuyển Riêng tư và Công khai ngay trên dòng chứng chỉ
+    assert.equal(await share.getAttribute('aria-checked'),'false');
+    await share.click();
+    await share.filter({hasText:'Công khai'}).waitFor();
+    await screenshot('sharing-switch');
     await click('#overview-tab');
     await click('#member-preview');
     await el('#member-cards button').waitFor();
@@ -360,7 +360,7 @@ async function test() {
     await guest('#member-cards button').waitFor();
     assert.equal(await guest('#member-copy-box').isVisible(),false);
     assert.match(await guest('#member-title').textContent(),/Nguyễn Thanh An/);
-    assert.match(await guest('#member-cards').textContent(),/Cấp 2\/3/);
+    assert.match(await guest('#member-cards').textContent(),/Đã xác minh cấp 2\/3/);
     assert.match(await guest('#member-skills').textContent(),/4\/5/);
     await guest('#toast-container>div').first().waitFor({state:'hidden'});
     const capture = name => visitor.screenshot({path:path.join(runtime,'ui-sharing-'+name+'.png')});
@@ -379,10 +379,8 @@ async function test() {
     }
 
     await click('#credentials-tab');
-    await click('#doc-list .review-open');
-    await click('#rv-unshare');
-    await el('#rv-msg').filter({hasText:'Đã ngừng chia sẻ'}).waitFor();
-    await click('#rv-close');
+    await share.click();
+    await share.filter({hasText:'Riêng tư'}).waitFor();
     await guest('#member-reload').click();
     await guest('#member-status').filter({hasText:'chưa có chứng chỉ'}).waitFor();
     assert.equal(await guest('#member-cards button').count(),0);
@@ -446,6 +444,7 @@ async function test() {
     await require("./notifications-check.cjs")(browser,origin,runtime);
     await require("./notifications-regression.cjs")(browser,origin);
     await require("./member-check.cjs")(browser,origin,runtime);
+    await require("./profile-check.cjs")(browser,origin,runtime);
     console.log('PASS team UI desktop + mobile, real registration, login, profile, skills, preferences, guest, forgot, previews, admin and user menus');
   } finally {
     await browser.close();

@@ -5,9 +5,10 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CredentialUseCase {
-    record Upload(String title, String skillCode, int level, String mediaType, byte[] bytes) {}
+    record Upload(String title, String skillCode, boolean visible, String mediaType, byte[] bytes) {}
+    /** level: cấp quản trị viên đã công nhận, null khi chưa duyệt. visible: đang công khai trên hồ sơ. */
     record Item(UUID id, UUID ownerId, String ownerName, String title, String skillCode, String skillName,
-                int level, String status, String mediaType, int byteCount, int pages, Instant createdAt, String reviewState) {}
+                Integer level, boolean visible, String mediaType, int byteCount, int pages, Instant createdAt, String reviewState) {}
     record Page(List<Item> items, boolean hasNext) {}
     record Content(String mediaType, byte[] bytes) {}
 

@@ -253,7 +253,7 @@ class IdentityHttpTest {
         register("viewer@example.test");
         String viewer = login("viewer@example.test");
         expect(401,"GET","profile/me",null,null);
-        expect(401,"GET","skills",null,null);
+        expect(200,"GET","skills",null,null); // biểu mẫu đăng ký cần danh mục kỹ năng
         var prefs = Map.of("preferredSkill","JAVA", "showEmployer",true);
         expect(200,"PUT","profile/me/preferences",owner,prefs);
         JsonNode p = expect(200,"PUT","profile/me",owner,

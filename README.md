@@ -42,7 +42,7 @@ powershell.exe -NoProfile -File .\tools\identity.ps1 -Demo -Port 8081
 
 ### Thử tải chứng chỉ
 
-Chỉ dùng tệp mẫu trong demo. Mở **Hồ sơ → Chứng chỉ của tôi**, chọn PDF, PNG hoặc JPG, nhập tên, kỹ năng và cấp muốn được chứng thực rồi bấm **Lưu chứng chỉ**. Mở **Xem bản gốc** để xem từng trang hoặc tải lại. Dữ liệu thử và khóa mã hóa biến mất khi dừng demo. Chế độ này bỏ qua ClamAV.
+Chỉ dùng tệp mẫu trong demo. Mở **Hồ sơ → Chứng chỉ của tôi**, chọn PDF, PNG hoặc JPG, nhập tên, kỹ năng, chọn **Riêng tư** hoặc **Công khai** rồi bấm **Lưu chứng chỉ**. Mở **Xem bản gốc** để xem từng trang hoặc tải lại. Dữ liệu thử và khóa mã hóa biến mất khi dừng demo. Chế độ này bỏ qua ClamAV.
 
 ### Che thông tin và gửi xét duyệt
 
@@ -52,9 +52,9 @@ Sau khi tải lên, chọn **Che thông tin**, rà soát từng trang, tạo b�
 
 ADMIN chọn **Ký và cấp chứng thực**. Chủ hồ sơ mở **Xem chứng thực → Kiểm tra lại**. ADMIN có thể đình chỉ, khôi phục hoặc thu hồi, kèm lý do. Xem [hướng dẫn PR10](docs/credential-signing.md) về Ed25519, chuỗi SHA-256, mốc đối chiếu và cấu hình cho database lâu dài.
 
-### Chia sẻ ảnh đã che
+### Công khai chứng chỉ
 
-Trong **Chứng chỉ của tôi → Xem chứng thực**, chủ tài liệu có thể bật hoặc ngừng chia sẻ ảnh đã che. Vào **Tổng quan → Xem trước hồ sơ** để lấy liên kết cho thành viên đã đăng nhập. Xem [quy tắc chia sẻ PR11](docs/credential-profile.md).
+Trong **Chứng chỉ của tôi**, nút trên từng dòng chuyển giữa **Riêng tư** và **Công khai**. Người khác chỉ thấy ảnh đã che và còn hiệu lực, không bao giờ thấy bản gốc. Vào **Tổng quan → Xem trước hồ sơ** để lấy liên kết cho thành viên đã đăng nhập. Xem [quy tắc công khai](docs/credential-profile.md).
 
 Xem [hướng dẫn PR08](docs/credential-upload.md) để thiết lập lưu trữ lâu dài, quyền admin và kiểm thử trình duyệt.
 
@@ -74,6 +74,7 @@ Script ưu tiên JDK 21 và PostgreSQL 17 đã cài đặt. Maven lấy từ PAT
 
 - [Giao diện của nhóm, các màn hình đã kết nối và phần còn thiếu](docs/frontend.md)
 - [F15 · Chuông thông báo và giám sát giao dịch](docs/notifications.md) · [Bản demo cục bộ](Demo_F15.cmd)
+- [Ảnh hồ sơ, CV, việc đã làm và đã đăng](docs/profile.md)
 - [API F01 và F09, SMTP và kết nối database lâu dài](docs/identity.md)
 - [Tạo database hoặc nâng cấp từ V7, V8](docs/database.md)
 - [Bản đồ module F01–F15](docs/architecture.md)

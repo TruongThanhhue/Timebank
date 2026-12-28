@@ -130,7 +130,7 @@ function mountNavigation(options = {}) {
   };
   for (const id of [
     'toast-container', 'mobile-menu', 'auth-screen', 'app-shell',
-    'preview-note', 'ai-widget-wrapper', 'ai-chat-panel', 'account-menu', 'header-profile-btn',
+    'preview-note', 'ai-widget-wrapper', 'ai-chat-panel', 'account-menu', 'header-profile-btn', 'jb-top',
     'view-home', 'view-wallet', 'view-events', 'view-admin',
     'view-profile', 'view-jobs', 'view-negotiation', 'view-scheduling'
   ]) getEl(id);

@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -37,6 +38,24 @@ public final class ChatService implements ChatUseCase {
         String body = text == null ? "" : text.replace("\0", "").strip(); // PostgreSQL không lưu được ký tự \0
         if (body.length() > 1000 || body.matches(INVISIBLE)) throw invalid("INVALID_TEXT", "Tin nhắn cần có chữ và tối đa 1000 ký tự.");
         store.add(room, me, body, null, null, null);
+    }
+
+    @Override public void sendProfile(UUID me, UUID room) {
+        write(me, room, false);
+        limit(me, room);
+        var resume = store.resume(me);
+        if (resume.skills().isEmpty() && !resume.cv())
+            throw conflict("EMPTY_PROFILE", "Hồ sơ chưa có kỹ năng và CV. Hãy bổ sung trong Hồ sơ rồi gửi lại.");
+        var lines = new ArrayList<String>();
+        if (!resume.skills().isEmpty()) lines.add("Kỹ năng: " + String.join(", ", resume.skills()));
+        if (resume.rating() != null) lines.add("Uy tín khi làm: " + resume.rating());
+        lines.add("Đã làm xong " + resume.done() + " việc trên TimeBank");
+        store.addProfile(room, me, String.join("\n", lines));
+    }
+
+    @Override public byte[] cv(UUID me, UUID room, UUID sender) {
+        enter(me, room);
+        return store.cv(room, sender).orElseThrow(() -> notFound("CV_NOT_FOUND", "Người gửi chưa có CV hoặc đã gỡ CV."));
     }
 
     @Override public void offer(UUID me, UUID room, int hours, long price, Instant startsAt) {

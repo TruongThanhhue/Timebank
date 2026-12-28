@@ -105,8 +105,10 @@ public class SecurityConfig {
                                 "/disputes.js", "/disputes.css",
                                 "/jobs.js", "/jobs.css", "/wallet.html", "/wallet.js", "/negotiation.js", "/escrow.js",
                                 "/assistant.js", "/assistant.css", "/matching.js", "/matching.css", "/rewards.js",
-                                "/ratings.js", "/ratings.css", "/clock.js", "/place.js", "/home.js", "/display.js", "/member.css",
+                                "/ratings.js", "/ratings.css", "/clock.js", "/place.js", "/home.js", "/portfolio.js", "/display.js", "/member.css",
                                 "/assets/**").permitAll()
+                        // Danh mục kỹ năng cho biểu mẫu đăng ký
+                        .requestMatchers(HttpMethod.GET, "/api/v1/skills").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",

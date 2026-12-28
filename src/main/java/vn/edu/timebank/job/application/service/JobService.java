@@ -110,7 +110,7 @@ public final class JobService implements JobUseCase {
         active(actor);
         int start=offset(page,size);
         if (!Set.of("","ONLINE","OFFLINE").contains(f.mode()) ||
-            !Set.of("ALL","OPEN","FULL","EXPIRED","CLOSED","FILLED").contains(f.state()) ||
+            !Set.of("ALL","OPEN","CLOSED","EXPIRED").contains(f.state()) ||
             !Set.of("recent","deadline").contains(f.sort()))
             throw invalid("INVALID_FILTER","Bộ lọc không hợp lệ.");
         var q=new JobStore.Search(f.mine(),f.keyword().isBlank() ? "" : Job.text(f.keyword(),100,"Từ khóa"),

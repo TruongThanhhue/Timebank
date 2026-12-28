@@ -48,6 +48,11 @@ public class RatingController {
         return ratings.about(id, page);
     }
 
+    @GetMapping("/members/{id}/ratings/given")
+    public List<Map<String, Object>> given(@PathVariable UUID id, @RequestParam(defaultValue = "0") int page) {
+        return ratings.given(id, page);
+    }
+
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/admin/ratings/{id}/hidden") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void hide(Principal user, @PathVariable UUID id, @RequestBody Hidden body) {

@@ -63,8 +63,9 @@ Nếu phải đọc SQL dùng chung, cô lập truy vấn trong adapter đọc, 
 | F06 | `ledger` | Bút toán kép, sao kê |
 | F07 | `trust` | [Đánh giá và uy tín](ratings.md) |
 | F08 | `dispute` | Tố cáo, xử lý tranh chấp |
+| F09 | `portfolio` | [Ảnh đại diện, ảnh bìa, CV và công việc trong hồ sơ](profile.md) |
 | F10 | `assistant` | Chatbot, gợi ý theo tài khoản |
-| F11 | `verification` | [Bản che và xét duyệt](credential-review.md). [Ký Ed25519 và kiểm tra chuỗi sự kiện SHA-256](credential-signing.md). [Chia sẻ ảnh theo lựa chọn của chủ](credential-profile.md) |
+| F11 | `verification` | [Bản che và xét duyệt](credential-review.md). [Ký Ed25519 và kiểm tra chuỗi sự kiện SHA-256](credential-signing.md). [Riêng tư hoặc công khai theo lựa chọn của chủ](credential-profile.md) |
 | F12 | `job` | Tin việc và ứng tuyển |
 | F13 | `escrow` | Ký quỹ, hoàn tiền và quyết toán |
 | F14 | `contract` | [Hợp đồng và nghiệm thu](contract.md) |
@@ -74,7 +75,7 @@ Nhóm tạo package khi bắt đầu chức năng. `example` chỉ minh họa ki
 
 ## Giới hạn kích thước request
 
-`bootstrap/config/BodyLimitFilter` đứng trước mọi lớp khác, xem độ dài request khai báo: JSON tối đa 256 KB, tệp kết quả 2 MB, tệp chứng chỉ 6 MB. Quá hạn hoặc không khai báo độ dài thì trả `413 BODY_TOO_LARGE` khi chưa đọc phần thân, nên không tốn bộ nhớ. `UploadLimitFilter` đứng sau lớp đăng nhập, giữ cho mỗi người chỉ gửi 2 tệp chứng chỉ cùng lúc.
+`bootstrap/config/BodyLimitFilter` đứng trước mọi lớp khác, xem độ dài request khai báo: JSON tối đa 256 KB, tệp kết quả 2 MB, ảnh hồ sơ và CV 3 MB, tệp chứng chỉ 6 MB. Quá hạn hoặc không khai báo độ dài thì trả `413 BODY_TOO_LARGE` khi chưa đọc phần thân, nên không tốn bộ nhớ. `UploadLimitFilter` đứng sau lớp đăng nhập, giữ cho mỗi người chỉ gửi 2 tệp cùng lúc (chứng chỉ, ảnh tố cáo, ảnh hồ sơ, CV).
 
 ## Lỗi trả về
 

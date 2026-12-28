@@ -28,14 +28,6 @@ function createCredentialWorkspace(api) {
     if (blob) img.src = URL.createObjectURL(blob);
   }
 
-  function overview(show) {
-    el('overview-tab').setAttribute('aria-pressed',String(show));
-    el('credentials-tab').setAttribute('aria-pressed',String(!show));
-    el('profile-overview').hidden = !show;
-    el('profile-documents').hidden = show;
-    if (!show) load(false);
-  }
-
   function clearFile() {
     selection++;
     file = null;
@@ -96,9 +88,10 @@ function createCredentialWorkspace(api) {
     try {
       await api('credentials','POST',body);
       if (attempt !== session) return;
+      const shown = body.get('visible') === 'true';
       form.reset();
       clearFile();
-      notify('Đã lưu riêng tư. Chứng chỉ chưa được xác minh.');
+      notify(shown ? 'Đã lưu và công khai trong hồ sơ. Chứng chỉ chưa được xác minh.' : 'Đã lưu riêng tư. Chứng chỉ chưa được xác minh.');
       await load(false);
     } catch (error) {
       if (attempt === session) notify(error.message,true);
@@ -123,10 +116,37 @@ function createCredentialWorkspace(api) {
   }
 
   function description(item, admin) {
-    const parts = [item.skillName, 'Cấp đề nghị ' + item.level + '/3', sizeLabel(item.byteCount),
-      new Date(item.createdAt).toLocaleDateString('vi-VN'), states[item.reviewState]];
+    const parts = [item.skillName, sizeLabel(item.byteCount), new Date(item.createdAt).toLocaleDateString('vi-VN'),
+      states[item.reviewState] + (item.level ? ' cấp ' + item.level + '/3' : '')];
     if (admin) parts.unshift(item.ownerName);
     return parts.join(' · ');
+  }
+
+  /** Công tắc Riêng tư / Công khai, chủ hồ sơ đổi lúc nào cũng được. */
+  function visibility(item) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'doc-switch';
+    b.setAttribute('role','switch');
+    b.setAttribute('aria-label','Công khai ' + item.title);
+    const draw = () => {
+      b.setAttribute('aria-checked',String(item.visible));
+      b.textContent = item.visible ? 'Công khai' : 'Riêng tư';
+    };
+    b.onclick = async () => {
+      const attempt = session;
+      b.disabled = true;
+      try {
+        await api('credentials/' + item.id + '/public','PUT',{visible:!item.visible});
+        if (attempt !== session) return;
+        item.visible = !item.visible;
+        draw();
+        notify(item.visible ? 'Đã công khai “' + item.title + '” trong hồ sơ.' : 'Đã chuyển “' + item.title + '” về riêng tư.');
+      } catch (error) { if (attempt === session) notify(error.message,true); }
+      b.disabled = false;
+    };
+    draw();
+    return b;
   }
 
   function row(item, admin) {
@@ -141,7 +161,7 @@ function createCredentialWorkspace(api) {
     inspect.className = 'review-open';
     actions.append(open,inspect);
     line.append(node('span','doc-type',typeLabel[item.mediaType]),info,
-        node('span','doc-private','Bản gốc riêng tư'),actions);
+        admin ? node('span','doc-private',item.visible ? 'Công khai' : 'Riêng tư') : visibility(item),actions);
     return line;
   }
 
@@ -237,8 +257,6 @@ function createCredentialWorkspace(api) {
     e.currentTarget.classList.remove('dragging');
     choose(e.dataTransfer.files);
   });
-  el('overview-tab').addEventListener('click',() => overview(true));
-  el('credentials-tab').addEventListener('click',() => overview(false));
   el('doc-close').addEventListener('click',() => dialog.close());
   dialog.addEventListener('close',clearViewer);
   el('doc-prev').addEventListener('click',() => showPage(position - 1));
@@ -257,9 +275,7 @@ function createCredentialWorkspace(api) {
     } else el('admin-doc-list').replaceChildren();
   });
   return {
-    skills(catalog) {
-      el('doc-skill').replaceChildren(new Option('Chọn kỹ năng',''),...catalog.map(s => new Option(s.name,s.code)));
-    },
+    load: () => load(false),
     reset() {
       session++;
       review.reset();
@@ -269,7 +285,6 @@ function createCredentialWorkspace(api) {
       form.reset();
       lockForm(false);
       for (const id of ['doc-skill','doc-list','admin-doc-list']) el(id).replaceChildren();
-      overview(true);
     }
   };
 }

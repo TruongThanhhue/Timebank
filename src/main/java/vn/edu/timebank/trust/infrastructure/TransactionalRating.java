@@ -25,5 +25,6 @@ public class TransactionalRating implements RatingUseCase {
     @Override public List<Map<String, Object>> received(UUID me, int page) { return core.received(me, page); }
     @Override public List<Map<String, Object>> reputation(UUID member) { return core.reputation(member); }
     @Override public List<Map<String, Object>> about(UUID member, int page) { return core.about(member, page); }
+    @Override public List<Map<String, Object>> given(UUID member, int page) { return core.given(member, page); }
     @Override public void hide(UUID admin, UUID rating, boolean hidden) { core.hide(admin, rating, hidden); }
 }

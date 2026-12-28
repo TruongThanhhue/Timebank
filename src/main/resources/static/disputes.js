@@ -1,7 +1,7 @@
 'use strict';
 
 // Dùng api của phiên F01. Mọi nội dung do người dùng nhập đi qua textContent.
-function createDisputeWorkspace(api, member, isAdmin, ratings) {
+function createDisputeWorkspace(api, member, isAdmin) {
   const root = document.getElementById('view-disputes');
   const states = {SUBMITTED:'Đã gửi', UNDER_REVIEW:'Đang xem xét', NEED_MORE_INFO:'Cần bổ sung',
     RESOLVED:'Đã xử lý', REJECTED:'Đã từ chối', WITHDRAWN:'Đã rút'};
@@ -56,15 +56,14 @@ function createDisputeWorkspace(api, member, isAdmin, ratings) {
       415:'Hãy chọn ảnh PNG hoặc JPEG hợp lệ.'})[e.status] || e.message;
     message.scrollIntoView({block:'nearest'});
   }
-  function screen(rating) {
+  function screen() {
     reset();
     const title=node('div');
-    title.append(node('h1','Đánh giá & Tố cáo'),node('p','Đánh giá đối tác sau khi xong việc, theo dõi phản ánh và kết quả xử lý của từng đơn.'));
+    title.append(node('h1','Tố cáo'),node('p','Báo vi phạm, theo dõi phản ánh và kết quả xử lý của từng đơn.'));
     const head=row(title,button('+  Gửi tố cáo',()=>compose(),'primary'));
     head.classList.add('ds-spread');
-    const tabs=row(button('Đơn của tôi',()=>load(),admin||rating?'':'active'));
+    const tabs=row(button('Đơn của tôi',()=>load(),admin?'':'active'));
     if (isAdmin()) tabs.append(button('Quản lý đơn',()=>load({kind:'REPORT'}),admin?'active':''));
-    tabs.append(button('Đánh giá đối tác',()=>load({rate:''}),rating?'active':''));
     tabs.classList.add('ds-tabs');
     message=node('p',null,'success');
     message.setAttribute('role','status');
@@ -92,8 +91,7 @@ function createDisputeWorkspace(api, member, isAdmin, ratings) {
     kind=admin?options.kind:'';
     status='';
     page=0;
-    if (options.rate!=null) { screen(true); ratings.load(body,options.rate); } // F07, rate là mã hợp đồng cần mở sẵn
-    else if (options.job || options.target) compose(options);
+    if (options.job || options.target) compose(options);
     else list(0);
   }
   async function list(p) {

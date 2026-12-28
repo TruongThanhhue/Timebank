@@ -65,6 +65,11 @@ public class JdbcRatingRepository implements RatingRepository {
         return jdbc.queryForList(REVIEW + "skill FROM tb.rating_board WHERE ratee_id=? AND visible AND " + ACTIVE
                 + NEWEST, member, member, offset);
     }
+    /** Cũng không có tên người được đánh giá và tên việc, vì từ đó suy ra được ai viết đánh giá này. */
+    @Override public List<Map<String, Object>> given(UUID member, int offset) {
+        return jdbc.queryForList(REVIEW + "skill FROM tb.rating_board WHERE rater_id=? AND visible AND " + ACTIVE
+                + NEWEST, member, member, offset);
+    }
     /** Đã hủy tài khoản thì hồ sơ không còn xem được, đánh giá cũng vậy. */
     private static final String ACTIVE = "EXISTS (SELECT FROM tb.account WHERE id=? AND active)";
 
