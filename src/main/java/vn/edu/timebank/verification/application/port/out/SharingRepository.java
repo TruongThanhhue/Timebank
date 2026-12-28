@@ -2,14 +2,12 @@ package vn.edu.timebank.verification.application.port.out;
 
 import java.util.List;
 import java.util.UUID;
-import vn.edu.timebank.verification.domain.ProfileConsent;
 
 public interface SharingRepository {
-    record Candidate(UUID share, ProfileConsent consent, String skillName, int pages) {}
+    /** version: bản che đã duyệt mới nhất, null khi chưa có bản nào được duyệt. */
+    record Shared(UUID document, String title, String skillCode, String skillName, UUID version, int pages) {}
 
-    void lockOwner(UUID owner, boolean writing);
-    void lockProofs();
-    ProfileConsent latest(UUID document);
-    void append(ProfileConsent consent);
-    List<Candidate> find(UUID owner, UUID share, int offset, int limit);
+    void setPublic(UUID document, boolean visible);
+    /** Chỉ chứng chỉ đang công khai của tài khoản đang hoạt động. document null là lấy tất cả. */
+    List<Shared> find(UUID owner, UUID document, int offset, int limit);
 }

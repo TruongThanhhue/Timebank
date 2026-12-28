@@ -56,7 +56,7 @@ class ProofChainTest {
         when(ledger.history()).thenAnswer(call -> List.copyOf(events));
         doAnswer(call -> events.add(call.getArgument(0))).when(ledger).append(any());
         var documents = mock(DocumentRepository.class);
-        when(documents.find(DOC)).thenReturn(new Document(DOC, OWNER, "A", "Bằng", "java", "Java", 2, "PRIVATE",
+        when(documents.find(DOC)).thenReturn(new Document(DOC, OWNER, "A", "Bằng", "java", "Java", 2, false,
                 "application/pdf", 1, 1, Instant.now(), "APPROVED"));
         var access = mock(DocumentAccess.class);
         when(access.canRead(any(), any())).thenReturn(true);

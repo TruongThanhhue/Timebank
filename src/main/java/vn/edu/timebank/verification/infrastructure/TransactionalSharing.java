@@ -20,11 +20,9 @@ public class TransactionalSharing implements CredentialSharing {
         service = new SharingService(shares,documents,reviews,protection,proofs,Clock.systemUTC());
     }
 
-    @Override public Setting setting(UUID actor, UUID id) { return service.setting(actor,id); }
-    @Override public Setting publish(UUID actor, UUID id, Publish command) { return service.publish(actor,id,command); }
-    @Override public Setting withdraw(UUID actor, UUID id) { return service.withdraw(actor,id); }
+    @Override public void setPublic(UUID actor, UUID id, boolean visible) { service.setPublic(actor,id,visible); }
     @Override public Page list(UUID owner, int page) { return service.list(owner,page); }
-    @Override public byte[] image(UUID viewer, UUID owner, UUID share, int page) {
-        return service.image(viewer,owner,share,page);
+    @Override public byte[] image(UUID viewer, UUID owner, UUID id, int page) {
+        return service.image(viewer,owner,id,page);
     }
 }

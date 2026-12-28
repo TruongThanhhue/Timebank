@@ -69,6 +69,8 @@ class RatingTest {
         verify(store).sent(ME, 0);
         verify(store).received(ME, 20);
         verify(store).about(ME, 20_000);
+        service.given(ME, 2);
+        verify(store).given(ME, 40);
     }
 
     @ParameterizedTest @ValueSource(ints = {-1, 1001, Integer.MAX_VALUE, Integer.MIN_VALUE})
@@ -76,6 +78,7 @@ class RatingTest {
         refused("INVALID_PAGE", () -> service.sent(ME, page));
         refused("INVALID_PAGE", () -> service.received(ME, page));
         refused("INVALID_PAGE", () -> service.about(ME, page));
+        refused("INVALID_PAGE", () -> service.given(ME, page));
         verifyNoInteractions(store);
     }
 

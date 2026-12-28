@@ -13,5 +13,6 @@ public interface RatingRepository {
     List<Map<String, Object>> received(UUID ratee, int offset);
     List<Map<String, Object>> reputation(UUID member);
     List<Map<String, Object>> about(UUID member, int offset);
+    List<Map<String, Object>> given(UUID member, int offset);
     boolean hide(UUID admin, UUID rating, boolean hidden);      // false: không có, hoặc liên quan tới chính admin
 }

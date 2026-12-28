@@ -39,9 +39,6 @@ public class CredentialService implements CredentialUseCase {
     public int check(UUID actor, Upload upload) {
         checkQuota(actor);
         Document.checkedTitle(upload.title());
-        if (upload.level() < 1 || upload.level() > 3) {
-            throw DomainException.invalid("INVALID_LEVEL", "Chọn cấp chứng thực từ 1 đến 3.");
-        }
         if (upload.skillCode() == null || !documents.hasSkill(upload.skillCode())) {
             throw DomainException.invalid("INVALID_SKILL", "Hãy chọn kỹ năng trong danh mục.");
         }
@@ -52,7 +49,7 @@ public class CredentialService implements CredentialUseCase {
         checkQuota(actor); // kiểm tra lại khi đang giữ khóa, để nhiều tệp gửi cùng lúc không vượt hạn mức
         UUID id = UUID.randomUUID();
         var sealed = protection.seal(id, actor, upload.mediaType(), upload.bytes());
-        documents.insert(id, actor, Document.checkedTitle(upload.title()), upload.skillCode(), upload.level(), upload.mediaType(),
+        documents.insert(id, actor, Document.checkedTitle(upload.title()), upload.skillCode(), upload.visible(), upload.mediaType(),
                 upload.bytes().length, pages, sealed);
         documents.audit(actor, id, Action.UPLOAD, true);
         return item(documents.find(id));
@@ -111,6 +108,6 @@ public class CredentialService implements CredentialUseCase {
 
     private static Item item(Document d) {
         return new Item(d.id(), d.ownerId(), d.ownerName(), d.title(), d.skillCode(), d.skillName(), d.level(),
-                d.status(), d.mediaType(), d.byteCount(), d.pages(), d.createdAt(), d.reviewState());
+                d.visible(), d.mediaType(), d.byteCount(), d.pages(), d.createdAt(), d.reviewState());
     }
 }

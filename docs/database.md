@@ -95,7 +95,7 @@ Sao lưu database, giữ nguyên khóa mã hóa, khóa ký và mốc đối chi�
 psql "${pg[@]}" -1 -f src/main/resources/db/migration/V14__credential_profile.sql
 ```
 
-Mọi hồ sơ cũ mặc định không chia sẻ ảnh. Bảng `tb.profile_consent` lưu lịch sử lựa chọn của chủ. View `tb.shared_credential` lọc các ứng viên còn hiệu lực trước khi Java kiểm tra chữ ký và mốc đối chiếu. Xem [quy tắc chia sẻ PR11](credential-profile.md). V14 không cần thêm tài khoản database.
+Mọi hồ sơ cũ mặc định không chia sẻ ảnh. Bảng `tb.profile_consent` lưu lịch sử lựa chọn của chủ. View `tb.shared_credential` lọc các ứng viên còn hiệu lực trước khi Java kiểm tra chữ ký và mốc đối chiếu. Từ V50 thay bằng cờ công khai, xem [quy tắc hiện tại](credential-profile.md). V14 không cần thêm tài khoản database.
 
 ## Nâng cấp từ V14 lên V15
 
@@ -144,6 +144,8 @@ V47 là [F10](assistant.md): hội thoại, dịch vụ của thành viên, ca d
 V48 là [F15](notifications.md): nhóm và trạng thái đọc của thông báo, nhắc giờ, cảnh báo gian lận. Thông báo có từ trước V48 được tính là đã đọc. Bắt buộc chạy lại `ops/grants.sql` sau V48.
 
 V49 thêm vị trí nơi làm việc, đổi email, giờ bận tự động, [xử phạt](disputes.md), trạng thái trực tuyến và số giờ đã trao đổi. Tin đăng từ trước V49 chưa có vị trí nên không hiện ở **Việc ở gần**. Tài khoản đã nhận 50 coin thì đổi email không nhận thêm. Bắt buộc chạy lại `ops/grants.sql` sau V49, vì hàm `tb.change_report` được tạo lại với thêm ba tham số.
+
+V50 thêm [ảnh hồ sơ, CV, việc đã làm](profile.md), chuyển chứng chỉ giữa Riêng tư và Công khai, cấp do quản trị viên chọn khi duyệt, và 56 kỹ năng. Chứng chỉ đang chia sẻ trên hồ sơ trước V50 thành Công khai, mọi chứng chỉ khác là Riêng tư. Hồ sơ đã duyệt giữ nguyên cấp cũ. View `tb.shared_credential` bị xóa, bảng `tb.profile_consent` chỉ còn để tra cứu. Bắt buộc chạy lại `ops/grants.sql` sau V50.
 
 Từ V41, database tự ghi số migration đã cài. Mỗi migration mới từ V42 phải bắt đầu bằng `INSERT INTO tb.schema_version VALUES (<số>);`. Nhờ vậy chạy lại một migration sẽ báo trùng khóa và không đổi gì. `tests/migration.ps1` báo lỗi nếu quên dòng này. Các migration trước V41 không có lớp bảo vệ đó, chạy lại V23, V25, V35, V36 hoặc V39 sẽ đưa hàm về bản cũ mà không báo lỗi.
 

@@ -33,8 +33,8 @@ function createHome(api, memberId, skills) {
       navigate('negotiation',job.myRoom ? {room:job.myRoom} : {job});
     } catch (error) { showToast(error instanceof TypeError ? 'Không thể kết nối tới máy chủ.' : error.message,'error'); }
   }
-  /** km: chỉ có ở trang Việc ở gần. */
-  function card(job, km) {
+  /** km và detail (mở chi tiết tại chỗ) chỉ có ở tab Việc ở gần. */
+  function card(job, km, detail = id => navigate('jobs',{jobId:id})) {
     const t = job.terms, box = node('article',null,'home-card');
     box.append(row('home-line',node('span',job.skillName + ' • ' + modes[t.workMode],'home-tag'),
         km == null ? node('span',job.score == null ? '' : 'Hợp ' + job.score + '/100','home-score') : node('strong',number(km) + ' km','home-score')),
@@ -42,7 +42,7 @@ function createHome(api, memberId, skills) {
     if (t.description) box.append(node('p',t.description,'home-text'));
     box.append(row('home-line',node('strong',number(t.price) + ' TimeCoin','home-price'),
         node('span',(job.ownerName ? job.ownerName + ' · ' : '') + 'hạn ' + day.format(new Date(t.deadline)),'home-dim')),
-      row('home-actions',button('Chi tiết',() => navigate('jobs',{jobId:job.id})),
+      row('home-actions',button('Chi tiết',() => detail(job.id)),
         button(job.myStatus ? 'Mở tin nhắn' : 'Thương lượng',() => negotiate(job.id),'home-main')));
     return box;
   }
@@ -113,5 +113,5 @@ function createHome(api, memberId, skills) {
     clearTimeout(timer);
     timer = setTimeout(() => load(false),250);
   }
-  return {load, search, card, reset() { runs++; moneyRuns++; clearTimeout(timer); }};
+  return {load, search, card, negotiate, reset() { runs++; moneyRuns++; clearTimeout(timer); }};
 }

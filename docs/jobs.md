@@ -16,7 +16,7 @@ Mở [TimeBank](http://127.0.0.1:8080). Giữ cửa sổ server mở. Thông bá
 1. Mở ba phiên trình duyệt độc lập. Mỗi phiên đăng ký bằng email thử khác nhau. Đăng nhập trước khi chọn **Việc làm**. A xác minh email trước để có 50 TimeCoin.
 2. A chọn **Đăng nhu cầu**. Nhập tiêu đề, mô tả, kỹ năng Java, trực tuyến, 30 TimeCoin, phổ thông, 1 suất và hạn ngày mai. Nhập quá số dư thì biểu mẫu báo ngay và không cho đăng. Chọn **Đăng tin**. Tin hiện ở **Tin của tôi**.
 3. B mở **Tìm việc**, bấm **Làm mới**, chọn tin của A, bấm **Ứng tuyển**, viết lời và **Gửi đơn**. B có 4/5 lượt còn lại.
-4. C chọn bộ lọc **Hết suất** và chỉ thấy nút **Xem chi tiết**. Nếu C gửi từ cửa sổ mở trước B, API trả HTTP 409.
+4. C chọn bộ lọc **Đã đóng**, thấy tin của A kèm lý do **Đã đủ đơn chờ xét** và không còn nút **Ứng tuyển**. Nếu C gửi từ cửa sổ mở trước B, API trả HTTP 409.
 5. B mở **Đơn đã gửi** và **Rút đơn**. C chuyển về **Đang nhận đơn**, làm mới rồi nộp được. B vẫn còn 4/5 lượt và không thể nộp lại cho tin đó.
 6. A mở **Tin của tôi → Làm mới → Ứng viên (2)**. B đã rút, C chờ xét. Nhấn tên để xem hồ sơ. Chọn **Chấp nhận** và xác nhận. C vào **Đơn đã gửi → Làm mới** sẽ thấy **Được chọn**. Dùng nút làm mới của F12, vì tải lại cả trang sẽ mất token trong bộ nhớ.
 
@@ -27,6 +27,16 @@ Mở [TimeBank](http://127.0.0.1:8080). Giữ cửa sổ server mở. Thông bá
 - Việc trực tiếp chọn được **nơi làm việc** bằng GPS hoặc bản đồ. Database làm tròn 3 số lẻ, khoảng 110 m, để không lộ số nhà. Bỏ trống thì tin không hiện ở **Việc ở gần**.
 - Mỗi thành viên gửi tối đa **5 đơn thành công mỗi ngày**, đặt lại lúc 00:00 theo Asia/Ho_Chi_Minh. Cấu hình ở tb.job_daily_limit(). Lượt đã gửi được tính cả khi bị từ chối hoặc rút. Đơn thất bại không mất lượt. Mỗi người chỉ nộp một lần cho mỗi tin.
 - Mỗi tin có **1 tới 50 suất chờ xét**. Đầy suất chuyển FULL. Từ chối hoặc rút sẽ trả suất. Tin hết hạn chuyển EXPIRED khi đọc và không nhận đơn. Chủ tin vẫn có thể xét các đơn đã nộp đúng hạn. Đóng tin từ chối các đơn chờ.
+- **Bốn lựa chọn lọc trạng thái** (V50): Mọi trạng thái, Đang nhận đơn, Đã đóng, Hết hạn. Người tìm việc chỉ cần biết còn nộp được không, nên ba trạng thái CLOSED, FILLED và FULL của database cùng hiện là **Đã đóng**, lý do ghi ngay dưới tin:
+
+| Trạng thái | Nghĩa | Còn nộp đơn được không |
+|---|---|---|
+| Đang nhận đơn | OPEN | Được |
+| Đã đóng | Chủ tin tự ngừng nhận (CLOSED) hoặc đã chọn người (FILLED) | Không |
+| Đã đóng, đủ đơn chờ xét | FULL | Chưa, nhưng tin tự nhận lại khi có người rút hoặc bị từ chối |
+| Hết hạn | EXPIRED, quá hạn ứng tuyển. Chủ tin vẫn xét các đơn đã nộp | Không |
+
+- **Thương lượng** ở mỗi tin mở thẳng phòng chat. Chưa nộp đơn thì tin nhắn đầu tiên cũng là đơn ứng tuyển, xem [F03](negotiation.md).
 - Chủ tin chọn **một người** theo khóa UNIQUE(job_id) của hợp đồng V2. Đơn được chọn thành ACCEPTED, các đơn còn chờ thành REJECTED, tin thành FILLED. Không tự chuyển tiền, lập hợp đồng hay tạo lịch hẹn. **Chưa ký quỹ thì hai bên còn đổi ý được** (V42): người làm rút đơn (`withdraw`) hoặc chủ tin bỏ chọn (`reject`), bên kia nhận thông báo và tin nhận đơn trở lại. Người đã bị từ chối không nộp lại được. Ký quỹ rồi thì chỉ còn các nút ở **Kí quỹ & Ví**. F13 chỉ được giữ tiền cho ứng viên đã chọn qua luồng riêng.
 - Bảng tin luôn hiện tên người đăng để người ứng tuyển biết mình sắp làm cho ai. Lựa chọn ẩn tên ở hồ sơ chỉ áp dụng cho phần gợi ý F02.
 - Số lượt, số suất và giới hạn đăng là chính sách đề xuất cho phiên bản này. Nếu thay đổi sau triển khai, cập nhật chính sách bằng migration mới và sửa kiểm thử tương ứng.
@@ -67,7 +77,7 @@ Các đường dẫn dưới dùng tiền tố `/api/v1` và Bearer JWT. JSON kh
 | POST | /job-applications/{id}/reject | Chủ tin từ chối, hoặc bỏ chọn khi chưa ký quỹ |
 | POST | /job-applications/{id}/withdraw | Ứng viên rút đơn đang chờ, hoặc đã được chọn mà chưa ký quỹ |
 
-Mặc định state=OPEN và sort=recent. Có thể chọn state=ALL, FULL, CLOSED, EXPIRED hoặc FILLED. Dùng sort=deadline để ưu tiên hạn gần nhất. Dùng mine=true&state=ALL cho tin của tôi.
+Mặc định state=OPEN và sort=recent. Có thể chọn state=ALL, CLOSED hoặc EXPIRED. CLOSED gồm cả tin FULL và FILLED. Dùng sort=deadline để ưu tiên hạn gần nhất. Dùng mine=true&state=ALL cho tin của tôi.
 
 Ví dụ JSON đăng tin, thay deadline bằng thời gian tương lai.
 

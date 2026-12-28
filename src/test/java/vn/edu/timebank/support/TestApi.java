@@ -99,6 +99,12 @@ public final class TestApi implements AutoCloseable {
         assertEquals(code, expect(status, method, path, user, body).path("code").asText(), method + " " + path);
     }
 
+    /** Tải lên một tệp, thân request chính là tệp đó. */
+    public JsonNode put(int status, String path, User user, byte[] file) throws Exception {
+        return check(status, "PUT " + path, send("PUT", path, user == null ? null : user.jwt(), null,
+                "application/octet-stream", BodyPublishers.ofByteArray(file)));
+    }
+
     public JsonNode get(String path, User user) throws Exception { return expect(200, "GET", path, user, null); }
 
     private static JsonNode check(int status, String label, HttpResponse<byte[]> response) throws Exception {
@@ -132,7 +138,7 @@ public final class TestApi implements AutoCloseable {
     public JsonNode upload(int status, User user, byte[] file, String name, String type) throws Exception {
         var body = new ByteArrayOutputStream();
         // frontend/verify.cjs tìm đúng một hồ sơ tên "Chứng chỉ thử", nên ở đây phải đặt tên khác
-        for (var field : Map.of("title", "Hồ sơ QA", "skillCode", "java", "level", "2").entrySet())
+        for (var field : Map.of("title", "Hồ sơ QA", "skillCode", "java").entrySet())
             body.writeBytes(("--TbForm\r\nContent-Disposition: form-data; name=\"" + field.getKey() + "\"\r\n\r\n"
                     + field.getValue() + "\r\n").getBytes(StandardCharsets.UTF_8));
         body.writeBytes(("--TbForm\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" + name
@@ -157,7 +163,7 @@ public final class TestApi implements AutoCloseable {
     }
 
     public static Map<String,Object> decision(String validUntil) {
-        return Map.of("revision", 1, "evidenceOk", true, "imageOk", true, "issuer", "Demo",
+        return Map.of("revision", 1, "evidenceOk", true, "imageOk", true, "level", 2, "issuer", "Demo",
                 "validUntil", validUntil, "feedback", "");
     }
 

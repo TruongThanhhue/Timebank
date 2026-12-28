@@ -49,7 +49,7 @@ public final class ReviewService implements ReviewUseCase {
         Review current = reviews.latest(doc.id());
         var d = current.decision();
         var verdict = d == null ? null : new Decision(current.revision(), d.evidenceOk(), d.imageOk(),
-                d.issuer(), d.validUntil(), d.feedback());
+                d.level(), d.issuer(), d.validUntil(), d.feedback());
         return new Status(current.revision(), current.state().name(), actor.equals(doc.ownerId()),
                 current.state() == State.PENDING && access.canApprove(actor, doc.ownerId()), verdict);
     }
@@ -161,7 +161,7 @@ public final class ReviewService implements ReviewUseCase {
         var review = reviews.latest(id);
         review.expect(decision.revision(), State.PENDING);
         var verdict = new Review.Decision(decision.evidenceOk(), decision.imageOk(),
-                decision.issuer(), decision.validUntil(), decision.feedback());
+                decision.level(), decision.issuer(), decision.validUntil(), decision.feedback());
         verdict.validate(LocalDate.now(clock));
         requireAllPages(review, actor, doc, true);
         reviews.decide(review.version(), actor, verdict);

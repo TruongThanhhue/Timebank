@@ -138,7 +138,7 @@ module.exports = async (browser, origin, runtime) => {
     // 6. Ca dự kiến: mở lại thì thấy giờ đã đặt.
     await toggle();
     await page.evaluate(()=>navigate('jobs'));
-    await page.getByText('Tin của tôi').first().click();
+    await page.locator('#jb-tabs [data-tab=posts]').click();
     const day=new Date(Date.now()+3*86400000).toISOString().slice(0,10);
     const shift=page.getByRole('button',{name:'Ca dự kiến'}).first();
     await shift.click();

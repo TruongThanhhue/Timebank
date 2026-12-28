@@ -18,4 +18,11 @@ public class ModuleConfig {
             vn.edu.timebank.ledger.application.port.out.LedgerPort ledger) {
         return new vn.edu.timebank.ledger.application.service.StatementService(ledger);
     }
+
+    @Bean
+    vn.edu.timebank.portfolio.application.port.in.PortfolioUseCase portfolioUseCase(
+            vn.edu.timebank.portfolio.application.port.out.PortfolioStore store,
+            vn.edu.timebank.portfolio.application.port.out.FileCheck files) {
+        return new vn.edu.timebank.portfolio.application.service.PortfolioService(store, files);
+    }
 }

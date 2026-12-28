@@ -20,9 +20,6 @@ function createReviewWorkspace(api) {
     task = null;
     if (dialog.open) dialog.close();
     $('decision').reset();
-    $('sharing').hidden = true;
-    $('consent').checked = false;
-    $('visibility').textContent = $('sharing-note').textContent = '';
     $('proof').hidden = true;
     $('proof-details').open = false;
     $('proof-reason').value = $('proof-note').textContent = $('proof-ref').textContent = $('valid').textContent = '';
@@ -47,9 +44,6 @@ function createReviewWorkspace(api) {
     $('hints').disabled = blocked;
     $('toggle').disabled = t.busy;
     for (const button of $('proof').querySelectorAll('button')) button.disabled = t.busy;
-    $('unshare').disabled = t.busy;
-    $('publish').disabled = t.busy || !$('consent').checked;
-    $('consent').disabled = t.busy;
     $('redo').disabled = t.busy;
     $('save').disabled = blocked || !full;
     $('checked').disabled = blocked || !full;
@@ -59,6 +53,7 @@ function createReviewWorkspace(api) {
     $('decide').textContent = accept ? 'Duyệt phiên bản này' : 'Trả lại để chỉnh sửa';
     $('reason').required = !accept;
     $('expiry').required = $('issuer').required = $('evidence').checked;
+    $('level').required = accept;
     $('decide').disabled = blocked || !full || t.originals.size !== t.item.pages;
   }
 
@@ -134,14 +129,14 @@ function createReviewWorkspace(api) {
     if (status.decision) {
       const d = status.decision;
       $('feedback').textContent = ['Minh chứng ' + (d.evidenceOk?'đạt':'chưa đạt'),
-        'Ảnh đã che ' + (d.imageOk?'đạt':'chưa đạt'),d.issuer,
+        'Ảnh đã che ' + (d.imageOk?'đạt':'chưa đạt'),d.level && 'Công nhận cấp ' + d.level + '/3',d.issuer,
         d.validUntil && 'Có giá trị đến hết ' + d.validUntil.split('-').reverse().join('/'),d.feedback].filter(Boolean).join('\n');
     }
     const headings = {
       NEW:['Chưa gửi thẩm định','Chỉ chủ hồ sơ được tạo bản che.'],
       DRAFT:['Bản nháp riêng tư','Chủ hồ sơ chưa xác nhận phiên bản này.'],
       PENDING:['Đã gửi xét duyệt','Ảnh đã gửi được giữ nguyên trong khi chờ một quản trị viên khác xét duyệt.'],
-      APPROVED:['Chứng thực kỹ năng','Quyền chia sẻ ảnh không ảnh hưởng đến quyền nhận việc.'],
+      APPROVED:['Chứng thực kỹ năng','Công khai hay riêng tư không ảnh hưởng đến quyền nhận việc. Đổi ở danh sách Chứng chỉ của tôi.'],
       RETURNED:['Đã trả lại','Chờ chủ hồ sơ tạo lại bản đã che.']
     };
     const [heading,help] = t.editing ?
@@ -151,14 +146,8 @@ function createReviewWorkspace(api) {
       : headings[status.state];
     $('heading').textContent = heading;
     $('help').textContent = help;
-    if (status.owner && status.state === 'APPROVED') {
-      const setting = await api(t.url + '/sharing');
-      if (t !== task) return;
-      t.setting = setting;
-      sharingControls(t);
-    }
     await show(t,1,originalOnly);
-    if (task === t && status.state === 'APPROVED') await verifyProof(t,false);
+    if (task === t && status.state === 'APPROVED') await verifyProof(t);
   }
 
   function renderProof(t, proof) {
@@ -185,52 +174,11 @@ function createReviewWorkspace(api) {
     $('proof-label').hidden = $('revoke').hidden = !live;
     $('proof-reason').value = '';
     $('proof').hidden = false;
-    sharingControls(t);
   }
 
-  function sharingControls(t) {
-    if (!t.setting || task !== t) return;
-    const active = t.proof?.state === 'ACTIVE';
-    const visible = active && t.setting.enabled && t.setting.proofSequence === t.proof.sequence;
-    $('visibility').textContent = visible ? 'Đang chia sẻ trên hồ sơ' :
-      !t.proof && t.setting.enabled ? 'Đã bật chia sẻ · Chờ kiểm tra' : 'Ảnh chưa được chia sẻ';
-    $('sharing-note').textContent = visible ? 'Thành viên đã đăng nhập có thể xem ảnh đã che.' :
-      active ? 'Xem kỹ mọi trang trước khi chia sẻ. Người xem có thể lưu ảnh đã mở.' :
-      'Chỉ chứng thực còn hiệu lực mới được hiển thị trên hồ sơ.';
-    $('opt-in').hidden = $('publish').hidden = !active || visible;
-    $('unshare').hidden = !t.setting.enabled;
-    $('consent').checked = false;
-    $('sharing').hidden = false;
-  }
-
-  $('consent').onchange = () => { if (task) update(task); };
-  $('publish').onclick = () => run(async t => {
-    if (!$('consent').checked || t.proof?.state !== 'ACTIVE') return;
-    const setting = await api(t.url + '/sharing','PUT',{revision:t.status.revision,
-      credentialId:t.proof.credentialId,expectedSequence:t.proof.sequence,expectedChange:t.setting.change});
-    if (task !== t) return;
-    t.setting = setting;
-    sharingControls(t);
-    message('Đã cập nhật hồ sơ thành viên.');
-  });
-  $('unshare').onclick = () => run(async t => {
-    const setting = await api(t.url + '/sharing','DELETE');
-    if (task !== t) return;
-    t.setting = setting;
-    sharingControls(t);
-    message('Đã ngừng chia sẻ. Ảnh đã được người khác lưu vẫn có thể còn trên thiết bị của họ.');
-  });
-
-  async function verifyProof(t,refreshSetting = true) {
+  async function verifyProof(t) {
     $('proof').hidden = true;
     t.proof = null;
-    sharingControls(t);
-    if (t.setting && refreshSetting) {
-      const setting = await api(t.url + '/sharing');
-      if (t !== task) return;
-      t.setting = setting;
-      sharingControls(t);
-    }
     renderProof(t,await api(t.url + '/proof'));
   }
 
@@ -254,7 +202,7 @@ function createReviewWorkspace(api) {
     task = {item,refresh,url:'credentials/' + item.id,page:1,seen:new Set(),originals:new Set(),
       boxes:Array.from({length:item.pages},()=>[])};
     $('title').textContent = item.title;
-    $('details').textContent = [item.ownerName,item.skillName,'Cấp đề nghị ' + item.level + '/3'].join(' · ');
+    $('details').textContent = [item.ownerName,item.skillName,item.level && 'Cấp ' + item.level + '/3'].filter(Boolean).join(' · ');
     dialog.showModal();
     dialog.scrollTop = 0;
     run(async t => present(t,await api(t.url + '/review')));
@@ -324,7 +272,7 @@ function createReviewWorkspace(api) {
   $('decision').oninput = () => update(task);
   $('decision').onsubmit = event => {
     event.preventDefault();
-    send('decision',{evidenceOk:$('evidence').checked,imageOk:$('image').checked,
+    send('decision',{evidenceOk:$('evidence').checked,imageOk:$('image').checked,level:Number($('level').value) || null,
       issuer:$('issuer').value,validUntil:$('expiry').value || null,feedback:$('reason').value});
   };
   $('close').onclick = reset;

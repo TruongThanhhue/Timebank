@@ -1,7 +1,7 @@
 'use strict';
 
 // Only authenticated profile links contain the member id. Image URLs are never copied.
-function createMemberProfile(api, currentMember, schedule, report, ratings) {
+function createMemberProfile(api, currentMember, schedule, report, ratings, portfolio, openJob) {
   const $ = key => document.getElementById('member-' + key);
   const sheet = $('sheet'), viewer = $('viewer');
   let member = null, index = 0, page = 1, card = null;
@@ -35,7 +35,7 @@ function createMemberProfile(api, currentMember, schedule, report, ratings) {
     exit();
     member = null;
     if (sheet.open) sheet.close();
-    for (const name of ['title','initial','bio','skills','rating','cards','status','copy-msg','count']) {
+    for (const name of ['title','initial','cover','bio','skills','work','rating','cards','status','copy-msg','count']) {
       $(name).replaceChildren();
     }
     $('copy-box').hidden = $('pager').hidden = true;
@@ -51,7 +51,7 @@ function createMemberProfile(api, currentMember, schedule, report, ratings) {
     $('position').textContent = page + ' / ' + card.pages;
     $('prev').disabled = $('next').disabled = true;
     try {
-      const blob = await api('profiles/' + member + '/credentials/' + card.shareId + '/pages/' + number,'GET',null,true);
+      const blob = await api('profiles/' + member + '/credentials/' + card.id + '/pages/' + number,'GET',null,true);
       if (attempt !== imageRequest) return;
       blobUrl = URL.createObjectURL(blob);
       $('image').src = blobUrl;
@@ -69,21 +69,23 @@ function createMemberProfile(api, currentMember, schedule, report, ratings) {
     }
   }
 
+  /** Chưa được chứng thực thì chỉ có tên và kỹ năng, không có cấp và không có ảnh. */
   function renderCard(item) {
-    const entry = element('article','', 'member-cert');
-    const info = element('div','');
-    info.append(element('strong',item.skillName + ' · Cấp ' + item.level + '/3'),
-      element('p',item.issuer),element('p','Đến hết ' + item.validUntil.split('-').reverse().join('/') +
-        ' · ' + item.pages + ' trang'));
+    const entry = element('article','', 'member-cert'), info = element('div','');
+    info.append(element('strong',item.title),element('p',item.level
+      ? item.skillName + ' · Đã xác minh cấp ' + item.level + '/3 · ' + item.issuer + ' · đến hết ' + item.validUntil.split('-').reverse().join('/')
+      : item.skillName + ' · Chưa xác minh'));
+    entry.append(info);
+    if (!item.pages) return entry;
     const open = element('button','Xem ảnh đã che');
     open.type = 'button';
     open.onclick = () => {
       card = item;
-      $('caption').textContent = item.skillName + ' · Cấp ' + item.level + '/3';
+      $('caption').textContent = item.title;
       viewer.showModal();
       showPage(1);
     };
-    entry.append(info,open);
+    entry.append(open);
     return entry;
   }
 
@@ -98,7 +100,8 @@ function createMemberProfile(api, currentMember, schedule, report, ratings) {
       const profile = await api(path);
       if (attempt !== request) return;
       $('title').textContent = profile.displayName;
-      $('initial').textContent = Array.from(profile.displayName)[0].toUpperCase();
+      portfolio.avatar($('initial'),id,profile.displayName);
+      portfolio.cover($('cover'),id);
       $('bio').textContent = profile.bio;
       const skills = profile.skills.filter(s => s.selfDeclaredLevel != null);
       $('skills').replaceChildren(...skills.map(s => element('span',s.name+' · Tự khai '+s.selfDeclaredLevel+'/5')));
@@ -106,8 +109,8 @@ function createMemberProfile(api, currentMember, schedule, report, ratings) {
       if (attempt !== request) return;
       if (number > 0 && !result.items.length) return load(id,0);
       $('cards').replaceChildren(...result.items.map(renderCard));
-      $('status').textContent = result.items.length ? 'Đã kiểm tra chữ ký và hiệu lực.' :
-        'Hiện chưa có chứng chỉ nào được chia sẻ.';
+      $('status').textContent = result.items.length ? 'Chữ ký và hiệu lực vừa được kiểm tra.' :
+        'Hiện chưa có chứng chỉ nào được công khai.';
       $('pager').hidden = !number && !result.hasNext;
       $('count').textContent = 'Trang ' + (number+1);
       $('back').disabled = !number;
@@ -129,6 +132,7 @@ function createMemberProfile(api, currentMember, schedule, report, ratings) {
     sheet.scrollTop = 0;
     load(member,0);
     ratings.profile($('rating'),member);
+    portfolio.work($('work'),member,job => { reset(); openJob(job); });
   }
 
   $('copy').onclick = async () => {

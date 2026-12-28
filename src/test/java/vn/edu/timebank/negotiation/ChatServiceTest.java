@@ -47,6 +47,13 @@ class ChatServiceTest {
         public void add(UUID room, UUID me, String text, Integer hours, Long price, Instant startsAt) {
             rows.add(new Row(me, text, hours == null ? null : "PENDING", startsAt));
         }
+        Resume resume = new Resume(List.of(), null, 0, false);
+        public Resume resume(UUID me) { return resume; }
+        public void addProfile(UUID room, UUID me, String text) { rows.add(new Row(me, text, null, null)); }
+        public Optional<byte[]> cv(UUID room, UUID sender) {
+            return rows.stream().anyMatch(r -> r.sender().equals(sender) && r.text().startsWith("Kỹ năng"))
+                    ? Optional.of(new byte[]{1}) : Optional.empty();
+        }
         public void close(UUID room, String status) {
             for (int i = 0; i < rows.size(); i++) if (status.equals(status(i))) set(i, "COUNTERED");
         }
@@ -102,6 +109,19 @@ class ChatServiceTest {
         chat.send(a, id, " Chào\0 bạn ");
         assertEquals("Chào bạn", store.rows.getFirst().text());
         fails("OFFER_NOT_FOUND", () -> chat.accept(b, id, 0));  // tin nhắn thường không phải đề xuất
+    }
+
+    @Test void profileMessageIsWrittenByTheServer() {
+        fails("EMPTY_PROFILE", () -> chat.sendProfile(b, id));  // chưa có gì để gửi
+        fails("CV_NOT_FOUND", () -> chat.cv(a, id, b));
+        store.resume = new ChatStore.Resume(List.of("Lập trình Java", "Excel"), "4.5/5 từ 2 lượt", 3, true);
+        chat.sendProfile(b, id);
+        assertEquals("Kỹ năng: Lập trình Java, Excel\nUy tín khi làm: 4.5/5 từ 2 lượt\nĐã làm xong 3 việc trên TimeBank",
+                store.rows.getFirst().text());
+        assertArrayEquals(new byte[]{1}, chat.cv(a, id, b));
+        fails("NOT_ROOM_MEMBER", () -> chat.cv(UUID.randomUUID(), id, b));
+        store.room = new ChatStore.Room(a, b, false, false);
+        fails("ROOM_CLOSED", () -> chat.sendProfile(b, id));
     }
 
     @Test void textNobodyCanSeeIsRejected() {

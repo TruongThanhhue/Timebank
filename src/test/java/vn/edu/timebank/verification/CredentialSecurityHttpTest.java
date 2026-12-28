@@ -114,16 +114,14 @@ class CredentialSecurityHttpTest {
         String path = api.approved(owner, admin, FileProtectionTest.pdf(1));
         var before = api.get(path + "/review", owner);
         var draft = Map.of("revision", 1, "pages", List.of(List.of()));
-        var share = Map.of("credentialId", UUID.randomUUID(), "revision", 1, "expectedSequence", 1, "expectedChange", 0);
         var routes = new LinkedHashMap<String,Object>();
         for (String get : List.of("", "/original", "/preview", "/preview?page=1", "/review", "/review/hints?page=1",
-                "/review/1/pages/1", "/review/1/pages/1?original=true", "/proof", "/sharing")) routes.put("GET " + get, null);
+                "/review/1/pages/1", "/review/1/pages/1?original=true", "/proof")) routes.put("GET " + get, null);
         routes.put("POST /review/draft", draft);
         routes.put("POST /review/submit", Map.of("revision", 1, "allPagesChecked", true));
         routes.put("POST /review/decision", TestApi.decision("2099-12-31"));
         routes.put("POST /proof", proof(0, "ISSUE", ""));
-        routes.put("PUT /sharing", share);
-        routes.put("DELETE /sharing", null);
+        routes.put("PUT /public", Map.of("visible", true));
         for (var route : routes.entrySet()) {
             String[] part = route.getKey().split(" ", 2);
             api.expect(401, part[0], path + part[1], null, route.getValue());
@@ -180,10 +178,9 @@ class CredentialSecurityHttpTest {
         api.expect(200, "GET", review + "/1/pages/1?original=true", admin, null);
         api.expect(200, "POST", review + "/decision", admin, TestApi.decision("2099-12-31"));
         var issued = api.expect(200, "POST", path + "/proof", admin, proof(0, "ISSUE", ""));
-        api.expect(200, "PUT", path + "/sharing", owner, Map.of("credentialId", issued.get("credentialId").asText(),
-                "revision", 1, "expectedSequence", issued.get("sequence").asLong(), "expectedChange", 0));
+        api.expect(204, "PUT", path + "/public", owner, Map.of("visible", true));
         String list = "profiles/" + owner.id() + "/credentials";
-        String link = list + "/" + api.get(list, viewer).at("/items/0/shareId").asText() + "/pages/1";
+        String link = list + "/" + api.get(list, viewer).at("/items/0/id").asText() + "/pages/1";
         api.expect(401, "GET", link, null, null);
         // Thử ép máy chủ trả bản gốc: vẫn là đúng ảnh đã che.
         for (String trick : List.of("", "?original=true", "?revision=1&original=1")) {
@@ -195,10 +192,6 @@ class CredentialSecurityHttpTest {
         api.expect(404, "GET", link, viewer, null);
         api.expect(200, "POST", path + "/proof", admin, proof(issued.get("sequence").asLong() + 1, "RESUME", "Đủ điều kiện"));
         var resumed = api.get(path + "/proof", owner);
-        var setting = api.get(path + "/sharing", owner);
-        api.expect(200, "PUT", path + "/sharing", owner, Map.of("credentialId", resumed.get("credentialId").asText(),
-                "revision", 1, "expectedSequence", resumed.get("sequence").asLong(), "expectedChange", setting.get("change").asLong()));
-        link = list + "/" + api.get(list, viewer).at("/items/0/shareId").asText() + "/pages/1";
         api.expect(200, "GET", link, viewer, null);
         api.expect(204, "POST", "account/close", owner, null);
         api.expect(404, "GET", link, viewer, null);

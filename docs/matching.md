@@ -105,7 +105,7 @@ invite  = KHÓA tin → tôi là chủ tin? → còn mời được? → đã m�
 ## Giới hạn hiện tại
 
 - **F04 lộ giờ rảnh.** Ai biết mã thành viên đều gọi được `/scheduling/suggestions` và đọc giờ rảnh chung chính xác với người đó. F02 không làm lộ thêm giờ, nhưng danh sách gợi ý có mã thành viên. Nhóm nên giới hạn API đó cho hai người đã có đơn ứng tuyển hoặc lời mời.
-- Chưa có “việc ở gần”: hồ sơ và tin chưa lưu vị trí. Màn hình **Việc ở gần** vẫn là bản mẫu.
+- Gợi ý chưa xét khoảng cách. **Việc ở gần** là tab riêng cạnh **Hợp với tôi**, xem [F12](jobs.md).
 - Gõ sai trong câu chỉ có một từ ngắn (“jva”, “pyhton”) có thể không ra kết quả, vì từ ngắn có quá ít trigram.
 - Mỗi tin mời tối đa 10 người, nhưng một chủ tin có nhiều tin vẫn mời được cùng một người nhiều lần, mỗi tin một lần.
 - Lời mời hiện ở tab **Hợp với tôi** và trong `/me/notifications`. Chuông thông báo thuộc F15.

@@ -108,7 +108,7 @@ class RegressionTest {
     /** B01. Một ngày hết hạn cực lớn làm mọi lần kiểm tra chứng thực của toàn hệ thống lỗi 500 (V13 cộng thêm một ngày). */
     @ParameterizedTest @ValueSource(strings = {"+294276-12-31", "+5874897-12-31", "+999999999-12-31"})
     void b01_reviewDecision_withUnstorableExpiry_isRejected(String date) {
-        var decision = new Review.Decision(true, true, "Demo", LocalDate.parse(date), "");
+        var decision = new Review.Decision(true, true, 1, "Demo", LocalDate.parse(date), "");
         rejected(() -> decision.validate(LocalDate.of(2026, 12, 26)));
     }
 
@@ -409,13 +409,13 @@ class RegressionTest {
     @Test void r07_deniedReviewProofAndSharing_areWrittenToTheAuditLog() {
         UUID stranger = UUID.randomUUID(), id = UUID.randomUUID();
         var documents = mock(DocumentRepository.class);
-        when(documents.find(id)).thenReturn(new Document(id, UUID.randomUUID(), "A", "Bằng", "java", "Java", 2, "PRIVATE",
+        when(documents.find(id)).thenReturn(new Document(id, UUID.randomUUID(), "A", "Bằng", "java", "Java", null, false,
                 "application/pdf", 1, 1, NOW, "NEW"));
         var access = mock(DocumentAccess.class); // canRead trả false
         var review = new ReviewService(documents, access, null, null, null, null, clock);
         var proof = new ProofService(mock(ProofLedger.class), null, null, documents, access, clock);
         var sharing = new SharingService(mock(SharingRepository.class), documents, null, null, null, clock);
-        assertAll(List.<Runnable>of(() -> review.status(stranger, id), () -> proof.check(stranger, id), () -> sharing.setting(stranger, id))
+        assertAll(List.<Runnable>of(() -> review.status(stranger, id), () -> proof.check(stranger, id), () -> sharing.setPublic(stranger, id, true))
                 .stream().map(call -> (Executable) () -> {
                     clearInvocations(documents);
                     rejected(call::run);
@@ -427,7 +427,7 @@ class RegressionTest {
     @Test void r10_draftNumberTwentyOne_isRefusedBeforeRendering() {
         UUID owner = UUID.randomUUID(), id = UUID.randomUUID();
         var documents = mock(DocumentRepository.class);
-        when(documents.find(id)).thenReturn(new Document(id, owner, "A", "Bằng", "java", "Java", 2, "PRIVATE",
+        when(documents.find(id)).thenReturn(new Document(id, owner, "A", "Bằng", "java", "Java", null, false,
                 "application/pdf", 1, 1, NOW, "DRAFT"));
         var access = mock(DocumentAccess.class);
         when(access.canRead(owner, owner)).thenReturn(true);

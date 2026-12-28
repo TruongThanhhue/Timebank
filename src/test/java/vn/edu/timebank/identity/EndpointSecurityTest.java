@@ -41,7 +41,8 @@ class EndpointSecurityTest {
     private static final UUID MEMBER = UUID.randomUUID(), STAMP = UUID.randomUUID();
     /** API duy nhất được gọi khi chưa đăng nhập. Thêm dòng vào đây là một quyết định cần review. */
     private static final Set<String> PUBLIC = Set.of("POST /api/v1/auth/register", "POST /api/v1/auth/login",
-            "POST /api/v1/auth/password/forgot", "POST /api/v1/auth/password/reset", "POST /api/v1/auth/email/verify");
+            "POST /api/v1/auth/password/forgot", "POST /api/v1/auth/password/reset", "POST /api/v1/auth/email/verify",
+            "GET /api/v1/skills");
     private static ServletWebServerApplicationContext app;
     private static byte[] key;
 

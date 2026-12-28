@@ -10,7 +10,7 @@ public interface DocumentRepository {
     boolean hasSkill(String skill);
     /** Khóa theo chủ hồ sơ tới hết giao dịch, rồi đếm số chứng chỉ đã lưu trong 24 giờ qua. */
     int lockAndCountRecentUploads(UUID owner);
-    void insert(UUID id, UUID owner, String title, String skill, int level, String mediaType,
+    void insert(UUID id, UUID owner, String title, String skill, boolean visible, String mediaType,
                 int bytes, int pages, SealedFile file);
     Document find(UUID id);
     List<Document> list(UUID ownerFilter, int offset, int limit);

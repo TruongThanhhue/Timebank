@@ -5,7 +5,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.timebank.negotiation.application.port.in.ChatUseCase;
 
@@ -35,6 +38,16 @@ public class ChatController {
     @PostMapping("/{room}/messages") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void send(Principal user, @PathVariable UUID room, @RequestBody Text body) {
         chat.send(me(user), room, body.text());
+    }
+
+    /** Gửi kỹ năng, điểm uy tín và CV của tôi vào phòng. */
+    @PostMapping("/{room}/profile") @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void sendProfile(Principal user, @PathVariable UUID room) { chat.sendProfile(me(user), room); }
+
+    @GetMapping("/{room}/cv/{sender}")
+    public ResponseEntity<byte[]> cv(Principal user, @PathVariable UUID room, @PathVariable UUID sender) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_PDF)
+                .header("Content-Disposition", "attachment; filename=\"cv.pdf\"").body(chat.cv(me(user), room, sender));
     }
 
     @PostMapping("/{room}/offers") @ResponseStatus(HttpStatus.NO_CONTENT)

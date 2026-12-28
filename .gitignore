@@ -1,6 +1,7 @@
 /target/
 /.maven-repo/
 /config/openrouter.properties
+/config/mail.properties
 .env
 .env.*
 !.env.example

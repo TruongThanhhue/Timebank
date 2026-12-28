@@ -2,7 +2,7 @@
 
 // F02. Tab "Hợp với tôi" và danh sách "Gợi ý người" của một tin. Điểm do máy chủ chấm, ở đây chỉ vẽ.
 // Mọi chữ đều đi qua textContent, nên tiêu đề có thẻ HTML cũng chỉ hiện ra như chữ.
-function createMatching(api, openJob, showMember, back) {
+function createMatching(api, openJob, showMember, back, negotiate) {
   const panel = document.getElementById('mt-panel');
   const modes = {ONLINE:'Trực tuyến', OFFLINE:'Trực tiếp'};
   const time = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short'});
@@ -49,7 +49,7 @@ function createMatching(api, openJob, showMember, back) {
     title.append(button(m.title,view,'jb-title'));
     return row('jb-card',head,title,row('jb-meta',node('span',m.skill),node('span',modes[m.workMode])),reasons(m),
       node('p',(m.employerName ? m.employerName+' · ' : '')+'Hạn ứng tuyển '+time.format(new Date(m.deadline)),'jb-dim'),
-      row('jb-actions',button('Xem và ứng tuyển',view,'jb-primary')));
+      row('jb-actions',button('Thương lượng',() => negotiate(m.id)),button('Xem và ứng tuyển',view,'jb-primary')));
   }
   function workerCard(job, m) {
     const title = node('h2');

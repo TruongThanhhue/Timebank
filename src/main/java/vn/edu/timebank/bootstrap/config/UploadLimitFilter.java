@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Đứng sau lớp đăng nhập. Tệp chứng chỉ và ảnh tố cáo nằm trọn trong bộ nhớ cho tới khi được mã hóa, không ghi bản rõ ra đĩa,
+ * Đứng sau lớp đăng nhập. Tệp chứng chỉ, ảnh tố cáo, ảnh hồ sơ và CV nằm trọn trong bộ nhớ cho tới khi được mã hóa, không ghi bản rõ ra đĩa,
  * nên mỗi người chỉ được gửi 2 tệp cùng lúc và cả máy chủ nhận tối đa 20 tệp.
  */
 @Component
@@ -22,7 +22,7 @@ public class UploadLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return request.getUserPrincipal() == null || (!BodyLimitFilter.isCertificate(request)
-                && !BodyLimitFilter.isReportUpload(request));
+                && !BodyLimitFilter.isReportUpload(request) && !BodyLimitFilter.isMedia(request));
     }
 
     @Override

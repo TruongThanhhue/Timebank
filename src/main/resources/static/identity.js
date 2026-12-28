@@ -15,24 +15,25 @@ const identity = (() => {
       headers:{Authorization:'Bearer '+token,Accept:'text/event-stream'},cache:'no-store',signal
     }), id => members.open(id));
   const documents = createCredentialWorkspace(api);
+  const portfolio = createPortfolio(api,() => profile?.memberId);
   const ratings = createRatings(api,() => profile?.memberId,() => isAdmin());
-  const disputes = createDisputeWorkspace(api,() => profile?.memberId,() => isAdmin(),ratings);
+  const disputes = createDisputeWorkspace(api,() => profile?.memberId,() => isAdmin());
   const jobs = createJobsWorkspace(api,() => profile?.memberId,() => catalog,id => members.open(id),
-    job => navigate('disputes',{job}));
+    job => navigate('disputes',{job}),id => home.negotiate(id));
   const assistant = createAssistantWorkspace(api, id => navigate('jobs',{jobId:id}), id => {
     el('ai-chat-panel').classList.add('hidden');
     members.open(id);
   }, () => profile?.skills.filter(s=>s.selfDeclaredLevel!=null) || []);
   const scheduling = createSchedulingWorkspace(api,() => profile?.memberId, id => members.open(id));
-  const negotiation = createNegotiationWorkspace(api,() => profile?.memberId);
+  const negotiation = createNegotiationWorkspace(api,() => profile?.memberId,portfolio.avatar,id => members.open(id));
   const home = createHome(api,() => profile?.memberId,() => catalog);
-  const nearby = createNearby(api,home.card,display.radius);
+  const nearby = createNearby(api,(job,km) => home.card(job,km,jobs.peek),display.radius);
   const escrow = createEscrowWorkspace(api,() => loadWallet(),ratings);
   const rewards = createRewards(api,() => loadWallet());
   const members = createMemberProfile(api,() => profile?.memberId, id => {
     navigate('scheduling');
     scheduling.choosePeer(id);
-  },target => navigate('disputes',{target}),ratings);
+  },target => navigate('disputes',{target}),ratings,portfolio,id => navigate('jobs',{jobId:id}));
   let pendingMember = null;
 
   function followProfileLink() {
@@ -77,6 +78,7 @@ const identity = (() => {
     inbox.reset();
     members.reset();
     documents.reset();
+    portfolio.reset();
     scheduling.reset();
     jobs.reset();
     disputes.reset();
@@ -97,10 +99,11 @@ const identity = (() => {
     for (const id of ['prof-name','prof-avatar','prof-bio','prof-skills-list','verified-list','prof-status',
         'prof-headline','prof-mode','prof-count','prof-verified','prof-preferred','header-user-name',
         'header-avatar-initials','preferred','new-skill-input','profile-message','edit-error','skill-count',
-        'admin-accounts','admin-message','settings-message','email-now','email-state','email-wait']) {
+        'admin-accounts','admin-message','settings-message','email-now','email-state','email-wait',
+        'profile-work','profile-rating','reg-skill-chips','reg-preferred']) {
       el(id).replaceChildren();
     }
-    document.querySelectorAll('.reg-skill-btn').forEach(b => b.setAttribute('aria-pressed','false'));
+    profileTab('overview');
     syncHeader();
   }
 
@@ -181,6 +184,7 @@ const identity = (() => {
     el('login-password').value = '';
     el('reg-pass').value = el('reg-pass2').value = '';
     el('fp-step-3').reset();
+    if (mode === 'register') fillRegister();
     if (mode === 'forgot') {
       if (!el('fp-email').value) el('fp-email').value = el('login-email').value;
       forgotStep(resetToken ? 3 : 1);
@@ -199,6 +203,40 @@ const identity = (() => {
     window.scrollTo({top: 0});
   }
 
+  /** Kỹ năng xếp theo nhóm. */
+  const grouped = () => [...new Set(catalog.map(s => s.category))].map(name => [name,catalog.filter(s => s.category === name)]);
+  function fillSelect(id, first) {
+    el(id).replaceChildren(new Option(first,''),...grouped().map(([name, skills]) => {
+      const group = document.createElement('optgroup');
+      group.label = name;
+      group.append(...skills.map(s => new Option(s.name,s.code)));
+      return group;
+    }));
+  }
+  /** Biểu mẫu đăng ký: chọn kỹ năng và tùy chọn gợi ý. Danh mục tải khi mở biểu mẫu. */
+  async function fillRegister() {
+    if (el('reg-skill-chips').childElementCount) return;
+    try {
+      if (!catalog.length) catalog = await api('skills');
+      fillSelect('reg-preferred','Không ưu tiên');
+      el('reg-skill-chips').replaceChildren(...grouped().map(([name, skills]) => {
+        const box = document.createElement('div'), title = document.createElement('strong');
+        title.textContent = name;
+        box.append(title,...skills.map(s => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'reg-skill-btn rounded-full border px-3 py-1 text-xs font-medium';
+          b.dataset.click = 'toggleRegSkill';
+          b.dataset.code = s.code;
+          b.setAttribute('aria-pressed','false');
+          b.textContent = s.name;
+          return b;
+        }));
+        return box;
+      }));
+    } catch { el('reg-skill-chips').textContent = 'Chưa tải được danh mục kỹ năng. Bạn có thể thêm kỹ năng trong hồ sơ sau khi đăng ký.'; }
+  }
+
   function syncHeader() {
     el('header-login-btn').hidden = !!profile;
     el('header-profile-btn').hidden = el('header-settings-btn').hidden = !profile;
@@ -209,20 +247,15 @@ const identity = (() => {
     el('mobile-auth-btn').className = 'flex-1 py-2 rounded-xl text-xs font-semibold ' +
       (profile ? 'border border-rose-200 bg-rose-50 text-rose-700' : 'bg-brand-600 text-white');
     if (!profile) return;
-    const parts = profile.displayName.split(/\s+/);
-    const initials = Array.from(parts[0])[0] + (parts.length > 1 ? Array.from(parts.at(-1))[0] : '');
-    el('prof-avatar').textContent = el('header-avatar-initials').textContent = initials.toUpperCase();
+    for (const id of ['prof-avatar','header-avatar-initials']) portfolio.avatar(el(id),profile.memberId,profile.displayName);
+    portfolio.cover(el('prof-cover'),profile.memberId);
     el('prof-name').textContent = el('header-user-name').textContent = profile.displayName;
   }
 
   function fillOptions() {
-    documents.skills(catalog);
-    el('preferred').replaceChildren(new Option('Không ưu tiên', ''));
-    el('new-skill-input').replaceChildren(new Option('Chọn kỹ năng', ''));
-    for (const skill of catalog) {
-      el('preferred').add(new Option(skill.name, skill.code));
-      el('new-skill-input').add(new Option(skill.name, skill.code));
-    }
+    fillSelect('doc-skill','Chọn kỹ năng');
+    fillSelect('preferred','Không ưu tiên');
+    fillSelect('new-skill-input','Chọn kỹ năng');
     el('preferred').value = profile.preferredSkill || '';
     el('showEmployer').checked = profile.showEmployer;
   }
@@ -236,10 +269,18 @@ const identity = (() => {
     el('email-state').classList.toggle('wait',!verified);
     el('email-wait').hidden = !account.newEmail;
     el('email-wait').textContent = 'Đang chờ xác nhận email mới: ' + account.newEmail + '. Hãy mở liên kết trong hộp thư đó.';
-    el('close-account').textContent = 'Hủy tài khoản';
   }
-  function loadSettings() {
+  /** Menu bên trái chọn mục, bên phải chỉ hiện mục đó. */
+  function settingsTab(name) {
     notify('settings-message');
+    el('close-account').textContent = 'Hủy tài khoản'; // rời mục rồi quay lại thì phải bấm đủ hai lần
+    for (const b of el('set-menu').children) {
+      b.setAttribute('aria-pressed',String(b.dataset.arg === name));
+      el('set-' + b.dataset.arg).hidden = b.dataset.arg !== name;
+    }
+  }
+  function loadSettings(name = 'email') {
+    settingsTab(name);
     showAccount().catch(error => notify('settings-message',error instanceof TypeError ? 'Không thể kết nối tới máy chủ.' : error.message,true));
   }
   function sendVerification() {
@@ -316,6 +357,19 @@ const identity = (() => {
     return chip;
   }
 
+  // ---------- Các tab của trang Hồ sơ ----------
+  /** contract: hợp đồng cần mở sẵn biểu mẫu đánh giá, khi đi từ trang Kí quỹ. */
+  function profileTab(name, contract) {
+    for (const tab of ['overview','work','rating','credentials']) {
+      el(tab + '-tab').setAttribute('aria-pressed',String(tab === name));
+      el('profile-' + tab).hidden = tab !== name;
+    }
+    if (!profile) return;
+    if (name === 'work') portfolio.work(el('profile-work'),profile.memberId,id => navigate('jobs',{jobId:id}));
+    if (name === 'rating') ratings.load(el('profile-rating'),contract);
+    if (name === 'credentials') documents.load();
+  }
+
   function render(p) {
     profile = p;
     syncHeader();
@@ -345,6 +399,7 @@ const identity = (() => {
       if (onboarding) {
         try {
           await api('profile/me','PUT',onboarding.info);
+          await api('profile/me/preferences','PUT',onboarding.tips);
           for (const skillCode of onboarding.skills) {
             await api('profile/me/skills','POST',{skillCode,level:1});
           }
@@ -357,7 +412,6 @@ const identity = (() => {
       if (p.memberId !== session.memberId) throw new Error('Không thể tải hồ sơ tài khoản.');
       el('form-login').reset();
       el('form-register').reset();
-      document.querySelectorAll('.reg-skill-btn').forEach(b => b.setAttribute('aria-pressed','false'));
       resetPreview();
       render(p);
       fillOptions();
@@ -474,9 +528,10 @@ const identity = (() => {
       const credentials = {email:el('reg-email').value.trim(),password};
       const info = {displayName, bio:'', preferredMode:el('reg-mode').value};
       const skills = [...document.querySelectorAll('.reg-skill-btn[aria-pressed=true]')].map(b => b.dataset.code);
+      const tips = {preferredSkill:el('reg-preferred').value || null, showEmployer:el('reg-showEmployer').checked};
       await api('auth/register','POST',credentials);
       try {
-        await signIn(credentials, {info,skills});
+        await signIn(credentials, {info,skills,tips});
       } catch {
         openAuthScreen('login');
         el('login-email').value = credentials.email;
@@ -499,12 +554,14 @@ const identity = (() => {
     el('edit-prof-name').value = profile.displayName;
     el('edit-prof-bio').value = profile.bio;
     el('edit-mode').value = profile.preferredMode;
+    portfolio.edit(profile.displayName);
     notify('edit-error');
     el('edit-profile-modal').showModal();
   }
 
   function saveProfile() {
     return perform('edit-error', async () => {
+      await portfolio.save();
       render(await api('profile/me','PUT',{
         displayName:el('edit-prof-name').value, bio:el('edit-prof-bio').value, preferredMode:el('edit-mode').value
       }));
@@ -595,9 +652,9 @@ const identity = (() => {
   return {
     openAuthScreen, switchAuthMode, logout, register,
     guest() { clearSession(); navigate('home'); }, requestReset, resetPassword, sendVerification, closeAccount, edit, saveProfile, savePreferences,
-    loadSettings, changeEmail, changePassword,
+    loadSettings, settingsTab, changeEmail, changePassword, profileTab,
     loadHome: () => home.load(), searchHome: home.search,
-    loadNearby: () => nearby.load(catalog), filterNearby: nearby.changed, clearNearby: nearby.clear,
+    loadNearby: () => { jobs.quota(); nearby.load(catalog); }, filterNearby: nearby.changed, clearNearby: nearby.clear,
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
     addSkill: () => changeSkill(),
     loggedIn: () => !!profile, assistant, openJob: jobs.open,

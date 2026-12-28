@@ -75,13 +75,13 @@ class CredentialHttpTest {
     }
 
     private static HttpRequest.Builder upload(String path, String jwt, byte[] file, String filename, String type,
-                                              String skill, int level) {
-        return upload(path, jwt, file, filename, type, skill, level, "Chứng chỉ thử");
+                                              String skill) {
+        return upload(path, jwt, file, filename, type, skill, "Chứng chỉ thử");
     }
 
     private static HttpRequest.Builder upload(String path, String jwt, byte[] file, String filename, String type,
-                                              String skill, int level, String title) {
-        String fields = field("title", title) + field("skillCode", skill) + field("level", ""+level)
+                                              String skill, String title) {
+        String fields = field("title", title) + field("skillCode", skill)
                 + field("ownerId", UUID.randomUUID().toString())
                 + "--TbForm\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" + filename
                 + "\"\r\nContent-Type: " + type + "\r\n\r\n";
@@ -97,7 +97,7 @@ class CredentialHttpTest {
     @Test void reviewRequiresOwnerConfirmationAndAnotherAdmin() throws Exception {
         byte[] pdf = FileProtectionTest.pdf(2);
         var item = JSON.readTree(send(upload("credentials", owner, pdf, "review.pdf",
-                "application/pdf", "java", 2, "Hồ sơ hai trang"), 201).body());
+                "application/pdf", "java", "Hồ sơ hai trang"), 201).body());
         String path = "credentials/" + item.get("id").asText() + "/review";
         assertEquals("NEW", get(path,owner).get("state").asText());
         send(request(path,null),401);
@@ -131,7 +131,7 @@ class CredentialHttpTest {
         assertArrayEquals(rendered.body(), send(request(page+1,admin),200).body());
         assertTrue(get(path,admin).get("canReview").asBoolean());
         String decision = """
-                {"revision":1,"evidenceOk":true,"imageOk":false,"issuer":"Demo",
+                {"revision":1,"evidenceOk":true,"imageOk":false,"level":2,"issuer":"Demo",
                  "validUntil":"2099-12-31","feedback":"Che mã số"}
                 """;
         post(path+"/decision",owner,decision,403);
@@ -154,6 +154,8 @@ class CredentialHttpTest {
         post(path+"/decision",admin,decision,409);
         String accept = decision.replace("false","true").replace(":1,",":2,").replace("Che mã số","");
         post(path+"/decision",admin,accept,400);
+        post(path+"/decision",admin,accept.replace("\"level\":2","\"level\":null"),400);
+        post(path+"/decision",admin,accept.replace("\"level\":2","\"level\":4"),400);
         for (int i=1; i<=2; i++) {
             send(request(path+"/2/pages/"+i,admin),200);
             send(request(path+"/2/pages/"+i+"?original=true",admin),200);
@@ -162,13 +164,12 @@ class CredentialHttpTest {
         assertTrue(get("me/notifications",owner).toString().contains("đã được duyệt"));
         post(path+"/decision",admin,accept,409);
         String doc = "credentials/"+item.get("id").asText();
-        assertEquals("PRIVATE",get(doc,owner).get("status").asText());
+        assertEquals(2,get(doc,owner).get("level").asInt());
         var proof = post(doc+"/proof",admin,proofCommand(0,"ISSUE","").replace("\"revision\":1","\"revision\":2"),200);
-        publish(doc,owner,proof,1,0,409);
-        publish(doc,owner,proof,2,0,200);
+        show(doc,owner,true,204);
         String list = "profiles/"+item.get("ownerId").asText()+"/credentials";
-        var card = get(list,other).at("/items/0");
-        String publicPage = list+"/"+card.get("shareId").asText()+"/pages/";
+        var card = card(list,item.get("id").asText());
+        String publicPage = list+"/"+item.get("id").asText()+"/pages/";
         assertEquals(2,card.get("pages").asInt());
         for (int i=1;i<=2;i++) {
             var bytes = send(request(publicPage+i,other),200);
@@ -179,7 +180,7 @@ class CredentialHttpTest {
         send(request(publicPage+3,other),404);
         send(request(path+"/2/pages/1?original=true",other),404);
         send(request(doc+"/original",other),404);
-        send(request(doc+"/sharing",owner).DELETE(),200);
+        show(doc,owner,false,204);
         send(request(publicPage+1,other),404);
         post(doc+"/proof",admin,proofCommand(proof.get("sequence").asLong(),"REVOKE","Kết thúc thử")
                 .replace("\"revision\":1","\"revision\":2"),200);
@@ -191,7 +192,7 @@ class CredentialHttpTest {
 
     private static String approved(String name) throws Exception {
         var item = JSON.readTree(send(upload("credentials",owner,FileProtectionTest.pdf(1),
-                "sign.pdf","application/pdf","java",2,name),201).body());
+                "sign.pdf","application/pdf","java",name),201).body());
         String path = "credentials/"+item.get("id").asText();
         post(path+"/proof",admin,proofCommand(0,"ISSUE",""),409);
         post(path+"/review/draft",owner,"{\"revision\":0,\"pages\":[[]]}",200);
@@ -200,87 +201,91 @@ class CredentialHttpTest {
         send(request(path+"/review/1/pages/1",admin),200);
         send(request(path+"/review/1/pages/1?original=true",admin),200);
         post(path+"/review/decision",admin,"""
-                {"revision":1,"evidenceOk":true,"imageOk":true,"issuer":"Học viện | Demo",
+                {"revision":1,"evidenceOk":true,"imageOk":true,"level":2,"issuer":"Học viện | Demo",
                  "validUntil":"2099-12-31","feedback":""}
                 """,200);
         return path+"/proof";
     }
 
-    private static JsonNode publish(String doc, String actor, JsonNode proof, int revision,
-                                    long change, int expected) throws Exception {
-        var payload = JSON.writeValueAsString(Map.of("credentialId",proof.get("credentialId").asText(),
-                "revision",revision,"expectedSequence",proof.get("sequence").asLong(),"expectedChange",change));
-        var response = send(request(doc+"/sharing",actor).header("Content-Type","application/json")
-                .PUT(ofString(payload)),expected);
-        return JSON.readTree(response.body());
+    private static void show(String doc, String actor, boolean visible, int expected) throws Exception {
+        send(request(doc+"/public",actor).header("Content-Type","application/json")
+                .PUT(ofString("{\"visible\":"+visible+"}")),expected);
     }
 
-    @Test void onlyOwnerCanPublishAndOldLinksNeverReopen() throws Exception {
-        String path = approved("Tiêu đề riêng tư"), doc = path.replace("/proof","");
-        var member = get("profile/me",owner).get("memberId").asText();
-        var profile = "profiles/"+member+"/credentials";
-        var issued = post(path,admin,proofCommand(0,"ISSUE",""),200);
+    /** Thẻ chứng chỉ mà người khác thấy trên hồ sơ, hoặc null. */
+    private static JsonNode card(String list, String id) throws Exception {
+        for (var card : get(list,other).get("items")) if (card.get("id").asText().equals(id)) return card;
+        return null;
+    }
+
+    @Test void ownerSwitchesBetweenPrivateAndPublicAtAnyTime() throws Exception {
+        var item = JSON.readTree(send(upload("credentials",owner,FileProtectionTest.pdf(1),
+                "sign.pdf","application/pdf","java","Bằng Java"),201).body());
+        String id = item.get("id").asText(), doc = "credentials/"+id;
+        String profile = "profiles/"+item.get("ownerId").asText()+"/credentials", image = profile+"/"+id+"/pages/1";
+        assertFalse(item.get("visible").asBoolean());
         send(request(profile,null),401);
         send(request(profile+"?page=-1",other),400);
-        assertTrue(get(profile,other).get("items").isEmpty());
-        assertFalse(get(doc+"/sharing",owner).get("enabled").asBoolean());
-        send(request(doc+"/sharing",admin),404);
-        publish(doc,other,issued,1,0,404);
-        publish(doc,admin,issued,1,0,404);
-        assertTrue(publish(doc,owner,issued,1,0,200).get("enabled").asBoolean());
-        publish(doc,owner,issued,1,0,409);
-        var card = get(profile,other).at("/items/0");
-        assertEquals(7,card.size());
-        assertEquals("java",card.get("skillCode").asText());
-        assertEquals("2099-12-31",card.get("validUntil").asText());
-        assertFalse(card.toString().contains("Tiêu đề riêng tư"));
-        String suffix = "/"+card.get("shareId").asText()+"/pages/1";
-        send(request(profile+suffix,null),401);
-        send(request(profile+suffix,other),200);
-        send(request("profiles/"+UUID.randomUUID()+"/credentials"+suffix,other),404);
-        send(request(doc+"/sharing",other).DELETE(),404);
-        send(request(doc+"/sharing",admin).DELETE(),404);
-        send(request(doc+"/sharing",owner).DELETE(),200);
-        send(request(doc+"/sharing",owner).DELETE(),200);
-        assertTrue(get(profile,other).get("items").isEmpty());
-        assertEquals("ACTIVE",get(path,owner).get("state").asText());
-        assertEquals("PRIVATE",get(doc,owner).get("status").asText());
-        publish(doc,owner,issued,1,0,409);
-        publish(doc,owner,issued,1,2,200);
-        send(request(profile+suffix,other),404);
-        String second = profile+"/"+get(profile,other).at("/items/0/shareId").asText()+"/pages/1";
-        var suspended = post(path,admin,proofCommand(issued.get("sequence").asLong(),"SUSPEND","Xem lại"),200);
-        send(request(second,other),404);
-        assertTrue(get(profile,other).get("items").isEmpty());
-        publish(doc,owner,suspended,1,3,409);
-        var resumed = post(path,admin,proofCommand(suspended.get("sequence").asLong(),"RESUME","Đủ điều kiện"),200);
-        send(request(second,other),404);
-        publish(doc,owner,issued,1,3,409);
-        publish(doc,owner,resumed,1,3,200);
-        String third = profile+"/"+get(profile,other).at("/items/0/shareId").asText()+"/pages/1";
-        send(request(third,other),200);
-        post(path,admin,proofCommand(resumed.get("sequence").asLong(),"REVOKE","Thu hồi"),200);
-        send(request(third,other),404);
-        assertTrue(get(profile,other).get("items").isEmpty());
+        assertNull(card(profile,id));
+        show(doc,null,true,401);
+        show(doc,other,true,404);
+        show(doc,admin,true,404);
+
+        // Chưa duyệt vẫn công khai được, nhưng chỉ có tên và kỹ năng.
+        show(doc,owner,true,204);
+        assertTrue(get(doc,owner).get("visible").asBoolean());
+        var plain = card(profile,id);
+        assertEquals("Bằng Java",plain.get("title").asText());
+        assertTrue(plain.get("level").isNull() && plain.get("issuer").isNull() && plain.get("pages").asInt()==0);
+        send(request(image,other),404);
+        send(request(doc+"/original",other),404);
+        show(doc,owner,false,204);
+        assertNull(card(profile,id));
     }
 
-    @Test void ownerCanWithdrawEvenIfProofVerificationIsUnavailable() throws Exception {
-        String path = approved("Dừng chia sẻ"), doc = path.replace("/proof","");
+    @Test void publicImageFollowsTheProof() throws Exception {
+        String path = approved("Bằng có ảnh"), doc = path.replace("/proof",""), id = doc.replace("credentials/","");
+        String profile = "profiles/"+get("profile/me",owner).get("memberId").asText()+"/credentials", image = profile+"/"+id+"/pages/1";
+        show(doc,owner,true,204);
+        assertTrue(card(profile,id).get("level").isNull()); // đã duyệt nhưng chưa ký
+        send(request(image,other),404);
         var issued = post(path,admin,proofCommand(0,"ISSUE",""),200);
-        publish(doc,owner,issued,1,0,200);
+        var card = card(profile,id);
+        assertEquals(2,card.get("level").asInt());
+        assertEquals("2099-12-31",card.get("validUntil").asText());
+        send(request(image,null),401);
+        send(request(image,other),200);
+        send(request("profiles/"+UUID.randomUUID()+"/credentials/"+id+"/pages/1",other),404);
+        show(doc,owner,false,204);
+        send(request(image,other),404);
+        show(doc,owner,true,204);
+        send(request(image,other),200);
+        var suspended = post(path,admin,proofCommand(issued.get("sequence").asLong(),"SUSPEND","Xem lại"),200);
+        send(request(image,other),404);
+        assertTrue(card(profile,id).get("level").isNull());
+        var resumed = post(path,admin,proofCommand(suspended.get("sequence").asLong(),"RESUME","Đủ điều kiện"),200);
+        send(request(image,other),200);
+        post(path,admin,proofCommand(resumed.get("sequence").asLong(),"REVOKE","Thu hồi"),200);
+        send(request(image,other),404);
+        assertEquals(0,card(profile,id).get("pages").asInt());
+        show(doc,owner,false,204);
+    }
+
+    @Test void ownerCanHideEvenIfProofVerificationIsUnavailable() throws Exception {
+        String path = approved("Dừng công khai"), doc = path.replace("/proof",""), id = doc.replace("credentials/","");
+        var issued = post(path,admin,proofCommand(0,"ISSUE",""),200);
+        show(doc,owner,true,204);
         var profile = "profiles/"+get("profile/me",owner).get("memberId").asText()+"/credentials";
-        var image = profile+"/"+get(profile,other).at("/items/0/shareId").asText()+"/pages/1";
         var dir = java.nio.file.Path.of(System.getenv("PROOF_CHECKPOINT_DIR"));
         var extra = java.nio.file.Files.createTempFile(dir,"sharing-",".head");
         try {
             send(request(profile,other),503);
-            send(request(image,other),503);
-            send(request(doc+"/sharing",owner).DELETE(),200);
-            publish(doc,owner,issued,1,2,503);
+            send(request(profile+"/"+id+"/pages/1",other),503);
+            show(doc,owner,false,204);
         } finally {
             java.nio.file.Files.deleteIfExists(extra);
         }
-        send(request(image,other),404);
+        assertNull(card(profile,id));
         post(path,admin,proofCommand(issued.get("sequence").asLong(),"REVOKE","Kết thúc thử"),200);
     }
 
@@ -409,7 +414,7 @@ class CredentialHttpTest {
 
     @Test void adminCannotApproveOwnEvidence() throws Exception {
         var item = JSON.readTree(send(upload("credentials", admin, FileProtectionTest.pdf(1),
-                "admin.pdf","application/pdf","java",1,"Hồ sơ quản trị"),201).body());
+                "admin.pdf","application/pdf","java","Hồ sơ quản trị"),201).body());
         String path = "credentials/" + item.get("id").asText() + "/review";
         post(path+"/draft",admin,"{\"revision\":0,\"pages\":[[]]}",200);
         send(request(path+"/1/pages/1",admin),200);
@@ -417,15 +422,16 @@ class CredentialHttpTest {
         assertFalse(get(path,admin).get("canReview").asBoolean());
         post("credentials/"+item.get("id").asText()+"/proof",admin,proofCommand(0,"ISSUE",""),403);
         post(path+"/decision",admin,"""
-                {"revision":1,"evidenceOk":true,"imageOk":true,"issuer":"Demo",
+                {"revision":1,"evidenceOk":true,"imageOk":true,"level":2,"issuer":"Demo",
                  "validUntil":"2099-12-31","feedback":""}
                 """,403);
     }
 
     @Test void onlyOwnerAndAdminSeeTheDocument() throws Exception {
         var pdf = FileProtectionTest.pdf(2);
-        var item = JSON.readTree(send(upload("credentials", owner, pdf, "private.pdf","application/pdf","java",2), 201).body());
-        assertEquals("PRIVATE", item.get("status").asText());
+        var item = JSON.readTree(send(upload("credentials", owner, pdf, "private.pdf","application/pdf","java"), 201).body());
+        assertFalse(item.get("visible").asBoolean());
+        assertTrue(item.get("level").isNull());
         assertEquals("Chứng chỉ thử", item.get("title").asText());
         assertEquals(2, item.get("pages").asInt());
         assertEquals(get("profile/me", owner).get("memberId"), item.get("ownerId"));
@@ -465,10 +471,10 @@ class CredentialHttpTest {
         }
         var jpeg = buffer.toByteArray();
         var before = get("credentials/me", owner);
-        send(upload("credentials/preview", owner, jpeg, "a.jpeg","image/jpeg","java",1), 200);
+        send(upload("credentials/preview", owner, jpeg, "a.jpeg","image/jpeg","java"), 200);
         assertEquals(before, get("credentials/me", owner));
         for (int i = 0; i < 2; i++) {
-            send(upload("credentials", owner, jpeg, "a.jpg","image/jpeg","java",1), 201);
+            send(upload("credentials", owner, jpeg, "a.jpg","image/jpeg","java"), 201);
         }
         var first = get("credentials/me?size=1",owner);
         assertTrue(first.get("hasNext").asBoolean());
@@ -479,7 +485,7 @@ class CredentialHttpTest {
     @Test void auditFailureRollsBackDocumentAndFile() throws Exception {
         Integer count = db.queryForObject("SELECT count(*) FROM tb.credential_file", Integer.class);
         var response = send(upload("credentials", owner, FileProtectionTest.pdf(1), "test.pdf",
-                "application/pdf", "java", 2, "TEST_AUDIT_ROLLBACK"), 500);
+                "application/pdf", "java", "TEST_AUDIT_ROLLBACK"), 500);
         assertEquals("INTERNAL_ERROR", JSON.readTree(response.body()).get("code").asText());
         assertEquals(count, db.queryForObject("SELECT count(*) FROM tb.credential_file", Integer.class));
         assertEquals(0, db.queryForObject("SELECT count(*) FROM tb.credential_document WHERE title='TEST_AUDIT_ROLLBACK'",
@@ -489,11 +495,10 @@ class CredentialHttpTest {
     @Test void invalidUploadsLeaveNoDocument() throws Exception {
         var pdf = FileProtectionTest.pdf(1);
         var before = get("credentials/me", owner);
-        send(upload("credentials", null, pdf, "test.pdf","application/pdf","java",1), 401);
-        send(upload("credentials", owner, pdf, "test.png","image/png","java",1), 400);
-        send(upload("credentials", owner, pdf, "test.pdf","application/pdf","java",4), 400);
-        send(upload("credentials", owner, pdf, "test.pdf","application/pdf","unknown-skill",1), 400);
-        send(upload("credentials", owner, new byte[5242881], "test.pdf","application/pdf","java",1), 413);
+        send(upload("credentials", null, pdf, "test.pdf","application/pdf","java"), 401);
+        send(upload("credentials", owner, pdf, "test.png","image/png","java"), 400);
+        send(upload("credentials", owner, pdf, "test.pdf","application/pdf","unknown-skill"), 400);
+        send(upload("credentials", owner, new byte[5242881], "test.pdf","application/pdf","java"), 413);
         assertEquals(before, get("credentials/me", owner));
     }
 }

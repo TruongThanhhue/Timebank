@@ -1,48 +1,46 @@
-# PR11 · Chia sẻ chứng chỉ trên hồ sơ thành viên
+# F11 · Chứng chỉ Riêng tư và Công khai
 
-**Mặc định, mọi ảnh chứng chỉ đều riêng tư.** Chủ hồ sơ quyết định chia sẻ từng chứng chỉ. Bật chia sẻ cho phép mọi thành viên đã đăng nhập xem các trang PNG đã che thông tin, kỹ năng, cấp độ, đơn vị cấp và thời hạn. Liên kết dẫn tới hồ sơ của thành viên, không chứa JWT, mã hồ sơ tài liệu hay đường dẫn bản gốc.
+**Mặc định, chứng chỉ là Riêng tư.** Chủ hồ sơ chuyển qua lại giữa **Riêng tư** và **Công khai** bằng nút ngay trên từng dòng trong **Hồ sơ → Chứng chỉ của tôi**, lúc nào cũng được, kể cả khi chưa duyệt. **Bản gốc không bao giờ công khai**, chỉ chủ và ADMIN mở được.
 
-## Hướng dẫn cho hai tài khoản
+## Người khác thấy gì?
 
-1. A tải tài liệu mẫu, che thông tin, xem đủ trang và gửi xét duyệt. ADMIN khác A đối chiếu, duyệt và ký chứng thực còn hạn theo PR08–10.
-2. A vào **Hồ sơ → Chứng chỉ của tôi → Xem chứng thực**. Xem kỹ tất cả các trang. Nếu còn thông tin cần che, giữ riêng tư và tạo hồ sơ mới để duyệt lại.
-3. A đánh dấu đồng ý rồi chọn **Chia sẻ trên hồ sơ**. Chỉ chủ hồ sơ được thực hiện thao tác này. Quyền ADMIN không thay thế sự đồng ý của chủ.
-4. A đóng cửa sổ, vào **Tổng quan → Kỹ năng đã xác minh → Xem trước hồ sơ → Sao chép liên kết**. Nếu trình duyệt không cho truy cập clipboard, sao chép bằng tay từ ô liên kết.
-5. B mở đường dẫn `/#member=<UUID>` trên cùng hệ thống. Nếu cần, B đăng nhập để tiếp tục. B có thể mở **Xem ảnh đã che** và chuyển trang. Đường dẫn demo trên 127.0.0.1 chỉ dùng trên cùng máy. Có thể dùng hai trình duyệt riêng hoặc cửa sổ riêng tư.
-6. A mở lại chứng thực và chọn **Ngừng chia sẻ**. B bấm **Làm mới**. Ảnh biến mất và yêu cầu mới tới địa chỉ ảnh cũ sẽ bị chặn. Bản sao hoặc ảnh đã tải trên thiết bị người xem không thể thu hồi từ xa.
-
-Trang xem trước hiển thị tên, giới thiệu và mức tự khai từ F09 cùng các thẻ đang được chia sẻ. Mức tự khai dùng thang 1–5. Mức được xác minh dùng thang 1–3. Ẩn ảnh không xóa mức xác minh F09, không đình chỉ chứng thực và không ảnh hưởng điều kiện ứng tuyển của PR10.
-
-## Khi nào ảnh được hiển thị?
-
-| Tình huống | Kết quả với người xem hồ sơ |
+| Tình huống | Trên hồ sơ công khai |
 |---|---|
-| Chưa ký, chưa đồng ý hoặc đã tắt | Không có ảnh |
-| Đã đồng ý, đúng phiên bản và sự kiện ký đang có hiệu lực | Xem được các trang đã che |
-| Hết hạn, đình chỉ, thu hồi hoặc chủ hồ sơ ngừng hoạt động | Ngừng hiển thị |
-| Khôi phục sau đình chỉ | Chủ phải đồng ý lại cho sự kiện khôi phục mới |
-| Bật lại sau khi tắt | Mỗi lần bật có mã chia sẻ mới. Đường dẫn ảnh cũ vẫn bị chặn |
-| Chữ ký hoặc mốc đối chiếu không khớp | Dừng trả dữ liệu chứng chỉ. Chủ vẫn có thể tắt chia sẻ |
+| Riêng tư | Không thấy gì |
+| Công khai, chưa được duyệt hoặc chưa ký | Tên chứng chỉ, kỹ năng và nhãn **Chưa xác minh**. Không có ảnh, vì ảnh chưa ai kiểm tra đã che đủ chưa |
+| Công khai, chứng thực còn hiệu lực | Thêm cấp 1–3, đơn vị cấp, thời hạn và các trang ảnh **đã che** |
+| Công khai, chứng thực hết hạn, bị đình chỉ hoặc thu hồi | Trở lại như chưa duyệt. Khôi phục thì tự hiện lại |
+| Chủ gửi bản che mới đang chờ duyệt | Như chưa duyệt, cho tới khi bản mới được duyệt và ký |
+| Chủ ngừng dùng tài khoản | Không thấy gì. Mở lại tài khoản thì mọi chứng chỉ về Riêng tư |
+| Chuỗi chữ ký không khớp mốc đối chiếu | Dừng trả dữ liệu chứng chỉ, mã 503 `PROOF_INTEGRITY` |
 
-## API và dữ liệu
+Để Riêng tư không xóa mức đã xác minh ở F09, không đình chỉ chứng thực và không ảnh hưởng điều kiện ứng tuyển. Ảnh người khác đã tải về máy họ thì không thu hồi được.
 
-Mọi đường dẫn dưới đây có tiền tố `/api/v1` và yêu cầu JWT. Tài khoản thao tác lấy từ phiên đăng nhập. Không gửi mã chủ tài liệu từ biểu mẫu bật hoặc tắt.
+## Thử bằng hai tài khoản
+
+1. A tải tài liệu mẫu, chọn **Công khai**, bấm **Lưu chứng chỉ**. B mở hồ sơ của A, thấy tên chứng chỉ và **Chưa xác minh**.
+2. A che thông tin và gửi xét duyệt. ADMIN khác A đối chiếu, chọn cấp, duyệt và ký theo [PR09](credential-review.md) và [PR10](credential-signing.md).
+3. B bấm **Làm mới**, thấy cấp, đơn vị cấp và nút **Xem ảnh đã che**.
+4. A bấm nút **Công khai** trên dòng chứng chỉ để chuyển sang **Riêng tư**. B làm mới thì chứng chỉ biến mất, địa chỉ ảnh cũ trả 404.
+
+A lấy liên kết hồ sơ ở **Tổng quan → Xem trước hồ sơ → Sao chép liên kết**. Liên kết có dạng `/#member=<UUID>`, người mở phải đăng nhập.
+
+## API
+
+Tiền tố `/api/v1`, yêu cầu JWT.
 
 | Phương thức và đường dẫn | Ý nghĩa |
 |---|---|
-| GET `/credentials/{id}/sharing` | Chủ xem lần thay đổi, lựa chọn gần nhất và số thứ tự sự kiện gắn với lựa chọn. Đây là lịch sử đồng ý, không phải kết luận về hiệu lực hiện tại. |
-| PUT `/credentials/{id}/sharing` | Chủ bật chia sẻ. Gửi `revision` từ review, `credentialId` và `expectedSequence` từ proof, `expectedChange` từ GET sharing. |
-| DELETE `/credentials/{id}/sharing` | Chủ ngừng chia sẻ. Có thể gọi lặp lại. Không phụ thuộc vào dịch vụ ký. |
-| GET `/profiles/{owner}/credentials?page=0` | Danh sách tối đa 8 thẻ mỗi trang, trả `items` và `hasNext`. Nếu không có thẻ hợp lệ, trả danh sách trống. |
-| GET `/profiles/{owner}/credentials/{shareId}/pages/{page}` | Ảnh PNG đã che, trang đầu là 1, có `Cache-Control: no-store`. Mỗi lần mở trang đều kiểm tra lại quyền và hiệu lực. |
+| PUT `/credentials/{id}/public` `{"visible":true}` | Chỉ chủ, trả 204. Người khác, kể cả ADMIN, nhận 404 |
+| GET `/profiles/{owner}/credentials?page=0` | Tối đa 8 thẻ mỗi trang, trả `items` và `hasNext`. Chưa xác minh thì `level`, `issuer`, `validUntil` là null và `pages` là 0 |
+| GET `/profiles/{owner}/credentials/{id}/pages/{page}` | Ảnh PNG đã che, trang đầu là 1, không lưu cache. Mỗi lần mở đều kiểm tra lại quyền và hiệu lực |
 
-Mã 401 yêu cầu đăng nhập. Mã 404 áp dụng cho hồ sơ chia sẻ không truy cập được, sai chủ hoặc trang ảnh không tồn tại. Mã 409 báo phiên bản hoặc trạng thái đã đổi. Mã 503 kèm `PROOF_INTEGRITY` yêu cầu đối chiếu lại chuỗi và các mốc. Danh sách chia sẻ không gửi tiêu đề tài liệu riêng tư, phản hồi duyệt, lý do đình chỉ, khóa, tệp gốc hay mã băm bản gốc.
+## Cách làm
 
-## Thiết kế và triển khai
+- Cột `tb.credential_document.is_public` là toàn bộ lựa chọn của chủ. `SharingService` đọc cột này, rồi hỏi `ProofHistory` xem bản che mới nhất có chứng thực còn hiệu lực không.
+- Trước V50, chủ phải đợi duyệt xong rồi đồng ý lại sau mỗi lần chứng thực thay đổi. Lịch sử cũ còn trong `tb.profile_consent` để tra cứu, ứng dụng không có quyền đọc hay ghi bảng này nữa.
+- Mỗi lần người khác xem ảnh thành công, hệ thống ghi `PREVIEW` vào nhật ký truy cập.
 
-- Cổng vào `CredentialSharing` thuộc module `verification`. Giao diện gọi API hồ sơ F09 và API chia sẻ F11 riêng. Không thêm tham chiếu ngược từ Java identity sang verification.
-- `ProfileConsent` ràng buộc chủ, tài liệu, phiên bản đã duyệt, chứng thực và số thứ tự sự kiện. `ProofHistory` dùng chung logic kiểm tra chữ ký, chuỗi SHA-256 và mốc của PR10. Chỉ giải mã đúng trang đã che khi kiểm tra đạt.
-- V14 thêm bảng chỉ ghi nối tiếp `tb.profile_consent` và view `tb.shared_credential`. Lựa chọn được tuần tự hóa theo chủ. Khi đọc ảnh hoặc công bố, hệ thống kiểm tra chữ ký xong mới lấy khóa PostgreSQL dùng chung với PR10, để hai nhóm kết nối không chờ nhau. Truy vấn lịch sử ký qua tài khoản ký chỉ đọc dữ liệu cần xác minh. Mỗi lần xem ảnh thành công ghi PREVIEW vào nhật ký truy cập.
-- Xem `docs/database.md` để cài V14 và cập nhật `ops/grants.sql` sau V13. Không sửa các migration cũ. Giữ nguyên khóa và thư mục mốc của PR10. Cả hai kết nối dùng cùng database.
-- Chạy `powershell.exe -NoProfile -File ./tools/identity.ps1 -Offline -WithBrowser` từ Git Bash nếu máy đã có thư viện PR10. Script dùng PostgreSQL và khóa tạm. Ảnh minh họa nằm trong `.runtime/ui-sharing-*.png`.
-- Kiểm tra lịch sử hiện đọc toàn chuỗi khi có dữ liệu cần xác minh. Cần đo tải trước khi triển khai diện rộng. Dùng tệp giả trong demo vì chưa kiểm tra ClamAV thật.
+**Vì sao không cho công khai ảnh khi chưa duyệt?** Ảnh gốc có số hiệu, ngày sinh, chữ ký. Chỉ ảnh đã che và được ADMIN kiểm tra mới an toàn để người lạ xem.
+
+**Vì sao người khác vẫn thấy chứng chỉ chưa xác minh?** Để chủ hồ sơ giới thiệu được ngay, còn nhãn **Chưa xác minh** cho người thuê biết chưa ai đối chiếu. Chứng chỉ chưa ký không mở được việc chuyên môn.

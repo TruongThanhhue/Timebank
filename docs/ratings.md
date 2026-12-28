@@ -12,6 +12,7 @@
 | `received` | GET `/me/ratings/received?page=0` | Đánh giá về tôi, chỉ gồm những cái đã hiện |
 | `reputation` | GET `/members/{id}/reputation` | Điểm theo từng vai, ví dụ `[{"role":"WORKER","ratings":3,"stars":4.67}]` |
 | `about` | GET `/members/{id}/ratings?page=0` | Nhận xét về một người, không có tên người viết và tên việc |
+| `given` | GET `/members/{id}/ratings/given?page=0` | Người này đã đánh giá người khác thế nào, không có tên người được đánh giá và tên việc |
 | `hide` | PUT `/admin/ratings/{id}/hidden` `{"hidden":true}` | ADMIN ẩn hoặc hiện lại lời nhận xét |
 
 `role` luôn là vai của người **được** đánh giá: `WORKER` là người làm, `EMPLOYER` là người thuê. Danh sách có trang trả tối đa 21 dòng: màn hình vẽ 20, dòng dư cho biết còn trang sau. Khi đọc, `tags` là một chuỗi, các mục cách nhau bằng dấu phẩy.
@@ -38,7 +39,7 @@ stateDiagram-v2
 | `trust/application/service/RatingService` | Tạo `Rating` rồi lưu, đổi số trang thành vị trí |
 | `trust/adapter/out/jdbc/JdbcRatingRepository` | Gọi SQL, đổi mã lỗi thành câu tiếng Việt |
 | `V46__rating_reputation.sql` | Mọi luật còn lại: ai được gửi, tới khi nào, khi nào hiện, tính điểm ra sao |
-| `static/ratings.js` | Tab **Đánh giá đối tác**, phần đánh giá trong hồ sơ thành viên, danh sách chờ cho trang **Kí quỹ & Ví** |
+| `static/ratings.js` | Tab **Đánh giá** trong hồ sơ của mình, phần đánh giá trong hồ sơ người khác, danh sách chờ cho trang **Kí quỹ & Ví** |
 
 View `tb.rating_board` là chỗ quan trọng nhất. Nó biến mỗi hợp đồng đã xong thành **hai dòng**, mỗi chiều một dòng, kèm `due` (hạn gửi) và `visible` (đã hiện chưa). Gửi, đọc và tính điểm đều đi qua view này nên không chỗ nào hiểu luật khác chỗ nào.
 
@@ -49,9 +50,9 @@ View `tb.rating_board` là chỗ quan trọng nhất. Nó biến mỗi hợp đ�
 3. **Giấu tới khi cả hai đã gửi hoặc hết 14 ngày.** Đối tác chỉ được báo là đã có đánh giá, không biết số sao. Nhờ vậy không ai chờ xem điểm rồi mới trả đũa.
 4. Điểm khi làm và khi thuê tính riêng. Làm giỏi không có nghĩa là thuê tử tế.
 5. **Mỗi người đánh giá có một phiếu cho mỗi vai, là lần mới nhất.** Hai tài khoản thuê nhau 100 lần vẫn chỉ là một phiếu.
-6. Nhận xét công khai không có tên người viết và tên việc, chỉ có vai, kỹ năng và thời gian.
+6. Nhận xét công khai không có tên người viết và tên việc, chỉ có vai, kỹ năng và thời gian. Mục **Đã đánh giá người khác** (V50) cũng vậy: có tên người được đánh giá là suy ra được ai đã viết đánh giá nào. Từ V50 hồ sơ có thêm danh sách [việc đã làm](profile.md), nên người để ý ngày và kỹ năng vẫn có thể đoán ra. Cần ẩn hẳn thì bỏ kỹ năng và giờ khỏi hai danh sách này.
 7. ADMIN chỉ ẩn được **chữ**, số sao vẫn tính. Đánh giá do mình viết hoặc viết về mình thì không ẩn được.
-8. Tài khoản đã hủy thì điểm và nhận xét không còn công khai. Phiếu họ đã cho người khác vẫn tính.
+8. Tài khoản đã hủy thì điểm, nhận xét và các đánh giá đã viết không còn công khai. Phiếu họ đã cho người khác vẫn tính.
 
 9. Bị ADMIN phạt trừ sao (V49, [tố cáo](disputes.md) và [cảnh báo gian lận](notifications.md)) thì điểm ở cả hai vai giảm đúng số đó, thấp nhất là 1. Số phiếu và nhận xét không đổi.
 

@@ -1,16 +1,19 @@
 'use strict';
 
-function createJobsWorkspace(api, memberId, catalog, showMember, report) {
+function createJobsWorkspace(api, memberId, catalog, showMember, report, negotiate) {
   const el = key => document.getElementById('jb-' + key);
   const dialog = el('dialog'), post = el('post'), apply = el('apply'), filters = el('filter');
   const results = el('results'), context = el('context'), detail = el('detail');
-  const labels = {OPEN:'Đang nhận đơn',FULL:'Hết suất',EXPIRED:'Hết hạn',FILLED:'Đã chọn người',
+  // Đủ đơn, đã chọn người và chủ tự đóng đều là "Đã đóng" với người tìm việc, lý do cụ thể ghi ngay dưới.
+  const labels = {OPEN:'Đang nhận đơn',FULL:'Đã đóng',EXPIRED:'Hết hạn',FILLED:'Đã đóng',
     CLOSED:'Đã đóng',SUBMITTED:'Chờ xét',ACCEPTED:'Được chọn',REJECTED:'Đã từ chối',WITHDRAWN:'Đã rút'};
+  const closed = {FULL:'Đã đủ đơn chờ xét. Có người rút hoặc bị từ chối thì tin nhận đơn lại.', FILLED:'Chủ tin đã chọn được người.',
+    CLOSED:'Chủ tin đã ngừng nhận đơn.', EXPIRED:'Đã quá hạn ứng tuyển.'};
   const modes = {ONLINE:'Trực tuyến', OFFLINE:'Trực tiếp'};
   const format = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short'});
   const time = date => format.format(new Date(date));
   const local = date => new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  const matching = createMatching(api,openJob,id => showMember(id),() => switchTab('posts')); // F02 tự vẽ trong #mt-panel
+  const matching = createMatching(api,openJob,id => showMember(id),() => switchTab('posts'),negotiate); // F02 tự vẽ trong #mt-panel
   let tab = 'board', page = 0, reviewing = null, suggesting = null, editing = null, applying = null;
   const place = createPlacePicker(post);
   let quota, wallet = null, request = 0, session = 0, saving = false;
@@ -81,19 +84,31 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
     form.elements.skillCode.replaceChildren(new Option(label,''),
       ...catalog().map(skill => new Option(skill.name,skill.code)));
   }
-  function load() {
+  /** value và note có khi chuyển từ tab Việc ở gần sang. */
+  function load(value = 'board', note = '') {
     if (!memberId()) return;
     fillSkills(post,'Chọn kỹ năng');
     fillSkills(filters,'Tất cả kỹ năng');
-    return switchTab('board');
+    return switchTab(value,note);
   }
-  function switchTab(value) {
+  function markTab(value) {
+    for (const b of el('tabs').querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.tab===value));
+  }
+  /** Việc ở gần có bản đồ riêng (place.js) nhưng dùng chung phần đầu trang, nên chỉ cần lượt nộp đơn và danh mục kỹ năng. */
+  async function showQuota() {
+    markTab('nearby');
+    fillSkills(post,'Chọn kỹ năng');
+    try { quota = await api('me/job-quota'); drawQuota(); } catch { /* bản đồ vẫn dùng được, máy chủ kiểm tra lại khi nộp đơn */ }
+  }
+  function switchTab(value, note = '') {
+    if (value==='nearby') return navigate('nearby');
+    if (state.currentView==='nearby') return navigate('jobs',{tab:value,note});
     tab = value;
     page = 0;
     reviewing = suggesting = null;
     filters.reset();
     filters.elements.state.value = tab === 'posts' ? 'ALL' : 'OPEN';
-    return refresh();
+    return refresh(note);
   }
   function drawQuota() {
     const n = quota.dailyLimit - quota.used;
@@ -128,11 +143,17 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
     detail.replaceChildren(line(badge(job.state),price(job)),details(job),
       node('p',t.description,'jb-text'),line(profile(job.ownerId,job.ownerName),slots(job)),
       node('p','Hạn ứng tuyển · '+time(t.deadline),'jb-dim'));
+    if (closed[job.state]) detail.append(node('p',closed[job.state],'jb-hint'));
+    if (canSend || job.myRoom) detail.append(talk(job));
     if (job.myStatus) detail.append(badge(job.myStatus));
     else if (job.ownerId !== memberId() && job.state==='OPEN' && !canSend)
       detail.append(node('p','Đã hết lượt. Bạn có thể nộp đơn vào 0 giờ ngày mai theo giờ Việt Nam.','jb-hint'));
     modal(t.title,'detail',canSend ? 'apply' : '');
     window.lucide?.createIcons();
+  }
+  /** Thương lượng trong Tin nhắn trước khi quyết định, tin nhắn đầu tiên cũng là đơn ứng tuyển. */
+  function talk(job) {
+    return button(job.myRoom ? 'Mở tin nhắn' : 'Thương lượng',() => { dialog.close(); negotiate(job.id); });
   }
   async function openJob(id) {
     const ticket=request;
@@ -189,7 +210,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
     const actions = node('div',null,'jb-actions');
     card.append(line(badge(job.state),price(job)),heading,details(job),
       node('p',t.description,'jb-excerpt'),line(profile(job.ownerId,job.ownerName),slots(job)),
-      node('p','Hạn ứng tuyển · '+time(t.deadline),'jb-dim'));
+      node('p','Hạn ứng tuyển · '+time(t.deadline)+(closed[job.state] ? '. '+closed[job.state] : ''),'jb-dim'));
     if (owner) {
       if (job.state==='OPEN') actions.append(button('Gợi ý người',()=>{ suggesting=job; refresh(); }));
       if (job.state==='OPEN') actions.append(button('Ca dự kiến',()=>identity.assistant.slot(job)));
@@ -202,6 +223,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
       if (job.myStatus) actions.append(badge(job.myStatus));
       const canSend = !job.myStatus && job.state==='OPEN' && quota.used<quota.dailyLimit;
       actions.append(button('Tố cáo tin',()=>report(job),'jb-quiet'));
+      if (canSend || job.myRoom) actions.append(talk(job));
       actions.append(button(canSend?'Ứng tuyển':'Xem chi tiết',()=>inspect(job),canSend?'jb-primary':''));
     }
     card.append(actions);
@@ -248,7 +270,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
   async function refresh(success='') {
     const ticket = ++request;
     const sent=tab==='sent', ownerList=!!reviewing, match=tab==='match' || !!suggesting;
-    for (const b of el('tabs').querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+    markTab(tab);
     filters.hidden = sent || ownerList || match;
     results.hidden = match;
     matching.hide();
@@ -293,6 +315,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
       await api(path,method,body);
       if (id!==session) return;
       dialog.close();
+      if (destination && state.currentView==='nearby') return switchTab(destination,success);
       if (destination) {
         tab = destination;
         reviewing = suggesting = null;
@@ -333,7 +356,7 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
   dialog.oncancel = event => { if (saving) event.preventDefault(); };
   el('dismiss').onclick = el('cancel').onclick = () => dialog.close();
   el('create').onclick = () => edit();
-  el('refresh').onclick = () => refresh();
+  el('refresh').onclick = () => state.currentView==='nearby' ? navigate('nearby') : refresh();
   el('tabs').onclick = event => {
     const b=event.target.closest('[data-tab]');
     if (b) switchTab(b.dataset.tab);
@@ -344,5 +367,5 @@ function createJobsWorkspace(api, memberId, catalog, showMember, report) {
   el('next').onclick = () => { page++; refresh(); };
   /** F10: mở thẳng một tin từ khung chat. Chờ danh sách tải xong để biết còn mấy lượt nộp đơn. */
   async function open(id) { await load(); await openJob(id); }
-  return {load,reset,open};
+  return {load,reset,open,peek:openJob,quota:showQuota};
 }

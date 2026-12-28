@@ -78,7 +78,7 @@ function createRatings(api, member, isAdmin) {
     } catch (e) { host.append(node('p',reason(e))); }
   }
 
-  // ---------- Tab "Đánh giá đối tác" ----------
+  // ---------- Tab Đánh giá trong hồ sơ của tôi ----------
   function picks(title, type, name, options) {
     const set = node('fieldset',null,'rt-picks');
     set.append(node('legend',title),...options.map(([value,text]) => {
@@ -197,7 +197,10 @@ function createRatings(api, member, isAdmin) {
       }
       return item;
     };
-    await Promise.all([scores(score,id),list(box,'members/' + id + '/ratings',draw,'')]);
+    const given = node('div');
+    await Promise.all([scores(score,id),list(box,'members/' + id + '/ratings',draw,'')
+      .then(() => { box.append(node('h3','Đã đánh giá người khác'),given); })
+      .then(() => list(given,'members/' + id + '/ratings/given',r => review(r,'Đánh giá ' + ROLES[r.role] + ' · ' + r.skill),'Chưa đánh giá ai.'))]);
   }
 
   /** Mã các hợp đồng chờ tôi đánh giá, cho nút ở trang Kí quỹ. Lỗi thì coi như không có, để trang đó vẫn chạy. */

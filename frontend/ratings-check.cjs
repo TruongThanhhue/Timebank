@@ -31,8 +31,8 @@ module.exports = async (browser, origin, runtime) => {
     await p.setViewportSize({width:1440,height:1000});
   }
   try {
-    const boss = await login('f07-thue@example.test'), a = boss.locator('#view-disputes');
-    const worker = await login('f07-lam@example.test'), b = worker.locator('#view-disputes');
+    const boss = await login('f07-thue@example.test'), a = boss.locator('#profile-rating');
+    const worker = await login('f07-lam@example.test'), b = worker.locator('#profile-rating');
 
     // Từ trang Kí quỹ bấm một nút là tới đúng biểu mẫu. Chọn sao bằng bàn phím được.
     await boss.click('[data-nav="wallet"]');
@@ -51,8 +51,9 @@ module.exports = async (browser, origin, runtime) => {
     await a.getByText('Không có hợp đồng nào chờ bạn đánh giá.').waitFor();
 
     // Người làm biết là đã có đánh giá nhưng chưa thấy nội dung. Gửi xong thì cả hai cùng hiện.
-    await worker.click('[data-nav="review"]');
-    await press(b,'Đánh giá đối tác');
+    await worker.click('#header-profile-btn');
+    await worker.click('#account-menu [data-arg=profile]');
+    await worker.click('#rating-tab');
     await b.getByText('Đối tác đã đánh giá bạn.').waitFor();
     assert.equal(await b.getByText('Code gọn').count(),0);
     await b.getByText('Chưa có điểm uy tín.').waitFor();

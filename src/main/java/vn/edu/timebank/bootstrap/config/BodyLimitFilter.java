@@ -34,9 +34,15 @@ public class BodyLimitFilter extends OncePerRequestFilter {
                 && (path.equals("/api/v1/disputes") || path.matches("/api/v1/disputes/[0-9a-fA-F-]{36}/supplement"));
     }
 
+    /** Ảnh đại diện, ảnh bìa và CV. */
+    static boolean isMedia(HttpServletRequest request) {
+        return "PUT".equals(request.getMethod()) && request.getServletPath().startsWith("/api/v1/profile/me/media/");
+    }
+
     private static long limit(HttpServletRequest request) {
         if (isReportUpload(request)) return 6 * MB; // ảnh tối đa 5 MB và phần mô tả
         if (isCertificate(request)) return 6 * MB; // tệp chứng chỉ tối đa 5 MB
+        if (isMedia(request)) return 3 * MB;
         if (request.getServletPath().endsWith("/file")) return 2 * MB; // tệp kết quả, EvidenceFile chặn tiếp ở 1 MB
         return 256 * KB;                           // còn lại chỉ là JSON
     }

@@ -16,7 +16,7 @@ public record Review(UUID version, int revision, State state, Decision decision)
         throw DomainException.conflict("STALE_REVIEW", "Phiên bản hoặc trạng thái đã đổi. Hãy mở lại hồ sơ.");
     }
 
-    public record Decision(boolean evidenceOk, boolean imageOk, String issuer, LocalDate validUntil, String feedback) {
+    public record Decision(boolean evidenceOk, boolean imageOk, Integer level, String issuer, LocalDate validUntil, String feedback) {
         public Decision {
             issuer = clean(issuer, 120);
             feedback = clean(feedback, 500);
@@ -32,6 +32,8 @@ public record Review(UUID version, int revision, State state, Decision decision)
                 throw DomainException.invalid("ISSUER_REQUIRED", "Nhập đơn vị cấp và ngày hết hạn sau hôm nay.");
             if (validUntil != null && validUntil.isAfter(today.plusYears(100)))
                 throw DomainException.invalid("EXPIRY_TOO_FAR", "Ngày hết hạn không được quá 100 năm kể từ hôm nay.");
+            if (level == null ? evidenceOk && imageOk : level < 1 || level > 3)
+                throw DomainException.invalid("LEVEL_REQUIRED", "Chọn cấp công nhận từ 1 đến 3.");
             if ((!evidenceOk || !imageOk) && feedback.isEmpty())
                 throw DomainException.invalid("FEEDBACK_REQUIRED", "Ghi rõ lý do để chủ tài liệu điều chỉnh.");
         }

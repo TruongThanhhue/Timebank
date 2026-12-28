@@ -9,7 +9,8 @@ public interface ReviewUseCase {
     record Hints(boolean ocrAvailable, List<Box> boxes) {}
     record Draft(int revision, List<List<Box>> pages) {}
     record Confirm(int revision, boolean allPagesChecked) {}
-    record Decision(int revision, boolean evidenceOk, boolean imageOk, String issuer, LocalDate validUntil,
+    /** level: cấp công nhận 1 đến 3, bắt buộc khi duyệt. */
+    record Decision(int revision, boolean evidenceOk, boolean imageOk, Integer level, String issuer, LocalDate validUntil,
                     String feedback) {}
     record Status(int revision, String state, boolean owner, boolean canReview, Decision decision) {}
 

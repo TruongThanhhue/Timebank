@@ -82,7 +82,9 @@ public class JdbcJobStore implements JobStore {
         }
         if (!q.skill().isEmpty()) { sql.append(" AND j.skill_code=?"); args.add(q.skill()); }
         if (!q.mode().isEmpty()) { sql.append(" AND j.work_mode=?"); args.add(q.mode()); }
-        if (!q.state().equals("ALL")) { sql.append(" AND j.state=?"); args.add(q.state()); }
+        // Người tìm việc chỉ cần biết còn nhận đơn không: đủ đơn, đã chọn người và chủ tự đóng đều là "Đã đóng".
+        if (q.state().equals("CLOSED")) sql.append(" AND j.state IN ('CLOSED','FILLED','FULL')");
+        else if (!q.state().equals("ALL")) { sql.append(" AND j.state=?"); args.add(q.state()); }
         sql.append(q.endingSoon() ? " ORDER BY j.deadline,j.id" : " ORDER BY j.posted_at DESC,j.id");
         args.add(limit);
         args.add(offset);

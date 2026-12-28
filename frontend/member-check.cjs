@@ -2,54 +2,14 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const {randomUUID} = require('node:crypto');
-const {poster,setTime,logout} = require('./helper.cjs');
+const {kit,poster,setTime,logout} = require('./helper.cjs');
 
 module.exports = async (browser, origin, runtime) => {
   assert.match(origin,/^http:\/\/127\.0\.0\.1:\d+$/);
   assert.equal(process.env.BUSINESS_DB_USER,'tb_app_test');
   const pages = [], failures = [], run = randomUUID().slice(0,4), password = 'TrangThai123';
-  const here = {latitude:21.0372,longitude:105.7825,accuracy:35};
   const shot = (p,name) => p.screenshot({path:path.join(runtime,'v49-'+name+'.png')});
-  const press = (host,name) => host.getByRole('button',{name,exact:true}).first().click();
-  const says = (p,id,text) => p.locator(id).filter({hasText:text}).waitFor();
-  async function call(route, body, user) {
-    const r = await fetch(origin+'/api/v1/'+route,{method:'POST',body:body&&JSON.stringify(body),headers:{
-      ...(body && {'Content-Type':'application/json'}),...(user && {Authorization:'Bearer '+user.jwt})}});
-    assert.ok(r.ok,route+' '+r.status);
-    return r.status === 204 ? null : r.json();
-  }
-  const signIn = async user => { const s = await call('auth/login',{email:user.email,password:user.password}); return {...user,jwt:s.accessToken,id:s.memberId}; };
-  async function member(name) {
-    const user = {email:name+'-'+randomUUID()+'@example.test',password};
-    await call('auth/register',user);
-    return signIn(user);
-  }
-  async function open(user, geolocation = here) {
-    const p = await browser.newPage({viewport:{width:1440,height:1000},locale:'en-US',reducedMotion:'reduce',timezoneId:'Asia/Ho_Chi_Minh',
-      geolocation:geolocation||undefined,permissions:geolocation?['geolocation']:[]});
-    pages.push(p);
-    p.on('pageerror',error => failures.push(error.message));
-    p.on('response',r => { if (r.status() >= 400 && r.url().startsWith(origin+'/')) failures.push(r.status()+' '+new URL(r.url()).pathname); });
-    p.setDefaultTimeout(8000);
-    await p.route('**/*',route => route.request().url().startsWith(origin+'/') ? route.continue() : route.abort());
-    await p.goto(origin+'/');
-    assert.ok(await p.isVisible('#form-login'),'mở trang là vào thẳng đăng nhập');
-    if (user) await enter(p,user);
-    return p;
-  }
-  async function enter(p, user) {
-    await p.fill('#login-email',user.email);
-    await p.fill('#login-password',user.password);
-    await p.click('#form-login [type=submit]');
-    await p.waitForSelector('#view-profile');
-  }
-  async function phones(p, view) {
-    for (const width of [320,390]) {
-      await p.setViewportSize({width,height:844});
-      assert.ok(await p.locator(view).evaluate(d => d.scrollWidth <= d.clientWidth+1 && document.documentElement.scrollWidth <= innerWidth),'V49 tràn '+view+' '+width);
-    }
-    await p.setViewportSize({width:1440,height:1000});
-  }
+  const {press,says,call,signIn,member,open,enter,phones} = kit(browser,origin,pages,failures,{latitude:21.0372,longitude:105.7825,accuracy:35});
   try {
     // Mục 12, 4, 13: người mới bắt đầu từ 0, chưa có coin thì bị cảnh báo khi đăng tin, đăng xuất nằm trong menu tên.
     const fresh = await member('moi'), a = await open(fresh);
@@ -89,7 +49,8 @@ module.exports = async (browser, origin, runtime) => {
 
     // Mục 1, 2: người làm thấy khoảng cách từ chỗ mình, bấm Thương lượng ở trang chủ thì vào thẳng Tin nhắn.
     const worker = await member('lam'), w = await open(worker,{latitude:21.0472,longitude:105.7825,accuracy:20});
-    await w.click('[data-nav="nearby"]');
+    await w.click('[data-nav="post"]');
+    await w.click('#jb-tabs [data-tab=nearby]');
     const near = w.locator('#nearby-jobs-list article').filter({hasText:title});
     await near.waitFor();
     assert.match(await near.innerText(),/1[,.]1 km/);
@@ -104,7 +65,8 @@ module.exports = async (browser, origin, runtime) => {
     await w.waitForSelector('#ng-offer');
     await w.locator('#ng-messages').getByText('Mình lắp được chiều thứ Bảy.').waitFor();
     const denied = await open(await member('chan'),null);
-    await denied.click('[data-nav="nearby"]');
+    await denied.click('[data-nav="post"]');
+    await denied.click('#jb-tabs [data-tab=nearby]');
     await says(denied,'#nearby-place','chặn');
     await denied.locator('#nearby-map').click({position:{x:200,y:200}});
     await says(denied,'#nearby-place','bản đồ');
@@ -139,13 +101,29 @@ module.exports = async (browser, origin, runtime) => {
 
     // Mục 3: nút cài đặt có đổi email, đổi mật khẩu, giao diện. Đổi mật khẩu xong phải đăng nhập lại.
     await w.click('#header-settings-btn');
-    await phones(w,'#view-settings');
+    // Menu bên trái: bấm mục nào chỉ hiện mục đó. Rời mục Hủy tài khoản thì lời xác nhận phải bấm lại từ đầu.
+    const panel = async name => {
+      await w.click('#set-menu [data-arg='+name+']');
+      assert.deepEqual(await w.locator('.set-card:visible').evaluateAll(all => all.map(s => s.id)),['set-'+name]);
+      assert.equal(await w.locator('#set-menu [aria-pressed=true]').getAttribute('data-arg'),name);
+      await phones(w,'#view-settings');
+    };
+    await panel('close');
+    await w.click('#close-account');
+    await says(w,'#close-account','Bấm lần nữa');
+    await panel('more');
+    await panel('close');
+    assert.equal(await w.textContent('#close-account'),'Hủy tài khoản');
+    await panel('email');
     await w.fill('#email-form [name=email]','moi-'+run+'-'+worker.email);
     await w.fill('#email-form [name=password]',password);
     await w.click('#email-form button');
     await says(w,'#email-wait','moi-'+run);
+    await panel('display');
+    assert.equal(await w.textContent('#settings-message'),'','lời báo của mục cũ không theo sang mục mới');
     await w.selectOption('#display-form [name=theme]','dark');
     await shot(w,'cai-dat');
+    await panel('password');
     await w.fill('#password-form [name=old]',password);
     await w.fill('#password-form [name=fresh]','MatKhauMoi1');
     await w.fill('#password-form [name=again]','MatKhauMoi1');

@@ -11,7 +11,8 @@ Làm theo [hướng dẫn PostgreSQL](database.md) rồi đặt các biến môi
 | `JWT_SECRET` | Khóa ngẫu nhiên tối thiểu 32 byte. Giữ ổn định giữa các lần chạy nếu cần duy trì phiên |
 | `APP_BASE_URL` | Địa chỉ giao diện, không có dấu / cuối. Mặc định dùng loopback và cổng web của ứng dụng. Ở môi trường triển khai, dùng địa chỉ HTTPS của mình |
 | `MAIL_MODE` | Mặc định `smtp`. Giá trị `console` chỉ để chạy cục bộ với dữ liệu giả |
-| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `TIMEBANK_MAIL_FROM` | Theo máy chủ SMTP. Cấu hình xác thực và TLS phù hợp nhà cung cấp |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Gmail dùng để gửi thư và mật khẩu ứng dụng của nó. Trên máy cá nhân, `Cai_Gmail.cmd` ghi hai giá trị này vào `config/mail.properties` |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `TIMEBANK_MAIL_FROM` | Chỉ cần khi dùng máy chủ SMTP khác Gmail |
 
 ```powershell
 powershell.exe -NoProfile -File .\build.ps1
@@ -19,6 +20,22 @@ java "-Djava.io.tmpdir=$PWD\.runtime\tmp" "-Duser.home=$PWD\.runtime\home" -XX:-
 ```
 
 Đặt các thông tin bí mật qua môi trường chạy. Chỉ bật console cho demo. Liên kết đổi mật khẩu sử dụng phần fragment của `/index.html#reset=…`. Trang đọc rồi xóa fragment và gửi token qua JSON đến API. Khi gửi thư thất bại, hệ thống ghi cảnh báo chung. Có thể yêu cầu lại sau 60 giây.
+
+## Gửi thư thật qua Gmail
+
+Ứng dụng gửi thư xác minh và đặt lại mật khẩu qua `smtp.gmail.com:587`. Gmail không nhận mật khẩu đăng nhập, chỉ nhận **mật khẩu ứng dụng** 16 chữ.
+
+1. Đăng nhập Gmail dùng để gửi thư, bật **Xác minh 2 bước**.
+2. Tạo mật khẩu ứng dụng tại <https://myaccount.google.com/apppasswords>.
+3. Chạy `Cai_Gmail.cmd`, nhập địa chỉ Gmail và mật khẩu ứng dụng. Script gửi một thư thử về chính hộp thư đó, gửi được mới lưu vào `config/mail.properties` (git bỏ qua tệp này).
+4. Chạy `build.ps1` nếu vừa kéo code mới, rồi mở lại bản demo. Cửa sổ demo ghi `Mail: Gmail`.
+
+Lưu ý:
+
+- Liên kết trong thư trỏ tới `APP_BASE_URL`. Bản demo là `http://127.0.0.1:<cổng>`, nên phải mở thư trên chính máy đang chạy TimeBank.
+- Đăng ký phải dùng hộp thư thật, liên kết không còn in ra dòng `[DEV MAIL]`. Muốn quay lại thì xóa `config/mail.properties`.
+- Đổi mật khẩu Google thì mật khẩu ứng dụng bị thu hồi, phải tạo lại.
+- Không thấy thư thì xem mục Spam.
 
 ## Hợp đồng HTTP
 
@@ -40,7 +57,7 @@ Dùng JSON UTF-8. Đường dẫn bắt đầu bằng `/api/v1`. Sau đăng nh�
 | GET `/profile/me` | | 200, hồ sơ riêng, trạng thái tài khoản và `role` (`USER` hoặc `ADMIN`) |
 | PUT `/profile/me` | `{"displayName":"Minh An","bio":"Dạy Java","preferredMode":"ONLINE"}` | 200, hồ sơ vừa cập nhật |
 | PUT `/profile/me/preferences` | `{"preferredSkill":"java","showEmployer":false}` | 200, hồ sơ vừa cập nhật |
-| GET `/skills` | | 200, danh mục có code, name, category |
+| GET `/skills` | | 200, danh mục có code, name, category. Không cần đăng nhập, vì biểu mẫu đăng ký dùng |
 | POST `/profile/me/skills` | `{"skillCode":"java","level":3}` | 200, thêm hoặc cập nhật |
 | DELETE `/profile/me/skills/java` | | 200, gỡ mức tự khai |
 | GET `/admin/accounts?page=0&size=20` | | 200 danh sách tài khoản **mới nhất trước** (email, vai trò, `accountStatus` = `ACTIVE`, `LOCKED` hoặc `CLOSED`, `online`, `seenAt`). Chỉ `ADMIN`; khách 401, `USER` 403 |
