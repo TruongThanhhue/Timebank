@@ -49,7 +49,7 @@ Mọi đường dẫn dưới đây bắt đầu từ `src/main/java/vn/edu/time
 
 Ví dụ F07 muốn biết hợp đồng đã hoàn thành hay chưa. `trust` định nghĩa `ContractLookupPort` trong cổng ra của chính nó. `trust/adapter/out/contract` gọi cổng vào mà `contract` công bố và chuyển kết quả về mô hình của `trust`. Service F07 chỉ biết `ContractLookupPort`. Thay đổi cách F14 lưu hợp đồng không buộc F07 sửa quy tắc tính điểm.
 
-Nếu phải đọc SQL dùng chung, cô lập truy vấn trong adapter đọc, chốt các cột cần thiết và quyền với chủ bảng. ArchUnit kiểm tra phụ thuộc Java, không kiểm tra nội dung câu SQL hay quyền PostgreSQL.
+Nếu phải đọc SQL dùng chung, cô lập truy vấn trong adapter đọc, chốt các cột cần thiết và quyền với chủ bảng. F07 hiện làm theo cách này: kiểm tra hợp đồng và lưu đánh giá phải nằm trong một giao dịch, nên `trust` đọc view `tb.rating_board`. ArchUnit kiểm tra phụ thuộc Java, không kiểm tra nội dung câu SQL hay quyền PostgreSQL.
 
 ## Bản đồ chức năng đề xuất
 
@@ -61,7 +61,7 @@ Nếu phải đọc SQL dùng chung, cô lập truy vấn trong adapter đọc, 
 | F04 | `scheduling` | Lịch rảnh và đặt lịch |
 | F05 | `reward` | [Ưu đãi, quà tặng](rewards.md) |
 | F06 | `ledger` | Bút toán kép, sao kê |
-| F07 | `trust` | Đánh giá và uy tín |
+| F07 | `trust` | [Đánh giá và uy tín](ratings.md) |
 | F08 | `dispute` | Tố cáo, xử lý tranh chấp |
 | F10 | `assistant` | Chatbot, gợi ý theo tài khoản |
 | F11 | `verification` | [Bản che và xét duyệt](credential-review.md). [Ký Ed25519 và kiểm tra chuỗi sự kiện SHA-256](credential-signing.md). [Chia sẻ ảnh theo lựa chọn của chủ](credential-profile.md) |

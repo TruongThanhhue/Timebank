@@ -103,7 +103,7 @@ public class SecurityConfig {
                                 "/review.js", "/review.css", "/sharing.js", "/sharing.css", "/scheduling.js", "/scheduling.css",
                                 "/disputes.js", "/disputes.css",
                                 "/jobs.js", "/jobs.css", "/wallet.html", "/wallet.js", "/negotiation.js", "/escrow.js",
-                                "/matching.js", "/matching.css", "/rewards.js", "/assets/**").permitAll()
+                                "/matching.js", "/matching.css", "/rewards.js", "/ratings.js", "/ratings.css", "/assets/**").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",

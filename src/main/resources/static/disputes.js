@@ -1,7 +1,7 @@
 'use strict';
 
 // Dùng api của phiên F01. Mọi nội dung do người dùng nhập đi qua textContent.
-function createDisputeWorkspace(api, member, isAdmin) {
+function createDisputeWorkspace(api, member, isAdmin, ratings) {
   const root = document.getElementById('view-disputes');
   const states = {SUBMITTED:'Đã gửi', UNDER_REVIEW:'Đang xem xét', NEED_MORE_INFO:'Cần bổ sung',
     RESOLVED:'Đã xử lý', REJECTED:'Đã từ chối', WITHDRAWN:'Đã rút'};
@@ -56,15 +56,15 @@ function createDisputeWorkspace(api, member, isAdmin) {
       415:'Hãy chọn ảnh PNG hoặc JPEG hợp lệ.'})[e.status] || e.message;
     message.scrollIntoView({block:'nearest'});
   }
-  function screen() {
+  function screen(rating) {
     reset();
     const title=node('div');
-    title.append(node('h1','Đánh giá & Tố cáo'),node('p','Theo dõi phản ánh và kết quả xử lý của từng đơn.'));
+    title.append(node('h1','Đánh giá & Tố cáo'),node('p','Đánh giá đối tác sau khi xong việc, theo dõi phản ánh và kết quả xử lý của từng đơn.'));
     const head=row(title,button('+  Gửi tố cáo',()=>compose(),'primary'));
     head.classList.add('ds-spread');
-    const tabs=row(button('Đơn của tôi',()=>load(),admin?'':'active'));
+    const tabs=row(button('Đơn của tôi',()=>load(),admin||rating?'':'active'));
     if (isAdmin()) tabs.append(button('Quản lý đơn',()=>load({kind:'REPORT'}),admin?'active':''));
-    tabs.append(button('Đánh giá đối tác',()=>compose({rating:true})));
+    tabs.append(button('Đánh giá đối tác',()=>load({rate:''}),rating?'active':''));
     tabs.classList.add('ds-tabs');
     message=node('p',null,'success');
     message.setAttribute('role','status');
@@ -92,7 +92,8 @@ function createDisputeWorkspace(api, member, isAdmin) {
     kind=admin?options.kind:'';
     status='';
     page=0;
-    if (options.job || options.target) compose(options);
+    if (options.rate!=null) { screen(true); ratings.load(body,options.rate); } // F07, rate là mã hợp đồng cần mở sẵn
+    else if (options.job || options.target) compose(options);
     else list(0);
   }
   async function list(p) {
@@ -183,15 +184,15 @@ function createDisputeWorkspace(api, member, isAdmin) {
     data.append('image',file);
     return data;
   }
-  function compose({target,job,rating}={}) {
+  function compose({target,job}={}) {
     admin=false;
     const v=screen();
     const form=node('form'), sidebar=node('aside');
     const layout=node('div',null,'layout');
     body.append(button('←  Đơn của tôi',()=>load()),layout);
     layout.append(form,sidebar);
-    form.append(node('h2',rating?'Đánh giá đối tác':'Gửi tố cáo'));
-    const type=select('Đối tượng',types,target?'targetId':rating?'contractId':'jobId');
+    form.append(node('h2','Gửi tố cáo'));
+    const type=select('Đối tượng',types,target?'targetId':'jobId');
     const choices=node('div',null,'choices');
     let selected, request=0;
     const preset=target||job;
@@ -201,7 +202,7 @@ function createDisputeWorkspace(api, member, isAdmin) {
       selected.value=preset.id;
       choices.append(node('strong',target?target.name:job.terms.title+' · '+job.ownerName),selected);
     } else {
-      if (!rating) form.append(field('Đối tượng',type));
+      form.append(field('Đối tượng',type));
       type.onchange=populate;
       populate();
     }
@@ -239,17 +240,6 @@ function createDisputeWorkspace(api, member, isAdmin) {
       search(0);
     }
     form.append(choices);
-    if (rating) {
-      const stars=select('Số sao',{'':'Chọn số sao',1:'1 sao',2:'2 sao',3:'3 sao',4:'4 sao',5:'5 sao'},'');
-      form.append(field('Mức độ hài lòng',stars));
-      sidebar.append(node('h3','Đánh giá hợp đồng'),node('p','Mỗi bên được đánh giá một lần sau khi hợp đồng đã giải ngân hoặc phân xử.'));
-      send(form,'Gửi đánh giá',async (_,seq)=>{
-        if (!selected?.value) throw new Error('Chọn hợp đồng.');
-        await api('contracts/'+selected.value+'/rating','POST',{stars:Number(stars.value)});
-        if (version===seq) { form.replaceChildren(node('h2','Đã gửi đánh giá.')); }
-      });
-      return;
-    }
     const category=select('Loại vi phạm',{'':'Chọn loại vi phạm',...reasons},'');
     form.append(field('Loại vi phạm',category));
     note(form,'Nội dung sự việc',true);

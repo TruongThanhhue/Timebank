@@ -1,7 +1,7 @@
 'use strict';
 
 // F13 & F14. Tab "Hợp đồng Kí quỹ" với dữ liệu thật. Nút bấm lấy từ actions do máy chủ trả về.
-function createEscrowWorkspace(api, reloadWallet) {
+function createEscrowWorkspace(api, reloadWallet, ratings) {
   const MAX_EVIDENCE_BYTES = 1048576;
   const cleanReason = text => String(text ?? '')
     .replace(/[\p{Z}\u0009-\u000D\u0085]/gu, ' ')
@@ -122,7 +122,7 @@ function createEscrowWorkspace(api, reloadWallet) {
     b.onclick = action;
     return b;
   }
-  function card(e) {
+  function card(e, toRate) {
     const box = node('article',null,'bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3');
     const head = node('div',null,'flex flex-wrap items-start justify-between gap-3'), info = node('div');
     info.append(node('div',(e.employer ? 'Bạn thuê • ' : 'Bạn nhận việc • ') + e.partnerName,'text-xs text-slate-500'),
@@ -173,6 +173,7 @@ function createEscrowWorkspace(api, reloadWallet) {
         load();
       },i === 0 && action !== 'CANCEL' && !tooEarly)));
     }
+    if (toRate.includes(e.contractId)) row.append(button('Đánh giá đối tác',() => navigate('disputes',{rate:e.contractId}))); // F07
     if (row.childNodes.length) box.append(row);
     return box;
   }
@@ -198,8 +199,8 @@ function createEscrowWorkspace(api, reloadWallet) {
     const list = document.getElementById('escrow-list');
     try {
       // Khoản chờ duyệt luôn nằm đầu, dù đơn đã cũ, vì sau 48 giờ sẽ tự giải ngân.
-      const [due,all,wallet] = await Promise.all([loadPages(api,'escrows?state=SUBMITTED',Infinity,'submissionId'),
-        loadPages(api,'escrows',pages,'submissionId',pending?.id),api('me/wallet')]);
+      const [due,all,wallet,toRate] = await Promise.all([loadPages(api,'escrows?state=SUBMITTED',Infinity,'submissionId'),
+        loadPages(api,'escrows',pages,'submissionId',pending?.id),api('me/wallet'),ratings ? ratings.waiting() : []]);
       if (run !== runs) return;
       const rows = due.rows.concat(all.rows.filter(e => !due.rows.some(d => d.submissionId === e.submissionId)));
       const stale = dropStale(rows), typing = pending?.field && pending.field === document.activeElement;
@@ -212,7 +213,7 @@ function createEscrowWorkspace(api, reloadWallet) {
         ' TimeCoin (số dư ' + wallet.balance + ', được nợ ' + wallet.creditLimit + ').' +
         (wallet.creditLimit ? '' : ' Xong 3 việc cho 3 người thuê khác nhau để được nợ khi thuê.'),'text-xs text-slate-500'),
         ...waitingNote(rows),
-        ...rows.map(card));
+        ...rows.map(e => card(e,toRate)));
       if (all.more) list.append(button('Tải thêm khoản ký quỹ',() => { pages++; load().catch(() => {}); }));
       if (typing) pending.field.focus({preventScroll:true});
       if (stale) status('Hợp đồng vừa thay đổi. Hãy xem lại trước khi thao tác.',true);

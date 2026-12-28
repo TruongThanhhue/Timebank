@@ -48,7 +48,7 @@ Mỗi dòng trả về có `score` (0–100) và các số liệu đã dùng đ�
 |---|---|---|
 | Kỹ năng | Chứng thực cấp 1, 2, 3 được 0,6 – 0,8 – 1. Tự khai mỗi bậc 0,1 | Khai khống 5/5 (0,5) vẫn đứng dưới người có chứng thực cấp 1 |
 | Giờ rảnh chung | Hai lịch F04 cùng trống ít nhất 1 giờ trong 14 ngày tới | Hợp kỹ năng mà không gặp được nhau thì cũng không làm được |
-| Uy tín | (3 × 3 + tổng số sao) ÷ (3 + số lượt) ÷ 5, tính cho **người kia** | Người mới đứng giữa, một phiếu 5 sao chưa đủ để vượt lên |
+| Uy tín | (3 × 3 + tổng số sao) ÷ (3 + số phiếu) ÷ 5, tính cho **người kia** theo đúng vai: chủ tin lấy điểm khi thuê, người làm lấy điểm khi làm ([F07](ratings.md)) | Người mới đứng giữa, một phiếu 5 sao chưa đủ để vượt lên |
 
 Ví dụ: Linh tự khai guitar 4/5, chưa ai đánh giá chủ tin, hai bên rảnh chung, đúng hình thức. Điểm = 50 × 0,4 + 20 + 20 × 0,6 + 5 = **57**.
 

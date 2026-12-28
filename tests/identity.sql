@@ -56,6 +56,28 @@ BEGIN
     PERFORM finish(gen_random_uuid(),boss,c,'ACCEPT');
 END $$;
 
+-- F07: hợp đồng 1 TimeCoin đã giải ngân từ p_days ngày trước, NULL là đã nộp bài và còn chờ duyệt.
+-- Dùng cho RatingHttpTest và frontend/ratings-check.cjs.
+CREATE FUNCTION tb.test_finished(p_employer uuid,p_worker uuid,p_days integer) RETURNS uuid
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog,tb,pg_temp AS $$
+DECLARE j uuid; c uuid;
+BEGIN
+    PERFORM confirm_email(p_employer);
+    INSERT INTO job(employer_id,title,description,skill_code,work_mode,required_level,price)
+        VALUES(p_employer,'Việc của F07','Mô tả','java','ONLINE',0,1) RETURNING id INTO j;
+    PERFORM apply_for_job(p_worker,j);
+    INSERT INTO job_submission(job_id,worker_id,message,status,submitted_at) VALUES(j,p_worker,'Nhận','ACCEPTED',now());
+    c := hold(gen_random_uuid(),p_employer,j,p_worker);
+    PERFORM progress(gen_random_uuid(),p_worker,c,'START');
+    PERFORM submit_file(gen_random_uuid(),p_worker,c,'xong');
+    IF p_days IS NULL THEN RETURN c; END IF;
+    PERFORM finish(gen_random_uuid(),p_employer,c,'ACCEPT');
+    UPDATE escrow SET closed_at=now()-p_days*interval '1 day' WHERE contract_id=c;
+    RETURN c;
+END $$;
+REVOKE ALL ON FUNCTION tb.test_finished(uuid,uuid,integer) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION tb.test_finished(uuid,uuid,integer) TO tb_app_test;
+
 -- V36 chỉ cho bắt đầu từ giờ đã chốt. Hàm này dời lịch về hiện tại để EscrowHttpTest không phải chờ.
 CREATE FUNCTION tb.test_arrive(p_contract uuid) RETURNS void
 LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog,tb,pg_temp AS $$

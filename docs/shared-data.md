@@ -6,7 +6,7 @@
 | F09 | `tb.member_profile.member_id` tham chiếu thành viên. F09 ghi hồ sơ. F10 đọc tùy chọn khi dùng cùng database. `EITHER` được lưu thành NULL. |
 | Kỹ năng | `tb.skill.code` là mã chung. `tb.member_skill.self_declared_level` của F09 từ 1 đến 5. `tb.verified_skill` của F11 từ 1 đến 3. |
 | F04 | Dùng chung `tb.availability` và `tb.free_time` từ V6. V15 bổ sung `tb.booking`, `tb.booking_event` và khóa theo thành viên. [Quy tắc giữ chỗ](scheduling.md). |
-| F07 dự kiến | `tb.review` đã thuộc F11. Dành tên `tb.contract_review` cho đánh giá sau hợp đồng. |
+| F07 | V46 thêm nhận xét, điểm nổi bật và cờ ẩn vào `tb.rating` (có từ V19), view `tb.rating_board` giữ mọi luật (ai được gửi, hạn 14 ngày, khi nào hiện), view `tb.reputation` có điểm theo từng vai. `tb.review` thuộc F11. Xem [đánh giá](ratings.md). |
 | F08 | [Tố cáo và tranh chấp](disputes.md) dùng chung `tb.report` với ví, theo dõi qua `tb.report_event`, chỉ F13 phân xử tiền. |
 | F12 | V16 mở rộng `tb.job` và giữ khóa đôi của `tb.application`. Bảng `tb.job_submission` lưu lời ứng tuyển và trạng thái. Xem [quy tắc ứng tuyển](jobs.md). |
 | F02 | V38 thêm view `tb.match_pair` (cặp tin và người nộp đơn được), `tb.reputation`, bảng `tb.job_invite`, cột `member_profile.open_to_work`, hàm `tb.free_with` (giờ rảnh chung, dùng `tb.scheduling_free` của F04), `tb.find_jobs` và hai chỉ mục theo người trên `tb.contract`. Đổi luật nộp đơn của F12 thì sửa cả `tb.match_pair`. Xem [quy tắc ghép cặp](matching.md). |
@@ -14,7 +14,7 @@
 | F01, F13 | V30 thêm `account.email_verified_at`, `account.closed_at`, bảng `tb.welcome` (mỗi hộp thư một dòng) và hàm `tb.hiring_limit` (được nợ bao nhiêu khi thuê). |
 | F13 | V28 thêm `tb.agreed_price` (nơi duy nhất quyết định giá ký quỹ) và view `tb.escrow_board`. V29 chỉ còn một chat F03, không nạp xu, tiền phạt được ghi nợ vào ví. Xem [quy tắc ký quỹ](escrow.md). |
 | F05 | V43 thêm hạn đổi, số lần đổi và cờ ẩn vào `tb.reward`, thêm phiếu quà `tb.redemption` (`id` trùng mã giao dịch trừ TimeCoin) và hàm `tb.gift_coins`. Hủy phiếu đi qua `tb.reverse_command`. Xem [ưu đãi](rewards.md). |
-| Hợp đồng | `tb.contract.employer_id` và `worker_id` xác định hai bên. Đề xuất đánh giá sau khi `tb.escrow.state` là RELEASED. |
+| Hợp đồng | `tb.contract.employer_id` và `worker_id` xác định hai bên. Đánh giá được khi `tb.escrow.state` là RELEASED hoặc RESOLVED. |
 | F14 | V39 thêm view `tb.contract_submission_time` (giờ nộp thật, có cả khi phải duyệt tay), cột `tb.otp.issue_id` và bảng `tb.otp_attempt` (mỗi lượt nhập OTP một dòng, không sửa, không xóa). Bằng chứng nghiệm thu vẫn là `tb.evidence_file` và `tb.otp_use`. Xem [nghiệm thu](contract.md). |
 
 V40 của F14 thêm cột `phase` (`CHECK_IN` hoặc `CHECK_OUT`) cho `tb.otp` và `tb.otp_attempt`, cùng bảng `tb.issued_visit_code` chỉ giữ mã băm của các mã đã cấp. Dòng `accepted` trong `tb.otp_attempt` là biên nhận của từng mốc. Ứng dụng không đọc được các bảng này, chỉ gọi hàm `tb.issue_checkin`, `tb.use_checkin`, `tb.issue_otp` và `tb.use_otp`. Trigger `checkin_before_start` chặn việc tại chỗ bắt đầu khi chưa Check-in.

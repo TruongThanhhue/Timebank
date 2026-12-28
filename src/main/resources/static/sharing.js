@@ -1,7 +1,7 @@
 'use strict';
 
 // Only authenticated profile links contain the member id. Image URLs are never copied.
-function createMemberProfile(api, currentMember, schedule, report) {
+function createMemberProfile(api, currentMember, schedule, report, ratings) {
   const $ = key => document.getElementById('member-' + key);
   const sheet = $('sheet'), viewer = $('viewer');
   let member = null, index = 0, page = 1, card = null;
@@ -35,7 +35,7 @@ function createMemberProfile(api, currentMember, schedule, report) {
     exit();
     member = null;
     if (sheet.open) sheet.close();
-    for (const name of ['title','initial','bio','skills','cards','status','copy-msg','count']) {
+    for (const name of ['title','initial','bio','skills','rating','cards','status','copy-msg','count']) {
       $(name).replaceChildren();
     }
     $('copy-box').hidden = $('pager').hidden = true;
@@ -128,6 +128,7 @@ function createMemberProfile(api, currentMember, schedule, report) {
     sheet.showModal();
     sheet.scrollTop = 0;
     load(member,0);
+    ratings.profile($('rating'),member);
   }
 
   $('copy').onclick = async () => {
