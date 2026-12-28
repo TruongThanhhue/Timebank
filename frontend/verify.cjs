@@ -63,7 +63,7 @@ async function test() {
     await click('#edit-form [type=submit]');
     await el('#edit-profile-modal').waitFor({state:'hidden'});
     await click('#header-settings-btn');
-    await click('#set-more summary');
+    await click('#set-menu [data-arg=more]');
     await el('#preferred').selectOption('java');
     await el('#showEmployer').check();
     await click('#preferences-form button');

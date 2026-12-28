@@ -1351,54 +1351,62 @@
       <!-- ==================== CÀI ĐẶT ==================== -->
       <div id="view-settings" class="page-view hidden fade-in">
         <h1>Cài đặt</h1>
-        <p id="settings-message" role="status"></p>
-        <div class="set-grid">
-          <section class="set-card" aria-labelledby="set-email">
-            <h2 id="set-email"><i data-lucide="mail"></i>Email</h2>
-            <p><strong id="email-now"></strong> <span id="email-state"></span></p>
-            <p id="email-wait" hidden></p>
-            <button type="button" id="verify-email" data-click="sendVerification" hidden>Gửi email xác minh</button>
-            <form id="email-form" data-submit="changeEmail">
-              <label>Email mới <input type="email" name="email" required maxlength="254" autocomplete="email"></label>
-              <label>Mật khẩu hiện tại <input type="password" name="password" required autocomplete="current-password"></label>
-              <button type="submit">Đổi email</button>
-              <p>Email chỉ đổi sau khi bạn bấm liên kết gửi tới hộp thư mới. Quà 50 TimeCoin chỉ nhận một lần.</p>
-            </form>
-          </section>
-          <section class="set-card" aria-labelledby="set-password">
-            <h2 id="set-password"><i data-lucide="key-round"></i>Mật khẩu</h2>
-            <form id="password-form" data-submit="changePassword">
-              <label>Mật khẩu hiện tại <input type="password" name="old" required autocomplete="current-password"></label>
-              <label>Mật khẩu mới <input type="password" name="fresh" required minlength="8" autocomplete="new-password"></label>
-              <label>Nhập lại mật khẩu mới <input type="password" name="again" required minlength="8" autocomplete="new-password"></label>
-              <button type="submit">Đổi mật khẩu</button>
-              <p>Đổi xong, mọi thiết bị đang đăng nhập đều phải đăng nhập lại.</p>
-            </form>
-          </section>
-          <section class="set-card" aria-labelledby="set-display">
-            <h2 id="set-display"><i data-lucide="palette"></i>Hiển thị</h2>
-            <form id="display-form">
-              <label>Giao diện <select name="theme"><option value="light">Sáng</option><option value="dark">Tối</option></select></label>
-              <label>Cỡ chữ <select name="size"><option value="90">Nhỏ</option><option value="100">Vừa</option><option value="112">Lớn</option><option value="125">Rất lớn</option></select></label>
-              <label>Trang mở sau khi đăng nhập <select name="start"><option value="profile">Hồ sơ</option><option value="home">Trang chủ</option><option value="jobs">Việc làm</option><option value="negotiation">Tin nhắn</option><option value="scheduling">Đặt lịch</option></select></label>
-              <label>Bán kính tìm việc ở gần <select name="radius"><option value="3">3 km</option><option value="8">8 km</option><option value="15">15 km</option><option value="30">30 km</option><option value="50">50 km</option></select></label>
-              <p>Áp dụng ngay và chỉ lưu trên trình duyệt này.</p>
-            </form>
-          </section>
-          <details class="set-card" id="set-more">
-            <summary><i data-lucide="sliders-horizontal"></i>Mở rộng</summary>
-            <h2><i data-lucide="briefcase"></i>Gợi ý việc làm</h2>
-            <form id="preferences-form" data-submit="savePreferences">
-              <label>Ưu tiên gợi ý việc về <select id="preferred"></select></label>
-              <label class="set-check"><input type="checkbox" id="showEmployer"><span>Hiện tên tôi khi tin của tôi được gợi ý cho người khác. Trang Việc làm luôn hiện tên người đăng.</span></label>
-              <button type="submit">Lưu tùy chọn</button>
-            </form>
-          </details>
-          <section class="set-card" aria-labelledby="set-close">
-            <h2 id="set-close"><i data-lucide="user-x"></i>Hủy tài khoản</h2>
-            <p>Cần trả hết nợ và không còn hợp đồng đang ký quỹ. Sau này vẫn mở lại được bằng Quên mật khẩu.</p>
-            <button type="button" id="close-account" data-click="closeAccount" class="set-danger">Hủy tài khoản</button>
-          </section>
+        <div class="set-layout">
+          <nav id="set-menu" aria-label="Các mục cài đặt">
+            <button type="button" data-click="settingsTab" data-arg="email" aria-controls="set-email"><i data-lucide="mail"></i>Email</button>
+            <button type="button" data-click="settingsTab" data-arg="password" aria-controls="set-password"><i data-lucide="key-round"></i>Mật khẩu</button>
+            <button type="button" data-click="settingsTab" data-arg="display" aria-controls="set-display"><i data-lucide="palette"></i>Hiển thị</button>
+            <button type="button" data-click="settingsTab" data-arg="more" aria-controls="set-more"><i data-lucide="sliders-horizontal"></i>Mở rộng</button>
+            <button type="button" data-click="settingsTab" data-arg="close" aria-controls="set-close"><i data-lucide="user-x"></i>Hủy tài khoản</button>
+          </nav>
+          <div>
+            <p id="settings-message" role="status"></p>
+            <section class="set-card" id="set-email" aria-label="Email">
+              <h2>Email</h2>
+              <p><strong id="email-now"></strong> <span id="email-state"></span></p>
+              <p id="email-wait" hidden></p>
+              <button type="button" id="verify-email" data-click="sendVerification" hidden>Gửi email xác minh</button>
+              <form id="email-form" data-submit="changeEmail">
+                <label>Email mới <input type="email" name="email" required maxlength="254" autocomplete="email"></label>
+                <label>Mật khẩu hiện tại <input type="password" name="password" required autocomplete="current-password"></label>
+                <button type="submit">Đổi email</button>
+                <p>Email chỉ đổi sau khi bạn bấm liên kết gửi tới hộp thư mới. Quà 50 TimeCoin chỉ nhận một lần.</p>
+              </form>
+            </section>
+            <section class="set-card" id="set-password" aria-label="Mật khẩu" hidden>
+              <h2>Mật khẩu</h2>
+              <form id="password-form" data-submit="changePassword">
+                <label>Mật khẩu hiện tại <input type="password" name="old" required autocomplete="current-password"></label>
+                <label>Mật khẩu mới <input type="password" name="fresh" required minlength="8" autocomplete="new-password"></label>
+                <label>Nhập lại mật khẩu mới <input type="password" name="again" required minlength="8" autocomplete="new-password"></label>
+                <button type="submit">Đổi mật khẩu</button>
+                <p>Đổi xong, mọi thiết bị đang đăng nhập đều phải đăng nhập lại.</p>
+              </form>
+            </section>
+            <section class="set-card" id="set-display" aria-label="Hiển thị" hidden>
+              <h2>Hiển thị</h2>
+              <form id="display-form">
+                <label>Giao diện <select name="theme"><option value="light">Sáng</option><option value="dark">Tối</option></select></label>
+                <label>Cỡ chữ <select name="size"><option value="90">Nhỏ</option><option value="100">Vừa</option><option value="112">Lớn</option><option value="125">Rất lớn</option></select></label>
+                <label>Trang mở sau khi đăng nhập <select name="start"><option value="profile">Hồ sơ</option><option value="home">Trang chủ</option><option value="jobs">Việc làm</option><option value="negotiation">Tin nhắn</option><option value="scheduling">Đặt lịch</option></select></label>
+                <label>Bán kính tìm việc ở gần <select name="radius"><option value="3">3 km</option><option value="8">8 km</option><option value="15">15 km</option><option value="30">30 km</option><option value="50">50 km</option></select></label>
+                <p>Áp dụng ngay và chỉ lưu trên trình duyệt này.</p>
+              </form>
+            </section>
+            <section class="set-card" id="set-more" aria-label="Mở rộng" hidden>
+              <h2>Gợi ý việc làm</h2>
+              <form id="preferences-form" data-submit="savePreferences">
+                <label>Ưu tiên gợi ý việc về <select id="preferred"></select></label>
+                <label class="set-check"><input type="checkbox" id="showEmployer"><span>Hiện tên tôi khi tin của tôi được gợi ý cho người khác. Trang Việc làm luôn hiện tên người đăng.</span></label>
+                <button type="submit">Lưu tùy chọn</button>
+              </form>
+            </section>
+            <section class="set-card" id="set-close" aria-label="Hủy tài khoản" hidden>
+              <h2>Hủy tài khoản</h2>
+              <p>Cần trả hết nợ và không còn hợp đồng đang ký quỹ. Sau này vẫn mở lại được bằng Quên mật khẩu.</p>
+              <button type="button" id="close-account" data-click="closeAccount" class="set-danger">Hủy tài khoản</button>
+            </section>
+          </div>
         </div>
       </div>
     </main>

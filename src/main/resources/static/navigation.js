@@ -69,7 +69,7 @@ function navigate(view, options) {
       else setTimeout(() => { if (state.currentView === view && !identity.loggedIn()) initOrUpdateNearbyMap(); },60);
       break;
     case 'profile': identity.profileTab(options?.rate == null ? 'overview' : 'rating',options?.rate); break;
-    case 'settings': identity.loadSettings(options?.more); break;
+    case 'settings': identity.loadSettings(options?.tab); break;
     case 'chat': renderChatList(); renderActiveChat(); break;
     case 'wallet':
       if (identity.loggedIn()) {
@@ -98,7 +98,8 @@ function navigate(view, options) {
 // Các thuộc tính data-* chỉ chọn hành động có trong danh sách, không thực thi mã trong HTML.
 const clicks = {
   profileTab: name => identity.profileTab(name),
-  moreSettings: () => navigate('settings',{more:true}),
+  moreSettings: () => navigate('settings',{tab:'more'}),
+  settingsTab: name => identity.settingsTab(name),
   reviewCases: kind => navigate('disputes',{kind}),
   navigate, toggleMobileMenu, toggleAccountMenu, openJobModal, closeJobModal, startNegotiationFromJob,
   selectCategory, focusJobOnMap, selectConversation, sendNegotiationProposal,

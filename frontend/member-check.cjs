@@ -101,13 +101,29 @@ module.exports = async (browser, origin, runtime) => {
 
     // Mục 3: nút cài đặt có đổi email, đổi mật khẩu, giao diện. Đổi mật khẩu xong phải đăng nhập lại.
     await w.click('#header-settings-btn');
-    await phones(w,'#view-settings');
+    // Menu bên trái: bấm mục nào chỉ hiện mục đó. Rời mục Hủy tài khoản thì lời xác nhận phải bấm lại từ đầu.
+    const panel = async name => {
+      await w.click('#set-menu [data-arg='+name+']');
+      assert.deepEqual(await w.locator('.set-card:visible').evaluateAll(all => all.map(s => s.id)),['set-'+name]);
+      assert.equal(await w.locator('#set-menu [aria-pressed=true]').getAttribute('data-arg'),name);
+      await phones(w,'#view-settings');
+    };
+    await panel('close');
+    await w.click('#close-account');
+    await says(w,'#close-account','Bấm lần nữa');
+    await panel('more');
+    await panel('close');
+    assert.equal(await w.textContent('#close-account'),'Hủy tài khoản');
+    await panel('email');
     await w.fill('#email-form [name=email]','moi-'+run+'-'+worker.email);
     await w.fill('#email-form [name=password]',password);
     await w.click('#email-form button');
     await says(w,'#email-wait','moi-'+run);
+    await panel('display');
+    assert.equal(await w.textContent('#settings-message'),'','lời báo của mục cũ không theo sang mục mới');
     await w.selectOption('#display-form [name=theme]','dark');
     await shot(w,'cai-dat');
+    await panel('password');
     await w.fill('#password-form [name=old]',password);
     await w.fill('#password-form [name=fresh]','MatKhauMoi1');
     await w.fill('#password-form [name=again]','MatKhauMoi1');

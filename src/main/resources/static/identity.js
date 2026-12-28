@@ -269,14 +269,18 @@ const identity = (() => {
     el('email-state').classList.toggle('wait',!verified);
     el('email-wait').hidden = !account.newEmail;
     el('email-wait').textContent = 'Đang chờ xác nhận email mới: ' + account.newEmail + '. Hãy mở liên kết trong hộp thư đó.';
-    el('close-account').textContent = 'Hủy tài khoản';
   }
-  function loadSettings(more) {
+  /** Menu bên trái chọn mục, bên phải chỉ hiện mục đó. */
+  function settingsTab(name) {
     notify('settings-message');
-    if (more) {
-      el('set-more').open = true;
-      el('set-more').scrollIntoView({block:'center'});
+    el('close-account').textContent = 'Hủy tài khoản'; // rời mục rồi quay lại thì phải bấm đủ hai lần
+    for (const b of el('set-menu').children) {
+      b.setAttribute('aria-pressed',String(b.dataset.arg === name));
+      el('set-' + b.dataset.arg).hidden = b.dataset.arg !== name;
     }
+  }
+  function loadSettings(name = 'email') {
+    settingsTab(name);
     showAccount().catch(error => notify('settings-message',error instanceof TypeError ? 'Không thể kết nối tới máy chủ.' : error.message,true));
   }
   function sendVerification() {
@@ -648,7 +652,7 @@ const identity = (() => {
   return {
     openAuthScreen, switchAuthMode, logout, register,
     guest() { clearSession(); navigate('home'); }, requestReset, resetPassword, sendVerification, closeAccount, edit, saveProfile, savePreferences,
-    loadSettings, changeEmail, changePassword, profileTab,
+    loadSettings, settingsTab, changeEmail, changePassword, profileTab,
     loadHome: () => home.load(), searchHome: home.search,
     loadNearby: () => { jobs.quota(); nearby.load(catalog); }, filterNearby: nearby.changed, clearNearby: nearby.clear,
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
