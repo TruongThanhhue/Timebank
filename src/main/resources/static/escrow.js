@@ -124,6 +124,7 @@ function createEscrowWorkspace(api, reloadWallet, ratings) {
   }
   function card(e, toRate) {
     const box = node('article',null,'bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3');
+    box.id = 'escrow-' + e.submissionId;
     const head = node('div',null,'flex flex-wrap items-start justify-between gap-3'), info = node('div');
     info.append(node('div',(e.employer ? 'Bạn thuê • ' : 'Bạn nhận việc • ') + e.partnerName,'text-xs text-slate-500'),
       node('h4',e.jobTitle,'text-base font-bold text-slate-900 mt-1'));
@@ -194,13 +195,14 @@ function createEscrowWorkspace(api, reloadWallet, ratings) {
     if (waiting.length > timed) parts.push(waiting.length - timed + ' khoản chỉ giải ngân khi bạn duyệt');
     return [node('p','Có ' + waiting.length + ' kết quả chờ bạn duyệt: ' + parts.join(', ') + '.','text-sm font-semibold text-amber-700')];
   }
-  async function load() {
+  /** room: khoản cần cuộn tới, khi đi tới từ thông báo. */
+  async function load(room) {
     const run = ++runs;
     const list = document.getElementById('escrow-list');
     try {
       // Khoản chờ duyệt luôn nằm đầu, dù đơn đã cũ, vì sau 48 giờ sẽ tự giải ngân.
       const [due,all,wallet,toRate] = await Promise.all([loadPages(api,'escrows?state=SUBMITTED',Infinity,'submissionId'),
-        loadPages(api,'escrows',pages,'submissionId',pending?.id),api('me/wallet'),ratings ? ratings.waiting() : []]);
+        loadPages(api,'escrows',pages,'submissionId',room || pending?.id),api('me/wallet'),ratings ? ratings.waiting() : []]);
       if (run !== runs) return;
       const rows = due.rows.concat(all.rows.filter(e => !due.rows.some(d => d.submissionId === e.submissionId)));
       const stale = dropStale(rows), typing = pending?.field && pending.field === document.activeElement;
@@ -215,6 +217,7 @@ function createEscrowWorkspace(api, reloadWallet, ratings) {
         ...waitingNote(rows),
         ...rows.map(e => card(e,toRate)));
       if (all.more) list.append(button('Tải thêm khoản ký quỹ',() => { pages++; load().catch(() => {}); }));
+      if (room) document.getElementById('escrow-' + room)?.scrollIntoView({block:'center'});
       if (typing) pending.field.focus({preventScroll:true});
       if (stale) status('Hợp đồng vừa thay đổi. Hãy xem lại trước khi thao tác.',true);
       if (!rows.length) list.append(node('p','Chưa có khoản ký quỹ. Khoản mới xuất hiện sau khi người thuê chọn ứng viên.','text-sm text-slate-500'));
@@ -225,5 +228,5 @@ function createEscrowWorkspace(api, reloadWallet, ratings) {
       throw error;
     }
   }
-  return {load: () => load().catch(() => {}), reset: () => { visits?.close(); pending = null; runs++; pages = 1; nextChange = Infinity; }};
+  return {load: room => load(room).catch(() => {}), reset: () => { visits?.close(); pending = null; runs++; pages = 1; nextChange = Infinity; }};
 }

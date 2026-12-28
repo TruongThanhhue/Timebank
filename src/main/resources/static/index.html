@@ -39,6 +39,8 @@
   <script src="/rewards.js" defer></script>
   <link rel="stylesheet" href="/assistant.css">
   <script src="/assistant.js" defer></script>
+  <link rel="stylesheet" href="/notifications.css">
+  <script src="/notifications.js" defer></script>
   <script src="/identity.js" defer></script>
   <script src="/navigation.js" defer></script>
 </head>
@@ -46,6 +48,24 @@
 
   <!-- Toast Container -->
   <div role="status" id="toast-container" class="fixed top-4 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <dialog id="nt-dialog" aria-labelledby="nt-heading">
+    <div class="nt-top">
+      <div><h2 id="nt-heading">Thông báo</h2><p id="nt-connection" role="status"></p></div>
+      <button type="button" id="nt-close" aria-label="Đóng thông báo"><i data-lucide="x"></i></button>
+    </div>
+    <div class="nt-controls">
+      <button type="button" id="nt-all" aria-pressed="true">Tất cả</button>
+      <button type="button" id="nt-unread" aria-pressed="false">Chưa đọc</button>
+      <button type="button" id="nt-mark" disabled>Đọc tất cả</button>
+    </div>
+    <div id="nt-status" role="status"></div>
+    <div id="nt-scroll">
+      <ul id="nt-list" aria-label="Danh sách thông báo"></ul>
+      <button type="button" id="nt-more" hidden>Xem thêm</button>
+    </div>
+    <button type="button" id="nt-sync">Làm mới</button>
+  </dialog>
 
   <!-- AUTH OVERLAY / FULLSCREEN VIEWS (Login, Register, Forgot Password) -->
   <section id="auth-screen" aria-label="Tài khoản" class="hidden min-h-screen w-full bg-gradient-to-br from-brand-50 via-white to-slate-100 flex flex-col justify-center items-center p-4 sm:p-6">
@@ -264,6 +284,9 @@
 
         <!-- Right Controls -->
         <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="nt-bell" hidden aria-label="Thông báo" aria-haspopup="dialog" aria-controls="nt-dialog">
+            <i data-lucide="bell" aria-hidden="true"></i><span id="nt-count" hidden></span>
+          </button>
           <!-- Login / Register Button (only when logged out) -->
           <button type="button" id="header-login-btn" data-click="openAuthScreen" data-arg="login" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-xs font-semibold text-white shadow-xs transition whitespace-nowrap">
             <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Đăng nhập / Đăng ký
@@ -1061,14 +1084,29 @@
           </article>
           <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 class="font-bold text-slate-900">Giám sát gian lận</h2>
-            <p class="mt-1 text-sm text-slate-600">Xem báo cáo và cảnh báo gian lận.</p>
-            <span class="mt-3 inline-block rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Đang phát triển</span>
+            <p class="mt-1 text-sm text-slate-600">Rà soát người thuê qua lại, thuê vòng tròn, dồn xu cho một người và tài khoản chung hộp thư.</p>
+            <button type="button" id="risk-open" class="doc-button secondary mt-3" aria-controls="risk-panel" aria-expanded="false">Xem cảnh báo <i data-lucide="arrow-down"></i></button>
           </article>
           <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 class="font-bold text-slate-900">Quản lý quà tặng</h2>
             <p class="mt-1 text-sm text-slate-600">Thêm quà, thêm hàng và trao quà theo mã phiếu.</p>
             <a href="#gift-admin" class="doc-button secondary mt-3">Xem quà tặng <i data-lucide="arrow-down"></i></a>
           </article>
+        </section>
+        <section hidden class="doc-card" id="risk-panel" aria-labelledby="risk-title">
+          <div class="nt-top">
+            <h2 id="risk-title" tabindex="-1">Giám sát giao dịch và tài khoản</h2>
+            <button type="button" class="doc-button secondary" id="risk-refresh">Làm mới</button>
+          </div>
+          <p class="doc-note">Mỗi cảnh báo dựa trên hợp đồng đã giải ngân trong 30 ngày và cần được kiểm tra thêm. Hệ thống không tự khóa tài khoản hay trừ điểm.</p>
+          <p id="risk-status" role="status"></p>
+          <div class="nt-controls">
+            <button type="button" aria-pressed="true" id="risk-new">Cần xem (<span id="risk-new-count">0</span>)</button>
+            <button type="button" aria-pressed="false" id="risk-seen">Đã xem (<span id="risk-seen-count">0</span>)</button>
+            <button type="button" aria-pressed="false" id="risk-dismissed">Đã bỏ qua (<span id="risk-dismissed-count">0</span>)</button>
+          </div>
+          <ul id="risk-list"></ul>
+          <button type="button" class="doc-button secondary" id="risk-more" hidden>Xem thêm</button>
         </section>
         <section hidden class="doc-card" id="admin-doc-panel" aria-labelledby="admin-doc-title">
           <h2 id="admin-doc-title">Chứng chỉ của thành viên</h2>

@@ -8,6 +8,12 @@ const identity = (() => {
   let profile = null;
   let catalog = [];
   let busy = false;
+  const isAdmin = () => profile?.role === 'ADMIN';
+  // F15 chạy nền, nên hết phiên thì chỉ báo, không đăng xuất làm mất nội dung đang gõ.
+  const inbox = createInbox((path,method,data) => api(path,method,data,false,{},true), isAdmin,
+    signal => fetch('/api/v1/me/notifications/events', {
+      headers:{Authorization:'Bearer '+token,Accept:'text/event-stream'},cache:'no-store',signal
+    }), id => members.open(id));
   const documents = createCredentialWorkspace(api);
   const ratings = createRatings(api,() => profile?.memberId,() => isAdmin());
   const disputes = createDisputeWorkspace(api,() => profile?.memberId,() => isAdmin(),ratings);
@@ -40,7 +46,6 @@ const identity = (() => {
     }
     return true;
   }
-  const isAdmin = () => profile?.role === 'ADMIN';
   let resetToken = new URLSearchParams(location.hash.slice(1)).get('reset');
   const verifyToken = new URLSearchParams(location.hash.slice(1)).get('verify');
   if (resetToken || verifyToken) history.replaceState(null, '', location.pathname);
@@ -55,6 +60,7 @@ const identity = (() => {
   function clearSession() {
     token = profile = resetToken = null;
     pendingMember = null;
+    inbox.reset();
     members.reset();
     documents.reset();
     scheduling.reset();
@@ -88,7 +94,7 @@ const identity = (() => {
     notify('auth-message', message);
   }
 
-  async function api(path, method = 'GET', data, binary = false, extraHeaders = {}) {
+  async function api(path, method = 'GET', data, binary = false, extraHeaders = {}, background = false) {
     const session = token;
     const multipart = data instanceof FormData;
     const file = data instanceof Blob;
@@ -102,8 +108,8 @@ const identity = (() => {
       : response.status === 204 ? null : await response.json().catch(() => null);
     if (session !== token) throw new Error('Phiên đăng nhập đã thay đổi.');
     if (response.status === 401 && token) {
-      logout('Phiên đã hết hạn. Hãy đăng nhập lại.');
-      throw new Error('Phiên đã hết hạn. Hãy đăng nhập lại.');
+      if (!background) logout('Phiên đã hết hạn. Hãy đăng nhập lại.');
+      throw Object.assign(new Error('Phiên đã hết hạn. Hãy đăng nhập lại.'),{status:401});
     }
     if (response.status === 403) {
       // Đã đăng nhập hợp lệ nhưng không đủ quyền: giữ phiên, không đăng xuất.
@@ -314,6 +320,7 @@ const identity = (() => {
       fillOptions();
       assistant.start();
       navigate('profile');
+      inbox.start();
       showAccount().catch(() => {});
       loadWallet().catch(() => showToast('Không tải được ví. Hãy đăng nhập lại để thử.', 'error'));
       if (pendingMember) {
@@ -531,9 +538,9 @@ const identity = (() => {
     login: () => perform('auth-message', () => signIn({email:el('login-email').value.trim(),password:el('login-password').value})),
     addSkill: () => changeSkill(),
     loggedIn: () => !!profile, assistant, openJob: jobs.open,
-    isAdmin, loadAdmin, denyAdmin, loadScheduling: scheduling.load, loadJobs: jobs.load, loadDisputes: disputes.load, loadNegotiation: negotiation.load,
+    isAdmin, loadAdmin, denyAdmin, closeRisk: inbox.closeRisk, loadScheduling: scheduling.load, loadJobs: jobs.load, loadDisputes: disputes.load, loadNegotiation: negotiation.load,
     loadRewards: rewards.load, loadGiftAdmin: rewards.loadAdmin,
-    loadWallet, downloadStatement, reloadEscrow: () => escrow.load(), loadEscrow: () => { escrow.load(); loadWallet().catch(() => showToast('Không tải được ví.', 'error')); },
+    loadWallet, downloadStatement, reloadEscrow: () => escrow.load(), loadEscrow: room => { escrow.load(room); loadWallet().catch(() => showToast('Không tải được ví.', 'error')); },
     start() {
       syncHeader();
       if (resetToken) openAuthScreen('forgot');

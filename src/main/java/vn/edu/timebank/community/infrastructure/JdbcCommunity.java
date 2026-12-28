@@ -19,9 +19,6 @@ public class JdbcCommunity implements CommunityUseCase {
     public void report(UUID actor, UUID contract, String reason) {
         write(() -> { db.queryForList("SELECT tb.report_contract(?,?,?)", contract, actor, reason); return 1; });
     }
-    public List<Map<String, Object>> notifications(UUID member) {
-        return db.queryForList("SELECT body,created_at::text AS at FROM tb.notification WHERE member_id=? ORDER BY id DESC LIMIT 50", member);
-    }
     private void write(java.util.function.IntSupplier action) {
         int rows;
         try { rows = action.getAsInt(); }

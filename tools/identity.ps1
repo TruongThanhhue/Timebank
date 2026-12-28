@@ -1,9 +1,9 @@
 # Run in a separate PowerShell process. Uses a disposable PostgreSQL cluster under .runtime.
-param([switch]$Offline, [switch]$Demo, [switch]$WithBrowser, [switch]$DemoF08, [switch]$DemoF10, [int]$Port = 8080,
+param([switch]$Offline, [switch]$Demo, [switch]$WithBrowser, [switch]$DemoF08, [switch]$DemoF10, [switch]$DemoF15, [int]$Port = 8080,
       [string]$PgBin = 'C:\Program Files\PostgreSQL\17\bin')
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\project-env.ps1"
-if ($DemoF10) { $Demo = $true }
+if ($DemoF10 -or $DemoF15) { $Demo = $true }
 if ($DemoF08 -and !$Demo) { throw "Use -DemoF08 with -Demo only" }
 if ($Port -lt 1 -or $Port -gt 65535) { throw 'Invalid HTTP port' }
 $base = Join-Path $env:TEMP ('identity-' + [guid]::NewGuid().ToString('N'))
@@ -86,7 +86,7 @@ try {
     $env:APP_BASE_URL = "http://127.0.0.1:$Port"
     Invoke-IdentityStatement "CREATE ROLE tb_app_test LOGIN PASSWORD '$env:BUSINESS_DB_PASSWORD' IN ROLE tb_backend;"
     if (!$Demo) {
-        foreach ($name in 'scenarios','ledger','trust','review','slot','v37','accept','community','dispute','flow','matching','contract','v42','reward','rating','assistant') {
+        foreach ($name in 'scenarios','ledger','trust','review','slot','v37','accept','community','dispute','flow','matching','contract','v42','reward','rating','assistant','notifications','notifications-rules') {
             & "$PgBin\psql.exe" -X -v ON_ERROR_STOP=1 -q -f "tests/$name.sql"
             if ($LASTEXITCODE) { throw "$name failed" }
         }
@@ -108,11 +108,13 @@ try {
         $env:PGDATABASE = 'postgres'
     }
 
+    if ($DemoF15) { Invoke-IdentitySql 'tests/demo-f15.sql' }
     $migratorPassword = $env:PGPASSWORD
     $env:PGPASSWORD = $null
     if ($Demo) {
         if (!(Test-Path 'target\timebank.jar')) { & "$project\build.ps1" -Offline:$Offline }
         if ($DemoF10) { Write-Host 'F10 demo: nam@demo.test, an@demo.test, ha@demo.test / TrangThai123' }
+        if ($DemoF15) { Write-Host 'F15: mai@demo.test | bao@demo.test | admin@demo.test / TrangThai123' }
         Write-Host "TimeBank  $env:APP_BASE_URL  |  Ctrl+C to stop"
         & "$env:JAVA_HOME\bin\java.exe" -jar target\timebank.jar "--server.port=$Port" "--server.address=127.0.0.1"
         if ($LASTEXITCODE) { throw 'Demo failed' }

@@ -1,16 +1,16 @@
 'use strict';
 
 function showToast(message, type = 'info') {
-  const colors = {success:'bg-emerald-700', error:'bg-rose-700', info:'bg-slate-800'};
+  const colors = {success:'bg-emerald-700', error:'bg-rose-700', session:'bg-rose-700', info:'bg-slate-800'};
   const toast = document.createElement('div');
   toast.className = 'px-4 py-3 rounded-2xl shadow-lg text-sm text-white font-medium fade-in ' +
     (colors[type] || colors.info);
   const realEvents = state.currentView === 'events' && identity.loggedIn() && typeof identity.loadRewards === 'function';
   const real = ['profile','admin','scheduling','jobs','negotiation','disputes'].includes(state.currentView) ||
-    (state.currentView === 'wallet' && identity.loggedIn()) || realEvents;
+    (state.currentView === 'wallet' && identity.loggedIn()) || realEvents || type === 'session';
   toast.textContent = real ? message : 'Mô phỏng · ' + message;
   document.getElementById('toast-container').appendChild(toast);
-  setTimeout(() => toast.remove(), 3600);
+  if (type !== 'session') setTimeout(() => toast.remove(), 3600); // báo hết phiên thì giữ tới khi đăng nhập lại
 }
 
 // Tải `pages` trang, mỗi trang 100 dòng, và tải tiếp tới khi thấy dòng `need` đang mở. Trả về {rows, more}.
@@ -45,6 +45,7 @@ function navigate(view, options) {
   }
   if (!document.getElementById('view-' + view)) return;
   toggleMobileMenu(false);
+  if (view !== 'admin') identity.closeRisk?.();
   state.currentView = view;
   document.getElementById('auth-screen').classList.add('hidden');
   document.getElementById('app-shell').hidden = false;
@@ -63,8 +64,10 @@ function navigate(view, options) {
     case 'nearby': setTimeout(() => { if (state.currentView === view) initOrUpdateNearbyMap(); },60); break;
     case 'chat': renderChatList(); renderActiveChat(); break;
     case 'wallet':
-      if (identity.loggedIn()) identity.loadEscrow();
-      else { renderEscrows(); renderTransactions(); }
+      if (identity.loggedIn()) {
+        if (options?.tab) switchWalletTab(options.tab);
+        identity.loadEscrow(options?.room);
+      } else { renderEscrows(); renderTransactions(); }
       break;
     case 'events':
       if (identity.loggedIn() && typeof identity.loadRewards === 'function') identity.loadRewards();
@@ -77,7 +80,7 @@ function navigate(view, options) {
       if (typeof identity.loadGiftAdmin === 'function') identity.loadGiftAdmin();
       break;
     case 'jobs': if (options?.jobId) identity.openJob(options.jobId); else identity.loadJobs(); break;
-    case 'negotiation': identity.loadNegotiation(); break;
+    case 'negotiation': identity.loadNegotiation(options?.room); break;
     case 'scheduling': identity.loadScheduling(); break;
   }
   window.scrollTo({top:0});

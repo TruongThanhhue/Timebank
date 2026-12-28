@@ -142,8 +142,10 @@ function createNegotiationWorkspace(api, memberId) {
   });
   el('more').onclick = () => { pages++; return run(refresh); };
 
-  function load() {
+  /** room: phòng cần mở ngay, khi đi tới từ thông báo. */
+  function load(room) {
     clearInterval(timer);
+    if (room) { target = room; lock(); }
     timer = setInterval(() => visible() ? run(refresh,true) : clearInterval(timer),3000);
     return run(refresh);
   }

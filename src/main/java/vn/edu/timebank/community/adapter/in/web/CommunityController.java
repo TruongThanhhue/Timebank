@@ -15,6 +15,4 @@ public class CommunityController {
 
     @PostMapping("/contracts/{id}/report")
     public void report(Principal u, @PathVariable UUID id, @RequestBody Report r) { app.report(actor(u), id, r.reason()); }
-    @GetMapping("/me/notifications")
-    public List<Map<String, Object>> notifications(Principal u) { return app.notifications(actor(u)); }
 }

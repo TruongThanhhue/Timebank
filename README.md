@@ -73,6 +73,7 @@ Script ưu tiên JDK 21 và PostgreSQL 17 đã cài đặt. Maven lấy từ PAT
 ## Tài liệu
 
 - [Giao diện của nhóm, các màn hình đã kết nối và phần còn thiếu](docs/frontend.md)
+- [F15 · Chuông thông báo và giám sát giao dịch](docs/notifications.md) · [Bản demo cục bộ](Demo_F15.cmd)
 - [API F01 và F09, SMTP và kết nối database lâu dài](docs/identity.md)
 - [Tạo database hoặc nâng cấp từ V7, V8](docs/database.md)
 - [Bản đồ module F01–F15](docs/architecture.md)

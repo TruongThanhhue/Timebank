@@ -144,3 +144,7 @@ GRANT EXECUTE ON FUNCTION tb.rankings(text,uuid[],text,text[],float8[],text,real
     tb.assistant_jobs(uuid,jsonb),tb.assistant_people(uuid,jsonb),tb.assistant_calendar(uuid),tb.assistant_threads(uuid),
     tb.assistant_slot(uuid,uuid,timestamptz,timestamptz),tb.assistant_slot(uuid,uuid),tb.assistant_offer(uuid,text,text,text,bigint,boolean,boolean),
     tb.assistant_offers(uuid),tb.chat_read(uuid,uuid),tb.chat_save(uuid,uuid,integer,jsonb,jsonb),tb.chat_delete(uuid,uuid),tb.chat_cleanup() TO tb_backend;
+-- F15. Chỉ các hàm kiểm tra người nhận được đổi trạng thái đã đọc.
+GRANT EXECUTE ON FUNCTION tb.read_notice(uuid,bigint),tb.read_inbox(uuid,bigint),
+    tb.send_reminders(),tb.risk_pairs(uuid),tb.scan_risks(),tb.risk_alerts(uuid),
+    tb.review_alert(uuid,uuid,text,text) TO tb_backend;

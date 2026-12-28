@@ -9,6 +9,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -38,7 +39,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
             case TOO_MANY_ATTEMPTS -> HttpStatus.TOO_MANY_REQUESTS;
         };
-        return ResponseEntity.status(status).body(body(e.code(), e.getMessage()));
+        // Ghi rõ JSON vì luồng SSE chỉ nhận text/event-stream, không ghi thì Spring đổi lỗi này thành 500.
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(body(e.code(), e.getMessage()));
     }
 
     /** Lỗi do Spring bắt: thiếu tham số, sai phương thức, sai loại nội dung, tệp quá lớn. */
