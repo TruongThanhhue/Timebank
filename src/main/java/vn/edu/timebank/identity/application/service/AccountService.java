@@ -18,6 +18,7 @@ import vn.edu.timebank.shared.domain.DomainException;
 /** Mã một lần gửi qua thư: ai có mã là người đọc được hộp thư. Mã này không dùng để đổi mật khẩu được. */
 public final class AccountService implements AccountUseCase {
 
+    private static final System.Logger LOG = System.getLogger(AccountService.class.getName());
     private final MemberRepository members;
     private final ResetTokenRepository tokens;
     private final SecureTokens secure;
@@ -130,6 +131,7 @@ public final class AccountService implements AccountUseCase {
         try {
             mail.sendVerification(letter.email(), letter.token());
         } catch (RuntimeException e) {
+            LOG.log(System.Logger.Level.WARNING, "Không gửi được email xác minh (" + e.getClass().getSimpleName() + ")");
             throw DomainException.conflict("MAIL_FAILED", "Chưa gửi được email. Hãy thử lại sau 60 giây.");
         }
     }

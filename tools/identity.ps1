@@ -79,7 +79,8 @@ try {
         $env:TIMEBANK_AI_ENABLED = 'false'
         $env:TIMEBANK_EMBED_URL = $null
     }
-    $env:MAIL_MODE = 'console'
+    # Real emails only in the demo, and only after Cai_Gmail.cmd has saved the Gmail sender. Tests never send any.
+    $env:MAIL_MODE = if ($Demo -and (Test-Path 'config\mail.properties')) { 'smtp' } else { 'console' }
     $env:SPRING_PROFILES_ACTIVE = $null
     $env:SPRING_FLYWAY_ENABLED = 'false'
     $env:SPRING_SQL_INIT_MODE = 'never'
@@ -115,6 +116,7 @@ try {
         if (!(Test-Path 'target\timebank.jar')) { & "$project\build.ps1" -Offline:$Offline }
         if ($DemoF10) { Write-Host 'F10 demo: nam@demo.test, an@demo.test, ha@demo.test / TrangThai123' }
         if ($DemoF15) { Write-Host 'F15: mai@demo.test | bao@demo.test | admin@demo.test / TrangThai123' }
+        Write-Host $(if ($env:MAIL_MODE -eq 'smtp') { 'Mail: Gmail' } else { 'Mail: see [DEV MAIL] below. Run Cai_Gmail.cmd to send real emails' })
         Write-Host "TimeBank  $env:APP_BASE_URL  |  Ctrl+C to stop"
         & "$env:JAVA_HOME\bin\java.exe" -jar target\timebank.jar "--server.port=$Port" "--server.address=127.0.0.1"
         if ($LASTEXITCODE) { throw 'Demo failed' }

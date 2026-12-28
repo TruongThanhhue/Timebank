@@ -34,6 +34,8 @@ Mở **Demo_F01_F09.cmd** rồi truy cập [TimeBank](http://127.0.0.1:8080). Sc
 2. Đổi tên hiển thị, thêm giới thiệu và chọn hình thức làm việc. Tự khai Java mức 3 rồi cập nhật lên 4.
 3. Bấm tên ở góc phải rồi **Đăng xuất**, chọn **Quên mật khẩu**. Mở liên kết ở dòng `[DEV MAIL]` trong cửa sổ demo. Đặt mật khẩu mới rồi đăng nhập lại. Dùng dữ liệu giả vì liên kết hiển thị trên máy chạy demo.
 
+Muốn gửi thư xác minh thật qua Gmail thay vì in ra cửa sổ, chạy **Cai_Gmail.cmd** một lần. Xem [cách lấy mật khẩu ứng dụng](docs/identity.md#gửi-thư-thật-qua-gmail).
+
 Nếu cổng 8080 đã dùng, có thể chọn cổng khác từ thư mục dự án.
 
 ```powershell
