@@ -9,17 +9,18 @@ const identity = (() => {
   let catalog = [];
   let busy = false;
   const documents = createCredentialWorkspace(api);
-  const disputes = createDisputeWorkspace(api,() => profile?.memberId,() => isAdmin());
+  const ratings = createRatings(api,() => profile?.memberId,() => isAdmin());
+  const disputes = createDisputeWorkspace(api,() => profile?.memberId,() => isAdmin(),ratings);
   const jobs = createJobsWorkspace(api,() => profile?.memberId,() => catalog,id => members.open(id),
     job => navigate('disputes',{job}));
   const scheduling = createSchedulingWorkspace(api,() => profile?.memberId, id => members.open(id));
   const negotiation = createNegotiationWorkspace(api,() => profile?.memberId);
-  const escrow = createEscrowWorkspace(api,() => loadWallet());
+  const escrow = createEscrowWorkspace(api,() => loadWallet(),ratings);
   const rewards = createRewards(api,() => loadWallet());
   const members = createMemberProfile(api,() => profile?.memberId, id => {
     navigate('scheduling');
     scheduling.choosePeer(id);
-  },target => navigate('disputes',{target}));
+  },target => navigate('disputes',{target}),ratings);
   let pendingMember = null;
 
   function followProfileLink() {

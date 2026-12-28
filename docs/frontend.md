@@ -16,6 +16,7 @@ Mẫu gốc của nhóm là `thiet ke giao dien timebank-test 1st.html`. Tệp n
 | F11 chứng chỉ | Mở **Chứng chỉ của tôi** để chọn hoặc kéo thả tệp, xem trước và lưu | Bản gốc mã hóa, danh sách theo tài khoản. Chủ và admin xem từng trang hoặc tải bản gốc. Xem [PR08](credential-upload.md) |
 | F09 và F11 chia sẻ | Sau khi cấp chứng thực, mở **Xem chứng thực**, xác nhận và chọn **Chia sẻ trên hồ sơ**. Trong **Tổng quan**, mở **Xem trước hồ sơ** | [PR11](credential-profile.md) kiểm tra lại chứng thực cho mỗi trang ảnh. Liên kết hồ sơ yêu cầu đăng nhập |
 | F08 tố cáo và tranh chấp | Đăng nhập rồi mở **Đánh giá & Tố cáo**. ADMIN mở **Trang quản trị** để tiếp nhận đơn | [Hồ sơ, ảnh minh chứng và lịch sử xử lý](disputes.md) |
+| F07 đánh giá | Bấm **Đánh giá đối tác** ở khoản đã giải ngân trong **Kí quỹ & Ví**, hoặc mở **Đánh giá & Tố cáo → Đánh giá đối tác**. Điểm và nhận xét hiện trong hồ sơ thành viên | Xem [quy tắc đánh giá](ratings.md). Khách vẫn thấy bản mẫu |
 | F05 ưu đãi | Mở **Ưu đãi** sau khi đăng nhập. ADMIN thêm quà và trao quà trong **Trang quản trị** | Xem [đổi quà, phiếu quà](rewards.md). Khách vẫn thấy bản mẫu |
 | F09 cá nhân hóa | Chọn kỹ năng ưu tiên, bật hoặc tắt hiển thị tên trong gợi ý người thuê | Lưu `preferred_skill`, `preferred_mode` và `show_employer`. F02 dùng cả ba khi gợi ý |
 
@@ -30,7 +31,7 @@ Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức k
 | Đăng nhập | Số điện thoại, Google, đăng nhập qua trường, ghi nhớ dài hạn | Cần quy tắc xác minh số, nhà cung cấp đăng nhập và vòng đời phiên. Hiện dùng email và mật khẩu |
 | Đăng ký | Số điện thoại, khu vực, điều khoản có phiên bản | Cần thống nhất thông tin cần thu thập và nội dung điều khoản. 50 Coin chào mừng đã cấp thật qua sổ cái sau khi xác minh email |
 | Quên mật khẩu | OTP 6 chữ số trong mẫu | Đã thay bằng liên kết email theo API hiện tại. Không chấp nhận OTP mẫu |
-| Hồ sơ | Khu vực, tiêu đề tùy chọn, xác thực CCCD, huy hiệu, điểm, tỷ lệ hoàn thành, thời gian phản hồi, lịch sử và nhận xét | Tiêu đề đang tổng hợp từ kỹ năng. Các chỉ số cần nguồn dữ liệu và quy tắc từ F03, F07, F14. Có thể mở hồ sơ từ tên ứng viên trong F12 |
+| Hồ sơ | Khu vực, tiêu đề tùy chọn, xác thực CCCD, huy hiệu, tỷ lệ hoàn thành, thời gian phản hồi | Tiêu đề đang tổng hợp từ kỹ năng. Điểm và nhận xét đã có từ [F07](ratings.md). Các chỉ số còn lại cần nguồn dữ liệu và quy tắc từ F03, F14. Có thể mở hồ sơ từ tên ứng viên trong F12 |
 | Trang chủ và việc ở gần | Các tin mẫu trên trang chủ và bản đồ | Mở **Việc làm** sau khi đăng nhập để xem tin thật của F12. Bản đồ nền cần mạng |
 | Tin nhắn | Không còn | Chat và thương lượng đã chạy thật khi đăng nhập, xem [F03](negotiation.md). Hợp đồng được tạo khi ký quỹ, rồi nghiệm thu theo [F14](contract.md). Khách vẫn xem bản mẫu |
 | Ký quỹ & Ví | Không còn | Ký quỹ, số dư và lịch sử đã chạy thật khi đăng nhập, xem [F13](escrow.md). TimeCoin đến từ làm việc và 50 coin chào mừng sau khi xác minh email, không nạp và không rút |

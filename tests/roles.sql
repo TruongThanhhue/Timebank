@@ -22,6 +22,15 @@ INSERT INTO tb.account(id, email, password_hash) VALUES
     ('aaaaaaaa-0000-4000-8000-000000000005','f05@example.test','$2a$10$rhFV9k/RmvzFRzG6idqup.fp3cE50z4QcnosfVK6Meq0NwlKTPaxS');
 INSERT INTO tb.member_profile(member_id, display_name) VALUES ('aaaaaaaa-0000-4000-8000-000000000005','Phạm Gia Hân');
 SELECT tb.test_earn('aaaaaaaa-0000-4000-8000-000000000005');
+-- Người thuê và người làm vừa xong một hợp đồng, cùng mật khẩu, cho frontend/ratings-check.cjs (F07).
+INSERT INTO tb.member(id) VALUES ('aaaaaaaa-0000-4000-8000-000000000006'),('aaaaaaaa-0000-4000-8000-000000000007');
+INSERT INTO tb.account(id, email, password_hash) VALUES
+    ('aaaaaaaa-0000-4000-8000-000000000006','f07-thue@example.test','$2a$10$rhFV9k/RmvzFRzG6idqup.fp3cE50z4QcnosfVK6Meq0NwlKTPaxS'),
+    ('aaaaaaaa-0000-4000-8000-000000000007','f07-lam@example.test','$2a$10$rhFV9k/RmvzFRzG6idqup.fp3cE50z4QcnosfVK6Meq0NwlKTPaxS');
+INSERT INTO tb.member_profile(member_id, display_name) VALUES
+    ('aaaaaaaa-0000-4000-8000-000000000006','Trần Hải Đăng'),
+    ('aaaaaaaa-0000-4000-8000-000000000007','Lê Thu Hà');
+SELECT tb.test_finished('aaaaaaaa-0000-4000-8000-000000000006','aaaaaaaa-0000-4000-8000-000000000007',0);
 
 -- Stable jobs for the signed skill HTTP/JDBC tests.
 INSERT INTO tb.job(id,employer_id,title,description,skill_code,required_level,work_mode,price)

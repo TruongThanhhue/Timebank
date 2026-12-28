@@ -137,6 +137,8 @@ V44 và V45 thuộc [F08](disputes.md). V44 thêm hồ sơ, lịch sử và ản
 - Chạy `ops/grants.sql` **sau** các migration rồi mới khởi động ứng dụng mới. Dùng đoạn Git Bash bên dưới để tự xác định phiên bản. Kiểm tra `SELECT max(version) FROM tb.schema_version` trả về ít nhất 45 và `SELECT to_regprocedure('tb.can_claim(tb.report)')` có kết quả.
 - Giữ khóa mã hóa cũ để đọc ảnh đã lưu. Dùng `tests/migration.ps1` để kiểm tra nâng cấp trên cụm tạm có dữ liệu mẫu.
 
+V46 là [F07](ratings.md), cần có V45 trước. Đánh giá cũ được giữ, lấy giờ gửi là lúc hợp đồng kết thúc. Đánh giá cũ mới có một bên mà hợp đồng chưa quá 14 ngày thì tạm ẩn theo luật mới. Bắt buộc chạy lại `ops/grants.sql` sau V46, vì hàm `tb.rate` được tạo lại với thêm hai tham số.
+
 Từ V41, database tự ghi số migration đã cài. Mỗi migration mới từ V42 phải bắt đầu bằng `INSERT INTO tb.schema_version VALUES (<số>);`. Nhờ vậy chạy lại một migration sẽ báo trùng khóa và không đổi gì. `tests/migration.ps1` báo lỗi nếu quên dòng này. Các migration trước V41 không có lớp bảo vệ đó, chạy lại V23, V25, V35, V36 hoặc V39 sẽ đưa hàm về bản cũ mà không báo lỗi.
 
 Nếu database chưa có V41, đặt `from` là số migration lớn nhất đã cài, ví dụ 17 với bản sau PR #13, 36 với bản V36 hoặc 37 với bản sau PR #16. Nếu đã có V41, đoạn lệnh tự đọc số này từ database. Đoạn lệnh chạy lần lượt các migration còn lại, lỗi ở đâu dừng ở đó và chỉ cấp quyền khi tất cả đã xong.

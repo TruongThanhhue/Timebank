@@ -16,14 +16,8 @@ public class JdbcCommunity implements CommunityUseCase {
     private final JdbcTemplate db;
     public JdbcCommunity(@Qualifier("businessJdbc") JdbcTemplate db) { this.db = db; }
 
-    public void rate(UUID actor, UUID contract, int stars) {
-        write(() -> { db.queryForList("SELECT tb.rate(?,?,?)", contract, actor, stars); return 1; });
-    }
     public void report(UUID actor, UUID contract, String reason) {
         write(() -> { db.queryForList("SELECT tb.report_contract(?,?,?)", contract, actor, reason); return 1; });
-    }
-    public Map<String, Object> reputation(UUID member) {
-        return db.queryForMap("SELECT count(*) AS total,coalesce(avg(stars),0) AS average FROM tb.rating WHERE ratee_id=?", member);
     }
     public List<Map<String, Object>> notifications(UUID member) {
         return db.queryForList("SELECT body,created_at::text AS at FROM tb.notification WHERE member_id=? ORDER BY id DESC LIMIT 50", member);

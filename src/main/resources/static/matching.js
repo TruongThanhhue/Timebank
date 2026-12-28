@@ -34,7 +34,7 @@ function createMatching(api, openJob, showMember, back) {
     for (const [text,good] of [
       [m.verifiedLevel ? 'Đã chứng thực cấp '+m.verifiedLevel : m.selfLevel ? 'Tự khai '+m.selfLevel+'/5' : 'Chưa khai kỹ năng này',m.verifiedLevel>0],
       [m.bothFree ? 'Hai bên có giờ rảnh chung trong 14 ngày tới' : 'Chưa thấy giờ rảnh chung',m.bothFree],
-      [m.ratings ? m.stars.toFixed(1).replace('.',',')+' sao, '+m.ratings+' đánh giá' : 'Chưa có đánh giá',m.ratings>0 && m.stars>=4],
+      [m.ratings ? m.stars.toFixed(1).replace('.',',')+' sao, '+m.ratings+' người đánh giá' : 'Chưa có đánh giá',m.ratings>0 && m.stars>=4],
       [m.modeOk ? '' : 'Khác hình thức làm việc ưu tiên',false],
       [m.preferred ? 'Đúng kỹ năng ưu tiên' : '',true]
     ]) if (text) list.append(node('li',text,good ? 'mt-good' : ''));

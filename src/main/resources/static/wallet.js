@@ -10,7 +10,7 @@ const OPS = [
     ['Nhập mã Check-in', 'POST', 'contracts/{contractId}/check-in/otp/verify', ['code']],
     ['Tạo mã Check-out', 'POST', 'contracts/{contractId}/check-out/otp'],
     ['Nhập mã Check-out', 'POST', 'contracts/{contractId}/check-out/otp/verify', ['code']],
-    ['Đánh giá', 'POST', 'contracts/{contractId}/rating', ['stars']],
+    ['Đánh giá', 'POST', 'contracts/{contractId}/rating', ['stars', 'tags', 'comment']],
     ['Điểm uy tín', 'GET', 'members/{memberId}/reputation'],
     ['Tố cáo', 'POST', 'contracts/{contractId}/report', ['reason']],
     ['Danh sách quà', 'GET', 'rewards'], ['Đổi quà', 'POST', 'rewards/{rewardId}/redeem'], ['Phiếu quà của tôi', 'GET', 'rewards/mine'],
@@ -54,6 +54,7 @@ $('run').onclick = () => {
     let [, method, path, body] = OPS[$('op').value];
     const values = {};
     $('fields').querySelectorAll('input').forEach(i => values[i.name] = i.value.trim() || null);
+    if (values.tags) values.tags = values.tags.split(',').map(tag => tag.trim()); // F07 nhận danh sách
     path = path.replace(/\{(\w+)\}/g, (_, n) => encodeURIComponent(values[n]));
     show(async () => {
         const result = await call(method, path, body && Object.fromEntries(body.map(n => [n, values[n]])));

@@ -85,7 +85,9 @@ GRANT SELECT ON tb.wallet,tb.posting,tb.command TO tb_backend;
 
 -- F02, F07, F15
 GRANT SELECT ON tb.rating,tb.notification,tb.application,tb.member_skill,tb.job TO tb_backend;
-GRANT EXECUTE ON FUNCTION tb.rate(uuid,uuid,integer) TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.rate(uuid,uuid,integer,text,text) TO tb_backend;
+GRANT SELECT ON tb.rating_board TO tb_backend;
+GRANT UPDATE(hidden_by) ON tb.rating TO tb_backend; -- F07 chỉ ẩn được nhận xét, không sửa được số sao
 GRANT EXECUTE ON FUNCTION tb.report_contract(uuid,uuid,text) TO tb_backend;
 GRANT SELECT ON tb.reward,tb.report,tb.ruling TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.redeem(uuid,uuid,uuid),tb.admin_resolve(uuid,uuid,uuid,bigint,text) TO tb_backend;

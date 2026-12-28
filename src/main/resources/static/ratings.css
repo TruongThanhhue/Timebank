@@ -1,0 +1,17 @@
+/* F07. Khung và nút lấy từ disputes.css (#view-disputes) và sharing.css (#member-sheet), ở đây chỉ có phần riêng. */
+.rt-main { display:grid; gap:18px; min-width:0 }
+.rt-main article>div:empty { display:none }
+.rt-item { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; justify-items:start; padding-block:12px; border-top:1px solid #dbe5e7 }
+.rt-item > form { width:100%; margin-top:8px }
+.rt-stars { color:#b45309; letter-spacing:.12em; line-height:1.3 }
+#view-disputes .rt-tags, #member-sheet .rt-tags { color:#0b6259; font-weight:600 }
+#view-disputes .rt-score, #member-sheet .rt-score { color:#122c3c; font-weight:700 }
+#member-sheet .rt-error:not(:empty) { color:#ac253d; font-weight:600 }
+#member-rating p:empty { display:none }
+#member-rating .rt-item { margin-top:8px }
+#member-rating small { color:#526676; font-size:.76rem; font-weight:500; letter-spacing:0 }
+.rt-picks { display:flex; flex-wrap:wrap; gap:8px; min-width:0; margin:0; padding:0; border:0 }
+.rt-picks legend { margin-bottom:6px; font-size:14px; font-weight:650 }
+#view-disputes .rt-pick { display:inline-flex; align-items:center; gap:7px; padding:8px 13px; border:1px solid #cad9dc; border-radius:20px; font-weight:500; cursor:pointer }
+#view-disputes .rt-pick:has(:checked) { border-color:#0f716d; background:#e5f6f4; color:#0b5f5b; font-weight:650 }
+#view-disputes .rt-pick input { width:auto; margin:0; accent-color:#0f716d }
