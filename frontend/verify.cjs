@@ -433,6 +433,7 @@ async function test() {
     await require("./disputes-check.cjs")(browser,origin,runtime);
     await require("./reward-check.cjs")(browser,origin,runtime);
     await require("./ratings-check.cjs")(browser,origin,runtime);
+    await require("./assistant-check.cjs")(browser,origin,runtime);
     console.log('PASS team UI desktop + mobile, real registration, login, profile, skills, preferences, guest, forgot, previews, admin and user menus');
   } finally {
     await browser.close();

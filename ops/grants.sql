@@ -138,3 +138,9 @@ GRANT INSERT(reporter_id,target_id,booking_id,job_id,contract_id,category,reason
 GRANT SELECT ON tb.report_event TO tb_backend;
 GRANT SELECT,INSERT ON tb.report_image TO tb_backend;
 GRANT EXECUTE ON FUNCTION tb.change_report(uuid,uuid,integer,text,text,bigint),tb.can_claim(tb.report) TO tb_backend;
+-- F10. Không cấp quyền trực tiếp lên chat_thread, service_offer, job_schedule hoặc search_doc.
+GRANT SELECT ON tb.help_doc,tb.dictionary,tb.open_title,tb.assistant_contracts,tb.embedding_queue TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.rankings(text,uuid[],text,text[],float8[],text,real[]),tb.save_embedding(uuid,uuid,text,real[]),
+    tb.assistant_jobs(uuid,jsonb),tb.assistant_people(uuid,jsonb),tb.assistant_calendar(uuid),tb.assistant_threads(uuid),
+    tb.assistant_slot(uuid,uuid,timestamptz,timestamptz),tb.assistant_slot(uuid,uuid),tb.assistant_offer(uuid,text,text,text,bigint,boolean,boolean),
+    tb.assistant_offers(uuid),tb.chat_read(uuid,uuid),tb.chat_save(uuid,uuid,integer,jsonb,jsonb),tb.chat_delete(uuid,uuid),tb.chat_cleanup() TO tb_backend;

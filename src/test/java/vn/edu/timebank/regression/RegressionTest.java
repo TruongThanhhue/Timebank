@@ -37,7 +37,9 @@ import org.springframework.transaction.support.AbstractPlatformTransactionManage
 import org.springframework.transaction.support.DefaultTransactionStatus;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import vn.edu.timebank.assistant.adapter.out.ai.AiAssistant;
+import vn.edu.timebank.assistant.application.service.AssistantService;
+import vn.edu.timebank.assistant.application.port.out.*;
+import vn.edu.timebank.assistant.domain.Speller;
 import vn.edu.timebank.community.infrastructure.JdbcRuling;
 import vn.edu.timebank.identity.application.port.out.PasswordHasher;
 import vn.edu.timebank.identity.application.service.AccountService;
@@ -54,8 +56,6 @@ import vn.edu.timebank.job.application.port.out.JobStore;
 import vn.edu.timebank.job.application.service.JobService;
 import vn.edu.timebank.job.domain.Job;
 import vn.edu.timebank.job.domain.Submission;
-import vn.edu.timebank.ledger.application.port.in.StatementUseCase;
-import vn.edu.timebank.matching.application.port.in.MatchUseCase;
 import vn.edu.timebank.reward.adapter.out.jdbc.JdbcRewardRepository;
 import vn.edu.timebank.scheduling.application.port.in.SchedulingUseCase.Invitation;
 import vn.edu.timebank.scheduling.application.port.out.ActiveMembers;
@@ -443,14 +443,17 @@ class RegressionTest {
 
     /** R17. Mỗi câu hỏi gọi AI tính tiền thật nên mỗi người có 20 câu mỗi giờ. */
     @Test void r17_assistantQuestionTwentyOneInAnHour_isRefused() {
-        assumeTrue(System.getenv("TIMEBANK_AI_KEY") == null, "Có khóa AI thật thì không chạy test này");
-        var ledger = mock(StatementUseCase.class);
-        when(ledger.wallet(any())).thenReturn(new StatementUseCase.Wallet(50, 0));
-        var assistant = new AiAssistant(ledger, mock(MatchUseCase.class));
+        var data = mock(DataPort.class);
+        when(data.speller()).thenReturn(new Speller(java.util.Map.of(), List.of("ví của tôi"), List.of("ví")));
+        when(data.wallet(any())).thenReturn(new DataPort.Found("Ví", List.of()));
+        var assistant = new AssistantService(mock(AiPort.class), data, mock(MeaningPort.class), clock, false, mock(ConversationPort.class));
         UUID curious = UUID.randomUUID();
-        for (int i = 0; i < 20; i++) assertNotNull(assistant.ask(curious, "Tôi còn bao nhiêu xu?"));
-        assertEquals("TOO_MANY_QUESTIONS", assertThrows(DomainException.class, () -> assistant.ask(curious, "Còn bao nhiêu?")).code());
-        assertNotNull(assistant.ask(UUID.randomUUID(), "Tôi còn bao nhiêu xu?"));
+        for (int i = 0; i < 20; i++) {
+            assertNotNull(assistant.ask(curious, "Ví của tôi", null, 0));
+            clock.advance(java.time.Duration.ofMinutes(1));
+        }
+        assertEquals("TOO_MANY_QUESTIONS", assertThrows(DomainException.class, () -> assistant.ask(curious, "Ví của tôi", null, 0)).code());
+        assertNotNull(assistant.ask(UUID.randomUUID(), "Ví của tôi", null, 0));
     }
 
     /** S03. Người đề nghị đổi giờ từng phải hủy cả lịch nếu muốn rút lại. Nhận giờ mới vẫn là việc của đối tác. */

@@ -37,9 +37,10 @@ Khi đăng ký, giao diện gợi ý 5 mã kỹ năng đã có trong V9. Mức k
 | Ký quỹ & Ví | Không còn | Ký quỹ, số dư và lịch sử đã chạy thật khi đăng nhập, xem [F13](escrow.md). TimeCoin đến từ làm việc và 50 coin chào mừng sau khi xác minh email, không nạp và không rút |
 | Ưu đãi, sự kiện | Đổi quà và xem phiếu quà sau đăng nhập | [F05](rewards.md). Đăng ký sự kiện vẫn là bản xem trước |
 | Đánh giá và tố cáo | Thông báo đẩy | F08 hiển thị lịch sử khi mở đơn hoặc bấm **Tải lại**. Khách xem bản mẫu |
-| Trợ lý, xác minh kỹ năng | Trợ lý nổi trả lời theo mẫu, chứng chỉ đã tải lên còn riêng tư | Cần nối F10 theo JWT của F01 và luồng ký và cấp chứng thực F11. Chatbot độc lập vẫn ở `Demo_Web.cmd` |
+| Trợ lý | Khách có bản mẫu | Đăng nhập để dùng [F10](assistant.md), mở tin và hồ sơ thật, quản lý dịch vụ và xem lại hội thoại |
+| Xác minh kỹ năng | Chứng chỉ đã tải lên còn riêng tư | Xem luồng ký và cấp chứng thực [F11](credential-signing.md) |
 
-Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ nhớ của trình duyệt. Thông tin ở đó như số dư, tin nhắn, đối tác và hợp đồng không thuộc tài khoản vừa tạo. Chỉ hồ sơ và xác thực sử dụng API thật trong bản tích hợp này.
+Các trang có nhãn **Bản xem trước** sử dụng dữ liệu trong bộ nhớ của trình duyệt. Thông tin ở đó như số dư, tin nhắn, đối tác và hợp đồng không thuộc tài khoản vừa tạo. Sau khi đăng nhập, trợ lý luôn tra dữ liệu theo tài khoản, kể cả khi mở từ trang xem trước.
 
 ## Điểm cần nhóm thống nhất
 

@@ -1,8 +1,9 @@
 # Run in a separate PowerShell process. Uses a disposable PostgreSQL cluster under .runtime.
-param([switch]$Offline, [switch]$Demo, [switch]$WithBrowser, [switch]$DemoF08, [int]$Port = 8080,
+param([switch]$Offline, [switch]$Demo, [switch]$WithBrowser, [switch]$DemoF08, [switch]$DemoF10, [int]$Port = 8080,
       [string]$PgBin = 'C:\Program Files\PostgreSQL\17\bin')
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\project-env.ps1"
+if ($DemoF10) { $Demo = $true }
 if ($DemoF08 -and !$Demo) { throw "Use -DemoF08 with -Demo only" }
 if ($Port -lt 1 -or $Port -gt 65535) { throw 'Invalid HTTP port' }
 $base = Join-Path $env:TEMP ('identity-' + [guid]::NewGuid().ToString('N'))
@@ -70,6 +71,14 @@ try {
     $env:PROOF_KEY_ID = 'demo-v1'
     $env:PROOF_PRIVATE_KEY = $demoKeys[0]
     $env:PROOF_PUBLIC_KEYS = 'demo-v1:' + $demoKeys[1]
+    if ($DemoF10) {
+        Invoke-IdentitySql 'src/test/resources/assistant/jobs.sql'
+        Invoke-IdentitySql 'tests/demo-f10.sql'
+    }
+    if (!$Demo) {
+        $env:TIMEBANK_AI_ENABLED = 'false'
+        $env:TIMEBANK_EMBED_URL = $null
+    }
     $env:MAIL_MODE = 'console'
     $env:SPRING_PROFILES_ACTIVE = $null
     $env:SPRING_FLYWAY_ENABLED = 'false'
@@ -77,12 +86,17 @@ try {
     $env:APP_BASE_URL = "http://127.0.0.1:$Port"
     Invoke-IdentityStatement "CREATE ROLE tb_app_test LOGIN PASSWORD '$env:BUSINESS_DB_PASSWORD' IN ROLE tb_backend;"
     if (!$Demo) {
-        foreach ($name in 'scenarios','ledger','trust','review','slot','v37','accept','community','dispute','flow','matching','contract','v42','reward','rating') {
+        foreach ($name in 'scenarios','ledger','trust','review','slot','v37','accept','community','dispute','flow','matching','contract','v42','reward','rating','assistant') {
             & "$PgBin\psql.exe" -X -v ON_ERROR_STOP=1 -q -f "tests/$name.sql"
             if ($LASTEXITCODE) { throw "$name failed" }
         }
         Invoke-IdentitySql 'tests/identity.sql'
         Invoke-IdentitySql 'tests/roles.sql'
+        Invoke-IdentityStatement 'create database assistant_test template postgres;'
+        $env:PGDATABASE = 'assistant_test'
+        Invoke-IdentitySql 'src/test/resources/assistant/jobs.sql'
+        $env:TB_ASSISTANT_URL = "jdbc:postgresql://127.0.0.1:$dbPort/assistant_test"
+        $env:PGDATABASE = 'postgres'
         Invoke-IdentityStatement 'create database example_test;'
         $env:PGDATABASE = 'example_test'
         & "$PgBin\psql.exe" -X -q -v ON_ERROR_STOP=1 -f 'src/test/resources/example-postgres.sql'
@@ -98,7 +112,8 @@ try {
     $env:PGPASSWORD = $null
     if ($Demo) {
         if (!(Test-Path 'target\timebank.jar')) { & "$project\build.ps1" -Offline:$Offline }
-        Write-Host "Demo F01/F09  $env:APP_BASE_URL  |  Ctrl+C to stop"
+        if ($DemoF10) { Write-Host 'F10 demo: nam@demo.test, an@demo.test, ha@demo.test / TrangThai123' }
+        Write-Host "TimeBank  $env:APP_BASE_URL  |  Ctrl+C to stop"
         & "$env:JAVA_HOME\bin\java.exe" -jar target\timebank.jar "--server.port=$Port" "--server.address=127.0.0.1"
         if ($LASTEXITCODE) { throw 'Demo failed' }
     } else {

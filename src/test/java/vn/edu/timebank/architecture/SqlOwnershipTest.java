@@ -19,7 +19,7 @@ class SqlOwnershipTest {
     private static final Map<String, Set<String>> SHARED = Map.ofEntries(
             Map.entry("account", Set.of("identity", "community", "dispute", "trust")),
             Map.entry("member_profile", Set.of("identity", "job", "matching", "negotiation", "reward", "verification", "dispute")), // tên hiển thị
-            Map.entry("skill", Set.of("identity", "verification", "example")),
+            Map.entry("skill", Set.of("identity", "verification", "example", "assistant")),
             Map.entry("job", Set.of("job", "matching", "negotiation", "dispute")),
             Map.entry("job_submission", Set.of("job", "negotiation", "escrow", "dispute")),
             Map.entry("job_schedule", Set.of("escrow", "contract")),
