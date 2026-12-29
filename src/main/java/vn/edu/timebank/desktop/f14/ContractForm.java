@@ -88,6 +88,8 @@ public class ContractForm extends javax.swing.JDialog {
         txtInfo.setWrapStyleWord(true);
         txtInfo.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtInfo.setForeground(new java.awt.Color(23, 47, 60));
+        txtInfo.setText("Thông tin hợp đồng và điều khoản đã ký hiện ở đây.");
+        txtInfo.setBackground(new java.awt.Color(251, 253, 253));
         scrInfo.setViewportView(txtInfo);
 
         btnStart.setBackground(new java.awt.Color(8, 126, 115));
@@ -130,7 +132,6 @@ public class ContractForm extends javax.swing.JDialog {
             }
         });
 
-        btnFile.setBackground(new java.awt.Color(255, 255, 255));
         btnFile.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnFile.setForeground(new java.awt.Color(7, 111, 101));
         btnFile.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/file-t.png"))); // NOI18N
@@ -141,7 +142,6 @@ public class ContractForm extends javax.swing.JDialog {
             }
         });
 
-        btnDispute.setBackground(new java.awt.Color(255, 255, 255));
         btnDispute.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnDispute.setForeground(new java.awt.Color(7, 111, 101));
         btnDispute.setText("Mở tranh chấp");
@@ -151,7 +151,6 @@ public class ContractForm extends javax.swing.JDialog {
             }
         });
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -213,8 +212,7 @@ public class ContractForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

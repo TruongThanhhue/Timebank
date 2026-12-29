@@ -111,9 +111,8 @@ public class SettingsForm extends javax.swing.JPanel {
 
         lblEmail.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblEmail.setForeground(new java.awt.Color(23, 47, 60));
-        lblEmail.setText("…");
+        lblEmail.setText("Địa chỉ email · Trạng thái xác minh");
 
-        btnSend.setBackground(new java.awt.Color(255, 255, 255));
         btnSend.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSend.setForeground(new java.awt.Color(7, 111, 101));
         btnSend.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/send-t.png"))); // NOI18N
@@ -124,7 +123,6 @@ public class SettingsForm extends javax.swing.JPanel {
             }
         });
 
-        btnVerify.setBackground(new java.awt.Color(255, 255, 255));
         btnVerify.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnVerify.setForeground(new java.awt.Color(7, 111, 101));
         btnVerify.setText("Nhập liên kết xác minh");
@@ -351,10 +349,8 @@ public class SettingsForm extends javax.swing.JPanel {
                     .addComponent(lblRadius)
                     .addComponent(radius, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(16, 16, 16)
-                .addGroup(pnlDisplayLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
-                    .addComponent(btnSaveDisplay, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 0, Short.MAX_VALUE)
-                .addGap(20, 20, 20))
+                .addComponent(btnSaveDisplay, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 20, Short.MAX_VALUE))
         );
 
         tabs.addTab("Hiển thị", pnlDisplay);
@@ -409,10 +405,8 @@ public class SettingsForm extends javax.swing.JPanel {
                 .addGap(16, 16, 16)
                 .addComponent(employer)
                 .addGap(16, 16, 16)
-                .addGroup(pnlPreferencesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
-                    .addComponent(btnSavePreferences, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 0, Short.MAX_VALUE)
-                .addGap(20, 20, 20))
+                .addComponent(btnSavePreferences, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 20, Short.MAX_VALUE))
         );
 
         tabs.addTab("Mở rộng", pnlPreferences);
@@ -423,7 +417,6 @@ public class SettingsForm extends javax.swing.JPanel {
         lblClose.setForeground(new java.awt.Color(23, 47, 60));
         lblClose.setText("Còn nợ, còn ký quỹ hoặc hợp đồng đang làm thì chưa hủy được. Muốn mở lại, dùng Quên mật khẩu.");
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Hủy tài khoản");

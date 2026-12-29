@@ -220,16 +220,18 @@ public class RegisterForm extends javax.swing.JDialog {
         boolean employer = chkEmployer.isSelected();
         if (name.length() < 2) { Ui.info(this, "Hãy nhập họ tên từ 2 ký tự."); return; }
         if (!password.equals(new String(txtAgain.getPassword()))) { Ui.info(this, "Hai mật khẩu chưa giống nhau."); return; }
+        String[] note = {"Đã tạo tài khoản và gửi thư xác minh tới " + email + ".\nKhông thấy thư thì xem mục Spam, hoặc dòng [DEV MAIL] ở máy chủ nếu chưa cài Gmail."};
         Ui.act(this, () -> {
             api.post("/auth/register", Api.body("email", email, "password", password));
             api.login(email, password);
             api.put("/profile/me", Api.body("displayName", name, "bio", "", "preferredMode", mode));
             api.post("/profile/me/skills", Api.body("skillCode", skill, "level", 1));
             api.put("/profile/me/preferences", Api.body("preferredSkill", skill, "showEmployer", employer));
-            api.post("/account/verification", null);
+            try { api.post("/account/verification", null); }
+            catch (Exception e) { note[0] = "Đã tạo tài khoản nhưng chưa gửi được thư xác minh. " + e.getMessage() + "\nGửi lại ở Cài đặt → Email."; }
             api.login(email, password); // đọc lại tên vừa lưu
         }, () -> {
-            Ui.info(this, "Đã tạo tài khoản và gửi thư xác minh.\nChưa cài Gmail thì xem dòng [DEV MAIL] trong cửa sổ máy chủ TimeBank.");
+            Ui.info(this, note[0]);
             dispose();
         });
     }//GEN-LAST:event_btnSaveActionPerformed

@@ -75,7 +75,6 @@ public class AvailabilityForm extends javax.swing.JDialog {
         tblTimes.setForeground(new java.awt.Color(23, 47, 60));
         tblTimes.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblTimes.setRowHeight(36);
-        tblTimes.setShowVerticalLines(false);
         tblTimes.setFillsViewportHeight(true);
         tblTimes.setGridColor(new java.awt.Color(223, 232, 235));
         tblTimes.setSelectionBackground(new java.awt.Color(225, 245, 241));
@@ -87,12 +86,16 @@ public class AvailabilityForm extends javax.swing.JDialog {
         lblStart.setText("Từ");
 
         spnStart.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        spnStart.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1799028000000L), null, null, java.util.Calendar.MINUTE));
+        spnStart.setEditor(new javax.swing.JSpinner.DateEditor(spnStart, "HH:mm dd/MM/yyyy"));
 
         lblEnd.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblEnd.setForeground(new java.awt.Color(23, 47, 60));
         lblEnd.setText("đến");
 
         spnEnd.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        spnEnd.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1799028000000L), null, null, java.util.Calendar.MINUTE));
+        spnEnd.setEditor(new javax.swing.JSpinner.DateEditor(spnEnd, "HH:mm dd/MM/yyyy"));
 
         chkBusy.setBackground(new java.awt.Color(255, 255, 255));
         chkBusy.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -114,7 +117,6 @@ public class AvailabilityForm extends javax.swing.JDialog {
         lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setText("Mỗi khung tối đa 24 giờ. Giờ bận được trừ khỏi giờ rảnh.");
 
-        btnDelete.setBackground(new java.awt.Color(255, 255, 255));
         btnDelete.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnDelete.setForeground(new java.awt.Color(166, 59, 50));
         btnDelete.setText("Xóa dòng đang chọn");
@@ -124,7 +126,6 @@ public class AvailabilityForm extends javax.swing.JDialog {
             }
         });
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -194,8 +195,7 @@ public class AvailabilityForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

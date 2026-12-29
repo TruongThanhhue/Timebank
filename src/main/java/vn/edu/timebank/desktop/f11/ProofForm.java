@@ -77,6 +77,8 @@ public class ProofForm extends javax.swing.JDialog {
         txtProof.setWrapStyleWord(true);
         txtProof.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtProof.setForeground(new java.awt.Color(23, 47, 60));
+        txtProof.setText("Kết quả kiểm tra chứng thực hiện ở đây.");
+        txtProof.setBackground(new java.awt.Color(251, 253, 253));
         scrProof.setViewportView(txtProof);
 
         lblReason.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -96,7 +98,6 @@ public class ProofForm extends javax.swing.JDialog {
             }
         });
 
-        btnSuspend.setBackground(new java.awt.Color(255, 255, 255));
         btnSuspend.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSuspend.setForeground(new java.awt.Color(7, 111, 101));
         btnSuspend.setText("Đình chỉ");
@@ -106,7 +107,6 @@ public class ProofForm extends javax.swing.JDialog {
             }
         });
 
-        btnResume.setBackground(new java.awt.Color(255, 255, 255));
         btnResume.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnResume.setForeground(new java.awt.Color(7, 111, 101));
         btnResume.setText("Mở lại");
@@ -116,7 +116,6 @@ public class ProofForm extends javax.swing.JDialog {
             }
         });
 
-        btnRevoke.setBackground(new java.awt.Color(255, 255, 255));
         btnRevoke.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnRevoke.setForeground(new java.awt.Color(166, 59, 50));
         btnRevoke.setText("Thu hồi");
@@ -126,7 +125,6 @@ public class ProofForm extends javax.swing.JDialog {
             }
         });
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -190,8 +188,7 @@ public class ProofForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

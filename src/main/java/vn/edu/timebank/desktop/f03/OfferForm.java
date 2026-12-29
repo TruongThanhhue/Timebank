@@ -65,12 +65,13 @@ public class OfferForm extends javax.swing.JDialog {
         lblStart.setText("Bắt đầu lúc");
 
         spnStart.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        spnStart.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1799028000000L), null, null, java.util.Calendar.MINUTE));
+        spnStart.setEditor(new javax.swing.JSpinner.DateEditor(spnStart, "HH:mm dd/MM/yyyy"));
 
         lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setText("Đề xuất có hạn 24 giờ. Gửi đề xuất mới thì đề xuất cũ hết hiệu lực.");
 
-        btnCancel.setBackground(new java.awt.Color(255, 255, 255));
         btnCancel.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnCancel.setForeground(new java.awt.Color(7, 111, 101));
         btnCancel.setText("Đóng");
@@ -151,8 +152,7 @@ public class OfferForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

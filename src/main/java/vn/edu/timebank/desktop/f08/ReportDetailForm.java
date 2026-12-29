@@ -76,7 +76,7 @@ public class ReportDetailForm extends javax.swing.JDialog {
 
         lblInfo.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         lblInfo.setForeground(new java.awt.Color(83, 104, 118));
-        lblInfo.setText("…");
+        lblInfo.setText("Lý do · Trạng thái · Bên bị tố cáo");
 
         tblEvents.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -98,14 +98,12 @@ public class ReportDetailForm extends javax.swing.JDialog {
         tblEvents.setForeground(new java.awt.Color(23, 47, 60));
         tblEvents.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblEvents.setRowHeight(36);
-        tblEvents.setShowVerticalLines(false);
         tblEvents.setFillsViewportHeight(true);
         tblEvents.setGridColor(new java.awt.Color(223, 232, 235));
         tblEvents.setSelectionBackground(new java.awt.Color(225, 245, 241));
         tblEvents.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrEvents.setViewportView(tblEvents);
 
-        btnImage.setBackground(new java.awt.Color(255, 255, 255));
         btnImage.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnImage.setForeground(new java.awt.Color(7, 111, 101));
         btnImage.setText("Xem ảnh của dòng đang chọn");
@@ -115,7 +113,6 @@ public class ReportDetailForm extends javax.swing.JDialog {
             }
         });
 
-        btnWithdraw.setBackground(new java.awt.Color(255, 255, 255));
         btnWithdraw.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnWithdraw.setForeground(new java.awt.Color(166, 59, 50));
         btnWithdraw.setText("Rút đơn");
@@ -125,7 +122,6 @@ public class ReportDetailForm extends javax.swing.JDialog {
             }
         });
 
-        btnEvidence.setBackground(new java.awt.Color(255, 255, 255));
         btnEvidence.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnEvidence.setForeground(new java.awt.Color(7, 111, 101));
         btnEvidence.setText("Bằng chứng của hợp đồng");
@@ -166,7 +162,6 @@ public class ReportDetailForm extends javax.swing.JDialog {
         txtNote.setForeground(new java.awt.Color(23, 47, 60));
         scrNote.setViewportView(txtNote);
 
-        btnAttach.setBackground(new java.awt.Color(255, 255, 255));
         btnAttach.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnAttach.setForeground(new java.awt.Color(7, 111, 101));
         btnAttach.setText("Đính kèm ảnh");
@@ -220,7 +215,6 @@ public class ReportDetailForm extends javax.swing.JDialog {
                 .addGap(16, 16, 16))
         );
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -287,8 +281,7 @@ public class ReportDetailForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

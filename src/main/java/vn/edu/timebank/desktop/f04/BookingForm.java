@@ -131,8 +131,9 @@ public class BookingForm extends javax.swing.JDialog {
         lblStart.setText("Bắt đầu lúc");
 
         spnStart.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        spnStart.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1799028000000L), null, null, java.util.Calendar.MINUTE));
+        spnStart.setEditor(new javax.swing.JSpinner.DateEditor(spnStart, "HH:mm dd/MM/yyyy"));
 
-        btnSuggest.setBackground(new java.awt.Color(255, 255, 255));
         btnSuggest.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSuggest.setForeground(new java.awt.Color(7, 111, 101));
         btnSuggest.setText("Gợi ý giờ hai bên cùng rảnh");
@@ -162,7 +163,6 @@ public class BookingForm extends javax.swing.JDialog {
         tblSlots.setForeground(new java.awt.Color(23, 47, 60));
         tblSlots.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblSlots.setRowHeight(36);
-        tblSlots.setShowVerticalLines(false);
         tblSlots.setFillsViewportHeight(true);
         tblSlots.setGridColor(new java.awt.Color(223, 232, 235));
         tblSlots.setSelectionBackground(new java.awt.Color(225, 245, 241));
@@ -173,7 +173,6 @@ public class BookingForm extends javax.swing.JDialog {
         lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setText("Bấm một dòng gợi ý để lấy giờ đó. Giờ bắt đầu theo mốc 15 phút.");
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -284,8 +283,7 @@ public class BookingForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

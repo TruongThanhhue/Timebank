@@ -47,7 +47,7 @@ public class RewardForm extends javax.swing.JPanel {
 
         lblCoins.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblCoins.setForeground(new java.awt.Color(23, 47, 60));
-        lblCoins.setText("…");
+        lblCoins.setText("Số TimeCoin bạn đổi được");
 
         tblRewards.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -69,7 +69,6 @@ public class RewardForm extends javax.swing.JPanel {
         tblRewards.setForeground(new java.awt.Color(23, 47, 60));
         tblRewards.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblRewards.setRowHeight(36);
-        tblRewards.setShowVerticalLines(false);
         tblRewards.setFillsViewportHeight(true);
         tblRewards.setGridColor(new java.awt.Color(223, 232, 235));
         tblRewards.setSelectionBackground(new java.awt.Color(225, 245, 241));
@@ -110,7 +109,6 @@ public class RewardForm extends javax.swing.JPanel {
         tblVouchers.setForeground(new java.awt.Color(23, 47, 60));
         tblVouchers.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblVouchers.setRowHeight(36);
-        tblVouchers.setShowVerticalLines(false);
         tblVouchers.setFillsViewportHeight(true);
         tblVouchers.setGridColor(new java.awt.Color(223, 232, 235));
         tblVouchers.setSelectionBackground(new java.awt.Color(225, 245, 241));

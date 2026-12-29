@@ -66,13 +66,14 @@ public class EvidenceForm extends javax.swing.JDialog {
         txtTerms.setWrapStyleWord(true);
         txtTerms.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtTerms.setForeground(new java.awt.Color(23, 47, 60));
+        txtTerms.setText("Điều khoản hai bên đã ký hiện ở đây.");
+        txtTerms.setBackground(new java.awt.Color(251, 253, 253));
         scrTerms.setViewportView(txtTerms);
 
         lblFile.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblFile.setForeground(new java.awt.Color(23, 47, 60));
-        lblFile.setText("…");
+        lblFile.setText("Kết quả đã nộp");
 
-        btnFile.setBackground(new java.awt.Color(255, 255, 255));
         btnFile.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnFile.setForeground(new java.awt.Color(7, 111, 101));
         btnFile.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/file-t.png"))); // NOI18N
@@ -103,14 +104,12 @@ public class EvidenceForm extends javax.swing.JDialog {
         tblMessages.setForeground(new java.awt.Color(23, 47, 60));
         tblMessages.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblMessages.setRowHeight(36);
-        tblMessages.setShowVerticalLines(false);
         tblMessages.setFillsViewportHeight(true);
         tblMessages.setGridColor(new java.awt.Color(223, 232, 235));
         tblMessages.setSelectionBackground(new java.awt.Color(225, 245, 241));
         tblMessages.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrMessages.setViewportView(tblMessages);
 
-        btnPrev.setBackground(new java.awt.Color(255, 255, 255));
         btnPrev.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnPrev.setForeground(new java.awt.Color(7, 111, 101));
         btnPrev.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/left-t.png"))); // NOI18N
@@ -121,7 +120,6 @@ public class EvidenceForm extends javax.swing.JDialog {
             }
         });
 
-        btnNext.setBackground(new java.awt.Color(255, 255, 255));
         btnNext.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnNext.setForeground(new java.awt.Color(7, 111, 101));
         btnNext.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/right-t.png"))); // NOI18N
@@ -132,7 +130,6 @@ public class EvidenceForm extends javax.swing.JDialog {
             }
         });
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -195,8 +192,7 @@ public class EvidenceForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

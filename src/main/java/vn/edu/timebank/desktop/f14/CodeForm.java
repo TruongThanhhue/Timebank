@@ -32,6 +32,7 @@ public class CodeForm extends javax.swing.JDialog {
         if (create) Ui.run(this, () -> api.post(path, null), r -> {
             String code = r.get("code").asText();
             txtCode.setText(code);
+            lblQr.setText(null);
             lblQr.setIcon(new javax.swing.ImageIcon(qr(prefix + code)));
         });
     }
@@ -97,52 +98,51 @@ public class CodeForm extends javax.swing.JDialog {
 
         pnlBody.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Xác nhận buổi hẹn");
 
-        lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setText("Quét mã QR hoặc nhập mã xác nhận gồm 6 chữ số.");
 
+        lblQr.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblQr.setForeground(new java.awt.Color(23, 47, 60));
         lblQr.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblQr.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
-        lblQr.setForeground(new java.awt.Color(23, 47, 60));
-        lblQr.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblQr.setText("Mã QR hiện ở đây");
 
-        lblCode.setForeground(new java.awt.Color(23, 47, 60));
         lblCode.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblCode.setForeground(new java.awt.Color(23, 47, 60));
         lblCode.setText("Mã xác nhận");
 
         txtCode.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtCode.setForeground(new java.awt.Color(23, 47, 60));
 
-        btnScan.setText("Quét QR hoặc chọn ảnh");
-        btnScan.setForeground(new java.awt.Color(7, 111, 101));
-        btnScan.setBackground(new java.awt.Color(255, 255, 255));
         btnScan.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnScan.setForeground(new java.awt.Color(7, 111, 101));
         btnScan.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/open-t.png"))); // NOI18N
+        btnScan.setText("Quét QR hoặc chọn ảnh");
         btnScan.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnScanActionPerformed(evt);
             }
         });
 
-        btnClose.setText("Đóng");
-        btnClose.setForeground(new java.awt.Color(7, 111, 101));
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClose.setForeground(new java.awt.Color(7, 111, 101));
+        btnClose.setText("Đóng");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCloseActionPerformed(evt);
             }
         });
 
-        btnSend.setText("Xác nhận");
-        btnSend.setForeground(new java.awt.Color(255, 255, 255));
         btnSend.setBackground(new java.awt.Color(8, 126, 115));
         btnSend.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnSend.setForeground(new java.awt.Color(255, 255, 255));
         btnSend.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/send-w.png"))); // NOI18N
+        btnSend.setText("Xác nhận");
         btnSend.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSendActionPerformed(evt);
@@ -200,8 +200,7 @@ public class CodeForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

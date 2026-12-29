@@ -30,13 +30,13 @@
                       <Component id="btnCsv" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <Group type="102" attributes="0">
-                      <Component id="pnlBalance" min="123" pref="182" max="32767" attributes="0"/>
+                      <Component id="pnlBalance" min="123" max="32767" attributes="0"/>
                       <EmptySpace min="-2" pref="9" max="-2" attributes="0"/>
-                      <Component id="pnlCredit" min="123" pref="182" max="32767" attributes="0"/>
+                      <Component id="pnlCredit" min="123" max="32767" attributes="0"/>
                       <EmptySpace min="-2" pref="9" max="-2" attributes="0"/>
-                      <Component id="pnlOpening" min="123" pref="182" max="32767" attributes="0"/>
+                      <Component id="pnlOpening" min="123" max="32767" attributes="0"/>
                       <EmptySpace min="-2" pref="9" max="-2" attributes="0"/>
-                      <Component id="pnlClosing" min="123" pref="182" max="32767" attributes="0"/>
+                      <Component id="pnlClosing" min="123" max="32767" attributes="0"/>
                   </Group>
                   <Group type="102" attributes="0">
                       <Component id="chkRange" min="-2" max="-2" attributes="0"/>
@@ -91,9 +91,7 @@
               <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
               <Component id="scrEntries" min="100" pref="277" max="32767" attributes="0"/>
               <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
-              <Group type="103" groupAlignment="2" attributes="0">
-                  <Component id="btnMore" alignment="2" min="-2" pref="36" max="-2" attributes="0"/>
-              </Group>
+              <Component id="btnMore" min="-2" pref="36" max="-2" attributes="0"/>
               <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
           </Group>
       </Group>
@@ -113,9 +111,6 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnCsv">
       <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
-        </Property>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="1"/>
         </Property>
@@ -184,7 +179,7 @@
               <Color blue="65" green="6f" red="7" type="rgb"/>
             </Property>
             <Property name="horizontalAlignment" type="int" value="2"/>
-            <Property name="text" type="java.lang.String" value="&#x2026;"/>
+            <Property name="text" type="java.lang.String" value="0"/>
           </Properties>
         </Component>
       </SubComponents>
@@ -245,7 +240,7 @@
               <Color blue="65" green="6f" red="7" type="rgb"/>
             </Property>
             <Property name="horizontalAlignment" type="int" value="2"/>
-            <Property name="text" type="java.lang.String" value="&#x2026;"/>
+            <Property name="text" type="java.lang.String" value="0"/>
           </Properties>
         </Component>
       </SubComponents>
@@ -306,7 +301,7 @@
               <Color blue="65" green="6f" red="7" type="rgb"/>
             </Property>
             <Property name="horizontalAlignment" type="int" value="2"/>
-            <Property name="text" type="java.lang.String" value="&#x2026;"/>
+            <Property name="text" type="java.lang.String" value="0"/>
           </Properties>
         </Component>
       </SubComponents>
@@ -367,7 +362,7 @@
               <Color blue="65" green="6f" red="7" type="rgb"/>
             </Property>
             <Property name="horizontalAlignment" type="int" value="2"/>
-            <Property name="text" type="java.lang.String" value="&#x2026;"/>
+            <Property name="text" type="java.lang.String" value="0"/>
           </Properties>
         </Component>
       </SubComponents>
@@ -391,6 +386,12 @@
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="0"/>
         </Property>
+        <Property name="model" type="javax.swing.SpinnerModel" editor="org.netbeans.modules.form.editors2.SpinnerModelEditor">
+          <SpinnerModel initial="1799028000000" stepSize="12" type="date"/>
+        </Property>
+        <Property name="editor" type="javax.swing.JComponent" editor="org.netbeans.modules.form.editors.SpinnerEditorEditor">
+          <SpinnerEditor format="HH:mm dd/MM/yyyy" type="1"/>
+        </Property>
       </Properties>
     </Component>
     <Component class="javax.swing.JLabel" name="lblTo">
@@ -408,6 +409,12 @@
       <Properties>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="0"/>
+        </Property>
+        <Property name="model" type="javax.swing.SpinnerModel" editor="org.netbeans.modules.form.editors2.SpinnerModelEditor">
+          <SpinnerModel initial="1799028000000" stepSize="12" type="date"/>
+        </Property>
+        <Property name="editor" type="javax.swing.JComponent" editor="org.netbeans.modules.form.editors.SpinnerEditorEditor">
+          <SpinnerEditor format="HH:mm dd/MM/yyyy" type="1"/>
         </Property>
       </Properties>
     </Component>
@@ -483,7 +490,6 @@
               <Font name="Segoe UI" size="14" style="0"/>
             </Property>
             <Property name="rowHeight" type="int" value="36"/>
-            <Property name="showVerticalLines" type="boolean" value="false"/>
             <Property name="fillsViewportHeight" type="boolean" value="true"/>
             <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="eb" green="e8" red="df" type="rgb"/>
@@ -500,9 +506,6 @@
     </Container>
     <Component class="javax.swing.JButton" name="btnMore">
       <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
-        </Property>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="1"/>
         </Property>

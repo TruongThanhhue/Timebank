@@ -89,18 +89,21 @@ public class SlotForm extends javax.swing.JDialog {
         lblStart.setText("Bắt đầu");
 
         spnStart.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        spnStart.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1799028000000L), null, null, java.util.Calendar.MINUTE));
+        spnStart.setEditor(new javax.swing.JSpinner.DateEditor(spnStart, "HH:mm dd/MM/yyyy"));
 
         lblEnd.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblEnd.setForeground(new java.awt.Color(23, 47, 60));
         lblEnd.setText("Kết thúc");
 
         spnEnd.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        spnEnd.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1799028000000L), null, null, java.util.Calendar.MINUTE));
+        spnEnd.setEditor(new javax.swing.JSpinner.DateEditor(spnEnd, "HH:mm dd/MM/yyyy"));
 
         lblNow.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblNow.setForeground(new java.awt.Color(23, 47, 60));
-        lblNow.setText("…");
+        lblNow.setText("Giờ làm đang khai của tin");
 
-        btnClear.setBackground(new java.awt.Color(255, 255, 255));
         btnClear.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClear.setForeground(new java.awt.Color(7, 111, 101));
         btnClear.setText("Bỏ giờ làm");
@@ -110,7 +113,6 @@ public class SlotForm extends javax.swing.JDialog {
             }
         });
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -195,8 +197,7 @@ public class SlotForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

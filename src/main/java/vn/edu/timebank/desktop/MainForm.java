@@ -71,12 +71,15 @@ public class MainForm extends javax.swing.JFrame {
         workspace.entry(null, btnChat, "ChatForm");
         workspace.group(btnGroupSchedule, pnlSchedule);
         workspace.entry(btnGroupSchedule, btnSchedule, "ScheduleForm");
+        workspace.entry(btnGroupSchedule, btnBooking, "BookingForm");
+        workspace.entry(btnGroupSchedule, btnAvailability, "AvailabilityForm");
         workspace.group(btnGroupWallet, pnlWallet);
         workspace.entry(btnGroupWallet, btnEscrow, "EscrowForm");
         workspace.entry(btnGroupWallet, btnStatement, "StatementForm");
         workspace.entry(null, btnReward, "RewardForm");
         workspace.group(btnGroupProfile, pnlProfile);
         workspace.entry(btnGroupProfile, btnProfile, "ProfileForm");
+        workspace.entry(btnGroupProfile, btnWork, "MemberForm");
         workspace.entry(btnGroupProfile, btnRating, "RatingForm");
         workspace.entry(btnGroupProfile, btnCredential, "CredentialForm");
         workspace.entry(btnGroupProfile, btnReport, "ReportForm");

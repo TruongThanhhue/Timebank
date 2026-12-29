@@ -83,14 +83,13 @@ public class StatementForm extends javax.swing.JPanel {
 
         setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTitle.setText("Ví & sao kê");
-        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
+        lblTitle.setText("Ví & sao kê");
 
-        btnCsv.setText("Tải CSV");
-        btnCsv.setForeground(new java.awt.Color(7, 111, 101));
-        btnCsv.setBackground(new java.awt.Color(255, 255, 255));
         btnCsv.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnCsv.setForeground(new java.awt.Color(7, 111, 101));
+        btnCsv.setText("Tải CSV");
         btnCsv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCsvActionPerformed(evt);
@@ -99,15 +98,15 @@ public class StatementForm extends javax.swing.JPanel {
 
         pnlBalance.setBackground(new java.awt.Color(243, 247, 248));
 
-        lblBalanceTitle.setText("Số dư");
-        lblBalanceTitle.setForeground(new java.awt.Color(83, 104, 118));
         lblBalanceTitle.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblBalanceTitle.setForeground(new java.awt.Color(83, 104, 118));
         lblBalanceTitle.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/coin-t.png"))); // NOI18N
+        lblBalanceTitle.setText("Số dư");
 
-        lblBalance.setText("…");
-        lblBalance.setForeground(new java.awt.Color(7, 111, 101));
         lblBalance.setFont(new java.awt.Font("Segoe UI", 1, 19)); // NOI18N
+        lblBalance.setForeground(new java.awt.Color(7, 111, 101));
         lblBalance.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblBalance.setText("0");
 
         javax.swing.GroupLayout pnlBalanceLayout = new javax.swing.GroupLayout(pnlBalance);
         pnlBalance.setLayout(pnlBalanceLayout);
@@ -132,15 +131,15 @@ public class StatementForm extends javax.swing.JPanel {
 
         pnlCredit.setBackground(new java.awt.Color(243, 247, 248));
 
-        lblCreditTitle.setText("Được âm tối đa");
-        lblCreditTitle.setForeground(new java.awt.Color(83, 104, 118));
         lblCreditTitle.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblCreditTitle.setForeground(new java.awt.Color(83, 104, 118));
         lblCreditTitle.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/shield-t.png"))); // NOI18N
+        lblCreditTitle.setText("Được âm tối đa");
 
-        lblCredit.setText("…");
-        lblCredit.setForeground(new java.awt.Color(7, 111, 101));
         lblCredit.setFont(new java.awt.Font("Segoe UI", 1, 19)); // NOI18N
+        lblCredit.setForeground(new java.awt.Color(7, 111, 101));
         lblCredit.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblCredit.setText("0");
 
         javax.swing.GroupLayout pnlCreditLayout = new javax.swing.GroupLayout(pnlCredit);
         pnlCredit.setLayout(pnlCreditLayout);
@@ -165,15 +164,15 @@ public class StatementForm extends javax.swing.JPanel {
 
         pnlOpening.setBackground(new java.awt.Color(243, 247, 248));
 
-        lblOpeningTitle.setText("Đầu kỳ");
-        lblOpeningTitle.setForeground(new java.awt.Color(83, 104, 118));
         lblOpeningTitle.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblOpeningTitle.setForeground(new java.awt.Color(83, 104, 118));
         lblOpeningTitle.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/time-t.png"))); // NOI18N
+        lblOpeningTitle.setText("Đầu kỳ");
 
-        lblOpening.setText("…");
-        lblOpening.setForeground(new java.awt.Color(7, 111, 101));
         lblOpening.setFont(new java.awt.Font("Segoe UI", 1, 19)); // NOI18N
+        lblOpening.setForeground(new java.awt.Color(7, 111, 101));
         lblOpening.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblOpening.setText("0");
 
         javax.swing.GroupLayout pnlOpeningLayout = new javax.swing.GroupLayout(pnlOpening);
         pnlOpening.setLayout(pnlOpeningLayout);
@@ -198,15 +197,15 @@ public class StatementForm extends javax.swing.JPanel {
 
         pnlClosing.setBackground(new java.awt.Color(243, 247, 248));
 
-        lblClosingTitle.setText("Cuối kỳ");
-        lblClosingTitle.setForeground(new java.awt.Color(83, 104, 118));
         lblClosingTitle.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblClosingTitle.setForeground(new java.awt.Color(83, 104, 118));
         lblClosingTitle.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/wallet-t.png"))); // NOI18N
+        lblClosingTitle.setText("Cuối kỳ");
 
-        lblClosing.setText("…");
-        lblClosing.setForeground(new java.awt.Color(7, 111, 101));
         lblClosing.setFont(new java.awt.Font("Segoe UI", 1, 19)); // NOI18N
+        lblClosing.setForeground(new java.awt.Color(7, 111, 101));
         lblClosing.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lblClosing.setText("0");
 
         javax.swing.GroupLayout pnlClosingLayout = new javax.swing.GroupLayout(pnlClosing);
         pnlClosing.setLayout(pnlClosingLayout);
@@ -229,33 +228,35 @@ public class StatementForm extends javax.swing.JPanel {
                 .addGap(12, 12, 12))
         );
 
-        chkRange.setText("Từ");
+        chkRange.setBackground(new java.awt.Color(255, 255, 255));
         chkRange.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         chkRange.setForeground(new java.awt.Color(23, 47, 60));
-        chkRange.setBackground(new java.awt.Color(255, 255, 255));
+        chkRange.setText("Từ");
 
         spnFrom.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        spnFrom.setForeground(new java.awt.Color(23, 47, 60));
+        spnFrom.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1799028000000L), null, null, java.util.Calendar.MINUTE));
+        spnFrom.setEditor(new javax.swing.JSpinner.DateEditor(spnFrom, "HH:mm dd/MM/yyyy"));
 
-        lblTo.setText("đến");
-        lblTo.setForeground(new java.awt.Color(23, 47, 60));
         lblTo.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblTo.setForeground(new java.awt.Color(23, 47, 60));
+        lblTo.setText("đến");
 
         spnTo.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        spnTo.setForeground(new java.awt.Color(23, 47, 60));
+        spnTo.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1799028000000L), null, null, java.util.Calendar.MINUTE));
+        spnTo.setEditor(new javax.swing.JSpinner.DateEditor(spnTo, "HH:mm dd/MM/yyyy"));
 
-        lblReason.setText("Loại");
-        lblReason.setForeground(new java.awt.Color(23, 47, 60));
         lblReason.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblReason.setForeground(new java.awt.Color(23, 47, 60));
+        lblReason.setText("Loại");
 
         cboReason.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         cboReason.setForeground(new java.awt.Color(23, 47, 60));
 
-        btnLoad.setText("Xem");
-        btnLoad.setForeground(new java.awt.Color(255, 255, 255));
         btnLoad.setBackground(new java.awt.Color(8, 126, 115));
         btnLoad.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnLoad.setForeground(new java.awt.Color(255, 255, 255));
         btnLoad.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/reload-w.png"))); // NOI18N
+        btnLoad.setText("Xem");
         btnLoad.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnLoadActionPerformed(evt);
@@ -282,17 +283,15 @@ public class StatementForm extends javax.swing.JPanel {
         tblEntries.setForeground(new java.awt.Color(23, 47, 60));
         tblEntries.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblEntries.setRowHeight(36);
-        tblEntries.setShowVerticalLines(false);
         tblEntries.setFillsViewportHeight(true);
         tblEntries.setGridColor(new java.awt.Color(223, 232, 235));
         tblEntries.setSelectionBackground(new java.awt.Color(225, 245, 241));
         tblEntries.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrEntries.setViewportView(tblEntries);
 
-        btnMore.setText("Xem giao dịch cũ hơn");
-        btnMore.setForeground(new java.awt.Color(7, 111, 101));
-        btnMore.setBackground(new java.awt.Color(255, 255, 255));
         btnMore.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnMore.setForeground(new java.awt.Color(7, 111, 101));
+        btnMore.setText("Xem giao dịch cũ hơn");
         btnMore.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnMoreActionPerformed(evt);
@@ -311,13 +310,13 @@ public class StatementForm extends javax.swing.JPanel {
                         .addGap(9, 9, 9)
                         .addComponent(btnCsv))
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(pnlBalance, 123, 182, Short.MAX_VALUE)
+                        .addComponent(pnlBalance, 123, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGap(9, 9, 9)
-                        .addComponent(pnlCredit, 123, 182, Short.MAX_VALUE)
+                        .addComponent(pnlCredit, 123, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGap(9, 9, 9)
-                        .addComponent(pnlOpening, 123, 182, Short.MAX_VALUE)
+                        .addComponent(pnlOpening, 123, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGap(9, 9, 9)
-                        .addComponent(pnlClosing, 123, 182, Short.MAX_VALUE))
+                        .addComponent(pnlClosing, 123, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(chkRange)
                         .addGap(6, 6, 6)
@@ -363,8 +362,7 @@ public class StatementForm extends javax.swing.JPanel {
                 .addGap(12, 12, 12)
                 .addComponent(scrEntries, 100, 277, Short.MAX_VALUE)
                 .addGap(12, 12, 12)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
-                    .addComponent(btnMore, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnMore, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents

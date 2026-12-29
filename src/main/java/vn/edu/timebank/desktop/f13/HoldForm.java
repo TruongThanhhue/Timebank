@@ -56,13 +56,14 @@ public class HoldForm extends javax.swing.JDialog {
         txtTerms.setWrapStyleWord(true);
         txtTerms.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtTerms.setForeground(new java.awt.Color(23, 47, 60));
+        txtTerms.setText("Điều khoản và số TimeCoin cần khóa hiện ở đây.");
+        txtTerms.setBackground(new java.awt.Color(251, 253, 253));
         scrTerms.setViewportView(txtTerms);
 
         lblWallet.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblWallet.setForeground(new java.awt.Color(23, 47, 60));
-        lblWallet.setText("…");
+        lblWallet.setText("Số dư ví của bạn");
 
-        btnChat.setBackground(new java.awt.Color(255, 255, 255));
         btnChat.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnChat.setForeground(new java.awt.Color(7, 111, 101));
         btnChat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/chat-t.png"))); // NOI18N
@@ -73,7 +74,6 @@ public class HoldForm extends javax.swing.JDialog {
             }
         });
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -137,8 +137,7 @@ public class HoldForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

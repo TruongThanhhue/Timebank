@@ -82,7 +82,7 @@ public class JobForm extends javax.swing.JPanel {
 
         lblQuota.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         lblQuota.setForeground(new java.awt.Color(83, 104, 118));
-        lblQuota.setText("…");
+        lblQuota.setText("Lượt ứng tuyển hôm nay");
 
         lblKeyword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblKeyword.setForeground(new java.awt.Color(23, 47, 60));
@@ -133,7 +133,6 @@ public class JobForm extends javax.swing.JPanel {
         tblJobs.setForeground(new java.awt.Color(23, 47, 60));
         tblJobs.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblJobs.setRowHeight(36);
-        tblJobs.setShowVerticalLines(false);
         tblJobs.setFillsViewportHeight(true);
         tblJobs.setGridColor(new java.awt.Color(223, 232, 235));
         tblJobs.setSelectionBackground(new java.awt.Color(225, 245, 241));
@@ -144,7 +143,6 @@ public class JobForm extends javax.swing.JPanel {
         status.setForeground(new java.awt.Color(83, 104, 118));
         status.setText("Chưa có tin phù hợp. Hãy thử thay đổi bộ lọc.");
 
-        btnPrev.setBackground(new java.awt.Color(255, 255, 255));
         btnPrev.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnPrev.setForeground(new java.awt.Color(7, 111, 101));
         btnPrev.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/left-t.png"))); // NOI18N
@@ -159,7 +157,6 @@ public class JobForm extends javax.swing.JPanel {
         lblPage.setForeground(new java.awt.Color(83, 104, 118));
         lblPage.setText("Trang 1");
 
-        btnNext.setBackground(new java.awt.Color(255, 255, 255));
         btnNext.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnNext.setForeground(new java.awt.Color(7, 111, 101));
         btnNext.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/right-t.png"))); // NOI18N

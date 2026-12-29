@@ -86,47 +86,46 @@ public class ScheduleForm extends javax.swing.JPanel {
 
         setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTitle.setText("Đặt lịch");
-        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
+        lblTitle.setText("Đặt lịch");
 
-        btnFree.setText("Giờ rảnh của tôi");
-        btnFree.setForeground(new java.awt.Color(7, 111, 101));
-        btnFree.setBackground(new java.awt.Color(255, 255, 255));
         btnFree.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnFree.setForeground(new java.awt.Color(7, 111, 101));
+        btnFree.setText("Giờ rảnh của tôi");
         btnFree.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnFreeActionPerformed(evt);
             }
         });
 
-        btnNew.setText("Đặt buổi hẹn mới");
-        btnNew.setForeground(new java.awt.Color(255, 255, 255));
         btnNew.setBackground(new java.awt.Color(8, 126, 115));
         btnNew.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnNew.setForeground(new java.awt.Color(255, 255, 255));
         btnNew.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/plus-w.png"))); // NOI18N
+        btnNew.setText("Đặt buổi hẹn mới");
         btnNew.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnNewActionPerformed(evt);
             }
         });
 
-        lblFrom.setText("Từ ngày");
-        lblFrom.setForeground(new java.awt.Color(23, 47, 60));
         lblFrom.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblFrom.setForeground(new java.awt.Color(23, 47, 60));
+        lblFrom.setText("Từ ngày");
 
         spnFrom.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        spnFrom.setForeground(new java.awt.Color(23, 47, 60));
+        spnFrom.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1799028000000L), null, null, java.util.Calendar.MINUTE));
+        spnFrom.setEditor(new javax.swing.JSpinner.DateEditor(spnFrom, "HH:mm dd/MM/yyyy"));
 
-        lblRange.setText("trong 30 ngày");
-        lblRange.setForeground(new java.awt.Color(23, 47, 60));
         lblRange.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblRange.setForeground(new java.awt.Color(23, 47, 60));
+        lblRange.setText("trong 30 ngày");
 
-        btnLoad.setText("Xem");
-        btnLoad.setForeground(new java.awt.Color(7, 111, 101));
-        btnLoad.setBackground(new java.awt.Color(255, 255, 255));
         btnLoad.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnLoad.setForeground(new java.awt.Color(7, 111, 101));
         btnLoad.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/reload-t.png"))); // NOI18N
+        btnLoad.setText("Xem");
         btnLoad.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnLoadActionPerformed(evt);
@@ -153,66 +152,61 @@ public class ScheduleForm extends javax.swing.JPanel {
         tblBookings.setForeground(new java.awt.Color(23, 47, 60));
         tblBookings.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblBookings.setRowHeight(36);
-        tblBookings.setShowVerticalLines(false);
         tblBookings.setFillsViewportHeight(true);
         tblBookings.setGridColor(new java.awt.Color(223, 232, 235));
         tblBookings.setSelectionBackground(new java.awt.Color(225, 245, 241));
         tblBookings.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrBookings.setViewportView(tblBookings);
 
-        btnMove.setText("Đổi giờ");
-        btnMove.setForeground(new java.awt.Color(7, 111, 101));
-        btnMove.setBackground(new java.awt.Color(255, 255, 255));
         btnMove.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnMove.setForeground(new java.awt.Color(7, 111, 101));
+        btnMove.setText("Đổi giờ");
         btnMove.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnMoveActionPerformed(evt);
             }
         });
 
-        btnCancel.setText("Hủy buổi hẹn");
-        btnCancel.setForeground(new java.awt.Color(7, 111, 101));
-        btnCancel.setBackground(new java.awt.Color(255, 255, 255));
         btnCancel.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnCancel.setForeground(new java.awt.Color(7, 111, 101));
+        btnCancel.setText("Hủy buổi hẹn");
         btnCancel.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCancelActionPerformed(evt);
             }
         });
 
-        btnReject.setText("Từ chối");
-        btnReject.setForeground(new java.awt.Color(166, 59, 50));
-        btnReject.setBackground(new java.awt.Color(255, 255, 255));
         btnReject.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnReject.setForeground(new java.awt.Color(166, 59, 50));
+        btnReject.setText("Từ chối");
         btnReject.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnRejectActionPerformed(evt);
             }
         });
 
-        btnAccept.setText("Đồng ý");
-        btnAccept.setForeground(new java.awt.Color(255, 255, 255));
         btnAccept.setBackground(new java.awt.Color(8, 126, 115));
         btnAccept.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnAccept.setForeground(new java.awt.Color(255, 255, 255));
+        btnAccept.setText("Đồng ý");
         btnAccept.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnAcceptActionPerformed(evt);
             }
         });
 
-        btnComplete.setText("Xác nhận đã xong");
-        btnComplete.setForeground(new java.awt.Color(7, 111, 101));
-        btnComplete.setBackground(new java.awt.Color(255, 255, 255));
         btnComplete.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnComplete.setForeground(new java.awt.Color(7, 111, 101));
+        btnComplete.setText("Xác nhận đã xong");
         btnComplete.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCompleteActionPerformed(evt);
             }
         });
 
-        lblWork.setText("Giờ làm việc đã nhận");
-        lblWork.setForeground(new java.awt.Color(23, 47, 60));
         lblWork.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblWork.setForeground(new java.awt.Color(23, 47, 60));
+        lblWork.setText("Giờ làm việc đã nhận");
 
         tblWork.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -234,7 +228,6 @@ public class ScheduleForm extends javax.swing.JPanel {
         tblWork.setForeground(new java.awt.Color(23, 47, 60));
         tblWork.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblWork.setRowHeight(36);
-        tblWork.setShowVerticalLines(false);
         tblWork.setFillsViewportHeight(true);
         tblWork.setGridColor(new java.awt.Color(223, 232, 235));
         tblWork.setSelectionBackground(new java.awt.Color(225, 245, 241));
@@ -254,15 +247,6 @@ public class ScheduleForm extends javax.swing.JPanel {
                         .addComponent(btnFree)
                         .addGap(9, 9, 9)
                         .addComponent(btnNew))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblFrom)
-                        .addGap(9, 9, 9)
-                        .addComponent(spnFrom, javax.swing.GroupLayout.PREFERRED_SIZE, 198, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(9, 9, 9)
-                        .addComponent(lblRange)
-                        .addGap(9, 9, 9)
-                        .addComponent(btnLoad)
-                        .addGap(0, 0, Short.MAX_VALUE))
                     .addComponent(scrBookings, 0, 826, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(btnMove)
@@ -274,8 +258,19 @@ public class ScheduleForm extends javax.swing.JPanel {
                         .addComponent(btnAccept)
                         .addGap(9, 9, 9)
                         .addComponent(btnComplete))
-                    .addComponent(lblWork)
-                    .addComponent(scrWork, 0, 826, Short.MAX_VALUE))
+                    .addComponent(scrWork, 0, 826, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(lblFrom)
+                                .addGap(9, 9, 9)
+                                .addComponent(spnFrom, javax.swing.GroupLayout.PREFERRED_SIZE, 198, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(9, 9, 9)
+                                .addComponent(lblRange)
+                                .addGap(9, 9, 9)
+                                .addComponent(btnLoad))
+                            .addComponent(lblWork))
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(

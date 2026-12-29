@@ -69,7 +69,6 @@ public class CredentialUploadForm extends javax.swing.JDialog {
         lblFile.setForeground(new java.awt.Color(23, 47, 60));
         lblFile.setText("Chưa chọn tệp");
 
-        btnFile.setBackground(new java.awt.Color(255, 255, 255));
         btnFile.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnFile.setForeground(new java.awt.Color(7, 111, 101));
         btnFile.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/file-t.png"))); // NOI18N
@@ -89,12 +88,12 @@ public class CredentialUploadForm extends javax.swing.JDialog {
         lblPreview.setForeground(new java.awt.Color(23, 47, 60));
         lblPreview.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblPreview.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
+        lblPreview.setText("Ảnh xem trước");
 
         lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setText("PDF, PNG hoặc JPG, tối đa 5 MB. Bản gốc luôn được mã hóa và giữ riêng tư.");
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -184,8 +183,7 @@ public class CredentialUploadForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

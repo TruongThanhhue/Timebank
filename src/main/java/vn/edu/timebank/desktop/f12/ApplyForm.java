@@ -54,7 +54,7 @@ public class ApplyForm extends javax.swing.JDialog {
 
         lblJob.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblJob.setForeground(new java.awt.Color(23, 47, 60));
-        lblJob.setText("…");
+        lblJob.setText("Tên công việc · Giá TimeCoin");
 
         lblMessage.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblMessage.setForeground(new java.awt.Color(23, 47, 60));
@@ -72,7 +72,6 @@ public class ApplyForm extends javax.swing.JDialog {
         lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setText("Gửi đơn xong, hai bên trao đổi và thương lượng giá trong Tin nhắn.");
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -140,8 +139,7 @@ public class ApplyForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

@@ -46,9 +46,8 @@ public class VerifyEmailForm extends javax.swing.JDialog {
 
         lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         lblHint.setForeground(new java.awt.Color(83, 104, 118));
-        lblHint.setText("Chưa cài Gmail thì liên kết nằm ở dòng [DEV MAIL] trong cửa sổ Output của NetBeans.");
+        lblHint.setText("Không thấy thư thì xem mục Spam, hoặc dòng [DEV MAIL] ở máy chủ nếu chưa cài Gmail.");
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -114,8 +113,7 @@ public class VerifyEmailForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

@@ -23,22 +23,27 @@ final class Workspace {
         this.jobHeading=jobHeading;
         this.page=page;
         sidebar.getVerticalScrollBar().setUnitIncrement(22);
-        sidebar.getVerticalScrollBar().setPreferredSize(new Dimension(7,0));
-        sidebar.getVerticalScrollBar().putClientProperty("FlatLaf.style","track: #102D38; thumb: #3B616E;");
+        sidebar.setBackground(Style.NAVY);
+        sidebar.getVerticalScrollBar().setBackground(Style.NAVY);
+        sidebar.getVerticalScrollBar().putClientProperty("FlatLaf.style",
+                "track: #102D38; hoverTrackColor: #102D38; thumb: #6F96A2; hoverThumbColor: #A9C6CE; pressedThumbColor: #D3E5E8");
         page.getVerticalScrollBar().setUnitIncrement(24);
         page.getHorizontalScrollBar().setUnitIncrement(24);
     }
 
     private void navigationButton(JButton button) {
-        button.putClientProperty("FlatLaf.style","arc: 12; borderWidth: 0; focusWidth: 1; hoverBackground: #214653; pressedBackground: #245761; focusedBackground: #214653");
+        button.putClientProperty("JButton.buttonType",null); // kiểu borderless tự pha màu, bấm vào mục đang chọn bị lóe xanh
         button.setMargin(new Insets(0,11,0,4));
         paintSelection(button,false);
     }
 
     private void paintSelection(JButton button, boolean on) {
         if(button==null)return;
-        button.setForeground(on?Color.WHITE:new Color(0xC6D9DF));
+        button.setForeground(on?Color.WHITE:new Color(0xDCE9ED));
         button.setBackground(on?Style.TEAL:Style.NAVY);
+        button.putClientProperty("FlatLaf.style","arc: 12; borderWidth: 0; focusWidth: 1; selectedBackground: #1D4552; selectedForeground: #FFFFFF; "
+                +(on ? "hoverBackground: #09695F; pressedBackground: #095951; focusedBackground: #087E73"
+                     : "hoverBackground: #214653; pressedBackground: #2A5663; focusedBackground: #214653"));
     }
 
     void group(JButton title, JPanel children) {

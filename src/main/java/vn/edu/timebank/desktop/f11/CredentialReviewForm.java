@@ -46,6 +46,7 @@ public class CredentialReviewForm extends javax.swing.JDialog {
         original = source;
         String url = path + (revision == 0 ? "/preview?page=" + page : "/review/" + revision + "/pages/" + page + "?original=" + original);
         Ui.run(this, () -> api.bytes(url), picture -> {
+            lblSheet.setText(null);
             lblSheet.setIcon(new javax.swing.ImageIcon(picture));
             seen.add(page + (original ? " gốc" : " che"));
             int pages = item.get("pages").asInt();
@@ -96,15 +97,17 @@ public class CredentialReviewForm extends javax.swing.JDialog {
 
         lblState.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblState.setForeground(new java.awt.Color(23, 47, 60));
-        lblState.setText("…");
+        lblState.setText("Trạng thái duyệt");
 
         lblSheet.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         lblSheet.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         lblSheet.setForeground(new java.awt.Color(23, 47, 60));
         lblSheet.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSheet.setText("Ảnh chứng chỉ hiện ở đây");
+        lblSheet.setBackground(new java.awt.Color(251, 253, 253));
+        lblSheet.setOpaque(true);
         scrSheet.setViewportView(lblSheet);
 
-        btnPrev.setBackground(new java.awt.Color(255, 255, 255));
         btnPrev.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnPrev.setForeground(new java.awt.Color(7, 111, 101));
         btnPrev.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/left-t.png"))); // NOI18N
@@ -119,7 +122,6 @@ public class CredentialReviewForm extends javax.swing.JDialog {
         lblPage.setForeground(new java.awt.Color(83, 104, 118));
         lblPage.setText("Trang 1");
 
-        btnNext.setBackground(new java.awt.Color(255, 255, 255));
         btnNext.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnNext.setForeground(new java.awt.Color(7, 111, 101));
         btnNext.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/right-t.png"))); // NOI18N
@@ -130,7 +132,6 @@ public class CredentialReviewForm extends javax.swing.JDialog {
             }
         });
 
-        btnToggle.setBackground(new java.awt.Color(255, 255, 255));
         btnToggle.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnToggle.setForeground(new java.awt.Color(7, 111, 101));
         btnToggle.setText("Đối chiếu bản gốc");
@@ -245,7 +246,6 @@ public class CredentialReviewForm extends javax.swing.JDialog {
                 .addGap(16, 16, 16))
         );
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -309,8 +309,7 @@ public class CredentialReviewForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

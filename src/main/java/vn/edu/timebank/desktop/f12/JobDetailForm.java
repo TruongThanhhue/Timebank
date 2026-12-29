@@ -73,15 +73,15 @@ public class JobDetailForm extends javax.swing.JDialog {
 
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
         lblTitle.setForeground(new java.awt.Color(23, 47, 60));
-        lblTitle.setText("…");
+        lblTitle.setText("Tên công việc");
 
         lblInfo.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         lblInfo.setForeground(new java.awt.Color(83, 104, 118));
-        lblInfo.setText("…");
+        lblInfo.setText("Người đăng · Kỹ năng · Hình thức · Giá TimeCoin · Trạng thái");
 
         lblInfo2.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         lblInfo2.setForeground(new java.awt.Color(83, 104, 118));
-        lblInfo2.setText("…");
+        lblInfo2.setText("Hạn nộp · Cấp chứng thực cần có · Số đơn đang chờ");
 
         txtDescription.setColumns(20);
         txtDescription.setEditable(false);
@@ -90,9 +90,10 @@ public class JobDetailForm extends javax.swing.JDialog {
         txtDescription.setWrapStyleWord(true);
         txtDescription.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtDescription.setForeground(new java.awt.Color(23, 47, 60));
+        txtDescription.setText("Mô tả công việc hiện ở đây.");
+        txtDescription.setBackground(new java.awt.Color(251, 253, 253));
         scrDescription.setViewportView(txtDescription);
 
-        btnOwner.setBackground(new java.awt.Color(255, 255, 255));
         btnOwner.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnOwner.setForeground(new java.awt.Color(7, 111, 101));
         btnOwner.setText("Hồ sơ người đăng");
@@ -102,7 +103,6 @@ public class JobDetailForm extends javax.swing.JDialog {
             }
         });
 
-        report.setBackground(new java.awt.Color(255, 255, 255));
         report.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         report.setForeground(new java.awt.Color(7, 111, 101));
         report.setText("Tố cáo tin");
@@ -112,7 +112,6 @@ public class JobDetailForm extends javax.swing.JDialog {
             }
         });
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -195,8 +194,7 @@ public class JobDetailForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

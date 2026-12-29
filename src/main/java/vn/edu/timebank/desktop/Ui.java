@@ -253,13 +253,14 @@ public final class Ui {
         return text.toString();
     }
 
-    /** Hiện ảnh vừa khung w × h. Mảng rỗng thì xóa ảnh. */
+    /** Hiện ảnh vừa khung w × h và bỏ chữ mẫu của nhãn. Mảng rỗng thì xóa ảnh. */
     public static void image(JLabel label, byte[] data, int w, int h) {
         try {
             var picture = data.length == 0 ? null : ImageIO.read(new ByteArrayInputStream(data));
             if (picture == null) { label.setIcon(null); return; }
             double ratio = Math.min((double) w / picture.getWidth(), (double) h / picture.getHeight());
             label.setIcon(new ImageIcon(picture.getScaledInstance((int) Math.max(1, picture.getWidth() * ratio), (int) Math.max(1, picture.getHeight() * ratio), Image.SCALE_SMOOTH)));
+            label.setText(null);
         } catch (Exception e) { label.setIcon(null); }
     }
 

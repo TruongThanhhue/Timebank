@@ -153,7 +153,6 @@
                       <Font name="Segoe UI" size="14" style="0"/>
                     </Property>
                     <Property name="rowHeight" type="int" value="36"/>
-                    <Property name="showVerticalLines" type="boolean" value="false"/>
                     <Property name="fillsViewportHeight" type="boolean" value="true"/>
                     <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="eb" green="e8" red="df" type="rgb"/>
@@ -188,6 +187,10 @@
                     <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="3c" green="2f" red="17" type="rgb"/>
                     </Property>
+                    <Property name="text" type="java.lang.String" value="Ch&#x1ecd;n m&#x1ed9;t c&#x1ea3;nh b&#xe1;o &#x111;&#x1ec3; xem c&#xe1;c h&#x1ee3;p &#x111;&#x1ed3;ng li&#xea;n quan."/>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="fd" green="fd" red="fb" type="rgb"/>
+                    </Property>
                   </Properties>
                 </Component>
               </SubComponents>
@@ -211,9 +214,6 @@
             </Component>
             <Component class="javax.swing.JButton" name="btnSeen">
               <Properties>
-                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
-                </Property>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="14" style="1"/>
                 </Property>
@@ -228,9 +228,6 @@
             </Component>
             <Component class="javax.swing.JButton" name="btnPenalty">
               <Properties>
-                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
-                </Property>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="14" style="1"/>
                 </Property>
@@ -245,9 +242,6 @@
             </Component>
             <Component class="javax.swing.JButton" name="btnDismiss">
               <Properties>
-                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                  <Color blue="ff" green="ff" red="ff" type="rgb"/>
-                </Property>
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="14" style="1"/>
                 </Property>
@@ -327,7 +321,6 @@
                       <Font name="Segoe UI" size="14" style="0"/>
                     </Property>
                     <Property name="rowHeight" type="int" value="36"/>
-                    <Property name="showVerticalLines" type="boolean" value="false"/>
                     <Property name="fillsViewportHeight" type="boolean" value="true"/>
                     <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="eb" green="e8" red="df" type="rgb"/>
@@ -404,7 +397,6 @@
                       <Font name="Segoe UI" size="14" style="0"/>
                     </Property>
                     <Property name="rowHeight" type="int" value="36"/>
-                    <Property name="showVerticalLines" type="boolean" value="false"/>
                     <Property name="fillsViewportHeight" type="boolean" value="true"/>
                     <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="eb" green="e8" red="df" type="rgb"/>

@@ -104,9 +104,9 @@ public class ChatForm extends javax.swing.JPanel {
 
         pnlRooms.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTitle.setText("Tin nhắn");
-        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
+        lblTitle.setText("Tin nhắn");
 
         tblRooms.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -128,7 +128,6 @@ public class ChatForm extends javax.swing.JPanel {
         tblRooms.setForeground(new java.awt.Color(23, 47, 60));
         tblRooms.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblRooms.setRowHeight(36);
-        tblRooms.setShowVerticalLines(false);
         tblRooms.setFillsViewportHeight(true);
         tblRooms.setGridColor(new java.awt.Color(223, 232, 235));
         tblRooms.setSelectionBackground(new java.awt.Color(225, 245, 241));
@@ -152,14 +151,13 @@ public class ChatForm extends javax.swing.JPanel {
 
         pnlThread.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblRoom.setText("Chọn một cuộc trao đổi bên trái");
-        lblRoom.setForeground(new java.awt.Color(23, 47, 60));
         lblRoom.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblRoom.setForeground(new java.awt.Color(23, 47, 60));
+        lblRoom.setText("Chọn một cuộc trao đổi bên trái");
 
-        btnMember.setText("Hồ sơ đối tác");
-        btnMember.setForeground(new java.awt.Color(7, 111, 101));
-        btnMember.setBackground(new java.awt.Color(255, 255, 255));
         btnMember.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnMember.setForeground(new java.awt.Color(7, 111, 101));
+        btnMember.setText("Hồ sơ đối tác");
         btnMember.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnMemberActionPerformed(evt);
@@ -170,58 +168,57 @@ public class ChatForm extends javax.swing.JPanel {
         txtMessages.setContentType("text/html"); // NOI18N
         txtMessages.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtMessages.setForeground(new java.awt.Color(23, 47, 60));
+        txtMessages.setText("Tin nhắn hiện ở đây.");
+        txtMessages.setBackground(new java.awt.Color(251, 253, 253));
         scrMessages.setViewportView(txtMessages);
 
-        btnOffer.setText("Đề xuất giá, giờ");
-        btnOffer.setForeground(new java.awt.Color(7, 111, 101));
-        btnOffer.setBackground(new java.awt.Color(255, 255, 255));
         btnOffer.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnOffer.setForeground(new java.awt.Color(7, 111, 101));
+        btnOffer.setText("Đề xuất giá, giờ");
         btnOffer.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnOfferActionPerformed(evt);
             }
         });
 
-        btnAccept.setText("Chấp nhận đề xuất");
-        btnAccept.setForeground(new java.awt.Color(255, 255, 255));
         btnAccept.setBackground(new java.awt.Color(8, 126, 115));
         btnAccept.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnAccept.setForeground(new java.awt.Color(255, 255, 255));
+        btnAccept.setText("Chấp nhận đề xuất");
         btnAccept.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnAcceptActionPerformed(evt);
             }
         });
 
-        btnProfile.setText("Gửi CV, kỹ năng");
-        btnProfile.setForeground(new java.awt.Color(7, 111, 101));
-        btnProfile.setBackground(new java.awt.Color(255, 255, 255));
         btnProfile.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnProfile.setForeground(new java.awt.Color(7, 111, 101));
         btnProfile.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/user-t.png"))); // NOI18N
+        btnProfile.setText("Gửi CV, kỹ năng");
         btnProfile.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnProfileActionPerformed(evt);
             }
         });
 
-        btnCv.setText("Tải CV");
-        btnCv.setForeground(new java.awt.Color(7, 111, 101));
-        btnCv.setBackground(new java.awt.Color(255, 255, 255));
         btnCv.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnCv.setForeground(new java.awt.Color(7, 111, 101));
+        btnCv.setText("Tải CV");
         btnCv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCvActionPerformed(evt);
             }
         });
 
-        txtMessage.setToolTipText("Tối đa 1000 ký tự, Enter để gửi");
         txtMessage.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtMessage.setForeground(new java.awt.Color(23, 47, 60));
+        txtMessage.setToolTipText("Tối đa 1000 ký tự, Enter để gửi");
 
-        btnSend.setText("Gửi");
-        btnSend.setForeground(new java.awt.Color(255, 255, 255));
         btnSend.setBackground(new java.awt.Color(8, 126, 115));
         btnSend.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnSend.setForeground(new java.awt.Color(255, 255, 255));
         btnSend.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/send-w.png"))); // NOI18N
+        btnSend.setText("Gửi");
         btnSend.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSendActionPerformed(evt);
@@ -276,11 +273,9 @@ public class ChatForm extends javax.swing.JPanel {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(pnlRooms, 160, 218, Short.MAX_VALUE)
-                        .addGap(14, 14, 14)
-                        .addComponent(pnlThread, 560, 599, Short.MAX_VALUE)))
+                .addComponent(pnlRooms, 160, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(14, 14, 14)
+                .addComponent(pnlThread, 560, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
@@ -288,8 +283,8 @@ public class ChatForm extends javax.swing.JPanel {
             .addGroup(layout.createSequentialGroup()
                 .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlRooms, 269, 434, Short.MAX_VALUE)
-                    .addComponent(pnlThread, 269, 434, Short.MAX_VALUE))
+                    .addComponent(pnlRooms, 269, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(pnlThread, 269, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents

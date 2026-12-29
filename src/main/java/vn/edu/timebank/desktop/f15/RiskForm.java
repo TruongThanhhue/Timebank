@@ -17,7 +17,6 @@ public class RiskForm extends javax.swing.JPanel {
     }
 
     private void load() {
-        txtDetail.setText("Chọn một cảnh báo để xem các hợp đồng liên quan.");
         Ui.run(this, () -> new JsonNode[]{api.get("/admin/alerts"), api.get("/admin/suspects"), api.get("/admin/clones")}, r -> {
             Ui.fill(tblAlerts, r[0], a -> new Object[]{Ui.vi(a.get("kind")), Ui.vi(a.get("state")), names(a.get("members")), a.get("total").asInt(), a.get("volume").asLong(), Ui.time(a.get("foundAt")), Ui.text(a.get("reviewer"))});
             Ui.fill(tblSuspects, r[1], s -> new Object[]{Ui.text(s.get("member_a")), Ui.text(s.get("member_b")), s.get("contracts").asInt(), s.get("aHired").asInt(), s.get("bHired").asInt(), s.get("volume").asLong(), Ui.time(s.get("latest"))});
@@ -95,7 +94,6 @@ public class RiskForm extends javax.swing.JPanel {
         tblAlerts.setForeground(new java.awt.Color(23, 47, 60));
         tblAlerts.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblAlerts.setRowHeight(36);
-        tblAlerts.setShowVerticalLines(false);
         tblAlerts.setFillsViewportHeight(true);
         tblAlerts.setGridColor(new java.awt.Color(223, 232, 235));
         tblAlerts.setSelectionBackground(new java.awt.Color(225, 245, 241));
@@ -109,6 +107,8 @@ public class RiskForm extends javax.swing.JPanel {
         txtDetail.setWrapStyleWord(true);
         txtDetail.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtDetail.setForeground(new java.awt.Color(23, 47, 60));
+        txtDetail.setText("Chọn một cảnh báo để xem các hợp đồng liên quan.");
+        txtDetail.setBackground(new java.awt.Color(251, 253, 253));
         scrDetail.setViewportView(txtDetail);
 
         btnScan.setBackground(new java.awt.Color(8, 126, 115));
@@ -121,7 +121,6 @@ public class RiskForm extends javax.swing.JPanel {
             }
         });
 
-        btnSeen.setBackground(new java.awt.Color(255, 255, 255));
         btnSeen.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSeen.setForeground(new java.awt.Color(7, 111, 101));
         btnSeen.setText("Đã xem");
@@ -131,7 +130,6 @@ public class RiskForm extends javax.swing.JPanel {
             }
         });
 
-        btnPenalty.setBackground(new java.awt.Color(255, 255, 255));
         btnPenalty.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnPenalty.setForeground(new java.awt.Color(7, 111, 101));
         btnPenalty.setText("Phạt thành viên");
@@ -141,7 +139,6 @@ public class RiskForm extends javax.swing.JPanel {
             }
         });
 
-        btnDismiss.setBackground(new java.awt.Color(255, 255, 255));
         btnDismiss.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnDismiss.setForeground(new java.awt.Color(166, 59, 50));
         btnDismiss.setText("Bỏ qua");
@@ -210,7 +207,6 @@ public class RiskForm extends javax.swing.JPanel {
         tblSuspects.setForeground(new java.awt.Color(23, 47, 60));
         tblSuspects.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblSuspects.setRowHeight(36);
-        tblSuspects.setShowVerticalLines(false);
         tblSuspects.setFillsViewportHeight(true);
         tblSuspects.setGridColor(new java.awt.Color(223, 232, 235));
         tblSuspects.setSelectionBackground(new java.awt.Color(225, 245, 241));
@@ -258,7 +254,6 @@ public class RiskForm extends javax.swing.JPanel {
         tblClones.setForeground(new java.awt.Color(23, 47, 60));
         tblClones.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblClones.setRowHeight(36);
-        tblClones.setShowVerticalLines(false);
         tblClones.setFillsViewportHeight(true);
         tblClones.setGridColor(new java.awt.Color(223, 232, 235));
         tblClones.setSelectionBackground(new java.awt.Color(225, 245, 241));

@@ -25,9 +25,8 @@ public class ProfileForm extends javax.swing.JPanel {
             me = (JsonNode) r[0];
             lblName.setText(Ui.text(me.get("displayName")));
             lblMode.setText("Hình thức ưu tiên: " + Ui.vi(me.get("preferredMode")));
-            txtBio.setText(Ui.text(me.get("bio")));
+            txtBio.setText(Ui.blank(me.get("bio")) ? "Chưa có phần giới thiệu." : Ui.text(me.get("bio")));
             Ui.image(lblAvatar, (byte[]) r[1], 140, 140);
-            lblAvatar.setText(lblAvatar.getIcon() == null ? "Chưa có ảnh" : "");
             Ui.fill(tblSkills, me.get("skills"), ProfileForm::skill);
         });
     }
@@ -69,45 +68,45 @@ public class ProfileForm extends javax.swing.JPanel {
 
         setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTitle.setText("Hồ sơ của tôi");
-        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
+        lblTitle.setText("Hồ sơ của tôi");
 
-        btnPublic.setText("Việc, đánh giá, chứng chỉ");
-        btnPublic.setForeground(new java.awt.Color(7, 111, 101));
-        btnPublic.setBackground(new java.awt.Color(255, 255, 255));
         btnPublic.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPublic.setForeground(new java.awt.Color(7, 111, 101));
+        btnPublic.setText("Việc, đánh giá, chứng chỉ");
         btnPublic.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnPublicActionPerformed(evt);
             }
         });
 
-        btnEdit.setText("Sửa hồ sơ");
-        btnEdit.setForeground(new java.awt.Color(255, 255, 255));
         btnEdit.setBackground(new java.awt.Color(8, 126, 115));
         btnEdit.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnEdit.setForeground(new java.awt.Color(255, 255, 255));
         btnEdit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/edit-w.png"))); // NOI18N
+        btnEdit.setText("Sửa hồ sơ");
         btnEdit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnEditActionPerformed(evt);
             }
         });
 
+        lblAvatar.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblAvatar.setForeground(new java.awt.Color(23, 47, 60));
         lblAvatar.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblAvatar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
-        lblAvatar.setForeground(new java.awt.Color(23, 47, 60));
-        lblAvatar.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblAvatar.setText("Chưa có ảnh");
 
         pnlBio.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblName.setText("…");
-        lblName.setForeground(new java.awt.Color(7, 111, 101));
         lblName.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
+        lblName.setForeground(new java.awt.Color(7, 111, 101));
+        lblName.setText("Tên hiển thị");
 
-        lblMode.setText("…");
-        lblMode.setForeground(new java.awt.Color(23, 47, 60));
         lblMode.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblMode.setForeground(new java.awt.Color(23, 47, 60));
+        lblMode.setText("Hình thức ưu tiên");
 
         txtBio.setColumns(20);
         txtBio.setEditable(false);
@@ -116,6 +115,8 @@ public class ProfileForm extends javax.swing.JPanel {
         txtBio.setWrapStyleWord(true);
         txtBio.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtBio.setForeground(new java.awt.Color(23, 47, 60));
+        txtBio.setText("Phần giới thiệu hiện ở đây.");
+        txtBio.setBackground(new java.awt.Color(251, 253, 253));
         scrBio.setViewportView(txtBio);
 
         javax.swing.GroupLayout pnlBioLayout = new javax.swing.GroupLayout(pnlBio);
@@ -136,64 +137,59 @@ public class ProfileForm extends javax.swing.JPanel {
                 .addComponent(scrBio, 44, 86, Short.MAX_VALUE))
         );
 
-        btnAvatar.setText("Đổi ảnh đại diện");
-        btnAvatar.setForeground(new java.awt.Color(7, 111, 101));
-        btnAvatar.setBackground(new java.awt.Color(255, 255, 255));
         btnAvatar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnAvatar.setForeground(new java.awt.Color(7, 111, 101));
+        btnAvatar.setText("Đổi ảnh đại diện");
         btnAvatar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnAvatarActionPerformed(evt);
             }
         });
 
-        btnCover.setText("Đổi ảnh bìa");
-        btnCover.setForeground(new java.awt.Color(7, 111, 101));
-        btnCover.setBackground(new java.awt.Color(255, 255, 255));
         btnCover.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnCover.setForeground(new java.awt.Color(7, 111, 101));
+        btnCover.setText("Đổi ảnh bìa");
         btnCover.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCoverActionPerformed(evt);
             }
         });
 
-        btnCv.setText("Tải CV lên");
-        btnCv.setForeground(new java.awt.Color(7, 111, 101));
-        btnCv.setBackground(new java.awt.Color(255, 255, 255));
         btnCv.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnCv.setForeground(new java.awt.Color(7, 111, 101));
+        btnCv.setText("Tải CV lên");
         btnCv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCvActionPerformed(evt);
             }
         });
 
-        btnRemoveCv.setText("Xóa CV");
-        btnRemoveCv.setForeground(new java.awt.Color(166, 59, 50));
-        btnRemoveCv.setBackground(new java.awt.Color(255, 255, 255));
         btnRemoveCv.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRemoveCv.setForeground(new java.awt.Color(166, 59, 50));
+        btnRemoveCv.setText("Xóa CV");
         btnRemoveCv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnRemoveCvActionPerformed(evt);
             }
         });
 
-        lblSkills.setText("Kỹ năng");
-        lblSkills.setForeground(new java.awt.Color(23, 47, 60));
         lblSkills.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSkills.setForeground(new java.awt.Color(23, 47, 60));
+        lblSkills.setText("Kỹ năng");
 
-        btnRemoveSkill.setText("Bỏ kỹ năng");
-        btnRemoveSkill.setForeground(new java.awt.Color(166, 59, 50));
-        btnRemoveSkill.setBackground(new java.awt.Color(255, 255, 255));
         btnRemoveSkill.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRemoveSkill.setForeground(new java.awt.Color(166, 59, 50));
+        btnRemoveSkill.setText("Bỏ kỹ năng");
         btnRemoveSkill.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnRemoveSkillActionPerformed(evt);
             }
         });
 
-        btnAddSkill.setText("Thêm kỹ năng");
-        btnAddSkill.setForeground(new java.awt.Color(255, 255, 255));
         btnAddSkill.setBackground(new java.awt.Color(8, 126, 115));
         btnAddSkill.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnAddSkill.setForeground(new java.awt.Color(255, 255, 255));
+        btnAddSkill.setText("Thêm kỹ năng");
         btnAddSkill.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnAddSkillActionPerformed(evt);
@@ -220,7 +216,6 @@ public class ProfileForm extends javax.swing.JPanel {
         tblSkills.setForeground(new java.awt.Color(23, 47, 60));
         tblSkills.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblSkills.setRowHeight(36);
-        tblSkills.setShowVerticalLines(false);
         tblSkills.setFillsViewportHeight(true);
         tblSkills.setGridColor(new java.awt.Color(223, 232, 235));
         tblSkills.setSelectionBackground(new java.awt.Color(225, 245, 241));
@@ -243,7 +238,7 @@ public class ProfileForm extends javax.swing.JPanel {
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(lblAvatar, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(16, 16, 16)
-                        .addComponent(pnlBio, 236, 585, Short.MAX_VALUE))
+                        .addComponent(pnlBio, 236, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(btnAvatar)
                         .addGap(9, 9, 9)
@@ -272,7 +267,7 @@ public class ProfileForm extends javax.swing.JPanel {
                 .addGap(12, 12, 12)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblAvatar, 140, 146, Short.MAX_VALUE)
-                    .addComponent(pnlBio, 140, 146, Short.MAX_VALUE))
+                    .addComponent(pnlBio, 140, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(12, 12, 12)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
                     .addComponent(btnAvatar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)

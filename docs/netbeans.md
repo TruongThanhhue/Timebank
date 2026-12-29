@@ -14,12 +14,24 @@ Cả 56 màn hình đều có một cặp `.java` và `.form`. NetBeans 29 sinh 
 1. Khởi động máy chủ web TimeBank ở cổng 8081. Giải nén bản Swing vào thư mục riêng, ví dụ `C:\TimebankSwing`.
 2. NetBeans: **File → Open Project**, chọn thư mục `Timebank` có biểu tượng Maven.
 3. Bấm phải vào project, chọn **Set as Main Project**, rồi bấm **Run** (F6).
-4. Đăng nhập bằng tài khoản trên máy chủ đang kết nối hoặc bấm **Đăng ký**. Nếu dùng máy chủ web riêng, thư xác minh hiện trong cửa sổ máy chủ đó khi chưa cấu hình Gmail.
+4. Đăng nhập bằng tài khoản trên máy chủ đang kết nối hoặc bấm **Đăng ký**. Thư xác minh gửi qua Gmail nếu đã làm [bước cài Gmail](#gửi-thư-xác-minh-qua-gmail), nếu chưa thì liên kết hiện ở dòng `[DEV MAIL]` trong cửa sổ máy chủ.
 5. Muốn thử hai người cùng lúc, bấm **Mở thêm cửa sổ** và đăng nhập tài khoản khác. Đóng cửa sổ cuối cùng là chương trình tắt.
 
 ## Dùng chung PostgreSQL với web
 
 Mở `Run_TimeBank.cmd` trong dự án web nếu máy chủ chưa chạy. Ở dự án Swing, mở `Run_Swing.cmd` hoặc nhấn **F6** trong NetBeans. Swing mặc định kết nối `http://127.0.0.1:8081`. Nếu kết nối thất bại, ứng dụng sẽ báo lỗi và dừng. Đóng Swing vẫn giữ nguyên máy chủ web. Để chọn máy chủ cục bộ khác, thêm `-Dtimebank.webPort=8083` vào VM options của action Run và thay số cổng tương ứng.
+
+## Gửi thư xác minh qua Gmail
+
+Máy chủ là nơi gửi thư, nên cấu hình phải nằm ở dự án đang chạy máy chủ. Swing dùng chung máy chủ với web thì đó là dự án web.
+
+1. Mở `Cai_Gmail.cmd` trong dự án Swing.
+2. Nhập địa chỉ Gmail gửi thư và mật khẩu ứng dụng 16 chữ, có dấu cách hay không đều được.
+3. Nhập thư mục dự án web, nơi có `Run_TimeBank.cmd`. Chỉ dùng bản mẫu độc lập thì bấm Enter.
+4. Script gửi một thư thử về chính hộp thư đó. Gửi được mới lưu vào `config/mail.properties` của cả hai dự án.
+5. Tắt máy chủ TimeBank rồi mở lại, sau đó đăng ký bằng một hộp thư thật.
+
+Mật khẩu chỉ nằm trong `config/mail.properties` trên máy, git bỏ qua tệp này. Đừng gửi tệp đó cùng project. Cách tạo mật khẩu ứng dụng ở [docs/identity.md](identity.md#gửi-thư-thật-qua-gmail).
 
 ## Thanh điều hướng và bản đồ
 
@@ -59,13 +71,14 @@ Mở **Source Packages → vn.edu.timebank.desktop**, chọn lớp cần sửa v
 - **f01.SettingsForm** chứa năm tab. Trong Design, chọn từng tab để chỉnh các ô và nút bên trong.
 - **f14.CodeForm** hiển thị mã cho người tạo. Người xác nhận có thể nhập 6 chữ số, quét QR hoặc chọn ảnh bằng trình duyệt. Ảnh được đọc tại thiết bị. Sau khi Swing nhận mã, kiểm tra thông tin rồi nhấn **Xác nhận**.
 
-Design dùng màu và phông chữ của chế độ sáng. Dữ liệu API, ảnh hồ sơ, quyền người dùng, trạng thái menu và giao diện tối chỉ áp dụng khi chạy. Kiểu viền và khoảng cách có thể khác nhẹ theo giao diện NetBeans, FlatLaf và tỉ lệ màn hình.
+Các dòng như "Tên công việc" hay "Mô tả công việc hiện ở đây." trong Design là chữ mẫu, khi chạy được thay bằng dữ liệu thật. Design dùng màu và phông chữ của chế độ sáng. Dữ liệu API, ảnh hồ sơ, quyền người dùng, trạng thái menu và giao diện tối chỉ áp dụng khi chạy. Kiểu viền và khoảng cách có thể khác nhẹ theo giao diện NetBeans, FlatLaf và tỉ lệ màn hình.
 
 | Lớp | Việc |
 | --- | --- |
 | `DesktopApp` | Hàm `main`, mở form đăng nhập |
 | `LocalServer` | Kết nối máy chủ web dùng chung hoặc chạy bản mẫu độc lập |
-| `Workspace`, `Style`, `Mark` | Điều hướng, tùy chọn hiển thị và biểu tượng. Tệp PNG nằm trong `src/main/resources/desktop/icons` |
+| `Workspace`, `Style` | Điều hướng, màu và phông chữ, giao diện sáng và tối |
+| `Mark` | Biểu tượng vẽ bằng nét vector. Tab Design cần tệp ảnh nên form dùng PNG trong `src/main/resources/desktop/icons`, khi chạy `Style.sharp` thay PNG bằng `Mark` cùng tên để không mờ ở màn hình 125%, 150% |
 | `PlacePicker`, `BrowserLocation`, `PlaceMap`, `BrowserInput` | Chọn tọa độ, bản đồ và kết nối cục bộ để nhận vị trí hoặc mã QR |
 | `Api` | Gọi REST API, giữ token đăng nhập |
 | `Ui` | Hàm dùng chung: chạy nền, báo lỗi, đổ bảng, định dạng ngày giờ |
@@ -144,6 +157,7 @@ Form chỉ hiển thị và gọi API. Luật nghiệp vụ nằm ở máy chủ
 | Tải tệp PDF đầu tiên phải chờ lâu | Máy chủ đang dò phông chữ của Windows, có thể mất hơn 30 giây. Các tệp sau nhanh hơn |
 | Cổng 8080 bận | Chương trình tự chọn cổng khác, form vẫn chạy bình thường |
 | Chữ Việt trong cửa sổ Output bị vỡ | Thêm `-J-Dstdout.encoding=UTF-8` vào `netbeans_default_options` trong `etc/netbeans.conf` của NetBeans. Chữ trên form không bị ảnh hưởng |
+| Đăng ký xong không thấy thư | Xem mục Spam. Vẫn không có thì chạy lại `Cai_Gmail.cmd`, nhập đúng thư mục dự án web rồi mở lại máy chủ |
 | Chưa kết nối được TimeBank | Kiểm tra máy chủ web đã chạy và trình duyệt mở được `http://127.0.0.1:8081/api/v1/skills` rồi chạy lại Swing |
 
 Nút **Build** của project không chạy test cho nhanh. Muốn chạy test thì bấm **Test** (Alt+F6). GitHub Actions kiểm tra bản mẫu độc lập trên Windows bằng `tests/desktop.ps1`.

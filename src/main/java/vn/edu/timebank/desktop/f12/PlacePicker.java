@@ -45,7 +45,7 @@ final class PlacePicker {
         cancel();
         field.setText(point==null?"":publish?point.published():point.coordinates());
         gps.setText(point==null?"Vị trí của tôi":"Định vị lại");
-        hint.setText(point==null?(publish?"Bấm bản đồ để chọn nơi làm việc. Vị trí sẽ được làm tròn khoảng 100 m.":"Dùng GPS, bấm bản đồ hoặc nhập tọa độ để tìm việc.") : text+(publish?" · Làm tròn khoảng 100 m":""));
+        hint.setText(point==null?(publish?"Bấm bản đồ để chọn nơi làm việc, sai số khoảng 100 m.":"Dùng GPS, bấm bản đồ hoặc nhập tọa độ để tìm việc.") : text+(publish?" · Làm tròn khoảng 100 m":""));
         map.locate(point,0);
         if(changed!=null)changed.accept(point);
     }

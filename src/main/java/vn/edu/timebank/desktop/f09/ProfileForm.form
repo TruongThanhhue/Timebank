@@ -34,7 +34,7 @@
                   <Group type="102" attributes="0">
                       <Component id="lblAvatar" min="-2" pref="146" max="-2" attributes="0"/>
                       <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
-                      <Component id="pnlBio" min="236" pref="585" max="32767" attributes="0"/>
+                      <Component id="pnlBio" min="236" max="32767" attributes="0"/>
                   </Group>
                   <Group type="102" attributes="0">
                       <Component id="btnAvatar" min="-2" max="-2" attributes="0"/>
@@ -70,7 +70,7 @@
               <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
                   <Component id="lblAvatar" alignment="0" min="140" pref="146" max="32767" attributes="0"/>
-                  <Component id="pnlBio" alignment="0" min="140" pref="146" max="32767" attributes="0"/>
+                  <Component id="pnlBio" alignment="0" min="140" max="32767" attributes="0"/>
               </Group>
               <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="2" attributes="0">
@@ -106,9 +106,6 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnPublic">
       <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
-        </Property>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="1"/>
         </Property>
@@ -150,6 +147,7 @@
           <Color blue="3c" green="2f" red="17" type="rgb"/>
         </Property>
         <Property name="horizontalAlignment" type="int" value="0"/>
+        <Property name="text" type="java.lang.String" value="Ch&#x1b0;a c&#xf3; &#x1ea3;nh"/>
         <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
           <Border info="org.netbeans.modules.form.compat2.border.LineBorderInfo">
             <LineBorder>
@@ -195,7 +193,7 @@
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="65" green="6f" red="7" type="rgb"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="&#x2026;"/>
+            <Property name="text" type="java.lang.String" value="T&#xea;n hi&#x1ec3;n th&#x1ecb;"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblMode">
@@ -206,7 +204,7 @@
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="3c" green="2f" red="17" type="rgb"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="&#x2026;"/>
+            <Property name="text" type="java.lang.String" value="H&#xec;nh th&#x1ee9;c &#x1b0;u ti&#xea;n"/>
           </Properties>
         </Component>
         <Container class="javax.swing.JScrollPane" name="scrBio">
@@ -229,6 +227,10 @@
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="3c" green="2f" red="17" type="rgb"/>
                 </Property>
+                <Property name="text" type="java.lang.String" value="Ph&#x1ea7;n gi&#x1edb;i thi&#x1ec7;u hi&#x1ec7;n &#x1edf; &#x111;&#xe2;y."/>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="fd" green="fd" red="fb" type="rgb"/>
+                </Property>
               </Properties>
             </Component>
           </SubComponents>
@@ -237,9 +239,6 @@
     </Container>
     <Component class="javax.swing.JButton" name="btnAvatar">
       <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
-        </Property>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="1"/>
         </Property>
@@ -254,9 +253,6 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnCover">
       <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
-        </Property>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="1"/>
         </Property>
@@ -271,9 +267,6 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnCv">
       <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
-        </Property>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="1"/>
         </Property>
@@ -288,9 +281,6 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnRemoveCv">
       <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
-        </Property>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="1"/>
         </Property>
@@ -316,9 +306,6 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnRemoveSkill">
       <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
-        </Property>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="1"/>
         </Property>
@@ -375,7 +362,6 @@
               <Font name="Segoe UI" size="14" style="0"/>
             </Property>
             <Property name="rowHeight" type="int" value="36"/>
-            <Property name="showVerticalLines" type="boolean" value="false"/>
             <Property name="fillsViewportHeight" type="boolean" value="true"/>
             <Property name="gridColor" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="eb" green="e8" red="df" type="rgb"/>

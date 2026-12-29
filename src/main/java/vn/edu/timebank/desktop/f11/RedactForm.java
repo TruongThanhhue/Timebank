@@ -92,6 +92,7 @@ public class RedactForm extends javax.swing.JDialog {
         for (Rectangle b : here()) g.fill(b);
         if (extra != null) g.fill(extra);
         g.dispose();
+        lblSheet.setText(null);
         lblSheet.setIcon(new ImageIcon(copy));
     }
 
@@ -127,15 +128,17 @@ public class RedactForm extends javax.swing.JDialog {
 
         lblState.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblState.setForeground(new java.awt.Color(23, 47, 60));
-        lblState.setText("…");
+        lblState.setText("Kéo chuột trên ảnh để che từng vùng");
 
         lblSheet.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         lblSheet.setVerticalAlignment(javax.swing.SwingConstants.TOP);
         lblSheet.setForeground(new java.awt.Color(23, 47, 60));
         lblSheet.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSheet.setText("Ảnh chứng chỉ hiện ở đây");
+        lblSheet.setBackground(new java.awt.Color(251, 253, 253));
+        lblSheet.setOpaque(true);
         scrSheet.setViewportView(lblSheet);
 
-        btnPrev.setBackground(new java.awt.Color(255, 255, 255));
         btnPrev.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnPrev.setForeground(new java.awt.Color(7, 111, 101));
         btnPrev.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/left-t.png"))); // NOI18N
@@ -150,7 +153,6 @@ public class RedactForm extends javax.swing.JDialog {
         lblPage.setForeground(new java.awt.Color(83, 104, 118));
         lblPage.setText("Trang 1");
 
-        btnNext.setBackground(new java.awt.Color(255, 255, 255));
         btnNext.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnNext.setForeground(new java.awt.Color(7, 111, 101));
         btnNext.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/right-t.png"))); // NOI18N
@@ -161,7 +163,6 @@ public class RedactForm extends javax.swing.JDialog {
             }
         });
 
-        btnHints.setBackground(new java.awt.Color(255, 255, 255));
         btnHints.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnHints.setForeground(new java.awt.Color(7, 111, 101));
         btnHints.setText("Tự tìm chữ và mã");
@@ -171,7 +172,6 @@ public class RedactForm extends javax.swing.JDialog {
             }
         });
 
-        btnUndo.setBackground(new java.awt.Color(255, 255, 255));
         btnUndo.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnUndo.setForeground(new java.awt.Color(7, 111, 101));
         btnUndo.setText("Bỏ vùng cuối");
@@ -196,7 +196,6 @@ public class RedactForm extends javax.swing.JDialog {
         chkChecked.setForeground(new java.awt.Color(23, 47, 60));
         chkChecked.setText("Tôi đã xem đủ các trang và thông tin cá nhân đã được che");
 
-        btnRedo.setBackground(new java.awt.Color(255, 255, 255));
         btnRedo.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnRedo.setForeground(new java.awt.Color(7, 111, 101));
         btnRedo.setText("Che lại từ đầu");
@@ -216,7 +215,6 @@ public class RedactForm extends javax.swing.JDialog {
             }
         });
 
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
@@ -292,8 +290,7 @@ public class RedactForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

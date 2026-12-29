@@ -107,22 +107,22 @@ public class JobEditForm extends javax.swing.JDialog {
 
         pnlBody.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Đăng nhu cầu");
 
         pnlDetails.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblName.setText("Tên công việc");
-        lblName.setForeground(new java.awt.Color(23, 47, 60));
         lblName.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblName.setForeground(new java.awt.Color(23, 47, 60));
+        lblName.setText("Tên công việc");
 
         txtTitle.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtTitle.setForeground(new java.awt.Color(23, 47, 60));
 
-        lblDescription.setText("Mô tả (tối đa 3000 ký tự)");
-        lblDescription.setForeground(new java.awt.Color(23, 47, 60));
         lblDescription.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblDescription.setForeground(new java.awt.Color(23, 47, 60));
+        lblDescription.setText("Mô tả (tối đa 3000 ký tự)");
 
         txtDescription.setColumns(20);
         txtDescription.setLineWrap(true);
@@ -132,13 +132,13 @@ public class JobEditForm extends javax.swing.JDialog {
         txtDescription.setForeground(new java.awt.Color(23, 47, 60));
         scrDescription.setViewportView(txtDescription);
 
-        lblSkill.setText("Kỹ năng");
-        lblSkill.setForeground(new java.awt.Color(23, 47, 60));
         lblSkill.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSkill.setForeground(new java.awt.Color(23, 47, 60));
+        lblSkill.setText("Kỹ năng");
 
-        lblMode.setText("Hình thức");
-        lblMode.setForeground(new java.awt.Color(23, 47, 60));
         lblMode.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblMode.setForeground(new java.awt.Color(23, 47, 60));
+        lblMode.setText("Hình thức");
 
         cboSkill.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         cboSkill.setForeground(new java.awt.Color(23, 47, 60));
@@ -153,36 +153,35 @@ public class JobEditForm extends javax.swing.JDialog {
             }
         });
 
-        lblLevel.setText("Cấp chứng thực cần có");
-        lblLevel.setForeground(new java.awt.Color(23, 47, 60));
         lblLevel.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblLevel.setForeground(new java.awt.Color(23, 47, 60));
+        lblLevel.setText("Cấp chứng thực cần có");
 
-        lblPrice.setText("Giá trọn gói (TimeCoin)");
-        lblPrice.setForeground(new java.awt.Color(23, 47, 60));
         lblPrice.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblPrice.setForeground(new java.awt.Color(23, 47, 60));
+        lblPrice.setText("Giá trọn gói (TimeCoin)");
 
         cboLevel.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         cboLevel.setForeground(new java.awt.Color(23, 47, 60));
         cboLevel.setMaximumRowCount(12);
 
-        spnPrice.setModel(new javax.swing.SpinnerNumberModel(30, 1, 1000000000, 5));
         spnPrice.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        spnPrice.setForeground(new java.awt.Color(23, 47, 60));
+        spnPrice.setModel(new javax.swing.SpinnerNumberModel(30, 1, 1000000000, 5));
 
-        lblMax.setText("Số đơn chờ tối đa");
-        lblMax.setForeground(new java.awt.Color(23, 47, 60));
         lblMax.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblMax.setForeground(new java.awt.Color(23, 47, 60));
+        lblMax.setText("Số đơn chờ tối đa");
 
-        lblDeadline.setText("Hạn nộp đơn");
-        lblDeadline.setForeground(new java.awt.Color(23, 47, 60));
         lblDeadline.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblDeadline.setForeground(new java.awt.Color(23, 47, 60));
+        lblDeadline.setText("Hạn nộp đơn");
 
-        spnMax.setModel(new javax.swing.SpinnerNumberModel(10, 1, 50, 1));
         spnMax.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        spnMax.setForeground(new java.awt.Color(23, 47, 60));
+        spnMax.setModel(new javax.swing.SpinnerNumberModel(10, 1, 50, 1));
 
         spnDeadline.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        spnDeadline.setForeground(new java.awt.Color(23, 47, 60));
+        spnDeadline.setModel(new javax.swing.SpinnerDateModel(new java.util.Date(1799028000000L), null, null, java.util.Calendar.MINUTE));
+        spnDeadline.setEditor(new javax.swing.JSpinner.DateEditor(spnDeadline, "HH:mm dd/MM/yyyy"));
 
         javax.swing.GroupLayout pnlDetailsLayout = new javax.swing.GroupLayout(pnlDetails);
         pnlDetails.setLayout(pnlDetailsLayout);
@@ -255,11 +254,10 @@ public class JobEditForm extends javax.swing.JDialog {
 
         pnlLocation.setBackground(new java.awt.Color(255, 255, 255));
 
-        btnGps.setText("Vị trí của tôi");
-        btnGps.setForeground(new java.awt.Color(7, 111, 101));
-        btnGps.setBackground(new java.awt.Color(255, 255, 255));
         btnGps.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnGps.setForeground(new java.awt.Color(7, 111, 101));
         btnGps.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/gps-t.png"))); // NOI18N
+        btnGps.setText("Vị trí của tôi");
         btnGps.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnGpsActionPerformed(evt);
@@ -270,33 +268,31 @@ public class JobEditForm extends javax.swing.JDialog {
         txtPlace.setForeground(new java.awt.Color(23, 47, 60));
         txtPlace.setToolTipText("Dán tọa độ, ví dụ 21.028, 105.852 rồi nhấn Enter");
 
-        btnClear.setText("Bỏ chọn");
-        btnClear.setForeground(new java.awt.Color(7, 111, 101));
-        btnClear.setBackground(new java.awt.Color(255, 255, 255));
         btnClear.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClear.setForeground(new java.awt.Color(7, 111, 101));
+        btnClear.setText("Bỏ chọn");
         btnClear.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnClearActionPerformed(evt);
             }
         });
 
-        lblMap.setText("Bản đồ vị trí");
-        lblMap.setForeground(new java.awt.Color(7, 111, 101));
-        lblMap.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
-        lblMap.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/pin-t.png"))); // NOI18N
-        lblMap.setOpaque(true);
         lblMap.setBackground(new java.awt.Color(231, 240, 239));
+        lblMap.setFont(new java.awt.Font("Segoe UI", 1, 15)); // NOI18N
+        lblMap.setForeground(new java.awt.Color(7, 111, 101));
         lblMap.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblMap.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/pin-t.png"))); // NOI18N
+        lblMap.setText("Bản đồ vị trí");
         lblMap.setToolTipText("Bấm chọn vị trí, kéo để di chuyển, lăn chuột để thu phóng");
+        lblMap.setOpaque(true);
 
-        lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        lblHint.setText("Bấm bản đồ để chọn nơi làm việc. Vị trí sẽ được làm tròn khoảng 100 m.");
+        lblHint.setForeground(new java.awt.Color(83, 104, 118));
+        lblHint.setText("Bấm bản đồ để chọn nơi làm việc, sai số khoảng 100 m.");
 
-        btnZoomOut.setText("−");
-        btnZoomOut.setForeground(new java.awt.Color(7, 111, 101));
-        btnZoomOut.setBackground(new java.awt.Color(255, 255, 255));
         btnZoomOut.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnZoomOut.setForeground(new java.awt.Color(7, 111, 101));
+        btnZoomOut.setText("−");
         btnZoomOut.setToolTipText("Thu nhỏ");
         btnZoomOut.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -304,10 +300,9 @@ public class JobEditForm extends javax.swing.JDialog {
             }
         });
 
-        btnZoomIn.setText("+");
-        btnZoomIn.setForeground(new java.awt.Color(7, 111, 101));
-        btnZoomIn.setBackground(new java.awt.Color(255, 255, 255));
         btnZoomIn.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnZoomIn.setForeground(new java.awt.Color(7, 111, 101));
+        btnZoomIn.setText("+");
         btnZoomIn.setToolTipText("Phóng to");
         btnZoomIn.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -349,13 +344,12 @@ public class JobEditForm extends javax.swing.JDialog {
                     .addComponent(btnZoomIn, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
 
-        budget.setText("Đang kiểm tra số dư…");
-        budget.setForeground(new java.awt.Color(83, 104, 118));
         budget.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        budget.setForeground(new java.awt.Color(83, 104, 118));
+        budget.setText("Đang kiểm tra số dư…");
 
-        btnClose.setForeground(new java.awt.Color(7, 111, 101));
-        btnClose.setBackground(new java.awt.Color(255, 255, 255));
         btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Hủy");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -363,9 +357,9 @@ public class JobEditForm extends javax.swing.JDialog {
             }
         });
 
-        btnSave.setForeground(new java.awt.Color(255, 255, 255));
         btnSave.setBackground(new java.awt.Color(8, 126, 115));
         btnSave.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnSave.setForeground(new java.awt.Color(255, 255, 255));
         btnSave.setText("Đăng nhu cầu");
         btnSave.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -382,9 +376,9 @@ public class JobEditForm extends javax.swing.JDialog {
                 .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblTitle)
                     .addGroup(pnlBodyLayout.createSequentialGroup()
-                        .addComponent(pnlDetails, 380, 510, Short.MAX_VALUE)
+                        .addComponent(pnlDetails, 380, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGap(12, 12, 12)
-                        .addComponent(pnlLocation, 372, 490, Short.MAX_VALUE))
+                        .addComponent(pnlLocation, 372, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(pnlBodyLayout.createSequentialGroup()
                         .addComponent(budget, 180, 345, Short.MAX_VALUE)
                         .addGap(9, 9, 9)
@@ -400,8 +394,8 @@ public class JobEditForm extends javax.swing.JDialog {
                 .addComponent(lblTitle)
                 .addGap(12, 12, 12)
                 .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlDetails, 380, 432, Short.MAX_VALUE)
-                    .addComponent(pnlLocation, 380, 432, Short.MAX_VALUE))
+                    .addComponent(pnlDetails, 380, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(pnlLocation, 380, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(12, 12, 12)
                 .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
                     .addComponent(budget)
@@ -418,8 +412,7 @@ public class JobEditForm extends javax.swing.JDialog {
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();

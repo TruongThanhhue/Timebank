@@ -70,33 +70,31 @@ public class AssistantForm extends javax.swing.JPanel {
 
         setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTitle.setText("Trợ lý");
-        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
+        lblTitle.setText("Trợ lý");
 
-        btnService.setText("Dịch vụ của tôi");
-        btnService.setForeground(new java.awt.Color(7, 111, 101));
-        btnService.setBackground(new java.awt.Color(255, 255, 255));
         btnService.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnService.setForeground(new java.awt.Color(7, 111, 101));
+        btnService.setText("Dịch vụ của tôi");
         btnService.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnServiceActionPerformed(evt);
             }
         });
 
-        btnSlot.setText("Giờ làm của tin");
-        btnSlot.setForeground(new java.awt.Color(7, 111, 101));
-        btnSlot.setBackground(new java.awt.Color(255, 255, 255));
         btnSlot.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnSlot.setForeground(new java.awt.Color(7, 111, 101));
+        btnSlot.setText("Giờ làm của tin");
         btnSlot.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSlotActionPerformed(evt);
             }
         });
 
-        lblThread.setText("Cuộc trò chuyện");
-        lblThread.setForeground(new java.awt.Color(23, 47, 60));
         lblThread.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblThread.setForeground(new java.awt.Color(23, 47, 60));
+        lblThread.setText("Cuộc trò chuyện");
 
         cboThread.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         cboThread.setForeground(new java.awt.Color(23, 47, 60));
@@ -106,21 +104,19 @@ public class AssistantForm extends javax.swing.JPanel {
             }
         });
 
-        btnNew.setText("Cuộc mới");
-        btnNew.setForeground(new java.awt.Color(7, 111, 101));
-        btnNew.setBackground(new java.awt.Color(255, 255, 255));
         btnNew.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnNew.setForeground(new java.awt.Color(7, 111, 101));
         btnNew.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/plus-t.png"))); // NOI18N
+        btnNew.setText("Cuộc mới");
         btnNew.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnNewActionPerformed(evt);
             }
         });
 
-        btnDelete.setText("Xóa cuộc này");
-        btnDelete.setForeground(new java.awt.Color(166, 59, 50));
-        btnDelete.setBackground(new java.awt.Color(255, 255, 255));
         btnDelete.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnDelete.setForeground(new java.awt.Color(166, 59, 50));
+        btnDelete.setText("Xóa cuộc này");
         btnDelete.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnDeleteActionPerformed(evt);
@@ -131,35 +127,37 @@ public class AssistantForm extends javax.swing.JPanel {
         txtChat.setContentType("text/html"); // NOI18N
         txtChat.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtChat.setForeground(new java.awt.Color(23, 47, 60));
+        txtChat.setText("Câu trả lời của trợ lý hiện ở đây.");
+        txtChat.setBackground(new java.awt.Color(251, 253, 253));
         scrChat.setViewportView(txtChat);
 
-        txtQuestion.setToolTipText("Tối đa 500 ký tự, Enter để gửi");
         txtQuestion.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         txtQuestion.setForeground(new java.awt.Color(23, 47, 60));
+        txtQuestion.setToolTipText("Tối đa 500 ký tự, Enter để gửi");
 
-        btnAsk.setText("Hỏi");
-        btnAsk.setForeground(new java.awt.Color(255, 255, 255));
         btnAsk.setBackground(new java.awt.Color(8, 126, 115));
         btnAsk.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnAsk.setForeground(new java.awt.Color(255, 255, 255));
+        btnAsk.setText("Hỏi");
         btnAsk.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnAskActionPerformed(evt);
             }
         });
 
-        lblHint.setText("Ví dụ: tìm người dạy tiếng Anh dưới 50 xu; làm sao mở tranh chấp; tôi còn bao nhiêu xu");
-        lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblHint.setForeground(new java.awt.Color(83, 104, 118));
+        lblHint.setText("Ví dụ: tìm người dạy tiếng Anh dưới 50 xu; làm sao mở tranh chấp; tôi còn bao nhiêu xu");
 
-        lblCards.setText("Kết quả của câu trả lời cuối");
-        lblCards.setForeground(new java.awt.Color(23, 47, 60));
         lblCards.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblCards.setForeground(new java.awt.Color(23, 47, 60));
+        lblCards.setText("Kết quả của câu trả lời cuối");
 
-        btnOpen.setText("Mở");
-        btnOpen.setForeground(new java.awt.Color(255, 255, 255));
         btnOpen.setBackground(new java.awt.Color(8, 126, 115));
         btnOpen.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnOpen.setForeground(new java.awt.Color(255, 255, 255));
         btnOpen.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/open-w.png"))); // NOI18N
+        btnOpen.setText("Mở");
         btnOpen.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnOpenActionPerformed(evt);
@@ -186,7 +184,6 @@ public class AssistantForm extends javax.swing.JPanel {
         tblCards.setForeground(new java.awt.Color(23, 47, 60));
         tblCards.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         tblCards.setRowHeight(36);
-        tblCards.setShowVerticalLines(false);
         tblCards.setFillsViewportHeight(true);
         tblCards.setGridColor(new java.awt.Color(223, 232, 235));
         tblCards.setSelectionBackground(new java.awt.Color(225, 245, 241));

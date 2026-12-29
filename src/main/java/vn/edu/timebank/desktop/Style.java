@@ -8,6 +8,7 @@ import java.awt.event.MouseEvent;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.util.prefs.Preferences;
+import java.util.regex.Pattern;
 
 /** Visual defaults shared by the NetBeans forms and the workspace. */
 public final class Style {
@@ -15,6 +16,7 @@ public final class Style {
     public static final Color TEAL = new Color(0x087E73), NAVY = new Color(0x102D38);
     public static Color PAPER, INK, MUTED, LINE, CANVAS, ACCENT, SOFT;
     public static final Preferences PREF = Preferences.userNodeForPackage(Style.class);
+    private static final Pattern ICON = Pattern.compile("/desktop/icons/([a-z]+)(?:-([a-z]+))?\\.png$");
     public static void setup() {
         boolean dark = PREF.getBoolean("dark", false);
         PAPER = new Color(dark ? 0x1C2A34 : 0xFFFFFF);
@@ -51,9 +53,7 @@ public final class Style {
         UIManager.put("TableHeader.height", 37);
         UIManager.put("TableHeader.font", font(13,true));
         UIManager.put("Table.cellMargins", new Insets(3,9,3,9));
-        UIManager.put("ScrollBar.width", 10);
-        UIManager.put("ScrollBar.thumbArc", 10);
-        UIManager.put("ScrollBar.trackArc", 10);
+        UIManager.put("ScrollBar.width", 12);
         UIManager.put("PasswordField.showRevealButton", true);
     }
     public static Font font(int size, boolean bold) {
@@ -75,7 +75,7 @@ public final class Style {
     private static Color themed(Color color) {
         if (color==null) return null;
         return switch (color.getRGB() & 0xffffff) {
-            case 0xffffff -> PAPER;
+            case 0xffffff, 0xfbfdfd -> PAPER;
             case 0x172f3c -> INK;
             case 0x536876 -> MUTED;
             case 0x076f65 -> ACCENT;
@@ -87,21 +87,28 @@ public final class Style {
         };
     }
 
+    /** Tab Design cần ảnh PNG, nhưng PNG 20 px bị phóng to nên mờ ở màn hình 125%, 150%. Khi chạy thì vẽ lại bằng Mark cùng tên. */
+    private static Icon sharp(Icon icon) {
+        var file=ICON.matcher(icon instanceof ImageIcon image ? String.valueOf(image.getDescription()) : "");
+        return file.find() && Mark.NAMES.contains(file.group(1)) ? new Mark(file.group(1),icon.getIconWidth(),"t".equals(file.group(2)) ? ACCENT : null) : icon;
+    }
+
     /** Apply user preferences once. Geometry and light theme are defined in GUI Builder. */
     public static void polish(Container c) {
         if(c instanceof JComponent part) {
             if(Boolean.TRUE.equals(part.getClientProperty("timebank.styled")))return;
             part.putClientProperty("timebank.styled",Boolean.TRUE);
-            if (PREF.getBoolean("dark",false)) {
-                if(!TEAL.equals(part.getBackground()) && !NAVY.equals(part.getBackground())
-                        && !(part.getParent()!=null && NAVY.equals(part.getParent().getBackground())))
-                    part.setForeground(themed(part.getForeground()));
+            boolean onNavy=part.getParent()!=null && NAVY.equals(part.getParent().getBackground());
+            if (PREF.getBoolean("dark",false) && !onNavy) {
+                if(!TEAL.equals(part.getBackground()) && !NAVY.equals(part.getBackground())) part.setForeground(themed(part.getForeground()));
                 part.setBackground(themed(part.getBackground()));
             }
             var f=part.getFont();
             if(f!=null && !(f instanceof javax.swing.plaf.UIResource) && PREF.getInt("size",100)!=100)
                 part.setFont(font(f.getSize(),f.isBold()));
+            if(part instanceof JLabel l) l.setIcon(sharp(l.getIcon()));
             if(part instanceof JButton b) {
+                b.setIcon(sharp(b.getIcon()));
                 b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
                 if (TEAL.equals(b.getBackground()))
                     b.putClientProperty("FlatLaf.style", "hoverBackground: #09695f; pressedBackground: #095951; borderWidth: 0");
