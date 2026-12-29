@@ -55,8 +55,8 @@ public class ChatForm extends javax.swing.JPanel {
         btnAccept.setEnabled(canOffer && offer() != null);
         btnCv.setEnabled(false);
         if (current == null) return;
-        lblRoom.setText((current.get("employer").asBoolean() ? "Bạn thuê " : "Bạn làm cho ") + Ui.text(current.get("partnerName")) + " · giá đăng " + current.get("jobPrice").asText() + " TimeCoin"
-                + (Ui.blank(current.get("agreedPrice")) ? "" : " · đã chốt " + current.get("agreedHours").asText() + " giờ, " + current.get("agreedPrice").asText() + " TimeCoin, bắt đầu " + Ui.time(current.get("agreedStartsAt"))));
+        lblRoom.setText((current.get("employer").asBoolean() ? "Bạn thuê " : "Bạn làm cho ") + Ui.text(current.get("partnerName"))
+                + (Ui.blank(current.get("agreedPrice")) ? " · giá đăng " + current.get("jobPrice").asText() + " TimeCoin" : " · đã chốt " + current.get("agreedHours").asText() + " giờ, " + current.get("agreedPrice").asText() + " TimeCoin, bắt đầu " + Ui.time(current.get("agreedStartsAt"))));
         var html = new StringBuilder("<html><body style='font-family:Segoe UI'>");
         html.append(line(current.get("employer").asBoolean(), Ui.text(current.get("letter")), "Lời ứng tuyển · " + Ui.time(current.get("appliedAt"))));
         for (JsonNode m : messages) {

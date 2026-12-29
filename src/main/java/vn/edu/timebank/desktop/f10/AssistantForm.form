@@ -23,7 +23,7 @@
                   <Group type="102" alignment="0" attributes="0">
                       <Component id="lblThread" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
-                      <Component id="cboThread" min="-2" pref="320" max="-2" attributes="0"/>
+                      <Component id="cboThread" min="-2" pref="240" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="btnNew" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
@@ -38,7 +38,7 @@
                       <EmptySpace max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Component id="lblCards" alignment="0" min="-2" max="-2" attributes="0"/>
-                          <Component id="scrCards" alignment="0" min="-2" pref="320" max="-2" attributes="0"/>
+                          <Component id="scrCards" alignment="0" min="-2" pref="300" max="-2" attributes="0"/>
                           <Component id="btnOpen" alignment="0" min="-2" max="-2" attributes="0"/>
                       </Group>
                   </Group>

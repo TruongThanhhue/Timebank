@@ -90,7 +90,8 @@ public final class Api {
     }
 
     private byte[] send(String method, String path, String type, BodyPublisher body, String content) throws Exception {
-        var request = HttpRequest.newBuilder(URI.create(server + "/api/v1" + path)).timeout(Duration.ofSeconds(30)).method(method, body);
+        // Tệp PDF đầu tiên trên máy Windows có thể mất hơn 30 giây vì máy chủ phải dò phông chữ, nên chờ tới 4 phút
+        var request = HttpRequest.newBuilder(URI.create(server + "/api/v1" + path)).timeout(Duration.ofMinutes(4)).method(method, body);
         if (type != null) request.header("Content-Type", type);
         if (token != null) request.header("Authorization", "Bearer " + token);
         // Lệnh có tiền cần Idempotency-Key. Mất mạng giữa chừng thì giữ khóa cũ, bấm lại không bị trừ tiền hai lần.

@@ -115,6 +115,7 @@ Form chỉ hiển thị và gọi API. Luật nghiệp vụ nằm ở máy chủ
 | `Could not resolve dependencies` | Mất mạng ở lần chạy đầu. Có mạng rồi bấm Run lại |
 | Báo "TimeBank đang chạy rồi" | Chương trình cũ còn mở. Đóng nó, hoặc bấm nút vuông đỏ trong cửa sổ Output |
 | PostgreSQL không bật, mã lỗi `0xc0000135` hoặc `-1073741515` | Máy thiếu [Visual C++ Redistributable x64](https://aka.ms/vs/17/release/vc_redist.x64.exe), cài rồi chạy lại |
+| Tải tệp PDF đầu tiên phải chờ lâu | Máy chủ đang dò phông chữ của Windows, có thể mất hơn 30 giây. Các tệp sau nhanh hơn |
 | Cổng 8080 bận | Chương trình tự chọn cổng khác, form vẫn chạy bình thường |
 | Chữ Việt trong cửa sổ Output bị vỡ | Thêm `-J-Dstdout.encoding=UTF-8` vào `netbeans_default_options` trong `etc/netbeans.conf` của NetBeans. Chữ trên form không bị ảnh hưởng |
 | Vẫn lỗi | Xóa thư mục `.runtime/netbeans` rồi bấm Run lại |
