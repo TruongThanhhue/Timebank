@@ -42,24 +42,53 @@ public class ApplicantForm extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlBody = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
-        scrApplications = new javax.swing.JScrollPane();
-        tblApplications = new javax.swing.JTable();
-        btnAccept = new javax.swing.JButton();
-        btnReject = new javax.swing.JButton();
-        btnChat = new javax.swing.JButton();
-        btnProfile = new javax.swing.JButton();
         btnPrev = new javax.swing.JButton();
         lblPage = new javax.swing.JLabel();
         btnNext = new javax.swing.JButton();
+        scrApplications = new javax.swing.JScrollPane();
+        tblApplications = new javax.swing.JTable();
         btnClose = new javax.swing.JButton();
+        btnProfile = new javax.swing.JButton();
+        btnChat = new javax.swing.JButton();
+        btnReject = new javax.swing.JButton();
+        btnAccept = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Đơn ứng tuyển");
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        pnlBody.setBackground(new java.awt.Color(255, 255, 255));
+
         lblTitle.setText("Đơn ứng tuyển");
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+
+        btnPrev.setText("Trang trước");
+        btnPrev.setForeground(new java.awt.Color(7, 111, 101));
+        btnPrev.setBackground(new java.awt.Color(255, 255, 255));
+        btnPrev.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPrev.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/left-t.png"))); // NOI18N
+        btnPrev.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPrevActionPerformed(evt);
+            }
+        });
+
+        lblPage.setText("Trang 1");
+        lblPage.setForeground(new java.awt.Color(83, 104, 118));
+        lblPage.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+
+        btnNext.setText("Trang sau");
+        btnNext.setForeground(new java.awt.Color(7, 111, 101));
+        btnNext.setBackground(new java.awt.Color(255, 255, 255));
+        btnNext.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnNext.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/right-t.png"))); // NOI18N
+        btnNext.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnNextActionPerformed(evt);
+            }
+        });
 
         tblApplications.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -77,108 +106,128 @@ public class ApplicantForm extends javax.swing.JDialog {
                 return canEdit [columnIndex];
             }
         });
-        tblApplications.setRowHeight(26);
         tblApplications.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblApplications.setForeground(new java.awt.Color(23, 47, 60));
+        tblApplications.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblApplications.setRowHeight(36);
+        tblApplications.setShowVerticalLines(false);
+        tblApplications.setFillsViewportHeight(true);
+        tblApplications.setGridColor(new java.awt.Color(223, 232, 235));
+        tblApplications.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblApplications.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrApplications.setViewportView(tblApplications);
 
-        btnAccept.setBackground(new java.awt.Color(15, 118, 110));
-        btnAccept.setForeground(new java.awt.Color(255, 255, 255));
-        btnAccept.setText("Chọn người này");
-        btnAccept.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnAcceptActionPerformed(evt);
-            }
-        });
-
-        btnReject.setText("Từ chối / bỏ chọn");
-        btnReject.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnRejectActionPerformed(evt);
-            }
-        });
-
-        btnChat.setText("Nhắn tin, thương lượng");
-        btnChat.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnChatActionPerformed(evt);
-            }
-        });
-
-        btnProfile.setText("Xem hồ sơ");
-        btnProfile.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnProfileActionPerformed(evt);
-            }
-        });
-
-        btnPrev.setText("Trang trước");
-        btnPrev.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnPrevActionPerformed(evt);
-            }
-        });
-
-        lblPage.setText("Trang 1");
-
-        btnNext.setText("Trang sau");
-        btnNext.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNextActionPerformed(evt);
-            }
-        });
-
         btnClose.setText("Đóng");
+        btnClose.setForeground(new java.awt.Color(7, 111, 101));
+        btnClose.setBackground(new java.awt.Color(255, 255, 255));
+        btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCloseActionPerformed(evt);
             }
         });
 
+        btnProfile.setText("Xem hồ sơ");
+        btnProfile.setForeground(new java.awt.Color(7, 111, 101));
+        btnProfile.setBackground(new java.awt.Color(255, 255, 255));
+        btnProfile.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnProfile.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/user-t.png"))); // NOI18N
+        btnProfile.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnProfileActionPerformed(evt);
+            }
+        });
+
+        btnChat.setText("Nhắn tin, thương lượng");
+        btnChat.setForeground(new java.awt.Color(7, 111, 101));
+        btnChat.setBackground(new java.awt.Color(255, 255, 255));
+        btnChat.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnChat.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/chat-t.png"))); // NOI18N
+        btnChat.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnChatActionPerformed(evt);
+            }
+        });
+
+        btnReject.setText("Từ chối / bỏ chọn");
+        btnReject.setForeground(new java.awt.Color(166, 59, 50));
+        btnReject.setBackground(new java.awt.Color(255, 255, 255));
+        btnReject.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnReject.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRejectActionPerformed(evt);
+            }
+        });
+
+        btnAccept.setText("Chọn người này");
+        btnAccept.setForeground(new java.awt.Color(255, 255, 255));
+        btnAccept.setBackground(new java.awt.Color(8, 126, 115));
+        btnAccept.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnAccept.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAcceptActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout pnlBodyLayout = new javax.swing.GroupLayout(pnlBody);
+        pnlBody.setLayout(pnlBodyLayout);
+        pnlBodyLayout.setHorizontalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addComponent(lblTitle, 120, 450, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnPrev)
+                        .addGap(9, 9, 9)
+                        .addComponent(lblPage)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnNext))
+                    .addComponent(scrApplications, 0, 850, Short.MAX_VALUE)
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addComponent(btnClose)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnProfile)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnChat)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnReject)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnAccept)))
+                .addGap(20, 20, 20))
+        );
+        pnlBodyLayout.setVerticalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblTitle)
+                    .addComponent(btnPrev, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblPage)
+                    .addComponent(btnNext, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(13, 13, 13)
+                .addComponent(scrApplications, 120, 320, Short.MAX_VALUE)
+                .addGap(13, 13, 13)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnProfile, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnChat, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnReject, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnAccept, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(20, 20, 20))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
-                    .addComponent(scrApplications, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnAccept)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnReject)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnChat)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnProfile)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnPrev)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblPage)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnNext)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnClose)))
-                .addContainerGap())
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrApplications, 0, 320, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnAccept)
-                    .addComponent(btnReject)
-                    .addComponent(btnChat)
-                    .addComponent(btnProfile)
-                    .addComponent(btnPrev)
-                    .addComponent(lblPage)
-                    .addComponent(btnNext)
-                    .addComponent(btnClose))
-                .addContainerGap())
+                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
@@ -226,6 +275,7 @@ public class ApplicantForm extends javax.swing.JDialog {
     private javax.swing.JButton btnReject;
     private javax.swing.JLabel lblPage;
     private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlBody;
     private javax.swing.JScrollPane scrApplications;
     private javax.swing.JTable tblApplications;
     // End of variables declaration//GEN-END:variables

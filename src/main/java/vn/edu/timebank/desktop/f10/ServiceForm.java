@@ -38,6 +38,7 @@ public class ServiceForm extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlBody = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
         lblHint = new javax.swing.JLabel();
         scrOffers = new javax.swing.JScrollPane();
@@ -58,11 +59,14 @@ public class ServiceForm extends javax.swing.JDialog {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Dịch vụ của tôi");
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        pnlBody.setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Dịch vụ của tôi");
 
-        lblHint.setForeground(new java.awt.Color(100, 116, 139));
+        lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setText("Người khác hỏi trợ lý sẽ tìm thấy dịch vụ đang bật.");
 
         tblOffers.setModel(new javax.swing.table.DefaultTableModel(
@@ -81,25 +85,59 @@ public class ServiceForm extends javax.swing.JDialog {
                 return canEdit [columnIndex];
             }
         });
-        tblOffers.setRowHeight(26);
         tblOffers.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblOffers.setForeground(new java.awt.Color(23, 47, 60));
+        tblOffers.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblOffers.setRowHeight(36);
+        tblOffers.setShowVerticalLines(false);
+        tblOffers.setFillsViewportHeight(true);
+        tblOffers.setGridColor(new java.awt.Color(223, 232, 235));
+        tblOffers.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblOffers.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrOffers.setViewportView(tblOffers);
 
+        lblSkill.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSkill.setForeground(new java.awt.Color(23, 47, 60));
         lblSkill.setText("Kỹ năng");
 
+        cboSkill.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        cboSkill.setForeground(new java.awt.Color(23, 47, 60));
+
+        lblName.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblName.setForeground(new java.awt.Color(23, 47, 60));
         lblName.setText("Tiêu đề");
 
+        txtTitle.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtTitle.setForeground(new java.awt.Color(23, 47, 60));
+
+        lblMode.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblMode.setForeground(new java.awt.Color(23, 47, 60));
         lblMode.setText("Hình thức");
 
+        cboMode.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        cboMode.setForeground(new java.awt.Color(23, 47, 60));
+
+        lblPrice.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblPrice.setForeground(new java.awt.Color(23, 47, 60));
         lblPrice.setText("Giá (TimeCoin)");
 
+        spnPrice.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         spnPrice.setModel(new javax.swing.SpinnerNumberModel(30, 1, 1000000, 5));
 
+        chkTeaching.setBackground(new java.awt.Color(255, 255, 255));
+        chkTeaching.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        chkTeaching.setForeground(new java.awt.Color(23, 47, 60));
         chkTeaching.setText("Có dạy kỹ năng này");
 
+        chkPublished.setBackground(new java.awt.Color(255, 255, 255));
+        chkPublished.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        chkPublished.setForeground(new java.awt.Color(23, 47, 60));
         chkPublished.setSelected(true);
         chkPublished.setText("Cho người khác tìm thấy");
 
+        btnClose.setBackground(new java.awt.Color(255, 255, 255));
+        btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -107,7 +145,8 @@ public class ServiceForm extends javax.swing.JDialog {
             }
         });
 
-        btnSave.setBackground(new java.awt.Color(15, 118, 110));
+        btnSave.setBackground(new java.awt.Color(8, 126, 115));
+        btnSave.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSave.setForeground(new java.awt.Color(255, 255, 255));
         btnSave.setText("Lưu dịch vụ");
         btnSave.addActionListener(new java.awt.event.ActionListener() {
@@ -116,73 +155,85 @@ public class ServiceForm extends javax.swing.JDialog {
             }
         });
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
+        javax.swing.GroupLayout pnlBodyLayout = new javax.swing.GroupLayout(pnlBody);
+        pnlBody.setLayout(pnlBodyLayout);
+        pnlBodyLayout.setHorizontalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblHint, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(scrOffers, 0, 640, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblSkill)
                             .addComponent(lblName)
                             .addComponent(lblMode)
                             .addComponent(lblPrice))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGap(9, 9, 9)
+                        .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(cboSkill, 0, 360, Short.MAX_VALUE)
                             .addComponent(txtTitle, 0, 360, Short.MAX_VALUE)
                             .addComponent(cboMode, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(spnPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(layout.createSequentialGroup()
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
                         .addComponent(chkTeaching)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(chkPublished))
-                    .addGroup(layout.createSequentialGroup()
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
                         .addComponent(btnClose)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnSave)))
-                .addContainerGap())
+                .addGap(20, 20, 20))
+        );
+        pnlBodyLayout.setVerticalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addComponent(lblTitle)
+                .addGap(10, 10, 10)
+                .addComponent(lblHint)
+                .addGap(10, 10, 10)
+                .addComponent(scrOffers, 0, 180, Short.MAX_VALUE)
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblSkill)
+                    .addComponent(cboSkill, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblName)
+                    .addComponent(txtTitle, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblMode)
+                    .addComponent(cboMode, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblPrice)
+                    .addComponent(spnPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(chkTeaching)
+                    .addComponent(chkPublished))
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(20, 20, 20))
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblHint)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrOffers, 0, 180, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblSkill)
-                    .addComponent(cboSkill, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblName)
-                    .addComponent(txtTitle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblMode)
-                    .addComponent(cboMode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblPrice)
-                    .addComponent(spnPrice, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(chkTeaching)
-                    .addComponent(chkPublished))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnClose)
-                    .addComponent(btnSave))
-                .addContainerGap())
+                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
@@ -210,6 +261,7 @@ public class ServiceForm extends javax.swing.JDialog {
     private javax.swing.JLabel lblPrice;
     private javax.swing.JLabel lblSkill;
     private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlBody;
     private javax.swing.JScrollPane scrOffers;
     private javax.swing.JSpinner spnPrice;
     private javax.swing.JTable tblOffers;

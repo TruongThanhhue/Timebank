@@ -52,49 +52,32 @@ public class AssistantForm extends javax.swing.JPanel {
     private void initComponents() {
 
         lblTitle = new javax.swing.JLabel();
+        btnService = new javax.swing.JButton();
+        btnSlot = new javax.swing.JButton();
         lblThread = new javax.swing.JLabel();
         cboThread = new javax.swing.JComboBox<>();
         btnNew = new javax.swing.JButton();
         btnDelete = new javax.swing.JButton();
-        btnService = new javax.swing.JButton();
-        btnSlot = new javax.swing.JButton();
         scrChat = new javax.swing.JScrollPane();
         txtChat = new javax.swing.JEditorPane();
-        lblCards = new javax.swing.JLabel();
-        scrCards = new javax.swing.JScrollPane();
-        tblCards = new javax.swing.JTable();
-        btnOpen = new javax.swing.JButton();
         txtQuestion = new javax.swing.JTextField();
         btnAsk = new javax.swing.JButton();
         lblHint = new javax.swing.JLabel();
+        lblCards = new javax.swing.JLabel();
+        btnOpen = new javax.swing.JButton();
+        scrCards = new javax.swing.JScrollPane();
+        tblCards = new javax.swing.JTable();
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        setBackground(new java.awt.Color(255, 255, 255));
+
         lblTitle.setText("Trợ lý");
-
-        lblThread.setText("Cuộc trò chuyện");
-
-        cboThread.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                cboThreadActionPerformed(evt);
-            }
-        });
-
-        btnNew.setText("Cuộc mới");
-        btnNew.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNewActionPerformed(evt);
-            }
-        });
-
-        btnDelete.setText("Xóa cuộc này");
-        btnDelete.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnDeleteActionPerformed(evt);
-            }
-        });
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
 
         btnService.setText("Dịch vụ của tôi");
+        btnService.setForeground(new java.awt.Color(7, 111, 101));
+        btnService.setBackground(new java.awt.Color(255, 255, 255));
+        btnService.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnService.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnServiceActionPerformed(evt);
@@ -102,18 +85,86 @@ public class AssistantForm extends javax.swing.JPanel {
         });
 
         btnSlot.setText("Giờ làm của tin");
+        btnSlot.setForeground(new java.awt.Color(7, 111, 101));
+        btnSlot.setBackground(new java.awt.Color(255, 255, 255));
+        btnSlot.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSlot.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSlotActionPerformed(evt);
             }
         });
 
+        lblThread.setText("Cuộc trò chuyện");
+        lblThread.setForeground(new java.awt.Color(23, 47, 60));
+        lblThread.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+
+        cboThread.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        cboThread.setForeground(new java.awt.Color(23, 47, 60));
+        cboThread.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cboThreadActionPerformed(evt);
+            }
+        });
+
+        btnNew.setText("Cuộc mới");
+        btnNew.setForeground(new java.awt.Color(7, 111, 101));
+        btnNew.setBackground(new java.awt.Color(255, 255, 255));
+        btnNew.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnNew.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/plus-t.png"))); // NOI18N
+        btnNew.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnNewActionPerformed(evt);
+            }
+        });
+
+        btnDelete.setText("Xóa cuộc này");
+        btnDelete.setForeground(new java.awt.Color(166, 59, 50));
+        btnDelete.setBackground(new java.awt.Color(255, 255, 255));
+        btnDelete.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnDelete.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeleteActionPerformed(evt);
+            }
+        });
+
         txtChat.setEditable(false);
         txtChat.setContentType("text/html"); // NOI18N
+        txtChat.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtChat.setForeground(new java.awt.Color(23, 47, 60));
         scrChat.setViewportView(txtChat);
 
-        lblCards.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        txtQuestion.setToolTipText("Tối đa 500 ký tự, Enter để gửi");
+        txtQuestion.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtQuestion.setForeground(new java.awt.Color(23, 47, 60));
+
+        btnAsk.setText("Hỏi");
+        btnAsk.setForeground(new java.awt.Color(255, 255, 255));
+        btnAsk.setBackground(new java.awt.Color(8, 126, 115));
+        btnAsk.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnAsk.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAskActionPerformed(evt);
+            }
+        });
+
+        lblHint.setText("Ví dụ: tìm người dạy tiếng Anh dưới 50 xu; làm sao mở tranh chấp; tôi còn bao nhiêu xu");
+        lblHint.setForeground(new java.awt.Color(83, 104, 118));
+        lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+
         lblCards.setText("Kết quả của câu trả lời cuối");
+        lblCards.setForeground(new java.awt.Color(23, 47, 60));
+        lblCards.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+
+        btnOpen.setText("Mở");
+        btnOpen.setForeground(new java.awt.Color(255, 255, 255));
+        btnOpen.setBackground(new java.awt.Color(8, 126, 115));
+        btnOpen.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnOpen.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/open-w.png"))); // NOI18N
+        btnOpen.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnOpenActionPerformed(evt);
+            }
+        });
 
         tblCards.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -131,96 +182,80 @@ public class AssistantForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblCards.setRowHeight(26);
         tblCards.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblCards.setForeground(new java.awt.Color(23, 47, 60));
+        tblCards.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblCards.setRowHeight(36);
+        tblCards.setShowVerticalLines(false);
+        tblCards.setFillsViewportHeight(true);
+        tblCards.setGridColor(new java.awt.Color(223, 232, 235));
+        tblCards.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblCards.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrCards.setViewportView(tblCards);
-
-        btnOpen.setBackground(new java.awt.Color(15, 118, 110));
-        btnOpen.setForeground(new java.awt.Color(255, 255, 255));
-        btnOpen.setText("Mở");
-        btnOpen.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnOpenActionPerformed(evt);
-            }
-        });
-
-        txtQuestion.setToolTipText("Tối đa 500 ký tự, Enter để gửi");
-
-        btnAsk.setBackground(new java.awt.Color(15, 118, 110));
-        btnAsk.setForeground(new java.awt.Color(255, 255, 255));
-        btnAsk.setText("Hỏi");
-        btnAsk.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnAskActionPerformed(evt);
-            }
-        });
-
-        lblHint.setForeground(new java.awt.Color(100, 116, 139));
-        lblHint.setText("Ví dụ: tìm người dạy tiếng Anh dưới 50 xu; làm sao mở tranh chấp; tôi còn bao nhiêu xu");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblThread)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cboThread, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnNew)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnDelete)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblTitle, 0, 350, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
                         .addComponent(btnService)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnSlot))
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(scrChat, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblCards)
-                            .addComponent(scrCards, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnOpen)))
+                        .addComponent(lblThread)
+                        .addGap(9, 9, 9)
+                        .addComponent(cboThread, 100, 384, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnNew)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnDelete))
+                    .addComponent(scrChat, 0, 812, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(txtQuestion, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtQuestion, 220, 700, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
                         .addComponent(btnAsk))
-                    .addComponent(lblHint, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
+                    .addComponent(lblHint, 0, 812, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblCards, 0, 420, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnOpen))
+                    .addComponent(scrCards, 0, 812, Short.MAX_VALUE))
+                .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGap(16, 16, 16)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblTitle)
+                    .addComponent(btnService, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSlot, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
                     .addComponent(lblThread)
-                    .addComponent(cboThread, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnNew)
-                    .addComponent(btnDelete)
-                    .addComponent(btnService)
-                    .addComponent(btnSlot))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(scrChat, 0, 400, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblCards)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(scrCards, 0, 330, Short.MAX_VALUE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnOpen)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtQuestion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnAsk))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(cboThread, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnNew, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addComponent(scrChat, 90, 180, Short.MAX_VALUE)
+                .addGap(8, 8, 8)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(txtQuestion, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnAsk, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
                 .addComponent(lblHint)
-                .addContainerGap())
+                .addGap(8, 8, 8)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblCards)
+                    .addComponent(btnOpen, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addComponent(scrCards, 70, 123, Short.MAX_VALUE)
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 

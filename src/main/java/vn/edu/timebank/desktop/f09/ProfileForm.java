@@ -49,52 +49,97 @@ public class ProfileForm extends javax.swing.JPanel {
     private void initComponents() {
 
         lblTitle = new javax.swing.JLabel();
+        btnPublic = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
         lblAvatar = new javax.swing.JLabel();
+        pnlBio = new javax.swing.JPanel();
         lblName = new javax.swing.JLabel();
         lblMode = new javax.swing.JLabel();
         scrBio = new javax.swing.JScrollPane();
         txtBio = new javax.swing.JTextArea();
-        btnEdit = new javax.swing.JButton();
         btnAvatar = new javax.swing.JButton();
         btnCover = new javax.swing.JButton();
         btnCv = new javax.swing.JButton();
         btnRemoveCv = new javax.swing.JButton();
-        btnPublic = new javax.swing.JButton();
         lblSkills = new javax.swing.JLabel();
+        btnRemoveSkill = new javax.swing.JButton();
+        btnAddSkill = new javax.swing.JButton();
         scrSkills = new javax.swing.JScrollPane();
         tblSkills = new javax.swing.JTable();
-        btnAddSkill = new javax.swing.JButton();
-        btnRemoveSkill = new javax.swing.JButton();
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        setBackground(new java.awt.Color(255, 255, 255));
+
         lblTitle.setText("Hồ sơ của tôi");
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
 
-        lblAvatar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
-        lblAvatar.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        btnPublic.setText("Việc, đánh giá, chứng chỉ");
+        btnPublic.setForeground(new java.awt.Color(7, 111, 101));
+        btnPublic.setBackground(new java.awt.Color(255, 255, 255));
+        btnPublic.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPublic.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPublicActionPerformed(evt);
+            }
+        });
 
-        lblName.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
-        lblName.setText("…");
-
-        lblMode.setText("…");
-
-        txtBio.setColumns(20);
-        txtBio.setEditable(false);
-        txtBio.setLineWrap(true);
-        txtBio.setRows(4);
-        txtBio.setWrapStyleWord(true);
-        scrBio.setViewportView(txtBio);
-
-        btnEdit.setBackground(new java.awt.Color(15, 118, 110));
-        btnEdit.setForeground(new java.awt.Color(255, 255, 255));
         btnEdit.setText("Sửa hồ sơ");
+        btnEdit.setForeground(new java.awt.Color(255, 255, 255));
+        btnEdit.setBackground(new java.awt.Color(8, 126, 115));
+        btnEdit.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnEdit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/edit-w.png"))); // NOI18N
         btnEdit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnEditActionPerformed(evt);
             }
         });
 
+        lblAvatar.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblAvatar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)));
+        lblAvatar.setForeground(new java.awt.Color(23, 47, 60));
+        lblAvatar.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+
+        pnlBio.setBackground(new java.awt.Color(255, 255, 255));
+
+        lblName.setText("…");
+        lblName.setForeground(new java.awt.Color(7, 111, 101));
+        lblName.setFont(new java.awt.Font("Segoe UI", 1, 16)); // NOI18N
+
+        lblMode.setText("…");
+        lblMode.setForeground(new java.awt.Color(23, 47, 60));
+        lblMode.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+
+        txtBio.setColumns(20);
+        txtBio.setEditable(false);
+        txtBio.setLineWrap(true);
+        txtBio.setRows(4);
+        txtBio.setWrapStyleWord(true);
+        txtBio.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtBio.setForeground(new java.awt.Color(23, 47, 60));
+        scrBio.setViewportView(txtBio);
+
+        javax.swing.GroupLayout pnlBioLayout = new javax.swing.GroupLayout(pnlBio);
+        pnlBio.setLayout(pnlBioLayout);
+        pnlBioLayout.setHorizontalGroup(
+            pnlBioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(lblName, 0, 416, Short.MAX_VALUE)
+            .addComponent(lblMode, 0, 416, Short.MAX_VALUE)
+            .addComponent(scrBio, 0, 416, Short.MAX_VALUE)
+        );
+        pnlBioLayout.setVerticalGroup(
+            pnlBioLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBioLayout.createSequentialGroup()
+                .addComponent(lblName)
+                .addGap(7, 7, 7)
+                .addComponent(lblMode)
+                .addGap(7, 7, 7)
+                .addComponent(scrBio, 44, 86, Short.MAX_VALUE))
+        );
+
         btnAvatar.setText("Đổi ảnh đại diện");
+        btnAvatar.setForeground(new java.awt.Color(7, 111, 101));
+        btnAvatar.setBackground(new java.awt.Color(255, 255, 255));
+        btnAvatar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnAvatar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnAvatarActionPerformed(evt);
@@ -102,6 +147,9 @@ public class ProfileForm extends javax.swing.JPanel {
         });
 
         btnCover.setText("Đổi ảnh bìa");
+        btnCover.setForeground(new java.awt.Color(7, 111, 101));
+        btnCover.setBackground(new java.awt.Color(255, 255, 255));
+        btnCover.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnCover.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCoverActionPerformed(evt);
@@ -109,6 +157,9 @@ public class ProfileForm extends javax.swing.JPanel {
         });
 
         btnCv.setText("Tải CV lên");
+        btnCv.setForeground(new java.awt.Color(7, 111, 101));
+        btnCv.setBackground(new java.awt.Color(255, 255, 255));
+        btnCv.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnCv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCvActionPerformed(evt);
@@ -116,21 +167,38 @@ public class ProfileForm extends javax.swing.JPanel {
         });
 
         btnRemoveCv.setText("Xóa CV");
+        btnRemoveCv.setForeground(new java.awt.Color(166, 59, 50));
+        btnRemoveCv.setBackground(new java.awt.Color(255, 255, 255));
+        btnRemoveCv.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnRemoveCv.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnRemoveCvActionPerformed(evt);
             }
         });
 
-        btnPublic.setText("Việc, đánh giá, chứng chỉ");
-        btnPublic.addActionListener(new java.awt.event.ActionListener() {
+        lblSkills.setText("Kỹ năng");
+        lblSkills.setForeground(new java.awt.Color(23, 47, 60));
+        lblSkills.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+
+        btnRemoveSkill.setText("Bỏ kỹ năng");
+        btnRemoveSkill.setForeground(new java.awt.Color(166, 59, 50));
+        btnRemoveSkill.setBackground(new java.awt.Color(255, 255, 255));
+        btnRemoveSkill.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRemoveSkill.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnPublicActionPerformed(evt);
+                btnRemoveSkillActionPerformed(evt);
             }
         });
 
-        lblSkills.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        lblSkills.setText("Kỹ năng");
+        btnAddSkill.setText("Thêm kỹ năng");
+        btnAddSkill.setForeground(new java.awt.Color(255, 255, 255));
+        btnAddSkill.setBackground(new java.awt.Color(8, 126, 115));
+        btnAddSkill.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnAddSkill.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAddSkillActionPerformed(evt);
+            }
+        });
 
         tblSkills.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -148,92 +216,77 @@ public class ProfileForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblSkills.setRowHeight(26);
         tblSkills.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblSkills.setForeground(new java.awt.Color(23, 47, 60));
+        tblSkills.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblSkills.setRowHeight(36);
+        tblSkills.setShowVerticalLines(false);
+        tblSkills.setFillsViewportHeight(true);
+        tblSkills.setGridColor(new java.awt.Color(223, 232, 235));
+        tblSkills.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblSkills.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrSkills.setViewportView(tblSkills);
-
-        btnAddSkill.setBackground(new java.awt.Color(15, 118, 110));
-        btnAddSkill.setForeground(new java.awt.Color(255, 255, 255));
-        btnAddSkill.setText("Thêm kỹ năng");
-        btnAddSkill.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnAddSkillActionPerformed(evt);
-            }
-        });
-
-        btnRemoveSkill.setText("Bỏ kỹ năng");
-        btnRemoveSkill.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnRemoveSkillActionPerformed(evt);
-            }
-        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblAvatar, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblName, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(lblMode, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(scrBio, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                        .addComponent(lblTitle, 0, 325, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnPublic)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnEdit))
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnEdit)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lblAvatar, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(16, 16, 16)
+                        .addComponent(pnlBio, 236, 585, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
                         .addComponent(btnAvatar)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnCover)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(0, 0, Short.MAX_VALUE)
                         .addComponent(btnCv)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnRemoveCv)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnPublic))
-                    .addComponent(lblSkills)
-                    .addComponent(scrSkills, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnRemoveCv))
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnAddSkill)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnRemoveSkill)))
-                .addContainerGap())
+                        .addComponent(lblSkills, 0, 312, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnRemoveSkill)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnAddSkill))
+                    .addComponent(scrSkills, 0, 821, Short.MAX_VALUE))
+                .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(16, 16, 16)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblTitle)
+                    .addComponent(btnPublic, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnEdit, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(12, 12, 12)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblAvatar, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblName)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblMode)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(scrBio, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnEdit)
-                    .addComponent(btnAvatar)
-                    .addComponent(btnCover)
-                    .addComponent(btnCv)
-                    .addComponent(btnRemoveCv)
-                    .addComponent(btnPublic))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblSkills)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrSkills, 0, 260, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnAddSkill)
-                    .addComponent(btnRemoveSkill))
-                .addContainerGap())
+                    .addComponent(lblAvatar, 140, 146, Short.MAX_VALUE)
+                    .addComponent(pnlBio, 140, 146, Short.MAX_VALUE))
+                .addGap(12, 12, 12)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(btnAvatar, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnCover, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnCv, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRemoveCv, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(12, 12, 12)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblSkills)
+                    .addComponent(btnRemoveSkill, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnAddSkill, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(12, 12, 12)
+                .addComponent(scrSkills, 82, 173, Short.MAX_VALUE)
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -286,6 +339,7 @@ public class ProfileForm extends javax.swing.JPanel {
     private javax.swing.JLabel lblName;
     private javax.swing.JLabel lblSkills;
     private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlBio;
     private javax.swing.JScrollPane scrBio;
     private javax.swing.JScrollPane scrSkills;
     private javax.swing.JTable tblSkills;

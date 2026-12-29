@@ -38,20 +38,48 @@ public class CredentialForm extends javax.swing.JPanel {
     private void initComponents() {
 
         lblTitle = new javax.swing.JLabel();
+        btnPrev = new javax.swing.JButton();
+        lblPage = new javax.swing.JLabel();
+        btnNext = new javax.swing.JButton();
         scrCredentials = new javax.swing.JScrollPane();
         tblCredentials = new javax.swing.JTable();
-        btnUpload = new javax.swing.JButton();
         btnReview = new javax.swing.JButton();
         btnPublic = new javax.swing.JButton();
         btnProof = new javax.swing.JButton();
         btnOriginal = new javax.swing.JButton();
-        btnPrev = new javax.swing.JButton();
-        lblPage = new javax.swing.JLabel();
-        btnNext = new javax.swing.JButton();
+        btnUpload = new javax.swing.JButton();
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        setBackground(new java.awt.Color(255, 255, 255));
+
         lblTitle.setText("Chứng chỉ của tôi");
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+
+        btnPrev.setText("Trang trước");
+        btnPrev.setForeground(new java.awt.Color(7, 111, 101));
+        btnPrev.setBackground(new java.awt.Color(255, 255, 255));
+        btnPrev.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPrev.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/left-t.png"))); // NOI18N
+        btnPrev.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPrevActionPerformed(evt);
+            }
+        });
+
+        lblPage.setText("Trang 1");
+        lblPage.setForeground(new java.awt.Color(83, 104, 118));
+        lblPage.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+
+        btnNext.setText("Trang sau");
+        btnNext.setForeground(new java.awt.Color(7, 111, 101));
+        btnNext.setBackground(new java.awt.Color(255, 255, 255));
+        btnNext.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnNext.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/right-t.png"))); // NOI18N
+        btnNext.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnNextActionPerformed(evt);
+            }
+        });
 
         tblCredentials.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -69,20 +97,21 @@ public class CredentialForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblCredentials.setRowHeight(26);
         tblCredentials.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblCredentials.setForeground(new java.awt.Color(23, 47, 60));
+        tblCredentials.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblCredentials.setRowHeight(36);
+        tblCredentials.setShowVerticalLines(false);
+        tblCredentials.setFillsViewportHeight(true);
+        tblCredentials.setGridColor(new java.awt.Color(223, 232, 235));
+        tblCredentials.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblCredentials.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrCredentials.setViewportView(tblCredentials);
 
-        btnUpload.setBackground(new java.awt.Color(15, 118, 110));
-        btnUpload.setForeground(new java.awt.Color(255, 255, 255));
-        btnUpload.setText("Tải lên");
-        btnUpload.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnUploadActionPerformed(evt);
-            }
-        });
-
         btnReview.setText("Che và gửi duyệt");
+        btnReview.setForeground(new java.awt.Color(7, 111, 101));
+        btnReview.setBackground(new java.awt.Color(255, 255, 255));
+        btnReview.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnReview.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnReviewActionPerformed(evt);
@@ -90,6 +119,9 @@ public class CredentialForm extends javax.swing.JPanel {
         });
 
         btnPublic.setText("Công khai / riêng tư");
+        btnPublic.setForeground(new java.awt.Color(7, 111, 101));
+        btnPublic.setBackground(new java.awt.Color(255, 255, 255));
+        btnPublic.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnPublic.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnPublicActionPerformed(evt);
@@ -97,6 +129,9 @@ public class CredentialForm extends javax.swing.JPanel {
         });
 
         btnProof.setText("Chứng thực");
+        btnProof.setForeground(new java.awt.Color(7, 111, 101));
+        btnProof.setBackground(new java.awt.Color(255, 255, 255));
+        btnProof.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnProof.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnProofActionPerformed(evt);
@@ -104,25 +139,23 @@ public class CredentialForm extends javax.swing.JPanel {
         });
 
         btnOriginal.setText("Lưu bản gốc");
+        btnOriginal.setForeground(new java.awt.Color(7, 111, 101));
+        btnOriginal.setBackground(new java.awt.Color(255, 255, 255));
+        btnOriginal.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnOriginal.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnOriginalActionPerformed(evt);
             }
         });
 
-        btnPrev.setText("Trang trước");
-        btnPrev.addActionListener(new java.awt.event.ActionListener() {
+        btnUpload.setText("Tải lên");
+        btnUpload.setForeground(new java.awt.Color(255, 255, 255));
+        btnUpload.setBackground(new java.awt.Color(8, 126, 115));
+        btnUpload.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnUpload.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/file-w.png"))); // NOI18N
+        btnUpload.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnPrevActionPerformed(evt);
-            }
-        });
-
-        lblPage.setText("Trang 1");
-
-        btnNext.setText("Trang sau");
-        btnNext.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNextActionPerformed(evt);
+                btnUploadActionPerformed(evt);
             }
         });
 
@@ -131,46 +164,48 @@ public class CredentialForm extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
-                    .addComponent(scrCredentials, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnUpload)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnReview)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnPublic)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnProof)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnOriginal)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblTitle, 0, 300, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
                         .addComponent(btnPrev)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(lblPage)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnNext)))
-                .addContainerGap())
+                        .addGap(9, 9, 9)
+                        .addComponent(btnNext))
+                    .addComponent(scrCredentials, 0, 820, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(btnReview)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnPublic)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnProof)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnOriginal)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnUpload)))
+                .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrCredentials, 0, 440, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnUpload)
-                    .addComponent(btnReview)
-                    .addComponent(btnPublic)
-                    .addComponent(btnProof)
-                    .addComponent(btnOriginal)
-                    .addComponent(btnPrev)
+                .addGap(16, 16, 16)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblTitle)
+                    .addComponent(btnPrev, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblPage)
-                    .addComponent(btnNext))
-                .addContainerGap())
+                    .addComponent(btnNext, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(12, 12, 12)
+                .addComponent(scrCredentials, 110, 329, Short.MAX_VALUE)
+                .addGap(12, 12, 12)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(btnReview, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnPublic, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnProof, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnOriginal, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnUpload, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 

@@ -49,6 +49,7 @@ public class ProofForm extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlBody = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
         scrProof = new javax.swing.JScrollPane();
         txtProof = new javax.swing.JTextArea();
@@ -63,8 +64,10 @@ public class ProofForm extends javax.swing.JDialog {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Chứng thực kỹ năng");
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        pnlBody.setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Chứng thực kỹ năng");
 
         txtProof.setColumns(20);
@@ -72,11 +75,19 @@ public class ProofForm extends javax.swing.JDialog {
         txtProof.setLineWrap(true);
         txtProof.setRows(4);
         txtProof.setWrapStyleWord(true);
+        txtProof.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtProof.setForeground(new java.awt.Color(23, 47, 60));
         scrProof.setViewportView(txtProof);
 
+        lblReason.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblReason.setForeground(new java.awt.Color(23, 47, 60));
         lblReason.setText("Lý do");
 
-        btnIssue.setBackground(new java.awt.Color(15, 118, 110));
+        txtReason.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtReason.setForeground(new java.awt.Color(23, 47, 60));
+
+        btnIssue.setBackground(new java.awt.Color(8, 126, 115));
+        btnIssue.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnIssue.setForeground(new java.awt.Color(255, 255, 255));
         btnIssue.setText("Cấp chứng thực");
         btnIssue.addActionListener(new java.awt.event.ActionListener() {
@@ -85,6 +96,9 @@ public class ProofForm extends javax.swing.JDialog {
             }
         });
 
+        btnSuspend.setBackground(new java.awt.Color(255, 255, 255));
+        btnSuspend.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnSuspend.setForeground(new java.awt.Color(7, 111, 101));
         btnSuspend.setText("Đình chỉ");
         btnSuspend.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -92,6 +106,9 @@ public class ProofForm extends javax.swing.JDialog {
             }
         });
 
+        btnResume.setBackground(new java.awt.Color(255, 255, 255));
+        btnResume.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnResume.setForeground(new java.awt.Color(7, 111, 101));
         btnResume.setText("Mở lại");
         btnResume.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -99,6 +116,9 @@ public class ProofForm extends javax.swing.JDialog {
             }
         });
 
+        btnRevoke.setBackground(new java.awt.Color(255, 255, 255));
+        btnRevoke.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRevoke.setForeground(new java.awt.Color(166, 59, 50));
         btnRevoke.setText("Thu hồi");
         btnRevoke.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -106,6 +126,9 @@ public class ProofForm extends javax.swing.JDialog {
             }
         });
 
+        btnClose.setBackground(new java.awt.Color(255, 255, 255));
+        btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -113,50 +136,62 @@ public class ProofForm extends javax.swing.JDialog {
             }
         });
 
+        javax.swing.GroupLayout pnlBodyLayout = new javax.swing.GroupLayout(pnlBody);
+        pnlBody.setLayout(pnlBodyLayout);
+        pnlBodyLayout.setHorizontalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(scrProof, 0, 520, Short.MAX_VALUE)
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addComponent(lblReason)
+                        .addGap(9, 9, 9)
+                        .addComponent(txtReason, 0, 380, Short.MAX_VALUE))
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addComponent(btnIssue)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnSuspend)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnResume)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnRevoke)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnClose)))
+                .addGap(20, 20, 20))
+        );
+        pnlBodyLayout.setVerticalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addComponent(lblTitle)
+                .addGap(10, 10, 10)
+                .addComponent(scrProof, 0, 160, Short.MAX_VALUE)
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblReason)
+                    .addComponent(txtReason, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnIssue, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSuspend, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnResume, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRevoke, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(20, 20, 20))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
-                    .addComponent(scrProof, 0, 520, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblReason)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtReason, 0, 380, Short.MAX_VALUE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnIssue)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnSuspend)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnResume)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnRevoke)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnClose)))
-                .addContainerGap())
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrProof, 0, 160, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblReason)
-                    .addComponent(txtReason, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnIssue)
-                    .addComponent(btnSuspend)
-                    .addComponent(btnResume)
-                    .addComponent(btnRevoke)
-                    .addComponent(btnClose))
-                .addContainerGap())
+                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
@@ -190,6 +225,7 @@ public class ProofForm extends javax.swing.JDialog {
     private javax.swing.JButton btnSuspend;
     private javax.swing.JLabel lblReason;
     private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlBody;
     private javax.swing.JScrollPane scrProof;
     private javax.swing.JTextArea txtProof;
     private javax.swing.JTextField txtReason;

@@ -11,6 +11,15 @@ import vn.edu.timebank.desktop.Ui;
 public class ReportCreateForm extends javax.swing.JDialog {
     private final Api api;
     private File image;
+    private String fixedJob;
+    public ReportCreateForm forJob(String id,String title) {
+        fixedJob=id;
+        Ui.choose(cboType,"jobId");
+        cboType.setEnabled(false);txtFind.setText(title);txtFind.setEditable(false);
+        btnFind.setEnabled(false);tblSubjects.setEnabled(false);
+        tblSubjects.getParent().getParent().setVisible(false);
+        return this;
+    }
 
     /** member: tố cáo sẵn một thành viên, null thì tự tìm. */
     public ReportCreateForm(Component owner, Api api, String member) {
@@ -38,6 +47,7 @@ public class ReportCreateForm extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlBody = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
         lblType = new javax.swing.JLabel();
         cboType = new javax.swing.JComboBox<>();
@@ -60,20 +70,34 @@ public class ReportCreateForm extends javax.swing.JDialog {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Gửi tố cáo");
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        pnlBody.setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Gửi tố cáo");
 
+        lblType.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblType.setForeground(new java.awt.Color(23, 47, 60));
         lblType.setText("Tố cáo về");
 
+        cboType.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        cboType.setForeground(new java.awt.Color(23, 47, 60));
         cboType.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cboTypeActionPerformed(evt);
             }
         });
 
+        lblFind.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblFind.setForeground(new java.awt.Color(23, 47, 60));
         lblFind.setText("Tìm hoặc dán mã thành viên");
 
+        txtFind.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtFind.setForeground(new java.awt.Color(23, 47, 60));
+
+        btnFind.setBackground(new java.awt.Color(255, 255, 255));
+        btnFind.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnFind.setForeground(new java.awt.Color(7, 111, 101));
         btnFind.setText("Tìm");
         btnFind.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -97,20 +121,39 @@ public class ReportCreateForm extends javax.swing.JDialog {
                 return canEdit [columnIndex];
             }
         });
-        tblSubjects.setRowHeight(26);
         tblSubjects.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblSubjects.setForeground(new java.awt.Color(23, 47, 60));
+        tblSubjects.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblSubjects.setRowHeight(36);
+        tblSubjects.setShowVerticalLines(false);
+        tblSubjects.setFillsViewportHeight(true);
+        tblSubjects.setGridColor(new java.awt.Color(223, 232, 235));
+        tblSubjects.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblSubjects.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrSubjects.setViewportView(tblSubjects);
 
+        lblCategory.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblCategory.setForeground(new java.awt.Color(23, 47, 60));
         lblCategory.setText("Loại vi phạm");
 
+        cboCategory.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        cboCategory.setForeground(new java.awt.Color(23, 47, 60));
+
+        lblReason.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblReason.setForeground(new java.awt.Color(23, 47, 60));
         lblReason.setText("Nội dung sự việc (10–1000 ký tự)");
 
         txtReason.setColumns(20);
         txtReason.setLineWrap(true);
         txtReason.setRows(4);
         txtReason.setWrapStyleWord(true);
+        txtReason.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtReason.setForeground(new java.awt.Color(23, 47, 60));
         scrReason.setViewportView(txtReason);
 
+        btnImage.setBackground(new java.awt.Color(255, 255, 255));
+        btnImage.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnImage.setForeground(new java.awt.Color(7, 111, 101));
         btnImage.setText("Đính kèm ảnh");
         btnImage.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -118,11 +161,17 @@ public class ReportCreateForm extends javax.swing.JDialog {
             }
         });
 
+        lblImage.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblImage.setForeground(new java.awt.Color(23, 47, 60));
         lblImage.setText("Chưa có ảnh");
 
-        lblHint.setForeground(new java.awt.Color(100, 116, 139));
+        lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setText("Người bị tố cáo không xem được đơn. Muốn giữ tiền thì mở tranh chấp trong hợp đồng.");
 
+        btnClose.setBackground(new java.awt.Color(255, 255, 255));
+        btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -130,8 +179,10 @@ public class ReportCreateForm extends javax.swing.JDialog {
             }
         });
 
-        btnSend.setBackground(new java.awt.Color(15, 118, 110));
+        btnSend.setBackground(new java.awt.Color(8, 126, 115));
+        btnSend.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSend.setForeground(new java.awt.Color(255, 255, 255));
+        btnSend.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/send-w.png"))); // NOI18N
         btnSend.setText("Gửi tố cáo");
         btnSend.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -139,79 +190,91 @@ public class ReportCreateForm extends javax.swing.JDialog {
             }
         });
 
+        javax.swing.GroupLayout pnlBodyLayout = new javax.swing.GroupLayout(pnlBody);
+        pnlBody.setLayout(pnlBodyLayout);
+        pnlBodyLayout.setHorizontalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblType)
+                            .addComponent(lblFind))
+                        .addGap(9, 9, 9)
+                        .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(cboType, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(pnlBodyLayout.createSequentialGroup()
+                                .addComponent(txtFind, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addGap(9, 9, 9)
+                                .addComponent(btnFind))))
+                    .addComponent(scrSubjects, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addComponent(lblCategory)
+                        .addGap(9, 9, 9)
+                        .addComponent(cboCategory, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(lblReason)
+                    .addComponent(scrReason, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addComponent(btnImage)
+                        .addGap(9, 9, 9)
+                        .addComponent(lblImage))
+                    .addComponent(lblHint, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnClose)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnSend)))
+                .addGap(20, 20, 20))
+        );
+        pnlBodyLayout.setVerticalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addComponent(lblTitle)
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblType)
+                    .addComponent(cboType, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblFind)
+                    .addComponent(txtFind, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnFind, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addComponent(scrSubjects, 0, 150, Short.MAX_VALUE)
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblCategory)
+                    .addComponent(cboCategory, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addComponent(lblReason)
+                .addGap(10, 10, 10)
+                .addComponent(scrReason, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnImage, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblImage))
+                .addGap(10, 10, 10)
+                .addComponent(lblHint)
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSend, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(20, 20, 20))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblType)
-                            .addComponent(lblFind))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(cboType, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(txtFind, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnFind))))
-                    .addComponent(scrSubjects, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblCategory)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cboCategory, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addComponent(lblReason)
-                    .addComponent(scrReason, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnImage)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblImage))
-                    .addComponent(lblHint, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnClose)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnSend)))
-                .addContainerGap())
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblType)
-                    .addComponent(cboType, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblFind)
-                    .addComponent(txtFind, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnFind))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrSubjects, 0, 150, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblCategory)
-                    .addComponent(cboCategory, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblReason)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrReason, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnImage)
-                    .addComponent(lblImage))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblHint)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnClose)
-                    .addComponent(btnSend))
-                .addContainerGap())
+                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
@@ -236,7 +299,8 @@ public class ReportCreateForm extends javax.swing.JDialog {
 
     private void btnSendActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendActionPerformed
         String type = Ui.code(cboType), id = txtFind.getText().trim().replaceAll(".*#member=", ""); // dán cả liên kết hồ sơ cũng được
-        if (!type.equals("targetId")) {
+        if (fixedJob!=null) {type="jobId";id=fixedJob;}
+        else if (!type.equals("targetId")) {
             JsonNode subject = Ui.need(tblSubjects);
             if (subject == null) return;
             id = subject.get("id").asText();
@@ -265,6 +329,7 @@ public class ReportCreateForm extends javax.swing.JDialog {
     private javax.swing.JLabel lblReason;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblType;
+    private javax.swing.JPanel pnlBody;
     private javax.swing.JScrollPane scrReason;
     private javax.swing.JScrollPane scrSubjects;
     private javax.swing.JTable tblSubjects;

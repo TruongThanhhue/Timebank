@@ -23,15 +23,33 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.util.FileSystemUtils;
 import vn.edu.timebank.TimeBankApplication;
 
-/** Bật database và máy chủ ngay trong máy. Dữ liệu nằm ở .runtime/netbeans, tắt mở lại vẫn còn. Chỉ dùng để học và demo. */
+/** Kết nối API web. Chỉ khởi động PostgreSQL nhúng khi người dùng chọn bản mẫu. */
 public final class LocalServer {
     private static final Path HOME = Path.of(".runtime", "netbeans").toAbsolutePath();
     private static final Path DATA = HOME.resolve("data"), READY = HOME.resolve("da-cai-xong"), KEYS = HOME.resolve("keys.properties");
 
     private LocalServer() {}
 
+    /** Reuse the local web installation when configured. Never seed or reset its database. */
+    public static boolean usesWeb() {
+        return !Boolean.getBoolean("timebank.demo") && !Boolean.getBoolean("timebank.reset");
+    }
+    private static String web() throws Exception {
+        int port = Integer.parseInt(System.getProperty("timebank.webPort","8081"));
+        if(port<1 || port>65535) throw new IOException("Cổng TimeBank không hợp lệ.");
+        String url="http://127.0.0.1:"+port;
+        var request=java.net.http.HttpRequest.newBuilder(java.net.URI.create(url+"/api/v1/skills"))
+                .timeout(Duration.ofSeconds(6)).GET().build();
+        try {
+            var response=java.net.http.HttpClient.newHttpClient().send(request,java.net.http.HttpResponse.BodyHandlers.ofString());
+            if(response.statusCode()==200 && Api.parse(response.body()).isArray())return url;
+        } catch (IOException unavailable) { /* Offer the correct launcher below. */ }
+        throw new IOException("Chưa kết nối được TimeBank tại "+url+". Hãy mở Run_TimeBank.cmd ở dự án web, rồi chạy lại Swing.");
+    }
+
     /** Trả về địa chỉ máy chủ, ví dụ http://127.0.0.1:8080. */
     public static String start() throws Exception {
+        if(usesWeb()) return web();
         Files.createDirectories(HOME);
         allowMe();
         var lock = FileChannel.open(HOME.resolve("lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TimeBank · Quét QR</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f7f8;font:16px/1.5 "Segoe UI",sans-serif;color:#172f3c;margin:0;min-height:100vh;display:grid;place-items:center}
+main{background:white;max-width:520px;width:94%;padding:32px;border:1px solid #dfe8eb;border-radius:20px}
+b{color:#087e73}h1{margin:.35em 0;font-size:26px}p{color:#536876}
+button{font:600 15px "Segoe UI",sans-serif;padding:12px 16px;border:1px solid #dfe8eb;background:white;border-radius:10px;color:#076f65;cursor:pointer}
+#start{background:#087e73;color:white}video{width:100%;max-height:340px;border-radius:12px}section{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+<main><b>TimeBank</b><h1>Quét mã xác nhận</h1><p>Chọn ảnh hoặc bật camera để đọc mã QR. Ảnh chỉ được xử lý trên thiết bị này.</p>
+<video muted playsinline hidden></video><section><button id="start">Bật camera</button><button id="pick">Chọn ảnh QR</button><button id="stop">Hủy</button></section>
+<input type="file" accept="image/*" hidden>
+<p id="note" role="status">Sau khi đọc mã, hãy trở lại Swing và bấm Xác nhận.</p></main>
+<script src="jsQR.js"></script><script src="scan.js"></script>
+</html>

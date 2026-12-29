@@ -1,9 +1,10 @@
-# Checks the Run button of NetBeans on Windows with the exact goals in nbactions.xml:
+# Checks the standalone demo on Windows with the Run goals from nbactions.xml.
 # first run, killed without warning, second run keeps the data, closing the window stops PostgreSQL.
 # Usage: powershell.exe -NoProfile -File .\tests\desktop.ps1
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path -Parent $PSScriptRoot)
 $run = ([xml](Get-Content nbactions.xml -Raw -Encoding UTF8)).actions.action | Where-Object { $_.actionName -eq 'run' }
+$run.properties.'exec.vmArgs' += ' -Dtimebank.demo=true'
 $options = @($run.properties.ChildNodes | ForEach-Object { '"-D{0}={1}"' -f $_.Name, $_.InnerText }) + $run.goals.goal
 $api = 'http://127.0.0.1:8080/api/v1/auth/'
 $account = '{"email":"desktop@example.test","password":"TrangThai123"}'

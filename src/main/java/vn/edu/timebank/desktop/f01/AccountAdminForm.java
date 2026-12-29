@@ -40,8 +40,10 @@ public class AccountAdminForm extends javax.swing.JPanel {
         lblPage = new javax.swing.JLabel();
         btnNext = new javax.swing.JButton();
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Tài khoản");
 
         tblAccounts.setModel(new javax.swing.table.DefaultTableModel(
@@ -60,11 +62,19 @@ public class AccountAdminForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblAccounts.setRowHeight(26);
         tblAccounts.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblAccounts.setForeground(new java.awt.Color(23, 47, 60));
+        tblAccounts.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblAccounts.setRowHeight(36);
+        tblAccounts.setShowVerticalLines(false);
+        tblAccounts.setFillsViewportHeight(true);
+        tblAccounts.setGridColor(new java.awt.Color(223, 232, 235));
+        tblAccounts.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblAccounts.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrAccounts.setViewportView(tblAccounts);
 
-        btnUnlock.setBackground(new java.awt.Color(15, 118, 110));
+        btnUnlock.setBackground(new java.awt.Color(8, 126, 115));
+        btnUnlock.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnUnlock.setForeground(new java.awt.Color(255, 255, 255));
         btnUnlock.setText("Mở khóa");
         btnUnlock.addActionListener(new java.awt.event.ActionListener() {
@@ -73,6 +83,10 @@ public class AccountAdminForm extends javax.swing.JPanel {
             }
         });
 
+        btnProfile.setBackground(new java.awt.Color(255, 255, 255));
+        btnProfile.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnProfile.setForeground(new java.awt.Color(7, 111, 101));
+        btnProfile.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/user-t.png"))); // NOI18N
         btnProfile.setText("Xem hồ sơ");
         btnProfile.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -80,6 +94,10 @@ public class AccountAdminForm extends javax.swing.JPanel {
             }
         });
 
+        btnPrev.setBackground(new java.awt.Color(255, 255, 255));
+        btnPrev.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPrev.setForeground(new java.awt.Color(7, 111, 101));
+        btnPrev.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/left-t.png"))); // NOI18N
         btnPrev.setText("Trang trước");
         btnPrev.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -87,8 +105,14 @@ public class AccountAdminForm extends javax.swing.JPanel {
             }
         });
 
+        lblPage.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblPage.setForeground(new java.awt.Color(83, 104, 118));
         lblPage.setText("Trang 1");
 
+        btnNext.setBackground(new java.awt.Color(255, 255, 255));
+        btnNext.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnNext.setForeground(new java.awt.Color(7, 111, 101));
+        btnNext.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/right-t.png"))); // NOI18N
         btnNext.setText("Trang sau");
         btnNext.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -101,37 +125,37 @@ public class AccountAdminForm extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
+                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(scrAccounts, 0, 600, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(btnUnlock)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnProfile)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnPrev)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(lblPage)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnNext)))
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addComponent(scrAccounts, 0, 440, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnUnlock)
-                    .addComponent(btnProfile)
-                    .addComponent(btnPrev)
+                    .addComponent(btnUnlock, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnProfile, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnPrev, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblPage)
-                    .addComponent(btnNext))
-                .addContainerGap())
+                    .addComponent(btnNext, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 

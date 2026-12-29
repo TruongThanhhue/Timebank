@@ -2,9 +2,11 @@
 
 Ứng dụng Spring Boot 3.5.16 dùng Java 21, PostgreSQL 17 và Maven 3.9. Module `identity` cung cấp xác thực F01, hồ sơ F09 và trang web tại `/`. JAR dùng chung là `target/timebank.jar`.
 
-## Bản form Swing cho NetBeans
+## Bản Designer56 cho NetBeans 29
 
-Mở thư mục này bằng NetBeans 29 rồi bấm **Run** (F6). Database, máy chủ và form đăng nhập tự bật. Xem [các bước chạy, tài khoản mẫu và danh sách form](docs/netbeans.md).
+Các màn hình dùng 56 cặp tệp Java và `.form` của GUI Builder. Mở `MainForm` để sửa sidebar, `HomeForm` để sửa trang chủ. [Xem trước 56 form](docs/Xem-56-form.html) · [Hướng dẫn kéo thả](docs/netbeans.md#sửa-form).
+
+Khởi động máy chủ web TimeBank ở cổng 8081 trước. Mở thư mục này bằng NetBeans 29 rồi bấm **Run** (F6) hoặc mở [Run_Swing.cmd](Run_Swing.cmd) trên Windows. Swing dùng cùng tài khoản và dữ liệu với web. Xem [cách chạy, định vị và các màn hình](docs/netbeans.md).
 
 ## F04 · Đặt lịch thông minh
 

@@ -31,22 +31,26 @@ public class MatchWorkerForm extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlBody = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
         lblHint = new javax.swing.JLabel();
         scrWorkers = new javax.swing.JScrollPane();
         tblWorkers = new javax.swing.JTable();
-        btnInvite = new javax.swing.JButton();
-        btnProfile = new javax.swing.JButton();
         btnClose = new javax.swing.JButton();
+        btnProfile = new javax.swing.JButton();
+        btnInvite = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Gợi ý người làm");
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        pnlBody.setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Người hợp với tin");
 
-        lblHint.setForeground(new java.awt.Color(100, 116, 139));
+        lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setText("Chỉ gồm người có kỹ năng này và tự bật gợi ý.");
 
         tblWorkers.setModel(new javax.swing.table.DefaultTableModel(
@@ -65,26 +69,20 @@ public class MatchWorkerForm extends javax.swing.JDialog {
                 return canEdit [columnIndex];
             }
         });
-        tblWorkers.setRowHeight(26);
         tblWorkers.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblWorkers.setForeground(new java.awt.Color(23, 47, 60));
+        tblWorkers.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblWorkers.setRowHeight(36);
+        tblWorkers.setShowVerticalLines(false);
+        tblWorkers.setFillsViewportHeight(true);
+        tblWorkers.setGridColor(new java.awt.Color(223, 232, 235));
+        tblWorkers.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblWorkers.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrWorkers.setViewportView(tblWorkers);
 
-        btnInvite.setBackground(new java.awt.Color(15, 118, 110));
-        btnInvite.setForeground(new java.awt.Color(255, 255, 255));
-        btnInvite.setText("Mời ứng tuyển");
-        btnInvite.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnInviteActionPerformed(evt);
-            }
-        });
-
-        btnProfile.setText("Xem hồ sơ");
-        btnProfile.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnProfileActionPerformed(evt);
-            }
-        });
-
+        btnClose.setBackground(new java.awt.Color(255, 255, 255));
+        btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -92,39 +90,73 @@ public class MatchWorkerForm extends javax.swing.JDialog {
             }
         });
 
+        btnProfile.setBackground(new java.awt.Color(255, 255, 255));
+        btnProfile.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnProfile.setForeground(new java.awt.Color(7, 111, 101));
+        btnProfile.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/user-t.png"))); // NOI18N
+        btnProfile.setText("Xem hồ sơ");
+        btnProfile.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnProfileActionPerformed(evt);
+            }
+        });
+
+        btnInvite.setBackground(new java.awt.Color(8, 126, 115));
+        btnInvite.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnInvite.setForeground(new java.awt.Color(255, 255, 255));
+        btnInvite.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/user-w.png"))); // NOI18N
+        btnInvite.setText("Mời ứng tuyển");
+        btnInvite.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnInviteActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout pnlBodyLayout = new javax.swing.GroupLayout(pnlBody);
+        pnlBody.setLayout(pnlBodyLayout);
+        pnlBodyLayout.setHorizontalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle, 0, 786, Short.MAX_VALUE)
+                    .addComponent(lblHint, 0, 786, Short.MAX_VALUE)
+                    .addComponent(scrWorkers, 430, 786, Short.MAX_VALUE)
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addComponent(btnClose)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnProfile)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnInvite)))
+                .addGap(20, 20, 20))
+        );
+        pnlBodyLayout.setVerticalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addComponent(lblTitle)
+                .addGap(4, 4, 4)
+                .addComponent(lblHint)
+                .addGap(14, 14, 14)
+                .addComponent(scrWorkers, 116, 314, Short.MAX_VALUE)
+                .addGap(14, 14, 14)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnProfile, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnInvite, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(20, 20, 20))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
-                    .addComponent(lblHint, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(scrWorkers, 0, 720, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnInvite)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnProfile)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnClose)))
-                .addContainerGap())
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(lblHint)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrWorkers, 0, 300, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnInvite)
-                    .addComponent(btnProfile)
-                    .addComponent(btnClose))
-                .addContainerGap())
+                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
@@ -150,6 +182,7 @@ public class MatchWorkerForm extends javax.swing.JDialog {
     private javax.swing.JButton btnProfile;
     private javax.swing.JLabel lblHint;
     private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlBody;
     private javax.swing.JScrollPane scrWorkers;
     private javax.swing.JTable tblWorkers;
     // End of variables declaration//GEN-END:variables

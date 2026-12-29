@@ -64,9 +64,16 @@ public class RiskForm extends javax.swing.JPanel {
         scrClones = new javax.swing.JScrollPane();
         tblClones = new javax.swing.JTable();
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Giám sát gian lận");
+
+        tabRisk.setForeground(new java.awt.Color(23, 47, 60));
+        tabRisk.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+
+        pnlAlerts.setBackground(new java.awt.Color(255, 255, 255));
 
         tblAlerts.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -84,8 +91,15 @@ public class RiskForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblAlerts.setRowHeight(26);
         tblAlerts.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblAlerts.setForeground(new java.awt.Color(23, 47, 60));
+        tblAlerts.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblAlerts.setRowHeight(36);
+        tblAlerts.setShowVerticalLines(false);
+        tblAlerts.setFillsViewportHeight(true);
+        tblAlerts.setGridColor(new java.awt.Color(223, 232, 235));
+        tblAlerts.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblAlerts.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrAlerts.setViewportView(tblAlerts);
 
         txtDetail.setColumns(20);
@@ -93,9 +107,12 @@ public class RiskForm extends javax.swing.JPanel {
         txtDetail.setLineWrap(true);
         txtDetail.setRows(4);
         txtDetail.setWrapStyleWord(true);
+        txtDetail.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtDetail.setForeground(new java.awt.Color(23, 47, 60));
         scrDetail.setViewportView(txtDetail);
 
-        btnScan.setBackground(new java.awt.Color(15, 118, 110));
+        btnScan.setBackground(new java.awt.Color(8, 126, 115));
+        btnScan.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnScan.setForeground(new java.awt.Color(255, 255, 255));
         btnScan.setText("Quét ngay");
         btnScan.addActionListener(new java.awt.event.ActionListener() {
@@ -104,6 +121,9 @@ public class RiskForm extends javax.swing.JPanel {
             }
         });
 
+        btnSeen.setBackground(new java.awt.Color(255, 255, 255));
+        btnSeen.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnSeen.setForeground(new java.awt.Color(7, 111, 101));
         btnSeen.setText("Đã xem");
         btnSeen.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -111,6 +131,9 @@ public class RiskForm extends javax.swing.JPanel {
             }
         });
 
+        btnPenalty.setBackground(new java.awt.Color(255, 255, 255));
+        btnPenalty.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPenalty.setForeground(new java.awt.Color(7, 111, 101));
         btnPenalty.setText("Phạt thành viên");
         btnPenalty.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -118,6 +141,9 @@ public class RiskForm extends javax.swing.JPanel {
             }
         });
 
+        btnDismiss.setBackground(new java.awt.Color(255, 255, 255));
+        btnDismiss.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnDismiss.setForeground(new java.awt.Color(166, 59, 50));
         btnDismiss.setText("Bỏ qua");
         btnDismiss.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -130,37 +156,39 @@ public class RiskForm extends javax.swing.JPanel {
         pnlAlertsLayout.setHorizontalGroup(
             pnlAlertsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlAlertsLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(pnlAlertsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(scrAlerts, 0, 600, Short.MAX_VALUE)
                     .addComponent(scrDetail, 0, 760, Short.MAX_VALUE)
                     .addGroup(pnlAlertsLayout.createSequentialGroup()
                         .addComponent(btnScan)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnSeen)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnPenalty)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnDismiss)))
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         pnlAlertsLayout.setVerticalGroup(
             pnlAlertsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlAlertsLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(scrAlerts, 0, 220, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addComponent(scrDetail, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addGroup(pnlAlertsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnScan)
-                    .addComponent(btnSeen)
-                    .addComponent(btnPenalty)
-                    .addComponent(btnDismiss))
-                .addContainerGap())
+                    .addComponent(btnScan, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSeen, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnPenalty, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDismiss, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16))
         );
 
         tabRisk.addTab("Cảnh báo", pnlAlerts);
+
+        pnlSuspects.setBackground(new java.awt.Color(255, 255, 255));
 
         tblSuspects.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -178,8 +206,15 @@ public class RiskForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblSuspects.setRowHeight(26);
         tblSuspects.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblSuspects.setForeground(new java.awt.Color(23, 47, 60));
+        tblSuspects.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblSuspects.setRowHeight(36);
+        tblSuspects.setShowVerticalLines(false);
+        tblSuspects.setFillsViewportHeight(true);
+        tblSuspects.setGridColor(new java.awt.Color(223, 232, 235));
+        tblSuspects.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblSuspects.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrSuspects.setViewportView(tblSuspects);
 
         javax.swing.GroupLayout pnlSuspectsLayout = new javax.swing.GroupLayout(pnlSuspects);
@@ -187,19 +222,21 @@ public class RiskForm extends javax.swing.JPanel {
         pnlSuspectsLayout.setHorizontalGroup(
             pnlSuspectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlSuspectsLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(scrSuspects, 0, 600, Short.MAX_VALUE)
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         pnlSuspectsLayout.setVerticalGroup(
             pnlSuspectsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlSuspectsLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(scrSuspects, 0, 400, Short.MAX_VALUE)
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
 
         tabRisk.addTab("Cặp thuê qua lại", pnlSuspects);
+
+        pnlClones.setBackground(new java.awt.Color(255, 255, 255));
 
         tblClones.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -217,8 +254,15 @@ public class RiskForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblClones.setRowHeight(26);
         tblClones.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblClones.setForeground(new java.awt.Color(23, 47, 60));
+        tblClones.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblClones.setRowHeight(36);
+        tblClones.setShowVerticalLines(false);
+        tblClones.setFillsViewportHeight(true);
+        tblClones.setGridColor(new java.awt.Color(223, 232, 235));
+        tblClones.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblClones.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrClones.setViewportView(tblClones);
 
         javax.swing.GroupLayout pnlClonesLayout = new javax.swing.GroupLayout(pnlClones);
@@ -226,16 +270,16 @@ public class RiskForm extends javax.swing.JPanel {
         pnlClonesLayout.setHorizontalGroup(
             pnlClonesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlClonesLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(scrClones, 0, 600, Short.MAX_VALUE)
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         pnlClonesLayout.setVerticalGroup(
             pnlClonesLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlClonesLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(scrClones, 0, 400, Short.MAX_VALUE)
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
 
         tabRisk.addTab("Chung hộp thư", pnlClones);
@@ -245,20 +289,20 @@ public class RiskForm extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
+                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(tabRisk, 0, 800, Short.MAX_VALUE))
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addComponent(tabRisk, 0, 420, Short.MAX_VALUE)
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 

@@ -1,23 +1,38 @@
 # Chạy TimeBank bằng NetBeans 29
 
-Bản form Java Swing kéo thả, đủ F01–F15. Mỗi form gồm một tệp `.java` và một tệp `.form`, mở được ở tab **Design** của NetBeans. Bấm Run là PostgreSQL 17 và máy chủ tự bật cùng form, không cần cài database.
+Cả 56 màn hình đều có một cặp `.java` và `.form`. NetBeans 29 sinh `initComponents()` từ bố cục trong **Design**. Ứng dụng dùng chung API với website. Hãy mở thư mục có `pom.xml` và `Run_Swing.cmd` của bản Designer56.
 
 ## Chuẩn bị
 
 - Windows 10 hoặc 11, 64 bit.
 - JDK 21 trở lên. Kiểm tra trong NetBeans: **Tools → Java Platforms**.
 - NetBeans 29.
-- Có mạng ở lần chạy đầu để Maven tải thư viện, khoảng 200 MB. Các lần sau không cần mạng.
+- Lần chạy đầu Maven cần tải thư viện. Bản đồ Esri cần mạng. Có thể nhập tọa độ khi không tải được bản đồ.
 
 ## Chạy
 
-1. Giải nén vào thư mục ngắn, không dấu, ví dụ `C:\Timebank`. Nếu dùng Git thì clone rồi chuyển sang nhánh `develop-form`.
+1. Khởi động máy chủ web TimeBank ở cổng 8081. Giải nén bản Swing vào thư mục riêng, ví dụ `C:\TimebankSwing`.
 2. NetBeans: **File → Open Project**, chọn thư mục `Timebank` có biểu tượng Maven.
 3. Bấm phải vào project, chọn **Set as Main Project**, rồi bấm **Run** (F6).
-4. Chờ form **Đăng nhập TimeBank** hiện ra. Chọn một **Tài khoản mẫu** rồi bấm **Đăng nhập**.
+4. Đăng nhập bằng tài khoản trên máy chủ đang kết nối hoặc bấm **Đăng ký**. Nếu dùng máy chủ web riêng, thư xác minh hiện trong cửa sổ máy chủ đó khi chưa cấu hình Gmail.
 5. Muốn thử hai người cùng lúc, bấm **Mở thêm cửa sổ** và đăng nhập tài khoản khác. Đóng cửa sổ cuối cùng là chương trình tắt.
 
-Trong lúc chạy, bản web cũng mở được tại http://127.0.0.1:8080, dùng chung dữ liệu với form.
+## Dùng chung PostgreSQL với web
+
+Mở `Run_TimeBank.cmd` trong dự án web nếu máy chủ chưa chạy. Ở dự án Swing, mở `Run_Swing.cmd` hoặc nhấn **F6** trong NetBeans. Swing mặc định kết nối `http://127.0.0.1:8081`. Nếu kết nối thất bại, ứng dụng sẽ báo lỗi và dừng. Đóng Swing vẫn giữ nguyên máy chủ web. Để chọn máy chủ cục bộ khác, thêm `-Dtimebank.webPort=8083` vào VM options của action Run và thay số cổng tương ứng.
+
+## Thanh điều hướng và bản đồ
+
+- Bấm tên một nhóm ở sidebar để mở hoặc thu gọn các chức năng con. Nút ba gạch ẩn hoặc hiện sidebar. Trên cùng có số dư, thông báo và menu tài khoản. Trang quản trị dành riêng cho ADMIN.
+- **Việc làm → Tìm việc / Hợp với tôi / Việc ở gần / Tin của tôi / Đơn đã gửi**. Nút **Đăng nhu cầu** ở phía trên bên phải. Từ chi tiết tin có thể ứng tuyển, thương lượng hoặc tố cáo. Gửi tin nhắn đầu tiên khi chưa có phòng sẽ dùng một lượt ứng tuyển. Trong **Tin của tôi** chọn tin đang mở rồi chọn **Ca dự kiến**.
+- **Việc ở gần → Vị trí của tôi** mở một thẻ trên trình duyệt mặc định. Chọn **Cho phép** để trình duyệt gửi vị trí về Swing. Thẻ này dùng cổng ngẫu nhiên trên 127.0.0.1, hết hạn sau 65 giây. Không gửi mã đăng nhập tới thẻ định vị. Khi bị từ chối, bật quyền vị trí cho Windows và trình duyệt rồi bấm **Thử lại**. Nếu thiết bị chỉ định vị gần đúng, bấm trên bản đồ để chỉnh.
+- Có thể dán tọa độ như `21.0285, 105.8342` rồi nhấn Enter. Bản đồ khởi đầu ở Hà Nội để định hướng, chưa có điểm tìm kiếm cho đến khi bạn chọn. Kéo bản đồ để di chuyển, lăn chuột để phóng to hoặc thu nhỏ. Chọn điểm việc làm để đánh dấu dòng tương ứng. Nhấp đúp vào dòng để xem chi tiết.
+- **Đăng nhu cầu → Trực tiếp** mở bộ chọn nơi làm việc. Tọa độ công khai làm tròn 3 chữ số thập phân. **Bỏ chọn** gỡ vị trí. Tin trực tuyến không gửi tọa độ. Nền bản đồ dùng dịch vụ ô bản đồ Esri giống website.
+- Trong **Cài đặt → Hiển thị**, chọn giao diện sáng hoặc tối, cỡ chữ, trang đầu và bán kính mặc định. Mở lại ứng dụng để áp dụng chủ đề và cỡ chữ.
+
+## Bản mẫu độc lập
+
+Chỉ khi muốn thử riêng bằng dữ liệu mẫu, thêm `-Dtimebank.demo=true` vào VM options của action Run. Xóa tùy chọn đó để trở về dữ liệu chung của web. Bản mẫu lưu dữ liệu trong `.runtime/netbeans` và mở web trên cổng 8080 nếu cổng còn trống. Những tài khoản bên dưới chỉ dành cho chế độ này.
 
 Mọi tài khoản mẫu có mật khẩu `TrangThai123`.
 
@@ -29,18 +44,29 @@ Mọi tài khoản mẫu có mật khẩu `TrangThai123`.
 | `binh@example.test`, `lan@example.test` | Duyệt kết quả, tranh chấp |
 | `admin@demo.test`, `admin1@example.test` | Các form quản trị |
 
-Dữ liệu nằm trong `.runtime/netbeans`, tắt mở lại vẫn còn. Muốn về dữ liệu mẫu ban đầu: đóng chương trình, bấm phải vào project, chọn **Run Maven → Chạy lại từ dữ liệu mẫu**.
+Lệnh **Run Maven → Chạy lại từ dữ liệu mẫu** xóa và tạo lại dữ liệu của bản mẫu độc lập. Không dùng lệnh đó để khởi động thường ngày.
 
 Tài khoản mới đăng ký phải xác minh email mới có 50 TimeCoin. Liên kết xác minh nằm ở dòng `[DEV MAIL]` trong cửa sổ **Output**, chép vào nút **Xác minh email** ở form đăng nhập.
 
 ## Sửa form
 
-Mở **Source Packages → vn.edu.timebank.desktop**, bấm đúp vào form, chọn tab **Design** rồi kéo thả. Code trong `initComponents` do NetBeans sinh, đừng sửa tay. Code của mình viết ở phần trên và trong các hàm `btn…ActionPerformed`.
+Mở **Source Packages → vn.edu.timebank.desktop**, chọn lớp cần sửa và mở tab **Design**. Dùng **Navigator** để chọn thành phần, kéo thả trong Design, chỉnh **Properties** và lưu bằng **Ctrl+S**. Dùng **Preview Design** để xem từng form và **F6** để mở ứng dụng. NetBeans quản lý phần `initComponents()` và các biến thành phần. Giữ cả hai tệp cùng tên khi chia sẻ.
+
+- **MainForm** chứa `pnlRail` và `pnlMenu` bên trái, `pnlTop` phía trên, `scrPage` hiển thị trang được chọn. Từng menu con là một panel, gồm `pnlJobs`, `pnlSchedule`, `pnlWallet`, `pnlProfile`, `pnlSettings`, `pnlAdmin`. Menu tài khoản `account` nằm trong **Other Components**. Trong Design, cuộn danh sách hoặc chọn nhóm trong Navigator. Khi chạy, ứng dụng mở nhóm đang dùng và kiểm tra quyền quản trị.
+- **HomeForm** chứa các nút truy cập nhanh, năm ô thống kê và hai bảng. Mở riêng form tương ứng để sửa nội dung mỗi trang. Nút **Đăng nhu cầu** chung cho nhóm việc làm nằm trong `MainForm.pnlJobHeader` còn bộ lọc nằm ở `f12.JobForm`.
+- **f02.MatchWorkerForm** là hộp thoại **Gợi ý người làm** mở từ **Việc làm → Tin của tôi**. Chọn `pnlBody` để sửa bảng và hàng nút của hộp thoại.
+- **f12.NearbyForm** và **f12.JobEditForm** có `pnlLocation` chứa nút GPS, ô tọa độ, nút bỏ chọn, hai nút thu phóng và `lblMap`. Khi chạy, `lblMap` vẽ bản đồ thật. Ở trang đăng tin, chọn **Trực tiếp** để hiện nhóm này.
+- **f01.SettingsForm** chứa năm tab. Trong Design, chọn từng tab để chỉnh các ô và nút bên trong.
+- **f14.CodeForm** hiển thị mã cho người tạo. Người xác nhận có thể nhập 6 chữ số, quét QR hoặc chọn ảnh bằng trình duyệt. Ảnh được đọc tại thiết bị. Sau khi Swing nhận mã, kiểm tra thông tin rồi nhấn **Xác nhận**.
+
+Design dùng màu và phông chữ của chế độ sáng. Dữ liệu API, ảnh hồ sơ, quyền người dùng, trạng thái menu và giao diện tối chỉ áp dụng khi chạy. Kiểu viền và khoảng cách có thể khác nhẹ theo giao diện NetBeans, FlatLaf và tỉ lệ màn hình.
 
 | Lớp | Việc |
 | --- | --- |
 | `DesktopApp` | Hàm `main`, mở form đăng nhập |
-| `LocalServer` | Bật PostgreSQL, chạy migration và dữ liệu mẫu, bật máy chủ |
+| `LocalServer` | Kết nối máy chủ web dùng chung hoặc chạy bản mẫu độc lập |
+| `Workspace`, `Style`, `Mark` | Điều hướng, tùy chọn hiển thị và biểu tượng. Tệp PNG nằm trong `src/main/resources/desktop/icons` |
+| `PlacePicker`, `BrowserLocation`, `PlaceMap`, `BrowserInput` | Chọn tọa độ, bản đồ và kết nối cục bộ để nhận vị trí hoặc mã QR |
 | `Api` | Gọi REST API, giữ token đăng nhập |
 | `Ui` | Hàm dùng chung: chạy nền, báo lỗi, đổ bảng, định dạng ngày giờ |
 
@@ -51,13 +77,13 @@ Form chỉ hiển thị và gọi API. Luật nghiệp vụ nằm ở máy chủ
 | Mã | Form | Việc |
 | --- | --- | --- |
 | Chung | `StartForm` | Màn hình chờ trong lúc database và máy chủ khởi động |
-| Chung | `MainForm` | Cửa sổ chính: thanh trên, menu bên trái, form đang mở nằm trong pnlContent |
+| Chung | `MainForm` | Cửa sổ chính với thanh trên, sidebar và vùng nội dung scrPage |
 | Chung | `HomeForm` | Trang chủ: số liệu của tôi, việc gợi ý và thông báo mới |
 | F01 | `AccountAdminForm` | Quản trị viên xem danh sách tài khoản và mở khóa |
 | F01 | `ForgotPasswordForm` | Quên mật khẩu: gửi liên kết rồi đặt mật khẩu mới |
 | F01 | `LoginForm` | Đăng nhập. Form đầu tiên khi chạy chương trình |
 | F01 | `RegisterForm` | Đăng ký tài khoản, lưu luôn hồ sơ ban đầu |
-| F01 | `SettingsForm` | Cài đặt: email, mật khẩu, hủy tài khoản |
+| F01 | `SettingsForm` | Email, mật khẩu, hiển thị, tùy chọn gợi ý và hủy tài khoản |
 | F01 | `VerifyEmailForm` | Nhập liên kết xác minh trong thư, xong thì được tặng 50 TimeCoin |
 | F02 | `MatchJobForm` | Tìm kiếm và ghép cặp: việc hợp với tôi, xếp theo điểm |
 | F02 | `MatchWorkerForm` | Người làm hợp với một tin của tôi, mời ứng tuyển |
@@ -101,7 +127,7 @@ Form chỉ hiển thị và gọi API. Luật nghiệp vụ nằm ở máy chủ
 | F12 | `NearbyForm` | Việc trực tiếp ở gần một vị trí |
 | F13 | `EscrowForm` | Ký quỹ, giải ngân, hoàn tiền, hủy kèo |
 | F13 | `HoldForm` | Người thuê đọc điều khoản rồi khóa TimeCoin |
-| F14 | `CodeForm` | Check-in, check-out: người thuê tạo mã kèm QR, người làm nhập mã |
+| F14 | `CodeForm` | Người thuê tạo mã, người làm nhập mã hoặc quét QR để xác nhận bắt đầu và kết thúc |
 | F14 | `ContractForm` | Vòng đời hợp đồng: bắt đầu, check-in, check-out, nộp kết quả, tranh chấp |
 | F15 | `NotificationForm` | Hộp thông báo |
 | F15 | `PenaltyForm` | Phạt thành viên liên quan đến một cảnh báo |
@@ -118,6 +144,6 @@ Form chỉ hiển thị và gọi API. Luật nghiệp vụ nằm ở máy chủ
 | Tải tệp PDF đầu tiên phải chờ lâu | Máy chủ đang dò phông chữ của Windows, có thể mất hơn 30 giây. Các tệp sau nhanh hơn |
 | Cổng 8080 bận | Chương trình tự chọn cổng khác, form vẫn chạy bình thường |
 | Chữ Việt trong cửa sổ Output bị vỡ | Thêm `-J-Dstdout.encoding=UTF-8` vào `netbeans_default_options` trong `etc/netbeans.conf` của NetBeans. Chữ trên form không bị ảnh hưởng |
-| Vẫn lỗi | Xóa thư mục `.runtime/netbeans` rồi bấm Run lại |
+| Chưa kết nối được TimeBank | Kiểm tra máy chủ web đã chạy và trình duyệt mở được `http://127.0.0.1:8081/api/v1/skills` rồi chạy lại Swing |
 
-Nút **Build** của project không chạy test cho nhanh. Muốn chạy test thì bấm **Test** (Alt+F6). GitHub Actions tự thử nút Run trên Windows bằng `tests/desktop.ps1`.
+Nút **Build** của project không chạy test cho nhanh. Muốn chạy test thì bấm **Test** (Alt+F6). GitHub Actions kiểm tra bản mẫu độc lập trên Windows bằng `tests/desktop.ps1`.

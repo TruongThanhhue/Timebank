@@ -58,9 +58,16 @@ public class RatingForm extends javax.swing.JPanel {
         btnPrevSent = new javax.swing.JButton();
         btnNextSent = new javax.swing.JButton();
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Đánh giá");
+
+        tabRating.setForeground(new java.awt.Color(23, 47, 60));
+        tabRating.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+
+        pnlWaiting.setBackground(new java.awt.Color(255, 255, 255));
 
         tblWaiting.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -78,11 +85,19 @@ public class RatingForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblWaiting.setRowHeight(26);
         tblWaiting.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblWaiting.setForeground(new java.awt.Color(23, 47, 60));
+        tblWaiting.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblWaiting.setRowHeight(36);
+        tblWaiting.setShowVerticalLines(false);
+        tblWaiting.setFillsViewportHeight(true);
+        tblWaiting.setGridColor(new java.awt.Color(223, 232, 235));
+        tblWaiting.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblWaiting.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrWaiting.setViewportView(tblWaiting);
 
-        btnRate.setBackground(new java.awt.Color(15, 118, 110));
+        btnRate.setBackground(new java.awt.Color(8, 126, 115));
+        btnRate.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnRate.setForeground(new java.awt.Color(255, 255, 255));
         btnRate.setText("Đánh giá");
         btnRate.addActionListener(new java.awt.event.ActionListener() {
@@ -96,23 +111,25 @@ public class RatingForm extends javax.swing.JPanel {
         pnlWaitingLayout.setHorizontalGroup(
             pnlWaitingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlWaitingLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(pnlWaitingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(scrWaiting, 0, 600, Short.MAX_VALUE)
                     .addComponent(btnRate))
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         pnlWaitingLayout.setVerticalGroup(
             pnlWaitingLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlWaitingLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(scrWaiting, 0, 400, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnRate)
-                .addContainerGap())
+                .addGap(10, 10, 10)
+                .addComponent(btnRate, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(16, 16, 16))
         );
 
         tabRating.addTab("Chờ bạn đánh giá", pnlWaiting);
+
+        pnlReceived.setBackground(new java.awt.Color(255, 255, 255));
 
         tblReceived.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -130,10 +147,20 @@ public class RatingForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblReceived.setRowHeight(26);
         tblReceived.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblReceived.setForeground(new java.awt.Color(23, 47, 60));
+        tblReceived.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblReceived.setRowHeight(36);
+        tblReceived.setShowVerticalLines(false);
+        tblReceived.setFillsViewportHeight(true);
+        tblReceived.setGridColor(new java.awt.Color(223, 232, 235));
+        tblReceived.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblReceived.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrReceived.setViewportView(tblReceived);
 
+        btnPrevReceived.setBackground(new java.awt.Color(255, 255, 255));
+        btnPrevReceived.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPrevReceived.setForeground(new java.awt.Color(7, 111, 101));
         btnPrevReceived.setText("Trang trước");
         btnPrevReceived.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -141,6 +168,9 @@ public class RatingForm extends javax.swing.JPanel {
             }
         });
 
+        btnNextReceived.setBackground(new java.awt.Color(255, 255, 255));
+        btnNextReceived.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnNextReceived.setForeground(new java.awt.Color(7, 111, 101));
         btnNextReceived.setText("Trang sau");
         btnNextReceived.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -153,28 +183,30 @@ public class RatingForm extends javax.swing.JPanel {
         pnlReceivedLayout.setHorizontalGroup(
             pnlReceivedLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlReceivedLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(pnlReceivedLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(scrReceived, 0, 600, Short.MAX_VALUE)
                     .addGroup(pnlReceivedLayout.createSequentialGroup()
                         .addComponent(btnPrevReceived)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnNextReceived)))
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         pnlReceivedLayout.setVerticalGroup(
             pnlReceivedLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlReceivedLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(scrReceived, 0, 400, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addGroup(pnlReceivedLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnPrevReceived)
-                    .addComponent(btnNextReceived))
-                .addContainerGap())
+                    .addComponent(btnPrevReceived, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnNextReceived, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16))
         );
 
         tabRating.addTab("Bạn nhận được", pnlReceived);
+
+        pnlSent.setBackground(new java.awt.Color(255, 255, 255));
 
         tblSent.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -192,10 +224,20 @@ public class RatingForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblSent.setRowHeight(26);
         tblSent.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblSent.setForeground(new java.awt.Color(23, 47, 60));
+        tblSent.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblSent.setRowHeight(36);
+        tblSent.setShowVerticalLines(false);
+        tblSent.setFillsViewportHeight(true);
+        tblSent.setGridColor(new java.awt.Color(223, 232, 235));
+        tblSent.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblSent.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrSent.setViewportView(tblSent);
 
+        btnPrevSent.setBackground(new java.awt.Color(255, 255, 255));
+        btnPrevSent.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPrevSent.setForeground(new java.awt.Color(7, 111, 101));
         btnPrevSent.setText("Trang trước");
         btnPrevSent.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -203,6 +245,9 @@ public class RatingForm extends javax.swing.JPanel {
             }
         });
 
+        btnNextSent.setBackground(new java.awt.Color(255, 255, 255));
+        btnNextSent.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnNextSent.setForeground(new java.awt.Color(7, 111, 101));
         btnNextSent.setText("Trang sau");
         btnNextSent.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -215,25 +260,25 @@ public class RatingForm extends javax.swing.JPanel {
         pnlSentLayout.setHorizontalGroup(
             pnlSentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlSentLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(pnlSentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(scrSent, 0, 600, Short.MAX_VALUE)
                     .addGroup(pnlSentLayout.createSequentialGroup()
                         .addComponent(btnPrevSent)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnNextSent)))
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         pnlSentLayout.setVerticalGroup(
             pnlSentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlSentLayout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(scrSent, 0, 400, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addGroup(pnlSentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnPrevSent)
-                    .addComponent(btnNextSent))
-                .addContainerGap())
+                    .addComponent(btnPrevSent, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnNextSent, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16))
         );
 
         tabRating.addTab("Bạn đã gửi", pnlSent);
@@ -243,20 +288,20 @@ public class RatingForm extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
+                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(tabRating, 0, 800, Short.MAX_VALUE))
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addComponent(tabRating, 0, 420, Short.MAX_VALUE)
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 

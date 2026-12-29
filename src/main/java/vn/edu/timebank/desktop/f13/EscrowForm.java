@@ -77,18 +77,28 @@ public class EscrowForm extends javax.swing.JPanel {
         btnMore = new javax.swing.JButton();
         lblHint = new javax.swing.JLabel();
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Ký quỹ & hợp đồng");
 
+        lblState.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblState.setForeground(new java.awt.Color(23, 47, 60));
         lblState.setText("Trạng thái");
 
+        cboState.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        cboState.setForeground(new java.awt.Color(23, 47, 60));
         cboState.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cboStateActionPerformed(evt);
             }
         });
 
+        btnReload.setBackground(new java.awt.Color(255, 255, 255));
+        btnReload.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnReload.setForeground(new java.awt.Color(7, 111, 101));
+        btnReload.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/reload-t.png"))); // NOI18N
         btnReload.setText("Tải lại");
         btnReload.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -112,11 +122,19 @@ public class EscrowForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblEscrows.setRowHeight(26);
         tblEscrows.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblEscrows.setForeground(new java.awt.Color(23, 47, 60));
+        tblEscrows.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblEscrows.setRowHeight(36);
+        tblEscrows.setShowVerticalLines(false);
+        tblEscrows.setFillsViewportHeight(true);
+        tblEscrows.setGridColor(new java.awt.Color(223, 232, 235));
+        tblEscrows.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblEscrows.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrEscrows.setViewportView(tblEscrows);
 
-        btnContract.setBackground(new java.awt.Color(15, 118, 110));
+        btnContract.setBackground(new java.awt.Color(8, 126, 115));
+        btnContract.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnContract.setForeground(new java.awt.Color(255, 255, 255));
         btnContract.setText("Mở hợp đồng");
         btnContract.addActionListener(new java.awt.event.ActionListener() {
@@ -125,7 +143,8 @@ public class EscrowForm extends javax.swing.JPanel {
             }
         });
 
-        btnHold.setBackground(new java.awt.Color(15, 118, 110));
+        btnHold.setBackground(new java.awt.Color(8, 126, 115));
+        btnHold.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnHold.setForeground(new java.awt.Color(255, 255, 255));
         btnHold.setText("Ký quỹ");
         btnHold.addActionListener(new java.awt.event.ActionListener() {
@@ -134,7 +153,8 @@ public class EscrowForm extends javax.swing.JPanel {
             }
         });
 
-        btnRelease.setBackground(new java.awt.Color(15, 118, 110));
+        btnRelease.setBackground(new java.awt.Color(8, 126, 115));
+        btnRelease.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnRelease.setForeground(new java.awt.Color(255, 255, 255));
         btnRelease.setText("Duyệt & giải ngân");
         btnRelease.addActionListener(new java.awt.event.ActionListener() {
@@ -143,6 +163,9 @@ public class EscrowForm extends javax.swing.JPanel {
             }
         });
 
+        btnRefund.setBackground(new java.awt.Color(255, 255, 255));
+        btnRefund.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRefund.setForeground(new java.awt.Color(7, 111, 101));
         btnRefund.setText("Trả lại toàn bộ");
         btnRefund.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -150,6 +173,9 @@ public class EscrowForm extends javax.swing.JPanel {
             }
         });
 
+        btnCancel.setBackground(new java.awt.Color(255, 255, 255));
+        btnCancel.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnCancel.setForeground(new java.awt.Color(7, 111, 101));
         btnCancel.setText("Hủy kèo");
         btnCancel.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -157,6 +183,9 @@ public class EscrowForm extends javax.swing.JPanel {
             }
         });
 
+        btnMore.setBackground(new java.awt.Color(255, 255, 255));
+        btnMore.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnMore.setForeground(new java.awt.Color(7, 111, 101));
         btnMore.setText("Xem cũ hơn");
         btnMore.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -164,7 +193,8 @@ public class EscrowForm extends javax.swing.JPanel {
             }
         });
 
-        lblHint.setForeground(new java.awt.Color(100, 116, 139));
+        lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblHint.setForeground(new java.awt.Color(83, 104, 118));
         lblHint.setText("Tiền được khóa khi ký quỹ, chỉ chuyển cho người làm khi người thuê duyệt hoặc sau 48 giờ kể từ lúc nộp.");
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
@@ -172,54 +202,54 @@ public class EscrowForm extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
+                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(lblState)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(cboState, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnReload))
                     .addComponent(scrEscrows, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(btnContract)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnHold)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnRelease)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnRefund)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnCancel)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnMore))
                     .addComponent(lblHint, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblState)
-                    .addComponent(cboState, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnReload))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(cboState, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnReload, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
                 .addComponent(scrEscrows, 0, 420, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnContract)
-                    .addComponent(btnHold)
-                    .addComponent(btnRelease)
-                    .addComponent(btnRefund)
-                    .addComponent(btnCancel)
-                    .addComponent(btnMore))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                    .addComponent(btnContract, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnHold, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRelease, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRefund, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnMore, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
                 .addComponent(lblHint)
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vị trí của tôi · TimeBank</title>
+<style>
+body{margin:0;background:#f1f7f6;color:#12333f;font:16px/1.65 'Segoe UI',sans-serif;display:grid;min-height:100vh;place-items:center}
+main{max-width:460px;margin:20px;padding:40px;background:white;border-radius:22px;box-shadow:0 12px 55px #103c4612}
+strong{font-size:19px;color:#087e73} h1{line-height:1.2;font-size:30px}p{color:#415867}
+button{cursor:pointer;padding:12px 18px;margin-right:8px;background:#087e73;color:white;font:600 15px 'Segoe UI';border:0;border-radius:10px}
+#cancel{background:#eaf2f3;color:#193b45}
+</style>
+<main><strong>TimeBank</strong><h1 id="heading">Vị trí của tôi</h1>
+<p id="status" role="status">Chọn Cho phép khi trình duyệt hỏi quyền vị trí. Kết quả chỉ được chuyển về cửa sổ TimeBank trên máy này.</p>
+<button id="retry" hidden>Thử lại</button><button id="cancel">Hủy</button></main>
+<script src="place.js"></script><script src="gps.js"></script></html>

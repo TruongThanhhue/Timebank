@@ -39,12 +39,14 @@ public class RewardForm extends javax.swing.JPanel {
         scrVouchers = new javax.swing.JScrollPane();
         tblVouchers = new javax.swing.JTable();
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Ưu đãi");
 
-        lblCoins.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        lblCoins.setForeground(new java.awt.Color(180, 83, 9));
+        lblCoins.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblCoins.setForeground(new java.awt.Color(23, 47, 60));
         lblCoins.setText("…");
 
         tblRewards.setModel(new javax.swing.table.DefaultTableModel(
@@ -63,11 +65,19 @@ public class RewardForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblRewards.setRowHeight(26);
         tblRewards.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblRewards.setForeground(new java.awt.Color(23, 47, 60));
+        tblRewards.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblRewards.setRowHeight(36);
+        tblRewards.setShowVerticalLines(false);
+        tblRewards.setFillsViewportHeight(true);
+        tblRewards.setGridColor(new java.awt.Color(223, 232, 235));
+        tblRewards.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblRewards.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrRewards.setViewportView(tblRewards);
 
-        btnRedeem.setBackground(new java.awt.Color(15, 118, 110));
+        btnRedeem.setBackground(new java.awt.Color(8, 126, 115));
+        btnRedeem.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnRedeem.setForeground(new java.awt.Color(255, 255, 255));
         btnRedeem.setText("Đổi quà");
         btnRedeem.addActionListener(new java.awt.event.ActionListener() {
@@ -76,7 +86,8 @@ public class RewardForm extends javax.swing.JPanel {
             }
         });
 
-        lblMine.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblMine.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblMine.setForeground(new java.awt.Color(23, 47, 60));
         lblMine.setText("Phiếu quà của tôi");
 
         tblVouchers.setModel(new javax.swing.table.DefaultTableModel(
@@ -95,8 +106,15 @@ public class RewardForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblVouchers.setRowHeight(26);
         tblVouchers.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblVouchers.setForeground(new java.awt.Color(23, 47, 60));
+        tblVouchers.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblVouchers.setRowHeight(36);
+        tblVouchers.setShowVerticalLines(false);
+        tblVouchers.setFillsViewportHeight(true);
+        tblVouchers.setGridColor(new java.awt.Color(223, 232, 235));
+        tblVouchers.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblVouchers.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrVouchers.setViewportView(tblVouchers);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
@@ -104,32 +122,32 @@ public class RewardForm extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
+                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblCoins)
                     .addComponent(scrRewards, 0, 600, Short.MAX_VALUE)
                     .addComponent(btnRedeem)
                     .addComponent(lblMine)
                     .addComponent(scrVouchers, 0, 600, Short.MAX_VALUE))
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addComponent(lblCoins)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addComponent(scrRewards, 0, 260, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnRedeem)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
+                .addComponent(btnRedeem, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
                 .addComponent(lblMine)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addComponent(scrVouchers, 0, 180, Short.MAX_VALUE)
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 

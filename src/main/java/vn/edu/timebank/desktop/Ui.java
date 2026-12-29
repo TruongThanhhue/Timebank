@@ -127,6 +127,11 @@ public final class Ui {
     public static Window window(Component c) { return c instanceof Window w ? w : SwingUtilities.getWindowAncestor(c); }
     /** Đặt hộp thoại giữa cửa sổ gọi nó, bấm Esc để đóng. */
     public static void place(JDialog dialog, Component owner) {
+        Style.polish(dialog.getContentPane());
+        var bounds=java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        if (dialog.getWidth()>bounds.width || dialog.getHeight()>bounds.height) {
+            dialog.setSize(Math.min(dialog.getWidth(),bounds.width),Math.min(dialog.getHeight(),bounds.height));
+        }
         dialog.setLocationRelativeTo(owner);
         dialog.getRootPane().registerKeyboardAction(e -> dialog.dispose(), KeyStroke.getKeyStroke("ESCAPE"), JComponent.WHEN_IN_FOCUSED_WINDOW);
     }

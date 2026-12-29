@@ -3,19 +3,30 @@ package vn.edu.timebank.desktop.f12;
 import com.fasterxml.jackson.databind.JsonNode;
 import vn.edu.timebank.desktop.Api;
 import vn.edu.timebank.desktop.Ui;
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import javax.swing.*;
+import static vn.edu.timebank.desktop.Style.*;
 
 /** F12 · Tìm việc làm và ứng tuyển. */
 public class JobForm extends javax.swing.JPanel {
     private final Api api;
     private int page;
-
     public JobForm(Api api) {
         this.api = api;
         initComponents();
+        Ui.options(sort,"recent","Mới nhất","deadline","Sắp hết hạn");
+        txtKeyword.putClientProperty("JTextField.placeholderText","Tìm theo công việc, mô tả hoặc kỹ năng…");
+        openOnDoubleClick(tblJobs,btnOpen);
+        status.setVisible(false);
+        btnOpen.setEnabled(false);
+        Ui.onSelect(tblJobs,item->btnOpen.setEnabled(true));
         Ui.options(cboMode, "", "Mọi hình thức", "ONLINE", "Trực tuyến", "OFFLINE", "Trực tiếp");
         Ui.options(cboState, "OPEN", "Đang nhận đơn", "ALL", "Mọi trạng thái", "CLOSED", "Đã đóng", "EXPIRED", "Hết hạn");
         cboSkill.addItem(new Ui.Item("", "Mọi kỹ năng"));
         txtKeyword.addActionListener(e -> btnSearch.doClick());
+        cboSkill.setPrototypeDisplayValue(new Ui.Item("","Tất cả kỹ năng"));
+        tblJobs.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         Ui.run(this, () -> api.get("/skills"), skills -> {
             for (JsonNode s : skills) cboSkill.addItem(new Ui.Item(s.get("code").asText(), s.get("name").asText()));
         });
@@ -23,12 +34,18 @@ public class JobForm extends javax.swing.JPanel {
     }
 
     private void load() {
-        String query = Api.query("keyword", txtKeyword.getText().trim(), "skillCode", Ui.code(cboSkill), "mode", Ui.code(cboMode), "state", Ui.code(cboState), "page", page, "size", 20);
+        String query = Api.query("keyword", txtKeyword.getText().trim(), "skillCode", Ui.code(cboSkill), "mode", Ui.code(cboMode), "state", Ui.code(cboState), "sort",Ui.code(sort), "page", page, "size", 20);
         Ui.run(this, () -> new JsonNode[]{api.get("/jobs" + query), api.get("/me/job-quota")}, all -> {
             JsonNode r = all[0], quota = all[1];
             Ui.fill(tblJobs, r.get("items"), j -> new Object[]{Ui.text(j.at("/terms/title")), Ui.text(j.get("skillName")), Ui.vi(j.at("/terms/workMode")), j.at("/terms/price").asLong(), Ui.text(j.get("ownerName")),
                 Ui.time(j.at("/terms/deadline")), j.get("pending").asInt() + "/" + j.at("/terms/maxApplicants").asInt(), Ui.vi(j.get("state")), Ui.vi(j.get("myStatus"))});
             lblQuota.setText("Còn " + (quota.get("dailyLimit").asInt() - quota.get("used").asInt()) + "/" + quota.get("dailyLimit").asText() + " lượt ứng tuyển hôm nay");
+            btnOpen.setEnabled(tblJobs.getSelectedRow()>=0);
+            int widths=java.util.Collections.list(tblJobs.getColumnModel().getColumns()).stream()
+                    .mapToInt(javax.swing.table.TableColumn::getPreferredWidth).sum();
+            tblJobs.setAutoResizeMode(widths>scrJobs.getViewport().getWidth()?JTable.AUTO_RESIZE_OFF:JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
+            status.setText("Chưa có tin phù hợp. Hãy thử thay đổi bộ lọc.");
+            status.setVisible(tblJobs.getRowCount()==0);
             lblPage.setText("Trang " + (page + 1));
             btnPrev.setEnabled(page > 0);
             btnNext.setEnabled(r.get("hasNext").asBoolean());
@@ -41,34 +58,60 @@ public class JobForm extends javax.swing.JPanel {
     private void initComponents() {
 
         lblTitle = new javax.swing.JLabel();
+        lblQuota = new javax.swing.JLabel();
         lblKeyword = new javax.swing.JLabel();
         txtKeyword = new javax.swing.JTextField();
+        btnSearch = new javax.swing.JButton();
         cboSkill = new javax.swing.JComboBox<>();
         cboMode = new javax.swing.JComboBox<>();
         cboState = new javax.swing.JComboBox<>();
-        btnSearch = new javax.swing.JButton();
+        sort = new javax.swing.JComboBox<>();
         scrJobs = new javax.swing.JScrollPane();
         tblJobs = new javax.swing.JTable();
-        btnOpen = new javax.swing.JButton();
-        lblQuota = new javax.swing.JLabel();
+        status = new javax.swing.JLabel();
         btnPrev = new javax.swing.JButton();
         lblPage = new javax.swing.JLabel();
         btnNext = new javax.swing.JButton();
+        btnOpen = new javax.swing.JButton();
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Tìm việc");
 
+        lblQuota.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblQuota.setForeground(new java.awt.Color(83, 104, 118));
+        lblQuota.setText("…");
+
+        lblKeyword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblKeyword.setForeground(new java.awt.Color(23, 47, 60));
         lblKeyword.setText("Từ khóa");
 
-        btnSearch.setBackground(new java.awt.Color(15, 118, 110));
+        txtKeyword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtKeyword.setForeground(new java.awt.Color(23, 47, 60));
+
+        btnSearch.setBackground(new java.awt.Color(8, 126, 115));
+        btnSearch.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSearch.setForeground(new java.awt.Color(255, 255, 255));
-        btnSearch.setText("Tìm");
+        btnSearch.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/search-w.png"))); // NOI18N
+        btnSearch.setText("Tìm kiếm");
         btnSearch.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSearchActionPerformed(evt);
             }
         });
+
+        cboSkill.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        cboSkill.setForeground(new java.awt.Color(23, 47, 60));
+
+        cboMode.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        cboMode.setForeground(new java.awt.Color(23, 47, 60));
+
+        cboState.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        cboState.setForeground(new java.awt.Color(23, 47, 60));
+
+        sort.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
 
         tblJobs.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -86,21 +129,25 @@ public class JobForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblJobs.setRowHeight(26);
         tblJobs.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblJobs.setForeground(new java.awt.Color(23, 47, 60));
+        tblJobs.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblJobs.setRowHeight(36);
+        tblJobs.setShowVerticalLines(false);
+        tblJobs.setFillsViewportHeight(true);
+        tblJobs.setGridColor(new java.awt.Color(223, 232, 235));
+        tblJobs.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblJobs.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrJobs.setViewportView(tblJobs);
 
-        btnOpen.setBackground(new java.awt.Color(15, 118, 110));
-        btnOpen.setForeground(new java.awt.Color(255, 255, 255));
-        btnOpen.setText("Xem tin và ứng tuyển");
-        btnOpen.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnOpenActionPerformed(evt);
-            }
-        });
+        status.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        status.setForeground(new java.awt.Color(83, 104, 118));
+        status.setText("Chưa có tin phù hợp. Hãy thử thay đổi bộ lọc.");
 
-        lblQuota.setText("…");
-
+        btnPrev.setBackground(new java.awt.Color(255, 255, 255));
+        btnPrev.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPrev.setForeground(new java.awt.Color(7, 111, 101));
+        btnPrev.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/left-t.png"))); // NOI18N
         btnPrev.setText("Trang trước");
         btnPrev.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -108,12 +155,29 @@ public class JobForm extends javax.swing.JPanel {
             }
         });
 
+        lblPage.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblPage.setForeground(new java.awt.Color(83, 104, 118));
         lblPage.setText("Trang 1");
 
+        btnNext.setBackground(new java.awt.Color(255, 255, 255));
+        btnNext.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnNext.setForeground(new java.awt.Color(7, 111, 101));
+        btnNext.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/right-t.png"))); // NOI18N
         btnNext.setText("Trang sau");
         btnNext.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnNextActionPerformed(evt);
+            }
+        });
+
+        btnOpen.setBackground(new java.awt.Color(8, 126, 115));
+        btnOpen.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnOpen.setForeground(new java.awt.Color(255, 255, 255));
+        btnOpen.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/open-w.png"))); // NOI18N
+        btnOpen.setText("Xem tin và ứng tuyển");
+        btnOpen.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnOpenActionPerformed(evt);
             }
         });
 
@@ -122,57 +186,67 @@ public class JobForm extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblTitle)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(lblQuota))
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(lblKeyword)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtKeyword, 0, 180, Short.MAX_VALUE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cboSkill, javax.swing.GroupLayout.PREFERRED_SIZE, 190, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cboMode, javax.swing.GroupLayout.PREFERRED_SIZE, 150, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cboState, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
+                        .addComponent(txtKeyword, 0, 600, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
                         .addComponent(btnSearch))
-                    .addComponent(scrJobs, 0, 600, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnOpen)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lblQuota)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(cboSkill, 0, 200, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
+                        .addComponent(cboMode, 0, 200, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
+                        .addComponent(cboState, 0, 200, Short.MAX_VALUE)
+                        .addGap(9, 9, 9)
+                        .addComponent(sort, 0, 200, Short.MAX_VALUE))
+                    .addComponent(scrJobs, 0, 830, Short.MAX_VALUE)
+                    .addComponent(status, 0, 620, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
                         .addComponent(btnPrev)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(lblPage)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnNext)))
-                .addContainerGap())
+                        .addGap(9, 9, 9)
+                        .addComponent(btnNext)
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(btnOpen)))
+                .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGap(16, 16, 16)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(lblTitle)
+                    .addComponent(lblQuota))
+                .addGap(10, 10, 10)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
                     .addComponent(lblKeyword)
-                    .addComponent(txtKeyword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cboSkill, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cboMode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cboState, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnSearch))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrJobs, 0, 440, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnOpen)
-                    .addComponent(lblQuota)
-                    .addComponent(btnPrev)
+                    .addComponent(txtKeyword, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(cboSkill, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cboMode, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cboState, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(sort, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addComponent(scrJobs, 84, 272, Short.MAX_VALUE)
+                .addGap(10, 10, 10)
+                .addComponent(status)
+                .addGap(10, 10, 10)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(btnPrev, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblPage)
-                    .addComponent(btnNext))
-                .addContainerGap())
+                    .addComponent(btnNext, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnOpen, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -211,6 +285,8 @@ public class JobForm extends javax.swing.JPanel {
     private javax.swing.JLabel lblQuota;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JScrollPane scrJobs;
+    private javax.swing.JComboBox<vn.edu.timebank.desktop.Ui.Item> sort;
+    private javax.swing.JLabel status;
     private javax.swing.JTable tblJobs;
     private javax.swing.JTextField txtKeyword;
     // End of variables declaration//GEN-END:variables

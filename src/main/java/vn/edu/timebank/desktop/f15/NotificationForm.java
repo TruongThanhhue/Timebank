@@ -63,10 +63,15 @@ public class NotificationForm extends javax.swing.JPanel {
         btnReadAll = new javax.swing.JButton();
         btnMore = new javax.swing.JButton();
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Thông báo");
 
+        chkUnread.setBackground(new java.awt.Color(255, 255, 255));
+        chkUnread.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        chkUnread.setForeground(new java.awt.Color(23, 47, 60));
         chkUnread.setText("Chỉ hiện thông báo chưa đọc");
         chkUnread.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -90,12 +95,21 @@ public class NotificationForm extends javax.swing.JPanel {
                 return canEdit [columnIndex];
             }
         });
-        tblNews.setRowHeight(26);
         tblNews.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        tblNews.setForeground(new java.awt.Color(23, 47, 60));
+        tblNews.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        tblNews.setRowHeight(36);
+        tblNews.setShowVerticalLines(false);
+        tblNews.setFillsViewportHeight(true);
+        tblNews.setGridColor(new java.awt.Color(223, 232, 235));
+        tblNews.setSelectionBackground(new java.awt.Color(225, 245, 241));
+        tblNews.setSelectionForeground(new java.awt.Color(7, 111, 101));
         scrNews.setViewportView(tblNews);
 
-        btnOpen.setBackground(new java.awt.Color(15, 118, 110));
+        btnOpen.setBackground(new java.awt.Color(8, 126, 115));
+        btnOpen.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnOpen.setForeground(new java.awt.Color(255, 255, 255));
+        btnOpen.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/open-w.png"))); // NOI18N
         btnOpen.setText("Mở mục liên quan");
         btnOpen.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -103,6 +117,9 @@ public class NotificationForm extends javax.swing.JPanel {
             }
         });
 
+        btnRead.setBackground(new java.awt.Color(255, 255, 255));
+        btnRead.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRead.setForeground(new java.awt.Color(7, 111, 101));
         btnRead.setText("Đánh dấu đã đọc");
         btnRead.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -110,6 +127,9 @@ public class NotificationForm extends javax.swing.JPanel {
             }
         });
 
+        btnReadAll.setBackground(new java.awt.Color(255, 255, 255));
+        btnReadAll.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnReadAll.setForeground(new java.awt.Color(7, 111, 101));
         btnReadAll.setText("Đọc hết");
         btnReadAll.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -117,6 +137,9 @@ public class NotificationForm extends javax.swing.JPanel {
             }
         });
 
+        btnMore.setBackground(new java.awt.Color(255, 255, 255));
+        btnMore.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnMore.setForeground(new java.awt.Color(7, 111, 101));
         btnMore.setText("Xem cũ hơn");
         btnMore.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -129,37 +152,37 @@ public class NotificationForm extends javax.swing.JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
+                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(chkUnread)
                     .addComponent(scrNews, 0, 600, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(btnOpen)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnRead)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGap(9, 9, 9)
                         .addComponent(btnReadAll)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnMore)))
-                .addContainerGap())
+                .addGap(16, 16, 16))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addGap(16, 16, 16)
                 .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addComponent(chkUnread)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addComponent(scrNews, 0, 460, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(10, 10, 10)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnOpen)
-                    .addComponent(btnRead)
-                    .addComponent(btnReadAll)
-                    .addComponent(btnMore))
-                .addContainerGap())
+                    .addComponent(btnOpen, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnRead, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnReadAll, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnMore, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16))
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -170,8 +193,12 @@ public class NotificationForm extends javax.swing.JPanel {
     private void btnOpenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOpenActionPerformed
         JsonNode n = Ui.need(tblNews);
         if (n == null) return;
-        MainForm main = MainForm.of(this);
-        Ui.act(this, () -> api.put("/me/notifications/" + n.get("id").asText() + "/read", null), () -> {
+        follow(this,api,n);
+    }//GEN-LAST:event_btnOpenActionPerformed
+
+    public static void follow(java.awt.Component origin, Api api, JsonNode n) {
+        MainForm main = MainForm.of(origin);
+        Ui.act(origin, () -> api.put("/me/notifications/" + n.get("id").asText() + "/read", null), () -> {
             main.open(switch (Ui.text(n.get("category"))) {
                 case "WALLET" -> new StatementForm(api);
                 case "JOBS" -> new MyApplicationForm(api);
@@ -187,7 +214,7 @@ public class NotificationForm extends javax.swing.JPanel {
             });
             main.refresh();
         });
-    }//GEN-LAST:event_btnOpenActionPerformed
+    }
 
     private void btnReadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReadActionPerformed
         JsonNode n = Ui.need(tblNews);

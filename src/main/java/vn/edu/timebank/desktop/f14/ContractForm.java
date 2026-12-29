@@ -60,6 +60,7 @@ public class ContractForm extends javax.swing.JDialog {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlBody = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
         scrInfo = new javax.swing.JScrollPane();
         txtInfo = new javax.swing.JTextArea();
@@ -74,8 +75,10 @@ public class ContractForm extends javax.swing.JDialog {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Hợp đồng");
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        pnlBody.setBackground(new java.awt.Color(255, 255, 255));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Hợp đồng");
 
         txtInfo.setColumns(20);
@@ -83,9 +86,12 @@ public class ContractForm extends javax.swing.JDialog {
         txtInfo.setLineWrap(true);
         txtInfo.setRows(4);
         txtInfo.setWrapStyleWord(true);
+        txtInfo.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtInfo.setForeground(new java.awt.Color(23, 47, 60));
         scrInfo.setViewportView(txtInfo);
 
-        btnStart.setBackground(new java.awt.Color(15, 118, 110));
+        btnStart.setBackground(new java.awt.Color(8, 126, 115));
+        btnStart.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnStart.setForeground(new java.awt.Color(255, 255, 255));
         btnStart.setText("Bắt đầu làm");
         btnStart.addActionListener(new java.awt.event.ActionListener() {
@@ -94,7 +100,8 @@ public class ContractForm extends javax.swing.JDialog {
             }
         });
 
-        btnCode.setBackground(new java.awt.Color(15, 118, 110));
+        btnCode.setBackground(new java.awt.Color(8, 126, 115));
+        btnCode.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnCode.setForeground(new java.awt.Color(255, 255, 255));
         btnCode.setText("Tạo mã");
         btnCode.addActionListener(new java.awt.event.ActionListener() {
@@ -103,7 +110,8 @@ public class ContractForm extends javax.swing.JDialog {
             }
         });
 
-        btnVerify.setBackground(new java.awt.Color(15, 118, 110));
+        btnVerify.setBackground(new java.awt.Color(8, 126, 115));
+        btnVerify.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnVerify.setForeground(new java.awt.Color(255, 255, 255));
         btnVerify.setText("Nhập mã");
         btnVerify.addActionListener(new java.awt.event.ActionListener() {
@@ -112,7 +120,8 @@ public class ContractForm extends javax.swing.JDialog {
             }
         });
 
-        btnSubmit.setBackground(new java.awt.Color(15, 118, 110));
+        btnSubmit.setBackground(new java.awt.Color(8, 126, 115));
+        btnSubmit.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSubmit.setForeground(new java.awt.Color(255, 255, 255));
         btnSubmit.setText("Nộp tệp kết quả");
         btnSubmit.addActionListener(new java.awt.event.ActionListener() {
@@ -121,6 +130,10 @@ public class ContractForm extends javax.swing.JDialog {
             }
         });
 
+        btnFile.setBackground(new java.awt.Color(255, 255, 255));
+        btnFile.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnFile.setForeground(new java.awt.Color(7, 111, 101));
+        btnFile.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/file-t.png"))); // NOI18N
         btnFile.setText("Tải kết quả");
         btnFile.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -128,6 +141,9 @@ public class ContractForm extends javax.swing.JDialog {
             }
         });
 
+        btnDispute.setBackground(new java.awt.Color(255, 255, 255));
+        btnDispute.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnDispute.setForeground(new java.awt.Color(7, 111, 101));
         btnDispute.setText("Mở tranh chấp");
         btnDispute.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -135,6 +151,9 @@ public class ContractForm extends javax.swing.JDialog {
             }
         });
 
+        btnClose.setBackground(new java.awt.Color(255, 255, 255));
+        btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -142,48 +161,60 @@ public class ContractForm extends javax.swing.JDialog {
             }
         });
 
+        javax.swing.GroupLayout pnlBodyLayout = new javax.swing.GroupLayout(pnlBody);
+        pnlBody.setLayout(pnlBodyLayout);
+        pnlBodyLayout.setHorizontalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(scrInfo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(pnlBodyLayout.createSequentialGroup()
+                        .addComponent(btnStart)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnCode)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnVerify)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnSubmit)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnFile)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnDispute)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnClose)))
+                .addGap(20, 20, 20))
+        );
+        pnlBodyLayout.setVerticalGroup(
+            pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlBodyLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addComponent(lblTitle)
+                .addGap(10, 10, 10)
+                .addComponent(scrInfo, 0, 300, Short.MAX_VALUE)
+                .addGap(10, 10, 10)
+                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnStart, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnCode, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnVerify, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSubmit, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnFile, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDispute, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(20, 20, 20))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle)
-                    .addComponent(scrInfo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnStart)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnCode)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnVerify)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnSubmit)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnFile)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnDispute)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnClose)))
-                .addContainerGap())
+            .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblTitle)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(scrInfo, 0, 300, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnStart)
-                    .addComponent(btnCode)
-                    .addComponent(btnVerify)
-                    .addComponent(btnSubmit)
-                    .addComponent(btnFile)
-                    .addComponent(btnDispute)
-                    .addComponent(btnClose))
-                .addContainerGap())
+                .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
@@ -230,6 +261,7 @@ public class ContractForm extends javax.swing.JDialog {
     private javax.swing.JButton btnSubmit;
     private javax.swing.JButton btnVerify;
     private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlBody;
     private javax.swing.JScrollPane scrInfo;
     private javax.swing.JTextArea txtInfo;
     // End of variables declaration//GEN-END:variables
