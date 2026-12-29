@@ -2,6 +2,10 @@
 
 Ứng dụng Spring Boot 3.5.16 dùng Java 21, PostgreSQL 17 và Maven 3.9. Module `identity` cung cấp xác thực F01, hồ sơ F09 và trang web tại `/`. JAR dùng chung là `target/timebank.jar`.
 
+## Bản form Swing cho NetBeans
+
+Mở thư mục này bằng NetBeans 29 rồi bấm **Run** (F6). Database, máy chủ và form đăng nhập tự bật. Xem [các bước chạy, tài khoản mẫu và danh sách form](docs/netbeans.md).
+
 ## F04 · Đặt lịch thông minh
 
 Mở **Demo_F04.cmd** để dựng lại ứng dụng và chạy với PostgreSQL tạm. Tạo hai tài khoản, thêm kỹ năng vào hồ sơ bên cung cấp, rồi vào **Đặt lịch** trên cả hai tài khoản để thêm giờ rảnh. Xem [hướng dẫn thử, API và tích hợp Git](docs/scheduling.md). Nếu chỉ có JDK 21, dùng **Test_F04_Core.cmd** để chạy kiểm tra nghiệp vụ.

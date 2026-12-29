@@ -15,6 +15,9 @@
     <properties>
         <java.version>21</java.version>
         <archunit.version>1.4.1</archunit.version>
+        <!-- JAR chạy máy chủ như cũ. Bản form Swing chạy bằng nút Run của NetBeans, xem nbactions.xml -->
+        <start-class>vn.edu.timebank.TimeBankApplication</start-class>
+        <postgres.version>17.12.0</postgres.version>
     </properties>
     <dependencies>
         <dependency>
@@ -65,6 +68,27 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
+        <!-- Bốn thư viện dưới chỉ dùng cho bản form Swing: giao diện phẳng và PostgreSQL 17 chạy sẵn, không cần cài -->
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.8</version>
+        </dependency>
+        <dependency>
+            <groupId>io.zonky.test</groupId>
+            <artifactId>embedded-postgres</artifactId>
+            <version>2.2.3</version>
+        </dependency>
+        <dependency>
+            <groupId>io.zonky.test.postgres</groupId>
+            <artifactId>embedded-postgres-binaries-windows-amd64</artifactId>
+            <version>${postgres.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.zonky.test.postgres</groupId>
+            <artifactId>embedded-postgres-binaries-linux-amd64</artifactId>
+            <version>${postgres.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -83,6 +107,10 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- JAR máy chủ không cần thư viện của bản form Swing -->
+                    <excludeGroupIds>com.formdev,io.zonky.test,io.zonky.test.postgres</excludeGroupIds>
+                </configuration>
             </plugin>
         </plugins>
     </build>

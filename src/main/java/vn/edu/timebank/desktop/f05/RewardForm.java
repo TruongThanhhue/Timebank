@@ -1,0 +1,155 @@
+package vn.edu.timebank.desktop.f05;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import vn.edu.timebank.desktop.Api;
+import vn.edu.timebank.desktop.Ui;
+
+/** F05 · Đổi TimeCoin lấy quà và xem phiếu quà. */
+public class RewardForm extends javax.swing.JPanel {
+    private final Api api;
+
+    public RewardForm(Api api) {
+        this.api = api;
+        initComponents();
+        load();
+    }
+
+    private void load() {
+        Ui.run(this, () -> new JsonNode[]{api.get("/rewards"), api.get("/rewards/mine")}, r -> {
+            lblCoins.setText("Bạn đổi được " + r[0].get("coins").asText() + " TimeCoin");
+            Ui.fill(tblRewards, r[0].get("items"), i -> new Object[]{Ui.text(i.get("name")), Ui.text(i.get("description")), i.get("cost").asLong(), i.get("stock").asInt(),
+                i.get("mine").asInt() + "/" + i.get("perMember").asInt(), Ui.blank(i.get("expiresAt")) ? "Không hạn" : Ui.time(i.get("expiresAt"))});
+            Ui.fill(tblVouchers, r[1], v -> new Object[]{code(v), Ui.text(v.get("name")), v.get("cost").asLong(), Ui.vi(v.get("status")), Ui.time(v.get("createdAt")), Ui.text(v.get("reason"))});
+        });
+    }
+    /** ABCDE12345 hiện thành ABCDE-12345 cho dễ đọc. */
+    static String code(JsonNode voucher) { return voucher.get("code").asText().replaceFirst("(.{5})", "$1-"); }
+
+    /** Mã trong khối này do NetBeans sinh ra từ tab Design, đừng sửa tay. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        lblTitle = new javax.swing.JLabel();
+        lblCoins = new javax.swing.JLabel();
+        scrRewards = new javax.swing.JScrollPane();
+        tblRewards = new javax.swing.JTable();
+        btnRedeem = new javax.swing.JButton();
+        lblMine = new javax.swing.JLabel();
+        scrVouchers = new javax.swing.JScrollPane();
+        tblVouchers = new javax.swing.JTable();
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        lblTitle.setText("Ưu đãi");
+
+        lblCoins.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblCoins.setForeground(new java.awt.Color(180, 83, 9));
+        lblCoins.setText("…");
+
+        tblRewards.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Quà", "Mô tả", "TimeCoin", "Còn lại", "Bạn đã đổi", "Hạn đổi"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblRewards.setRowHeight(26);
+        tblRewards.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        scrRewards.setViewportView(tblRewards);
+
+        btnRedeem.setBackground(new java.awt.Color(15, 118, 110));
+        btnRedeem.setForeground(new java.awt.Color(255, 255, 255));
+        btnRedeem.setText("Đổi quà");
+        btnRedeem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRedeemActionPerformed(evt);
+            }
+        });
+
+        lblMine.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblMine.setText("Phiếu quà của tôi");
+
+        tblVouchers.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Mã phiếu", "Quà", "TimeCoin", "Trạng thái", "Đổi lúc", "Lý do hủy"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblVouchers.setRowHeight(26);
+        tblVouchers.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        scrVouchers.setViewportView(tblVouchers);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle)
+                    .addComponent(lblCoins)
+                    .addComponent(scrRewards, 0, 600, Short.MAX_VALUE)
+                    .addComponent(btnRedeem)
+                    .addComponent(lblMine)
+                    .addComponent(scrVouchers, 0, 600, Short.MAX_VALUE))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblTitle)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblCoins)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(scrRewards, 0, 260, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnRedeem)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(lblMine)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(scrVouchers, 0, 180, Short.MAX_VALUE)
+                .addContainerGap())
+        );
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnRedeemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRedeemActionPerformed
+        JsonNode gift = Ui.need(tblRewards);
+        if (gift == null || !Ui.ask(this, "Đổi " + Ui.text(gift.get("name")) + " với giá " + gift.get("cost").asText() + " TimeCoin?")) return;
+        Ui.act(this, () -> api.post("/rewards/" + gift.get("id").asText() + "/redeem", null), () -> {
+            Ui.info(this, "Đã đổi quà. Đưa mã phiếu cho quản trị viên khi nhận.");
+            load();
+        });
+    }//GEN-LAST:event_btnRedeemActionPerformed
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnRedeem;
+    private javax.swing.JLabel lblCoins;
+    private javax.swing.JLabel lblMine;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JScrollPane scrRewards;
+    private javax.swing.JScrollPane scrVouchers;
+    private javax.swing.JTable tblRewards;
+    private javax.swing.JTable tblVouchers;
+    // End of variables declaration//GEN-END:variables
+}

@@ -1,0 +1,287 @@
+package vn.edu.timebank.desktop.f03;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import javax.swing.Timer;
+import vn.edu.timebank.desktop.Api;
+import vn.edu.timebank.desktop.Ui;
+import vn.edu.timebank.desktop.f09.MemberForm;
+
+/** F03 · Đàm phán qua chat: nhắn tin, ra giá, chốt giá. Tự tải lại mỗi 3 giây. */
+public class ChatForm extends javax.swing.JPanel {
+    private final Api api;
+    private final Timer timer = new Timer(3000, e -> load());
+    private String room, shown = "";
+    private JsonNode current, messages;
+
+    /** room: phòng mở sẵn, null thì để người dùng tự chọn. */
+    public ChatForm(Api api, String room) {
+        this.api = api;
+        this.room = room;
+        initComponents();
+        Ui.onSelect(tblRooms, r -> {
+            if (r.get("id").asText().equals(this.room)) return;
+            this.room = r.get("id").asText();
+            load();
+        });
+        txtMessage.addActionListener(e -> btnSend.doClick());
+        load();
+        timer.start();
+    }
+    @Override public void removeNotify() { // chuyển sang form khác thì ngừng tự tải
+        timer.stop();
+        super.removeNotify();
+    }
+
+    private void load() {
+        String id = room;
+        Ui.quiet(() -> new JsonNode[]{api.get("/negotiations"), id == null ? null : api.get("/negotiations/" + id + "/messages")}, r -> {
+            if (!java.util.Objects.equals(id, room)) return; // vừa đổi phòng, bỏ kết quả cũ
+            Ui.fill(tblRooms, r[0], x -> new Object[]{Ui.text(x.get("partnerName")), Ui.text(x.get("jobTitle"))});
+            current = null;
+            for (int i = 0; i < r[0].size(); i++) if (r[0].get(i).get("id").asText().equals(id)) {
+                current = r[0].get(i);
+                tblRooms.setRowSelectionInterval(i, i);
+            }
+            messages = r[1];
+            draw();
+        }, error -> lblRoom.setText(error.getMessage()));
+    }
+
+    private void draw() {
+        boolean open = current != null && current.get("open").asBoolean(), canOffer = current != null && current.get("canOffer").asBoolean();
+        for (var c : new java.awt.Component[]{txtMessage, btnSend, btnProfile}) c.setEnabled(open);
+        btnOffer.setEnabled(canOffer);
+        btnMember.setEnabled(current != null);
+        btnAccept.setEnabled(canOffer && offer() != null);
+        btnCv.setEnabled(false);
+        if (current == null) return;
+        lblRoom.setText((current.get("employer").asBoolean() ? "Bạn thuê " : "Bạn làm cho ") + Ui.text(current.get("partnerName")) + " · giá đăng " + current.get("jobPrice").asText() + " TimeCoin"
+                + (Ui.blank(current.get("agreedPrice")) ? "" : " · đã chốt " + current.get("agreedHours").asText() + " giờ, " + current.get("agreedPrice").asText() + " TimeCoin, bắt đầu " + Ui.time(current.get("agreedStartsAt"))));
+        var html = new StringBuilder("<html><body style='font-family:Segoe UI'>");
+        html.append(line(current.get("employer").asBoolean(), Ui.text(current.get("letter")), "Lời ứng tuyển · " + Ui.time(current.get("appliedAt"))));
+        for (JsonNode m : messages) {
+            boolean partner = !api.isMe(m.get("senderId"));
+            if (partner && m.get("cv").asBoolean()) btnCv.setEnabled(true);
+            html.append(line(partner, Ui.text(m.get("text")), Ui.time(m.get("sentAt")) + (Ui.blank(m.get("status")) ? "" : " · " + Ui.vi(m.get("status")))));
+        }
+        if (html.toString().equals(shown)) return; // không có gì mới thì giữ nguyên chỗ đang cuộn
+        shown = html.toString();
+        txtMessages.setText(shown);
+        txtMessages.setCaretPosition(txtMessages.getDocument().getLength());
+    }
+    private String line(boolean partner, String text, String note) {
+        return "<p align='" + (partner ? "left" : "right") + "'><b>" + (partner ? Ui.html(Ui.text(current.get("partnerName"))) : "Bạn") + "</b><br>" + Ui.html(text) + "<br><font color='#64748b' size='2'>" + note + "</font></p>";
+    }
+    /** Đề xuất mới nhất của đối tác còn chờ trả lời, hoặc null. */
+    private JsonNode offer() {
+        JsonNode found = null;
+        for (JsonNode m : messages) if (Ui.text(m.get("status")).equals("PENDING") && !api.isMe(m.get("senderId"))) found = m;
+        return found;
+    }
+
+    /** Mã trong khối này do NetBeans sinh ra từ tab Design, đừng sửa tay. */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        lblTitle = new javax.swing.JLabel();
+        scrRooms = new javax.swing.JScrollPane();
+        tblRooms = new javax.swing.JTable();
+        lblRoom = new javax.swing.JLabel();
+        scrMessages = new javax.swing.JScrollPane();
+        txtMessages = new javax.swing.JEditorPane();
+        txtMessage = new javax.swing.JTextField();
+        btnSend = new javax.swing.JButton();
+        btnOffer = new javax.swing.JButton();
+        btnAccept = new javax.swing.JButton();
+        btnProfile = new javax.swing.JButton();
+        btnCv = new javax.swing.JButton();
+        btnMember = new javax.swing.JButton();
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblTitle.setForeground(new java.awt.Color(15, 118, 110));
+        lblTitle.setText("Tin nhắn");
+
+        tblRooms.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Đối tác", "Công việc"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblRooms.setRowHeight(26);
+        tblRooms.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        scrRooms.setViewportView(tblRooms);
+
+        lblRoom.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblRoom.setText("Chọn một cuộc trao đổi bên trái");
+
+        txtMessages.setEditable(false);
+        txtMessages.setContentType("text/html"); // NOI18N
+        scrMessages.setViewportView(txtMessages);
+
+        txtMessage.setToolTipText("Tối đa 1000 ký tự, Enter để gửi");
+
+        btnSend.setBackground(new java.awt.Color(15, 118, 110));
+        btnSend.setForeground(new java.awt.Color(255, 255, 255));
+        btnSend.setText("Gửi");
+        btnSend.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSendActionPerformed(evt);
+            }
+        });
+
+        btnOffer.setText("Đề xuất giá, giờ");
+        btnOffer.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnOfferActionPerformed(evt);
+            }
+        });
+
+        btnAccept.setBackground(new java.awt.Color(15, 118, 110));
+        btnAccept.setForeground(new java.awt.Color(255, 255, 255));
+        btnAccept.setText("Chấp nhận đề xuất");
+        btnAccept.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAcceptActionPerformed(evt);
+            }
+        });
+
+        btnProfile.setText("Gửi CV, kỹ năng");
+        btnProfile.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnProfileActionPerformed(evt);
+            }
+        });
+
+        btnCv.setText("Tải CV");
+        btnCv.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCvActionPerformed(evt);
+            }
+        });
+
+        btnMember.setText("Hồ sơ đối tác");
+        btnMember.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnMemberActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        this.setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(scrRooms, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblRoom, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(scrMessages, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(txtMessage, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnSend))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(btnOffer)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnAccept)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnProfile)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnCv)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnMember)))))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(lblTitle)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(scrRooms, 0, 480, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(lblRoom)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(scrMessages, 0, 380, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(txtMessage, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnSend))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnOffer)
+                            .addComponent(btnAccept)
+                            .addComponent(btnProfile)
+                            .addComponent(btnCv)
+                            .addComponent(btnMember))))
+                .addContainerGap())
+        );
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnSendActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendActionPerformed
+        String text = txtMessage.getText().trim(), id = room;
+        if (text.isEmpty()) return;
+        Ui.act(this, () -> api.post("/negotiations/" + id + "/messages", Api.body("text", text)), () -> {
+            txtMessage.setText("");
+            load();
+        });
+    }//GEN-LAST:event_btnSendActionPerformed
+
+    private void btnOfferActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOfferActionPerformed
+        new OfferForm(this, api, current).setVisible(true);
+        load();
+    }//GEN-LAST:event_btnOfferActionPerformed
+
+    private void btnAcceptActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAcceptActionPerformed
+        JsonNode offer = offer();
+        String id = room;
+        if (offer == null || !Ui.ask(this, "Chốt " + offer.get("hours").asText() + " giờ với giá " + offer.get("price").asText() + " TimeCoin, bắt đầu " + Ui.time(offer.get("startsAt")) + "?")) return;
+        Ui.act(this, () -> api.post("/negotiations/" + id + "/offers/" + offer.get("id").asText() + "/accept", null), this::load);
+    }//GEN-LAST:event_btnAcceptActionPerformed
+
+    private void btnProfileActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProfileActionPerformed
+        String id = room;
+        Ui.act(this, () -> api.post("/negotiations/" + id + "/profile", null), this::load);
+    }//GEN-LAST:event_btnProfileActionPerformed
+
+    private void btnCvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCvActionPerformed
+        String path = "/negotiations/" + room + "/cv/" + current.get("partnerId").asText();
+        Ui.run(this, () -> api.bytes(path), file -> Ui.saveFile(this, "cv.pdf", file));
+    }//GEN-LAST:event_btnCvActionPerformed
+
+    private void btnMemberActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMemberActionPerformed
+        new MemberForm(this, api, current.get("partnerId").asText()).setVisible(true);
+    }//GEN-LAST:event_btnMemberActionPerformed
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAccept;
+    private javax.swing.JButton btnCv;
+    private javax.swing.JButton btnMember;
+    private javax.swing.JButton btnOffer;
+    private javax.swing.JButton btnProfile;
+    private javax.swing.JButton btnSend;
+    private javax.swing.JLabel lblRoom;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JScrollPane scrMessages;
+    private javax.swing.JScrollPane scrRooms;
+    private javax.swing.JTable tblRooms;
+    private javax.swing.JTextField txtMessage;
+    private javax.swing.JEditorPane txtMessages;
+    // End of variables declaration//GEN-END:variables
+}

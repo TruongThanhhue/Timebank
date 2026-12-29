@@ -2,7 +2,7 @@
 name: Kiểm thử
 on:
   push:
-    branches: [develop]
+    branches: [develop, develop-form]
   pull_request:
 permissions:
   contents: read
@@ -30,3 +30,15 @@ jobs:
         run: |
           npm.cmd ci --prefix frontend --ignore-scripts --no-audit --no-fund
           .\tools\identity.ps1 -WithBrowser
+  netbeans:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Nút Run của NetBeans, tắt đột ngột rồi mở lại
+        shell: powershell
+        run: .\tests\desktop.ps1

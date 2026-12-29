@@ -15,6 +15,7 @@ class HexagonalArchitectureTest {
     private static final String ROOT = "vn.edu.timebank.";
     private static final JavaClasses CODE = new ClassFileImporter()
             .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .withImportOption(location -> !location.contains("/timebank/desktop/")) // form Swing chỉ gọi REST API, không thuộc module nào
             .importPackages("vn.edu.timebank");
 
     @Test
