@@ -15,7 +15,7 @@ public record Wish(String words, String mode, Integer min, Integer max) {
     private static final String NOT = "\\b(khong (?:can|phai|muon|thich|the|tien|nhan|lam|tim) (?:(?:phai|muon|nhan|lam|di|den|viec) )*)?";
     private static final Pattern ONLINE = Pattern.compile(NOT + "(online|truc tuyen|tu xa|tai nha)\\b");
     private static final Pattern OFFLINE = Pattern.compile(NOT + "((gap )?(offline|truc tiep|tai cho|mat nhau)|gap mat)\\b");
-    private static final Pattern JOB = Pattern.compile("\\b(tim|co|kiem|goi y|can|muon|nhan|them|xem) (\\w+ ){0,2}viec\\b|\\bviec (nao|gi|lam|online|offline|gap)\\b");
+    private static final Pattern JOB = Pattern.compile("\\b(tim|co|kiem|goi y|can|muon|nhan|them|xem) (\\w+ ){0,2}viec\\b|\\bviec (nao|gi|lam|online|offline|gap)\\b|^(cac |nhung |cong )*viec$");
     private static final Pattern HOW = Pattern.compile("\\b(la gi|lam gi|the nao|lam sao|o dau|khi nao|bao gio|bao lau|bao nhieu|cach|kieu gi|duoc khong|co bi|tai sao|vi sao|la sao|quy trinh|huong dan|bat dau tu dau)\\b");
 
     /** Câu nói rõ là muốn tìm việc. */

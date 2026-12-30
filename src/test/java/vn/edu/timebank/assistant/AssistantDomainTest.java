@@ -93,14 +93,13 @@ class AssistantDomainTest {
         assertEquals(List.of(), Rrf.fuse(List.of()));
     }
 
-    @Test void onlyReadableWordsMayLeaveTheServer() {
-        var sent = new LinkedHashMap<String, String>();
-        sent.put("Ký quỹ là gì vậy Khuyên", "Ký quỹ là gì vậy");               // tên riêng lạ
-        sent.put("phạt huyr kèo Java", "phạt huy kèo Java");                   // gõ sai thì gửi từ đọc được
-        sent.put("ký quỹ qamarker", "ký quỹ");                                 // không đọc được là từ gì thì bỏ
-        sent.put("ký quỹ hunter2 sk-or-v1-ab12cd TrangThai123", "ký quỹ");
-        sent.put("ký quỹ http://localhost/a 0912345678 a@example.test", "ký quỹ");
-        sent.forEach((typed, expected) -> assertEquals(expected, speller.withoutNames(typed), typed));
+    /** Cắt từ lạ rồi gửi phần còn lại thì AI hiểu sai câu, nên câu có từ lạ không được gửi. */
+    @Test void onlyFullyReadableSentencesMayLeaveTheServer() {
+        for (String typed : List.of("Ký quỹ là gì vậy", "Ủa, phạt hủy kèo Java sao ạ? 🤔", "Khuyên ơi ký quỹ là gì"))      // chữ đầu câu viết hoa không phải tên riêng
+            assertTrue(speller.sendable(typed), typed);
+        for (String typed : List.of("Ký quỹ là gì vậy Khuyên", "tổng thống Mỹ là ai", "phạt huyr kèo Java", "ký quỹ qamarker", "ký quỹ hunter2",
+                "ký quỹ sk-or-v1-ab12cd", "ký quỹ TrangThai123", "ký quỹ http://localhost/a", "ký quỹ 0912345678", "ký quỹ a@example.test"))
+            assertFalse(speller.sendable(typed), typed);
     }
 
     /** Hôm nay là thứ hai 28/12/2026. Kết quả: ngày|giờ bắt đầu|giờ kết thúc, giờ tính bằng phút. */
@@ -139,7 +138,12 @@ class AssistantDomainTest {
         assertEquals(Optional.of(Tool.WALLET), Tool.guess("vi cua toi con bao nhieu coin"));
         assertEquals(Optional.of(Tool.CONTRACTS), Tool.guess("hop dong cua minh den dau roi"));
         assertEquals(Optional.of(Tool.GIFTS), Tool.guess("co qua gi doi duoc"));
-        for (String rule : List.of("ky quy la gi", "them ky nang vao ho so duoc khong", "minh dang lam viec thi ben kia bo", "phi co qua cao khong", "coin ve vi minh khi nao", "con no coin thi phai lam gi"))
+        assertEquals(Optional.of(Tool.GIFTS), Tool.guess("so coin dang co doi duoc qua gi"));
+        for (String name : List.of("vi", "xem vi", "cho minh xem vi")) assertEquals(Optional.of(Tool.WALLET), Tool.guess(name), name);      // chỉ có tên mục
+        for (String name : List.of("hop dong", "cac hop dong dang lam", "danh sach keo")) assertEquals(Optional.of(Tool.CONTRACTS), Tool.guess(name), name);
+        for (String name : List.of("xem qua", "uu dai hien co")) assertEquals(Optional.of(Tool.GIFTS), Tool.guess(name), name);
+        for (String rule : List.of("ky quy la gi", "them ky nang vao ho so duoc khong", "minh dang lam viec thi ben kia bo", "phi co qua cao khong", "coin ve vi minh khi nao", "con no coin thi phai lam gi",
+                "xem vi du", "doi qua", "hop dong dang lam ma huy thi sao", "huy viec minh dang lam"))
             assertEquals(Optional.empty(), Tool.guess(rule), rule);
     }
 }

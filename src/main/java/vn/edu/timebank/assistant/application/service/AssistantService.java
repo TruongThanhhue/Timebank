@@ -101,9 +101,9 @@ public final class AssistantService implements AssistantUseCase {
         }
         var ids=new LinkedHashSet<>(Rrf.fuse(help.rankings()));
         boolean classified=false;
-        if(!wants && help.best()<UNSURE && askAi) {
+        if(!wants && help.best()<UNSURE && askAi && spell.sendable(q)) {
             var topics=data.topics();
-            var call=classify(spell.withoutNames(q),topics);
+            var call=classify(q.strip(),topics);
             String tool=call.map(AiPort.Call::tool).orElse("");
             String topic=call.map(c->String.valueOf(c.args().get("topic"))).orElse("");
             wants=classified=tool.equals("jobs");
@@ -118,9 +118,8 @@ public final class AssistantService implements AssistantUseCase {
         return new Result(reply,old,false,classified);
     }
 
-    /** Chỉ gửi câu này sau khi bỏ email, số điện thoại, tên riêng, và các hướng dẫn công khai. Không gửi lượt trước, định danh hoặc kết quả tra cứu. */
+    /** Chỉ gửi câu đã bỏ email, số điện thoại và các hướng dẫn công khai. Không gửi lượt trước, định danh hoặc kết quả tra cứu. */
     private Optional<AiPort.Call> classify(String words,List<Topic> topics) {
-        if(words.isBlank()) return Optional.empty();
         var rules=new StringBuilder(RULES);
         for(var t:topics) rules.append('\n').append(topics.indexOf(t)+1).append(". ").append(t.text());
         try { return ai.choose(rules.toString(),words); }

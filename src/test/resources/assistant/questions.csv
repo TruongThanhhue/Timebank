@@ -5,6 +5,7 @@ chuẩn|Ký quỹ là gì?|HELP|ký quỹ là gì
 chuẩn|Hủy kèo có bị phạt không?|HELP|Phạt hủy kèo
 chuẩn|Làm sao để nhận 50 coin chào mừng?|HELP|50 coin
 chuẩn|TimeCoin có rút ra tiền mặt được không?|HELP|TimeCoin là gì
+chuẩn|Xu là gì?|HELP|TimeCoin là gì
 chuẩn|Phí của TimeBank là bao nhiêu phần trăm?|HELP|phí
 chuẩn|Khi nào được nợ coin?|HELP|Hạn mức
 chuẩn|Mỗi ngày nộp được mấy đơn ứng tuyển?|HELP|ứng tuyển
@@ -19,6 +20,7 @@ không dấu|nghiem thu bang ma otp la sao|HELP|nghiệm thu
 không dấu|thuong luong gia o dau|HELP|Thương lượng
 không dấu|them ky nang vao ho so|HELP|Thêm kỹ năng
 không dấu|mo tranh chap the nao|HELP|tranh chấp
+không dấu|xu ly tranh chap the nao|HELP|tranh chấp
 sai chính tả|ki quĩ là ji|HELP|ký quỹ là gì
 sai chính tả|hủy kèo có bị phat hông|HELP|Phạt hủy kèo
 sai chính tả|xác minhh kĩ năg ntn|HELP|Xác minh kỹ năng
@@ -67,16 +69,23 @@ ví|sodu cua toi|WALLET|
 ví|tui còn nhiu coin z|WALLET|
 ví|tôi đang nợ bao nhiêu|WALLET|
 ví|coin đang bị khóa của tôi là bao nhiêu|WALLET|
+ví|tôi còn bao nhiêu xu|WALLET|
+ví|Tôi có bao nhiêu TimeCoin?|WALLET|
+ví|xem ví|WALLET|
+ví|mình đã kiếm được bao nhiêu xu|WALLET|
 hợp đồng|hợp đồng của tôi tới đâu rồi|CONTRACTS|
 hợp đồng|mấy kèo của mình đang thế nào|CONTRACTS|
 hợp đồng|hd cua toi dang lam den dau|CONTRACTS|
 hợp đồng|tôi đang có những việc nào phải làm|CONTRACTS|
 hợp đồng|kèo nào của tôi đang chờ duyệt|CONTRACTS|
+hợp đồng|các hợp đồng đang làm|CONTRACTS|
+hợp đồng|tôi có hợp đồng nào không|CONTRACTS|
 quà|có quà gì đổi được không|GIFTS|
 quà|tôi đổi được quà gì với số coin này|GIFTS|
 quà|kho qua co j|GIFTS|
 quà|có voucher nào hông|GIFTS|
 quà|xem danh sách ưu đãi|GIFTS|
+quà|ưu đãi hiện có|GIFTS|
 việc|Tìm việc dạy kèm Java online|JOBS|Ôn Java OOP
 việc|có việc nào thiết kế logo không|JOBS|logo
 việc|kèm giải tích gặp trực tiếp|JOBS|giải tích
@@ -88,6 +97,8 @@ cấu hình|việc gặp trực tiếp từ 40 đến 60 coin|JOBS|=OFFLINE =>=4
 cấu hình|việc java dưới 50 coin|JOBS|Ôn Java OOP
 cấu hình|tiếng anh onl max 20c|JOBS|Luyện nói
 cấu hình|việc trên 70 coin|JOBS|=>=71
+cấu hình|việc dưới 50 xu|JOBS|=<=49
+cấu hình|việc nào trả nhiều xu nhất|JOBS|kỷ yếu
 cấu hình|vc design tam 30-40 coin|JOBS|poster
 việc gõ sai|co vc nao lm poster k ad|JOBS|poster
 việc gõ sai|timviecpython|JOBS|Python

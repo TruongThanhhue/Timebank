@@ -38,6 +38,20 @@ Bạn có thể đọc thư Gmail trên điện thoại và nhập mã trong Tim
 - **Đổi email** nằm ở **Cài đặt → Email**. Nhập địa chỉ mới cùng mật khẩu hiện tại, chọn **Gửi OTP đổi email** và nhập mã gửi tới hộp thư mới. Nếu đã đóng hộp thoại, chọn **Nhập OTP đổi email** để tiếp tục.
 - Mã dùng một lần trong 5 phút. Nhập sai 5 lần thì cần mã mới. Chờ 60 giây giữa hai lần gửi cùng mục đích. Sau khi máy chủ khởi động lại, hãy yêu cầu mã mới. Giữ đủ 6 số kể cả số 0 ở đầu.
 
+## Trợ lý AI
+
+Trang **Trợ lý** gửi câu hỏi tới máy chủ đang kết nối và hiện ngay câu trả lời. Chữ nền xanh trong khung chat là câu soạn sẵn, bấm vào để hỏi. Bấm điều kiện có dấu **×** để bỏ điều kiện đó. Nhấp đúp một dòng trong bảng kết quả để mở tin, hồ sơ, ví, quà hoặc hướng dẫn. Cuộc trò chuyện mở lại từ danh sách chỉ hiện “Hãy hỏi lại để xem dữ liệu mới nhất” ở các câu hỏi ví, hợp đồng và quà, vì máy chủ không lưu số liệu riêng tư.
+
+Swing chỉ hiện câu trả lời. Phần đọc câu hỏi và gọi AI chạy ở máy chủ cổng 8081, tức là mã và khóa phải nằm trong dự án máy chủ (mặc định `E:\Timebank\TimeBank`).
+
+1. Mở `Cai_Tro_Ly.cmd`. Dán khóa OpenRouter (`sk-or-...`) hoặc nhấn Enter để giữ nguyên. Không có khóa thì trợ lý vẫn tìm việc, tìm người và tra hướng dẫn, chỉ không nhờ AI đoán câu khó.
+2. Công cụ lưu khóa vào `config\openrouter.properties` của dự án máy chủ, tắt máy chủ đang chạy, chép ba thư mục `assistant` (mã, test, câu mẫu) sang đó rồi chạy `build.ps1`. Chờ vài phút tới khi có dòng `Assistant installed`.
+3. Nhấn **F6**. Swing bật máy chủ mới. Nhật ký `.runtime\swing-backend-8081.log` ghi “Trợ lý dùng AI” khi đã nhận khóa.
+
+Mỗi lần sửa mã trong `vn.edu.timebank.assistant` thì chạy lại công cụ này. Tệp `config\openrouter.properties` trong dự án Swing chỉ dùng cho bản mẫu độc lập.
+
+Cách hỏi, quyền riêng tư và giới hạn: [F10 · Trợ lý](assistant.md).
+
 ## Xem trong NetBeans
 
 Khi cập nhật mã nguồn, đóng và mở lại các tab Design cũ. `JobDetailForm` hiển thị tên trường và mô tả mẫu để kéo thả. Lúc chạy, API cung cấp dữ liệu của tin đã chọn. Các ảnh PNG dành cho Design được vẽ lại bằng nét vector khi chạy để giữ độ rõ trên màn hình DPI cao. Màu, phông chữ và dữ liệu thực có thể khác hình xem trước.

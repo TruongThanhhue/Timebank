@@ -65,19 +65,18 @@ public final class Speller {
         return units;
     }
 
-    /** Phần của câu được phép gửi cho AI. Bỏ số từ 4 chữ số, đường dẫn, mã lẫn chữ và số, và từ viết hoa lạ (tên riêng). Chữ đầu câu
-        và từ có trong hướng dẫn, kỹ năng, tin công khai như "Java", "Mình" thì giữ. Từ không đọc được thì gửi từ gần đúng, không có thì bỏ. */
-    public String withoutNames(String text) {
-        var out = new StringBuilder();
+    /** Câu này có được gửi cho AI không. Không gửi khi có số từ 4 chữ số, đường dẫn, mã lẫn chữ và số, từ viết hoa lạ (tên riêng) hoặc từ
+        không đọc được. Chữ đầu câu và từ có trong hướng dẫn, kỹ năng, tin công khai như "Java", "Mình" thì được. Không cắt từ lạ rồi gửi
+        phần còn lại, vì câu cụt làm AI đoán sai: "tổng thống Mỹ là ai" thành "tổng thống là ai" thì ra hướng dẫn tranh chấp. */
+    public boolean sendable(String text) {
         boolean start = true;
         for (String w : text.strip().split("\\s+")) {
             boolean name = !w.isEmpty() && Character.isUpperCase(w.charAt(0)) && !start && !words.containsKey(fold(w));
             boolean code = w.matches(".*(\\d{4}|[/\\\\@]).*|(?=.*\\d)(?=.*\\p{L}).{8,}");
-            if (!name && !code) out.append(Stream.of(fold(w).split(" ")).allMatch(this::readable) ? w
-                    : String.join(" ", Stream.of(fix(w).split(" ")).filter(words::containsKey).toList())).append(' ');
+            if (name || code || !Stream.of(fold(w).split(" ")).allMatch(this::readable)) return false;
             start = w.matches(".*[.!?]");
         }
-        return out.toString().replaceAll(" +", " ").strip();
+        return true;
     }
     private boolean readable(String w) { return words.containsKey(w) || slang.containsKey(w) || SYLLABLE.matcher(w).matches() || w.matches("[a-z]?|\\d+"); }
 
@@ -91,9 +90,10 @@ public final class Speller {
     private static final String ALWAYS = "(?<!(?<!c[ảa] )ng[àa]y |h[ôo]m |v[àa]o |sáng |chiều |tối )(?<![\\d/])24/7(?![\\d/])";
 
     /** Chữ thường, không dấu, chỉ còn chữ và số. "50c" → "50 coin", "30/12" → "ngay 30 thang 12".
-        Trước khi bỏ dấu phải xử lý các chữ sẽ bị lẫn: "vì mình" với "ví mình", "tôi" với "tối", "mãi" với "mai", "tới" với "tối". */
+        Trước khi bỏ dấu phải xử lý các chữ sẽ bị lẫn: "vì mình" với "ví mình", "tôi" với "tối", "mãi" với "mai", "tới" với "tối", "xu" với "xử". */
     public static String fold(String text) {
         text = Normalizer.normalize(text, Normalizer.Form.NFC).toLowerCase(Locale.ROOT)
+                .replaceAll("(?U)(?<!phan )\\bxu\\b(?! (ly|li|phat|huong|hướng|th[eế](?! n[aà]o)))", "coin")     // "còn mấy xu", trừ "xu ly", "xu phat" gõ thiếu dấu
                 .replaceAll("(?U)\\bvì (?=tôi|mình|em|tui)", " ").replaceAll("(?U)\\btôi\\b", "mình").replaceAll("(?U)(?<!khuyến )\\bmãi\\b", " ")
                 .replaceAll("(?U)\\b(tới|sang) (?=thứ|chủ nhật|ngày|\\d)", "đến ")          // không phải "tối thứ 7", "sáng thứ 7"
                 .replaceAll("(?<=\\d)[.,](?=\\d{3}(?!\\d))", "")            // "1.000" → "1000"
@@ -106,6 +106,7 @@ public final class Speller {
                 .replaceAll("%", " phan tram ").replaceAll("\\bcam on\\b", " ")
                 .replaceAll("\\btime (coin|bank)", "time$1")
                 .replaceAll("(\\d)\\s*(c|k|tc|xu|coins?|timecoins?)\\b", "$1 coin")
+                .replaceAll("\\bcoin (?=la (gi|j)\\b|dung (de|lam))", "timecoin ")   // "xu là gì", "coin dùng để làm gì"
                 .replaceAll("(?<=[a-z])(?=\\d)|(?<=\\d)(?=[a-z])", " ")
                 .replaceAll("[^a-z0-9]+", " ").strip();
     }

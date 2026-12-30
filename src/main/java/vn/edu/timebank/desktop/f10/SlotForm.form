@@ -58,8 +58,8 @@
                           <EmptySpace min="-2" pref="9" max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="0" attributes="0">
                               <Component id="cboJob" alignment="0" min="0" pref="360" max="32767" attributes="0"/>
-                              <Component id="spnStart" alignment="0" min="-2" pref="160" max="-2" attributes="0"/>
-                              <Component id="spnEnd" alignment="0" min="-2" pref="160" max="-2" attributes="0"/>
+                              <Component id="spnStart" alignment="0" min="-2" pref="210" max="-2" attributes="0"/>
+                              <Component id="spnEnd" alignment="0" min="-2" pref="210" max="-2" attributes="0"/>
                           </Group>
                       </Group>
                       <Component id="lblNow" alignment="0" min="0" pref="360" max="32767" attributes="0"/>

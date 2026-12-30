@@ -254,7 +254,7 @@
         <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
           <Color blue="76" green="68" red="53" type="rgb"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="V&#xed; d&#x1ee5;: t&#xec;m ng&#x1b0;&#x1edd;i d&#x1ea1;y ti&#x1ebf;ng Anh d&#x1b0;&#x1edb;i 50 xu; l&#xe0;m sao m&#x1edf; tranh ch&#x1ea5;p; t&#xf4;i c&#xf2;n bao nhi&#xea;u xu"/>
+        <Property name="text" type="java.lang.String" value="&#x110;&#x1eeb;ng nh&#x1ead;p m&#x1ead;t kh&#x1ea9;u hay th&#xf4;ng tin ri&#xea;ng. C&#xe2;u kh&#xf3; c&#xf3; th&#x1ec3; &#x111;&#x1b0;&#x1ee3;c g&#x1eed;i cho AI b&#xea;n ngo&#xe0;i."/>
       </Properties>
     </Component>
     <Component class="javax.swing.JLabel" name="lblCards">

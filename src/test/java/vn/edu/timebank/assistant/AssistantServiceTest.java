@@ -86,9 +86,9 @@ class AssistantServiceTest {
     private static Optional<AiPort.Call> pick(String tool,Object topic) { return Optional.of(new AiPort.Call(tool,Map.of("topic",topic))); }
 
     @Test void theAiOnlyChoosesAPublishedAnswerWhenTheRankingIsUnsure() {
-        String question="Làm xong bao lâu thì nhận được coin hả Khuyên 0912345678 khuyen@example.test";
+        String question="Làm xong bao lâu thì nhận được coin hả 0912345678 khuyen@example.test";
         assertEquals("AI",first(1,pick("help",2),question));
-        assertEquals(List.of("Làm xong bao lâu thì nhận được coin hả"),sent);     // tên riêng lạ, số điện thoại và email không rời máy chủ
+        assertEquals(List.of("Làm xong bao lâu thì nhận được coin hả"),sent);     // số điện thoại và email không rời máy chủ
         assertEquals("VIỆC",first(1,pick("jobs",0),question));
         assertTrue(first(1,pick("none",0),question).startsWith("Mình chưa có dữ liệu"));
         for(var made:List.of(pick("help",0),pick("help",3),pick("help","hai"),pick("wallet",2),Optional.<AiPort.Call>empty()))
@@ -96,10 +96,12 @@ class AssistantServiceTest {
         sent.clear();
         assertEquals("MÁY",first(9,pick("help",2),question));
         assertEquals(List.of(),sent);                                            // đã chắc thì không tốn lượt AI
+        assertEquals("MÁY",first(1,pick("help",2),"Làm xong bao lâu thì nhận được coin hả Khuyên"));
+        assertEquals(List.of(),sent);                                            // có tên riêng hoặc từ lạ thì máy tự trả lời
     }
     @Test void secretsReachNeitherTheAiNorTheHistory() {
         var data=mock(DataPort.class); var history=mock(ConversationPort.class); var ai=mock(AiPort.class); var saved=new ArrayList<ConversationPort.Turn>();
-        when(data.speller()).thenReturn(spell);
+        when(data.speller()).thenReturn(new Speller(Map.of(),List.of("mk pass"),List.of()));      // hai từ này có trong hướng dẫn thật
         when(data.rankHelp(any())).thenReturn(new DataPort.Ranked(List.of(),0));
         when(history.save(any(),any(),anyInt(),any(),any())).thenAnswer(i->{ saved.add(i.getArgument(4)); return UUID.randomUUID(); });
         when(ai.choose(any(),any())).thenReturn(Optional.empty());

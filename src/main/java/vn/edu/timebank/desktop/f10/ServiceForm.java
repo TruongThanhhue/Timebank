@@ -12,7 +12,7 @@ public class ServiceForm extends javax.swing.JDialog {
         super(Ui.window(owner), ModalityType.APPLICATION_MODAL);
         this.api = api;
         initComponents();
-        Ui.options(cboMode, "ONLINE", "Trực tuyến", "OFFLINE", "Trực tiếp", "EITHER", "Cả hai");
+        Ui.options(cboMode, "ONLINE", "Trực tuyến", "OFFLINE", "Trực tiếp");
         Ui.onSelect(tblOffers, o -> {
             Ui.choose(cboSkill, o.get("skill").asText());
             Ui.choose(cboMode, o.get("mode").asText());

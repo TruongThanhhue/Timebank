@@ -14,7 +14,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * Các câu từng bị hiểu sai, giữ lại để không lặp lại lỗi. Mã F10-xx theo báo cáo kiểm thử 28/12/2026. Không cần database.
+ * Các câu từng bị hiểu sai, giữ lại để không lặp lại lỗi. Mã F10-xx theo báo cáo kiểm thử 28/12/2026, từ F10-29 là lỗi tìm thấy 30/12/2026. Không cần database.
  * Từ điển ở đây biết mọi chữ trong câu hỏi, nên bài đỏ là do luật đọc câu, không phải do sửa chính tả.
  */
 class AssistantRegressionTest {
@@ -122,4 +122,26 @@ class AssistantRegressionTest {
         verify(history).save(eq(me), isNull(), eq(0), argThat(s -> s != null && "java".equals(s.skill())),
                 argThat(t -> !t.display().contains("nam@example.test")));
     }
+
+    /** F10-29. Gọi TimeCoin là "xu" thì trợ lý không hiểu: hỏi số dư lại ra hướng dẫn phạt hủy kèo. */
+    @ParameterizedTest @ValueSource(strings = {"Tôi còn bao nhiêu xu?", "Tôi còn bao nhiêu TimeCoin?", "số xu hiện có", "Ví còn bao nhiêu", "xem ví", "Tôi đang ký quỹ bao nhiêu"})
+    void f10_29_xuIsTimeCoin(String question) {
+        learn(question);
+        bot.ask(me, question, null, 0);
+        verify(data).wallet(me);
+    }
+    /** "xử lý", "xử phạt", "phân xử" gõ thiếu dấu vẫn không phải là coin. */
+    @ParameterizedTest @ValueSource(strings = {"xử lý tranh chấp", "xu ly tranh chap", "xu phat", "phan xu", "xu hướng", "xu thế"})
+    void f10_29_notEveryXuIsACoin(String text) { assertFalse(Speller.fold(text).contains("coin"), text); }
+
+    /** F10-30. "cao nhất", "nhiều xu nhất": chữ "nhất" sót lại thành từ khóa nên trợ lý báo không có việc nào. */
+    @ParameterizedTest @CsvSource({"việc giá cao nhất,HIGH", "Tìm việc trả cao nhất,HIGH", "việc nào trả nhiều xu nhất,HIGH", "tìm việc lương cao,HIGH", "việc nào giá thấp nhất,CHEAP"})
+    void f10_30_theHighestPrice(String question, String order) {
+        var search = searched(question);
+        assertEquals(order, search.order(), question);
+        assertFalse(search.words().contains("nhat"), search.words());
+    }
+
+    /** F10-31. "việc dưới 50 xu" ra hướng dẫn nhận 50 coin chào mừng, vì câu không có chữ "tìm". */
+    @Test void f10_31_aPriceIsEnoughToLookForWork() { assertEquals(49, searched("việc dưới 50 xu").max()); }
 }

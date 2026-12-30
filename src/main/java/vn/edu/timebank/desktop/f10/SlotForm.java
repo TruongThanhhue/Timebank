@@ -2,6 +2,7 @@ package vn.edu.timebank.desktop.f10;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import java.awt.Component;
+import java.util.Date;
 import vn.edu.timebank.desktop.Api;
 import vn.edu.timebank.desktop.Ui;
 
@@ -37,6 +38,9 @@ public class SlotForm extends javax.swing.JDialog {
             boolean has = s != null && !Ui.blank(s.get("start"));
             lblNow.setText(has ? "Đang khai: " + Ui.time(s.get("start")) + " đến " + Ui.time(s.get("end")) : "Tin này chưa khai giờ làm.");
             btnClear.setEnabled(has);
+            if (!has) return;
+            spnStart.setValue(Date.from(Ui.at(s.get("start"))));    // mở lại để sửa thì thấy giờ đang khai
+            spnEnd.setValue(Date.from(Ui.at(s.get("end"))));
         });
     }
 
@@ -149,8 +153,8 @@ public class SlotForm extends javax.swing.JDialog {
                         .addGap(9, 9, 9)
                         .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(cboJob, 0, 360, Short.MAX_VALUE)
-                            .addComponent(spnStart, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(spnEnd, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(spnStart, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(spnEnd, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addComponent(lblNow, 0, 360, Short.MAX_VALUE)
                     .addGroup(pnlBodyLayout.createSequentialGroup()
                         .addComponent(btnClear)

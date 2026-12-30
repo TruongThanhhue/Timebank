@@ -1,8 +1,14 @@
 package vn.edu.timebank.desktop.f10;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import java.awt.Color;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.event.HyperlinkEvent;
 import vn.edu.timebank.desktop.Api;
 import vn.edu.timebank.desktop.MainForm;
+import vn.edu.timebank.desktop.Style;
 import vn.edu.timebank.desktop.Ui;
 import vn.edu.timebank.desktop.f04.ScheduleForm;
 import vn.edu.timebank.desktop.f05.RewardForm;
@@ -13,37 +19,111 @@ import vn.edu.timebank.desktop.f13.EscrowForm;
 
 /** F10 · Trợ lý: hỏi bằng tiếng Việt, tìm việc, tìm người, tra hướng dẫn. */
 public class AssistantForm extends javax.swing.JPanel {
+    /** Một lượt: câu người dùng hỏi và phản hồi của máy chủ. */
+    private record Turn(String question, JsonNode reply) {}
+    private static final JsonNode WAIT = Api.parse("{\"answer\":\"Đang tra dữ liệu…\"}");
+    private static final List<String> SAMPLES = List.of("Ký quỹ là gì?", "Tìm việc theo lịch rảnh", "Tìm người dạy Java", "Ví của tôi", "Quà nào đổi được?");
+    private static final List<String> REFINE = List.of("Chỉ online", "Rẻ hơn", "Giá thấp");
+
     private final Api api;
-    private String thread;
-    private Integer revision;
+    private final List<Turn> turns = new ArrayList<>();
+    private String thread;      // mã cuộc trò chuyện, null là cuộc mới
+    private int revision;       // số lượt máy chủ đã lưu, gửi kèm câu hỏi để biết cuộc này có bị hỏi ở nơi khác không
 
     public AssistantForm(Api api) {
         this.api = api;
         initComponents();
         txtQuestion.addActionListener(e -> btnAsk.doClick());
+        txtChat.addHyperlinkListener(e -> { if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) ask(e.getDescription()); });
+        Style.openOnDoubleClick(tblCards, btnOpen);
+        draw();
         threads();
     }
 
-    /** Nạp danh sách cuộc trò chuyện, giữ nguyên cuộc đang mở. */
+    /** Nạp danh sách cuộc trò chuyện, giữ nguyên cuộc đang mở. Gắn cả danh sách một lần để không kích hoạt sự kiện đổi cuộc. */
     private void threads() {
-        String open = thread == null ? "" : thread;
         Ui.run(this, () -> api.get("/assistant/threads"), rows -> {
-            Ui.options(cboThread, "", "Cuộc mới");
-            for (JsonNode t : rows) cboThread.addItem(new Ui.Item(t.get("id").asText(), Ui.text(t.get("title"))));
-            Ui.choose(cboThread, open);
+            var list = new DefaultComboBoxModel<Ui.Item>();
+            list.addElement(new Ui.Item("", "Cuộc mới"));
+            for (JsonNode t : rows) list.addElement(new Ui.Item(t.get("id").asText(), Ui.text(t.get("title"))));
+            cboThread.setModel(list);
+            Ui.choose(cboThread, thread);
         });
     }
-    private void show(JsonNode conversation) {
-        revision = conversation.get("revision").asInt();
-        var html = new StringBuilder("<html><body style='font-family:Segoe UI'>");
-        JsonNode cards = Api.parse("[]");
-        for (JsonNode t : conversation.get("turns")) {
-            html.append("<p align='right'><b>Bạn</b><br>").append(Ui.html(Ui.text(t.get("display")))).append("</p><p><b>Trợ lý</b><br>").append(Ui.html(Ui.text(t.get("answer")))).append("</p>");
-            cards = t.get("cards");
+    /** Hiện một cuộc đã lưu. Lượt hỏi ví, hợp đồng, quà đã bị máy chủ che nội dung khi lưu. */
+    private void show(JsonNode saved) {
+        revision = saved.get("revision").asInt();
+        turns.clear();
+        for (JsonNode t : saved.get("turns")) turns.add(new Turn(Ui.text(t.get("display")), t));
+        draw();
+    }
+
+    /** Hỏi và hiện thẳng câu máy chủ vừa trả. Đừng đọc lại cuộc đã lưu để hiện, vì ở đó số dư ví, hợp đồng và quà đã bị che. */
+    private void ask(String question) {
+        if (question.isBlank() || !btnAsk.isEnabled()) return;
+        var body = Api.body("question", question, "threadId", thread, "revision", thread == null ? null : revision);
+        turns.add(new Turn(question, WAIT));
+        txtQuestion.setText("");
+        waiting(true);
+        Ui.run(this, () -> api.post("/assistant", body), reply -> {
+            boolean fresh = thread == null;
+            thread = reply.get("threadId").asText();
+            revision = reply.get("revision").asInt();
+            turns.set(turns.size() - 1, new Turn(question, reply));
+            waiting(false);
+            if (fresh) threads();
+        }, error -> {
+            turns.removeLast();
+            txtQuestion.setText(question);
+            waiting(false);
+            // Cuộc này vừa có câu mới ở nơi khác, hoặc mất mạng lúc nhận câu trả lời: đọc lại để lần hỏi sau không bị báo lệch
+            if (thread != null) Ui.quiet(() -> api.get("/assistant/threads/" + thread), saved -> { if (saved.get("revision").asInt() > revision) show(saved); }, e -> {});
+        });
+    }
+    /** Đang chờ thì khóa các nút, để không gửi hai lần hoặc đổi cuộc giữa chừng. */
+    private void waiting(boolean on) {
+        for (var c : List.of(btnAsk, btnNew, btnDelete, cboThread)) c.setEnabled(!on);
+        draw();
+        if (!on) txtQuestion.requestFocusInWindow();
+    }
+
+    /** Vẽ lại khung chat và bảng kết quả. Liên kết nào cũng là một câu soạn sẵn, bấm vào là hỏi câu đó. */
+    private void draw() {
+        var html = new StringBuilder("<html><head><style>p{margin-top:8px} small{color:" + hex(Style.MUTED) + "} a{color:" + hex(Style.ACCENT)
+                + ";background-color:" + hex(Style.SOFT) + ";text-decoration:none}</style></head><body>");
+        if (turns.isEmpty()) html.append("<p><b>Chào bạn!</b><br>Bạn muốn tìm việc, tìm người dạy hay hỏi về TimeCoin?</p>");
+        for (Turn t : turns) {
+            JsonNode r = t.reply();
+            boolean last = t == turns.getLast();
+            html.append("<p align=right>").append(last ? "<a name=cuoi><b>Bạn</b></a>" : "<b>Bạn</b>").append("<br>").append(Ui.html(t.question()))
+                    .append("</p><p><b>Trợ lý</b><br>").append(Ui.html(Ui.text(r.get("answer"))));
+            if (!r.path("filters").isEmpty()) html.append("<br>Đang lọc: ");
+            for (JsonNode f : r.path("filters")) html.append(last ? link(unfilter(f.asText()), f.asText() + " ×") : Ui.html(f.asText()) + " &nbsp; ");
+            if (!r.path("cards").isEmpty()) html.append("<br><small>").append(r.path("ai").asBoolean() ? "AI đoán ý câu hỏi, có thể nhầm" : "Nguồn: dữ liệu TimeBank").append("</small>");
+        }
+        JsonNode now = turns.isEmpty() ? WAIT : turns.getLast().reply(), cards = now.path("cards");
+        if (btnAsk.isEnabled()) {
+            var next = new ArrayList<String>();
+            if (now.path("more").asBoolean()) next.add("Xem thêm");
+            if (!now.path("filters").isEmpty()) next.add("Thử lại");
+            next.addAll(cards.path(0).path("kind").asText().matches("JOBS|PERSON") ? REFINE : SAMPLES);
+            html.append("<p>Hỏi nhanh: ");
+            for (String q : next) html.append(link(q, q));
         }
         txtChat.setText(html.toString());
-        txtChat.setCaretPosition(txtChat.getDocument().getLength());
+        txtChat.scrollToReference("cuoi");
         Ui.fill(tblCards, cards, c -> new Object[]{Ui.text(c.get("title")), Ui.text(c.get("note"))});
+    }
+    private static String link(String question, String text) { return "<a href=\"" + question + "\">&nbsp;" + Ui.html(text) + "&nbsp;</a> &nbsp;"; }
+    private static String hex(Color c) { return "#%06x".formatted(c.getRGB() & 0xffffff); }
+    /** Bấm × trên thẻ lọc là hỏi câu này, máy chủ sẽ bỏ điều kiện đó. */
+    private static String unfilter(String label) {
+        if (label.matches("(Từ|Tối đa) .*")) return "Bỏ lọc giá";
+        if (label.matches("Trực tuyến|Tại chỗ")) return "Bỏ hình thức";
+        if (label.startsWith("Rảnh ")) return "Bỏ lọc lịch";
+        if (label.startsWith("Cấp ")) return "Bỏ lọc cấp";
+        if (label.startsWith("Giá ")) return "Bỏ sắp xếp";
+        return label.matches("\\d.*") ? "Bỏ lọc giờ" : "Bỏ lọc kỹ năng";
     }
 
     /** Mã trong khối này do NetBeans sinh ra từ tab Design, đừng sửa tay. */
@@ -147,7 +227,7 @@ public class AssistantForm extends javax.swing.JPanel {
 
         lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         lblHint.setForeground(new java.awt.Color(83, 104, 118));
-        lblHint.setText("Ví dụ: tìm người dạy tiếng Anh dưới 50 xu; làm sao mở tranh chấp; tôi còn bao nhiêu xu");
+        lblHint.setText("Đừng nhập mật khẩu hay thông tin riêng. Câu khó có thể được gửi cho AI bên ngoài.");
 
         lblCards.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         lblCards.setForeground(new java.awt.Color(23, 47, 60));
@@ -260,7 +340,8 @@ public class AssistantForm extends javax.swing.JPanel {
         String id = Ui.code(cboThread);
         if (id.equals(thread == null ? "" : thread)) return;
         thread = id.isEmpty() ? null : id;
-        if (thread == null) show(Api.parse("{\"revision\":0,\"turns\":[]}"));
+        turns.clear();
+        if (thread == null) draw();
         else Ui.run(this, () -> api.get("/assistant/threads/" + id), this::show);
     }//GEN-LAST:event_cboThreadActionPerformed
 
@@ -301,19 +382,7 @@ public class AssistantForm extends javax.swing.JPanel {
     }//GEN-LAST:event_btnOpenActionPerformed
 
     private void btnAskActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAskActionPerformed
-        String question = txtQuestion.getText().trim();
-        if (question.isEmpty()) return;
-        var body = Api.body("question", question, "threadId", thread, "revision", thread == null ? null : revision);
-        Ui.run(this, () -> {
-            String id = api.post("/assistant", body).get("threadId").asText();
-            return api.get("/assistant/threads/" + id);
-        }, conversation -> {
-            boolean fresh = thread == null;
-            thread = conversation.get("id").asText();
-            txtQuestion.setText("");
-            show(conversation);
-            if (fresh) threads();
-        });
+        ask(txtQuestion.getText().strip());
     }//GEN-LAST:event_btnAskActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
