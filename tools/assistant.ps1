@@ -21,5 +21,7 @@ $server = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction Silen
 if ($server) { Get-Process -Id $server | Where-Object { $_.Name -eq 'java' } | Stop-Process -Force }
 
 foreach ($folder in $folders) { Copy-Item -Path "$swing\$folder\*" -Destination "$Web\$folder" -Recurse -Force }
+# Copies keep their old dates. Maven only recompiles sources that are newer than the last build.
+Get-ChildItem -Path ($folders | ForEach-Object { Join-Path $Web $_ }) -Recurse -File | ForEach-Object { $_.LastWriteTime = Get-Date }
 & "$Web\build.ps1"
 Write-Host 'Assistant installed. Press F6 in NetBeans to start the server and Swing.'
