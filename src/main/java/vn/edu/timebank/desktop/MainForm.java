@@ -37,19 +37,19 @@ public class MainForm extends javax.swing.JFrame {
     public MainForm(Api api) {
         this.api = api;
         initComponents();
-        setTitle("TimeBank · " + api.name());
-        btnUser.setText(api.name());
-        btnUser.setToolTipText(api.name());
+        showAccountName(api.name());
         Style.polish(getContentPane());
         workspace = new Workspace(pnlMenu, scrMenu, lblPath, pnlJobHeader, scrPage);
         configureMenu();
-        pnlRail.setVisible(java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().width>=1080);
+        pnlRail.setVisible(api.isAdmin() || java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().width>=1080);
         var available = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         setMinimumSize(new java.awt.Dimension(Math.min(920,available.width),Math.min(600,available.height)));
         setSize(Math.min(1370,available.width),Math.min(860,available.height));
         setLocationRelativeTo(null);
         Ui.exitWhenLastClosed(this);
-        switch (Style.PREF.get("start","home")) {
+        if (api.isAdmin()) {
+            open(new AccountAdminForm(api, true));
+        } else switch (Style.PREF.get("start","home")) {
             case "jobs" -> btnJobs.doClick();
             case "profile" -> btnProfile.doClick();
             case "chat" -> btnChat.doClick();
@@ -60,7 +60,37 @@ public class MainForm extends javax.swing.JFrame {
         timer.start();
     }
 
+    public void showAccountName(String name) {
+        setTitle("TimeBank · " + name);
+        btnUser.putClientProperty("html.disable", Boolean.TRUE);
+        btnUser.setText(name);
+        btnUser.setToolTipText(name.replaceFirst("(?i)^<html>", " <html>"));
+    }
+
     private void configureMenu() {
+        boolean admin = api.isAdmin();
+        workspace.entry(null, btnChat, "ChatForm");
+        for (var item : new Component[]{btnTeam, btnAccountAdmin, btnCredentialAdmin, btnReportAdmin, btnRiskAdmin, btnRewardAdmin}) {
+            item.setVisible(admin);
+        }
+        if (admin) {
+            lblLogo.setText("Quản trị");
+            for (var item : new Component[]{btnHome, btnGroupJobs, pnlJobs, btnGroupSchedule, pnlSchedule,
+                    btnGroupWallet, pnlWallet, btnReward, btnGroupProfile, pnlProfile, btnGroupSettings, pnlSettings,
+                    btnAssistant, btnCoin, miProfile}) {
+                item.setVisible(false);
+            }
+            workspace.entry(null, btnTeam, "AdminTeam");
+            workspace.entry(null, btnAccountAdmin, "AccountAdminForm");
+            workspace.entry(null, btnCredentialAdmin, "CredentialAdminForm");
+            btnReportAdmin.setIcon(new Mark("bell"));
+            workspace.entry(null, btnReportAdmin, "ReportAdminForm");
+            workspace.entry(null, btnRiskAdmin, "RiskForm");
+            workspace.entry(null, btnRewardAdmin, "RewardAdminForm");
+            // Các tab cài đặt bảo mật mở từ menu tên người dùng.
+            workspace.entry(null, btnGroupSettings, "SettingsForm");
+            return;
+        }
         workspace.entry(null, btnHome, "HomeForm");
         workspace.group(btnGroupJobs, pnlJobs);
         workspace.entry(btnGroupJobs, btnJobs, "JobForm");
@@ -68,7 +98,6 @@ public class MainForm extends javax.swing.JFrame {
         workspace.entry(btnGroupJobs, btnNearby, "NearbyForm");
         workspace.entry(btnGroupJobs, btnMyJobs, "MyJobForm");
         workspace.entry(btnGroupJobs, btnApplications, "MyApplicationForm");
-        workspace.entry(null, btnChat, "ChatForm");
         workspace.group(btnGroupSchedule, pnlSchedule);
         workspace.entry(btnGroupSchedule, btnSchedule, "ScheduleForm");
         workspace.entry(btnGroupSchedule, btnBooking, "BookingForm");
@@ -89,16 +118,6 @@ public class MainForm extends javax.swing.JFrame {
         workspace.entry(btnGroupSettings, btnDisplay, "DisplaySettings");
         workspace.entry(btnGroupSettings, btnPreferences, "preferences");
         workspace.entry(btnGroupSettings, btnCloseAccount, "close");
-        btnGroupAdmin.setVisible(api.isAdmin());
-        pnlAdmin.setVisible(false);
-        if (api.isAdmin()) {
-            workspace.group(btnGroupAdmin, pnlAdmin);
-            workspace.entry(btnGroupAdmin, btnAccountAdmin, "AccountAdminForm");
-            workspace.entry(btnGroupAdmin, btnCredentialAdmin, "CredentialAdminForm");
-            workspace.entry(btnGroupAdmin, btnReportAdmin, "ReportAdminForm");
-            workspace.entry(btnGroupAdmin, btnRiskAdmin, "RiskForm");
-            workspace.entry(btnGroupAdmin, btnRewardAdmin, "RewardAdminForm");
-        }
         workspace.entry(null, btnAssistant, "AssistantForm");
     }
 
@@ -129,9 +148,9 @@ public class MainForm extends javax.swing.JFrame {
     public final void refresh() {
         Ui.quiet(() -> {
             api.post("/account/presence", Api.body("online", true));
-            return new JsonNode[]{api.get("/me/wallet"), api.get("/me/notifications/status")};
+            return new JsonNode[]{api.isAdmin() ? null : api.get("/me/wallet"), api.get("/me/notifications/status")};
         }, r -> {
-            btnCoin.setText(r[0].get("balance").asText() + " TimeCoin");
+            if (r[0] != null) btnCoin.setText(r[0].get("balance").asText() + " TimeCoin");
             int unread = r[1].get("unread").asInt();
             btnNotification.setText(unread == 0 ? "Thông báo" : "Thông báo (" + unread + ")");
         }, error -> {});
@@ -190,8 +209,7 @@ public class MainForm extends javax.swing.JFrame {
         btnDisplay = new javax.swing.JButton();
         btnPreferences = new javax.swing.JButton();
         btnCloseAccount = new javax.swing.JButton();
-        btnGroupAdmin = new javax.swing.JButton();
-        pnlAdmin = new javax.swing.JPanel();
+        btnTeam = new javax.swing.JButton();
         btnAccountAdmin = new javax.swing.JButton();
         btnCredentialAdmin = new javax.swing.JButton();
         btnReportAdmin = new javax.swing.JButton();
@@ -375,11 +393,11 @@ public class MainForm extends javax.swing.JFrame {
         pnlJobsLayout.setVerticalGroup(
             pnlJobsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlJobsLayout.createSequentialGroup()
-                .addComponent(btnJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnMatch, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnNearby, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnMyJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnApplications, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnMatch, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnNearby, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnMyJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnApplications, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         btnChat.setText("Tin nhắn");
@@ -463,9 +481,9 @@ public class MainForm extends javax.swing.JFrame {
         pnlScheduleLayout.setVerticalGroup(
             pnlScheduleLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlScheduleLayout.createSequentialGroup()
-                .addComponent(btnSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnBooking, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnAvailability, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnBooking, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnAvailability, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         btnGroupWallet.setText("Ký quỹ & Ví");
@@ -520,8 +538,8 @@ public class MainForm extends javax.swing.JFrame {
         pnlWalletLayout.setVerticalGroup(
             pnlWalletLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlWalletLayout.createSequentialGroup()
-                .addComponent(btnEscrow, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnStatement, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnEscrow, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnStatement, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         btnReward.setText("Sự kiện & Ưu đãi");
@@ -635,11 +653,11 @@ public class MainForm extends javax.swing.JFrame {
         pnlProfileLayout.setVerticalGroup(
             pnlProfileLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlProfileLayout.createSequentialGroup()
-                .addComponent(btnProfile, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnWork, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnRating, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnCredential, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnReport, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnProfile, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnWork, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnRating, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnCredential, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnReport, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         btnGroupSettings.setText("Cài đặt");
@@ -739,29 +757,32 @@ public class MainForm extends javax.swing.JFrame {
         pnlSettingsLayout.setVerticalGroup(
             pnlSettingsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlSettingsLayout.createSequentialGroup()
-                .addComponent(btnSettings, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnDisplay, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnPreferences, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnCloseAccount, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnSettings, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnDisplay, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnPreferences, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnCloseAccount, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
-        btnGroupAdmin.setText("Trang quản trị");
-        btnGroupAdmin.setForeground(new java.awt.Color(198, 217, 223));
-        btnGroupAdmin.setBackground(new java.awt.Color(16, 45, 56));
-        btnGroupAdmin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnGroupAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/shield-p.png"))); // NOI18N
-        btnGroupAdmin.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnGroupAdmin.setIconTextGap(10);
-        btnGroupAdmin.setBorderPainted(false);
-
-        pnlAdmin.setBackground(new java.awt.Color(16, 45, 56));
+        btnTeam.setText("Trang quản trị");
+        btnTeam.setForeground(new java.awt.Color(198, 217, 223));
+        btnTeam.setBackground(new java.awt.Color(16, 45, 56));
+        btnTeam.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnTeam.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/home-p.png"))); // NOI18N
+        btnTeam.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        btnTeam.setIconTextGap(10);
+        btnTeam.setBorderPainted(false);
+        btnTeam.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnTeamActionPerformed(evt);
+            }
+        });
 
         btnAccountAdmin.setText("Tài khoản");
         btnAccountAdmin.setForeground(new java.awt.Color(198, 217, 223));
         btnAccountAdmin.setBackground(new java.awt.Color(16, 45, 56));
-        btnAccountAdmin.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        btnAccountAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/dot-p.png"))); // NOI18N
+        btnAccountAdmin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnAccountAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/user-p.png"))); // NOI18N
         btnAccountAdmin.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnAccountAdmin.setIconTextGap(10);
         btnAccountAdmin.setBorderPainted(false);
@@ -774,8 +795,8 @@ public class MainForm extends javax.swing.JFrame {
         btnCredentialAdmin.setText("Duyệt chứng chỉ");
         btnCredentialAdmin.setForeground(new java.awt.Color(198, 217, 223));
         btnCredentialAdmin.setBackground(new java.awt.Color(16, 45, 56));
-        btnCredentialAdmin.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        btnCredentialAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/dot-p.png"))); // NOI18N
+        btnCredentialAdmin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnCredentialAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/file-w.png"))); // NOI18N
         btnCredentialAdmin.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnCredentialAdmin.setIconTextGap(10);
         btnCredentialAdmin.setBorderPainted(false);
@@ -788,8 +809,8 @@ public class MainForm extends javax.swing.JFrame {
         btnReportAdmin.setText("Xử lý tố cáo");
         btnReportAdmin.setForeground(new java.awt.Color(198, 217, 223));
         btnReportAdmin.setBackground(new java.awt.Color(16, 45, 56));
-        btnReportAdmin.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        btnReportAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/dot-p.png"))); // NOI18N
+        btnReportAdmin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnReportAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/bell-t.png"))); // NOI18N
         btnReportAdmin.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnReportAdmin.setIconTextGap(10);
         btnReportAdmin.setBorderPainted(false);
@@ -802,8 +823,8 @@ public class MainForm extends javax.swing.JFrame {
         btnRiskAdmin.setText("Giám sát gian lận");
         btnRiskAdmin.setForeground(new java.awt.Color(198, 217, 223));
         btnRiskAdmin.setBackground(new java.awt.Color(16, 45, 56));
-        btnRiskAdmin.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        btnRiskAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/dot-p.png"))); // NOI18N
+        btnRiskAdmin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRiskAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/shield-p.png"))); // NOI18N
         btnRiskAdmin.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnRiskAdmin.setIconTextGap(10);
         btnRiskAdmin.setBorderPainted(false);
@@ -816,8 +837,8 @@ public class MainForm extends javax.swing.JFrame {
         btnRewardAdmin.setText("Quản lý quà tặng");
         btnRewardAdmin.setForeground(new java.awt.Color(198, 217, 223));
         btnRewardAdmin.setBackground(new java.awt.Color(16, 45, 56));
-        btnRewardAdmin.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        btnRewardAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/dot-p.png"))); // NOI18N
+        btnRewardAdmin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnRewardAdmin.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/gift-p.png"))); // NOI18N
         btnRewardAdmin.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         btnRewardAdmin.setIconTextGap(10);
         btnRewardAdmin.setBorderPainted(false);
@@ -827,29 +848,6 @@ public class MainForm extends javax.swing.JFrame {
             }
         });
 
-        javax.swing.GroupLayout pnlAdminLayout = new javax.swing.GroupLayout(pnlAdmin);
-        pnlAdmin.setLayout(pnlAdminLayout);
-        pnlAdminLayout.setHorizontalGroup(
-            pnlAdminLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlAdminLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addGroup(pnlAdminLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(btnAccountAdmin, 0, 191, Short.MAX_VALUE)
-                    .addComponent(btnCredentialAdmin, 0, 191, Short.MAX_VALUE)
-                    .addComponent(btnReportAdmin, 0, 191, Short.MAX_VALUE)
-                    .addComponent(btnRiskAdmin, 0, 191, Short.MAX_VALUE)
-                    .addComponent(btnRewardAdmin, 0, 191, Short.MAX_VALUE)))
-        );
-        pnlAdminLayout.setVerticalGroup(
-            pnlAdminLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlAdminLayout.createSequentialGroup()
-                .addComponent(btnAccountAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnCredentialAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnReportAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnRiskAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnRewardAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-        );
-
         javax.swing.GroupLayout pnlMenuLayout = new javax.swing.GroupLayout(pnlMenu);
         pnlMenu.setLayout(pnlMenuLayout);
         pnlMenuLayout.setHorizontalGroup(
@@ -857,6 +855,12 @@ public class MainForm extends javax.swing.JFrame {
             .addComponent(btnHome, 0, 214, Short.MAX_VALUE)
             .addComponent(btnGroupJobs, 0, 214, Short.MAX_VALUE)
             .addComponent(pnlJobs, 0, 214, Short.MAX_VALUE)
+            .addComponent(btnTeam, 0, 214, Short.MAX_VALUE)
+            .addComponent(btnAccountAdmin, 0, 214, Short.MAX_VALUE)
+            .addComponent(btnCredentialAdmin, 0, 214, Short.MAX_VALUE)
+            .addComponent(btnReportAdmin, 0, 214, Short.MAX_VALUE)
+            .addComponent(btnRiskAdmin, 0, 214, Short.MAX_VALUE)
+            .addComponent(btnRewardAdmin, 0, 214, Short.MAX_VALUE)
             .addComponent(btnChat, 0, 214, Short.MAX_VALUE)
             .addComponent(btnGroupSchedule, 0, 214, Short.MAX_VALUE)
             .addComponent(pnlSchedule, 0, 214, Short.MAX_VALUE)
@@ -867,27 +871,29 @@ public class MainForm extends javax.swing.JFrame {
             .addComponent(pnlProfile, 0, 214, Short.MAX_VALUE)
             .addComponent(btnGroupSettings, 0, 214, Short.MAX_VALUE)
             .addComponent(pnlSettings, 0, 214, Short.MAX_VALUE)
-            .addComponent(btnGroupAdmin, 0, 214, Short.MAX_VALUE)
-            .addComponent(pnlAdmin, 0, 214, Short.MAX_VALUE)
         );
         pnlMenuLayout.setVerticalGroup(
             pnlMenuLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlMenuLayout.createSequentialGroup()
-                .addComponent(btnHome, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnGroupJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnHome, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnGroupJobs, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addComponent(pnlJobs, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnChat, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnGroupSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnTeam, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnAccountAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnCredentialAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnReportAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnRiskAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnRewardAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnChat, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnGroupSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addComponent(pnlSchedule, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnGroupWallet, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnGroupWallet, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addComponent(pnlWallet, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnReward, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnGroupProfile, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnReward, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnGroupProfile, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addComponent(pnlProfile, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnGroupSettings, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnGroupSettings, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addComponent(pnlSettings, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(btnGroupAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(pnlAdmin, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
@@ -1211,6 +1217,10 @@ public class MainForm extends javax.swing.JFrame {
         open(new SettingsForm(api));
     }//GEN-LAST:event_btnSettingsActionPerformed
 
+    private void btnTeamActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTeamActionPerformed
+        open(new AccountAdminForm(api, true));
+    }//GEN-LAST:event_btnTeamActionPerformed
+
     private void btnAccountAdminActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAccountAdminActionPerformed
         open(new AccountAdminForm(api));
     }//GEN-LAST:event_btnAccountAdminActionPerformed
@@ -1241,7 +1251,7 @@ public class MainForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnAvailabilityActionPerformed
 
     private void btnWorkActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnWorkActionPerformed
-        new vn.edu.timebank.desktop.f09.MemberForm(this,api,api.memberId()).work().setVisible(true);
+        open(new vn.edu.timebank.desktop.f09.MemberForm(api, api.memberId()).work());
     }//GEN-LAST:event_btnWorkActionPerformed
 
     private void btnPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPasswordActionPerformed
@@ -1295,6 +1305,7 @@ public class MainForm extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JPopupMenu account;
+    private javax.swing.JButton btnTeam;
     private javax.swing.JButton btnAccountAdmin;
     private javax.swing.JButton btnApplications;
     private javax.swing.JButton btnAssistant;
@@ -1307,7 +1318,6 @@ public class MainForm extends javax.swing.JFrame {
     private javax.swing.JButton btnCredentialAdmin;
     private javax.swing.JButton btnDisplay;
     private javax.swing.JButton btnEscrow;
-    private javax.swing.JButton btnGroupAdmin;
     private javax.swing.JButton btnGroupJobs;
     private javax.swing.JButton btnGroupProfile;
     private javax.swing.JButton btnGroupSchedule;
@@ -1343,7 +1353,6 @@ public class MainForm extends javax.swing.JFrame {
     private javax.swing.JMenuItem miProfile;
     private javax.swing.JMenuItem miSettings;
     private javax.swing.JMenuItem miWindow;
-    private javax.swing.JPanel pnlAdmin;
     private javax.swing.JPanel pnlBody;
     private javax.swing.JPanel pnlContent;
     private javax.swing.JPanel pnlJobHeader;

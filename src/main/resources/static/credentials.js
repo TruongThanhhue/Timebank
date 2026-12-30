@@ -262,19 +262,8 @@ function createCredentialWorkspace(api) {
   el('doc-prev').addEventListener('click',() => showPage(position - 1));
   el('doc-next').addEventListener('click',() => showPage(position + 1));
   el('doc-download').addEventListener('click',download);
-  // resetPreview thay nội dung trang admin khi đổi tài khoản.
-  document.addEventListener('click',event => {
-    const button = event.target.closest('#admin-doc-open');
-    if (!button) return;
-    const panel = el('admin-doc-panel');
-    panel.hidden = !panel.hidden;
-    button.setAttribute('aria-expanded',String(!panel.hidden));
-    if (!panel.hidden) {
-      load(true);
-      panel.scrollIntoView({block:'start'});
-    } else el('admin-doc-list').replaceChildren();
-  });
   return {
+    loadAdmin: () => load(true),
     load: () => load(false),
     reset() {
       session++;

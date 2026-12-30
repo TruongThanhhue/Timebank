@@ -220,7 +220,7 @@ public class RegisterForm extends javax.swing.JDialog {
         boolean employer = chkEmployer.isSelected();
         if (name.length() < 2) { Ui.info(this, "Hãy nhập họ tên từ 2 ký tự."); return; }
         if (!password.equals(new String(txtAgain.getPassword()))) { Ui.info(this, "Hai mật khẩu chưa giống nhau."); return; }
-        String[] note = {"Đã tạo tài khoản và gửi thư xác minh tới " + email + ".\nKhông thấy thư thì xem mục Spam, hoặc dòng [DEV MAIL] ở máy chủ nếu chưa cài Gmail."};
+        String[] note = {null};
         Ui.act(this, () -> {
             api.post("/auth/register", Api.body("email", email, "password", password));
             api.login(email, password);
@@ -231,7 +231,8 @@ public class RegisterForm extends javax.swing.JDialog {
             catch (Exception e) { note[0] = "Đã tạo tài khoản nhưng chưa gửi được thư xác minh. " + e.getMessage() + "\nGửi lại ở Cài đặt → Email."; }
             api.login(email, password); // đọc lại tên vừa lưu
         }, () -> {
-            Ui.info(this, note[0]);
+            if (note[0] != null) Ui.info(this, note[0]);
+            else new VerifyEmailForm(this, api, email, false, true).setVisible(true);
             dispose();
         });
     }//GEN-LAST:event_btnSaveActionPerformed

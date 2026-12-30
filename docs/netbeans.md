@@ -11,31 +11,60 @@ Cả 56 màn hình đều có một cặp `.java` và `.form`. NetBeans 29 sinh 
 
 ## Chạy
 
-1. Khởi động máy chủ web TimeBank ở cổng 8081. Giải nén bản Swing vào thư mục riêng, ví dụ `C:\TimebankSwing`.
+1. Nếu dùng bản ZIP, giải nén bản Swing vào thư mục riêng, ví dụ `C:\TimebankSwing`. Giữ nguyên thư mục dự án máy chủ đã cấu hình PostgreSQL 17.
 2. NetBeans: **File → Open Project**, chọn thư mục `Timebank` có biểu tượng Maven.
 3. Bấm phải vào project, chọn **Set as Main Project**, rồi bấm **Run** (F6).
-4. Đăng nhập bằng tài khoản trên máy chủ đang kết nối hoặc bấm **Đăng ký**. Thư xác minh gửi qua Gmail nếu đã làm [bước cài Gmail](#gửi-thư-xác-minh-qua-gmail), nếu chưa thì liên kết hiện ở dòng `[DEV MAIL]` trong cửa sổ máy chủ.
-5. Muốn thử hai người cùng lúc, bấm **Mở thêm cửa sổ** và đăng nhập tài khoản khác. Đóng cửa sổ cuối cùng là chương trình tắt.
+4. Đăng nhập bằng tài khoản trên máy chủ đang kết nối hoặc bấm **Đăng ký**. Xem cách [cài Gmail](#thư-xác-thực) để nhận thư xác minh. Nếu chưa thấy thư, kiểm tra mục Spam và chọn gửi lại trong phần cài đặt tài khoản.
+5. Muốn thử hai người cùng lúc, bấm **Mở thêm cửa sổ** và đăng nhập tài khoản khác. Đóng cửa sổ cuối cùng sẽ tắt Swing. Máy chủ vẫn chạy nền để dùng chung với web.
 
 ## Dùng chung PostgreSQL với web
 
-Mở `Run_TimeBank.cmd` trong dự án web nếu máy chủ chưa chạy. Ở dự án Swing, mở `Run_Swing.cmd` hoặc nhấn **F6** trong NetBeans. Swing mặc định kết nối `http://127.0.0.1:8081`. Nếu kết nối thất bại, ứng dụng sẽ báo lỗi và dừng. Đóng Swing vẫn giữ nguyên máy chủ web. Để chọn máy chủ cục bộ khác, thêm `-Dtimebank.webPort=8083` vào VM options của action Run và thay số cổng tương ứng.
+Nhấn **F6** trong NetBeans hoặc mở `Run_Swing.cmd`. Swing kiểm tra `http://127.0.0.1:8081/api/v1/skills`. Nếu API sẵn sàng, ứng dụng mở màn hình đăng nhập ngay. Nếu chưa có tiến trình nghe ở cổng này, Swing chạy ngầm `tools\postgres.ps1` của dự án máy chủ và chờ tối đa khoảng 2 phút. Không cần mở `Run_TimeBank.cmd` hay trình duyệt.
 
-## Gửi thư xác minh qua Gmail
+Dự án máy chủ mặc định ở `E:\Timebank\TimeBank`. Nếu di chuyển thư mục này, đặt biến môi trường `TIMEBANK_WEB_DIR` trước khi mở NetBeans hoặc thêm `-Dtimebank.webDir=D:/DuAn/TimeBank` vào VM options của action Run. Đường dẫn phải trỏ tới thư mục dự án máy chủ có `pom.xml` và `tools\postgres.ps1`. Tùy chọn `-Dtimebank.webPort=8083` đổi cổng API cho cả lúc kết nối và lúc khởi động.
 
-Máy chủ là nơi gửi thư, nên cấu hình phải nằm ở dự án đang chạy máy chủ. Swing dùng chung máy chủ với web thì đó là dự án web.
+Máy chủ chạy bằng tài khoản Windows hiện tại, dùng PostgreSQL 17 tại `127.0.0.1:5432/timebank` và cấu hình Gmail đã lưu. Nếu kết nối lỗi, Swing báo nguyên nhân và dừng. Chương trình không tự chuyển sang dữ liệu mẫu, cài đặt lại database hoặc thay đổi tài khoản.
 
-1. Mở `Cai_Gmail.cmd` trong dự án Swing.
-2. Nhập địa chỉ Gmail gửi thư và mật khẩu ứng dụng 16 chữ, có dấu cách hay không đều được.
-3. Nhập thư mục dự án web, nơi có `Run_TimeBank.cmd`. Chỉ dùng bản mẫu độc lập thì bấm Enter.
-4. Script gửi một thư thử về chính hộp thư đó. Gửi được mới lưu vào `config/mail.properties` của cả hai dự án.
-5. Tắt máy chủ TimeBank rồi mở lại, sau đó đăng ký bằng một hộp thư thật.
+## Thư xác thực
 
-Mật khẩu chỉ nằm trong `config/mail.properties` trên máy, git bỏ qua tệp này. Đừng gửi tệp đó cùng project. Cách tạo mật khẩu ứng dụng ở [docs/identity.md](identity.md#gửi-thư-thật-qua-gmail).
+Trên máy chạy máy chủ web, mở `Cai_Gmail.cmd` để đặt hoặc thay mật khẩu ứng dụng Gmail. Công cụ kiểm tra đăng nhập SMTP qua TLS, không gửi thư thử. Windows mã hóa thông tin bằng DPAPI trong `%LOCALAPPDATA%\TimeBank\mail\sender.xml`. Nếu thay mật khẩu, cần khởi động lại máy chủ bằng cùng tài khoản Windows. Máy chủ báo `mail: smtp` khi đã bật gửi thư. ZIP không kèm thông tin đăng nhập.
+
+## Mã OTP trên Swing
+
+Bạn có thể đọc thư Gmail trên điện thoại và nhập mã trong TimeBank trên máy tính. Chỉ cần máy chủ đang chạy, không cần mở trình duyệt.
+
+- **Đăng ký** tự mở hộp thoại nhập OTP sau khi gửi thư. Nếu đã đóng, dùng **Xác minh email** ở màn hình đăng nhập hoặc **Cài đặt → Email → Nhập OTP xác minh**. Muốn nhận mã mới, đăng nhập và chọn **Gửi OTP xác minh**.
+- **Quên mật khẩu** yêu cầu email đã đăng ký. Chọn **Gửi mã OTP**, nhập 6 số, nhập mật khẩu mới hai lần rồi bấm **Đổi mật khẩu**.
+- **Đổi email** nằm ở **Cài đặt → Email**. Nhập địa chỉ mới cùng mật khẩu hiện tại, chọn **Gửi OTP đổi email** và nhập mã gửi tới hộp thư mới. Nếu đã đóng hộp thoại, chọn **Nhập OTP đổi email** để tiếp tục.
+- Mã dùng một lần trong 5 phút. Nhập sai 5 lần thì cần mã mới. Chờ 60 giây giữa hai lần gửi cùng mục đích. Sau khi máy chủ khởi động lại, hãy yêu cầu mã mới. Giữ đủ 6 số kể cả số 0 ở đầu.
+
+## Xem trong NetBeans
+
+Khi cập nhật mã nguồn, đóng và mở lại các tab Design cũ. `JobDetailForm` hiển thị tên trường và mô tả mẫu để kéo thả. Lúc chạy, API cung cấp dữ liệu của tin đã chọn. Các ảnh PNG dành cho Design được vẽ lại bằng nét vector khi chạy để giữ độ rõ trên màn hình DPI cao. Màu, phông chữ và dữ liệu thực có thể khác hình xem trước.
+
+## Trang quản trị và tin nhắn nội bộ
+
+Đăng nhập bằng tài khoản ADMIN đang hoạt động. TimeBank mở **Trang quản trị** trước. Mục **Tài khoản** dùng để xem hồ sơ và mở khóa tài khoản bị phạt. Thanh bên có các chức năng quản trị và **Tin nhắn**. Trên Swing, mở **Xử lý tố cáo** rồi chọn loại tranh chấp để xử lý tranh chấp. Muốn đổi mật khẩu hoặc email, bấm tên ở góc trên rồi chọn **Cài đặt**.
+
+1. Vào **Trang quản trị → Thêm quản trị viên**.
+2. Nhập tên hiển thị và địa chỉ email chưa đăng ký. Bấm **Tạo tài khoản**, kiểm tra lại địa chỉ email rồi xác nhận. Chủ hộp thư đó sẽ có toàn quyền quản trị.
+3. Người được thêm mở **Quên mật khẩu** ở màn hình đăng nhập, nhập đúng email rồi chọn **Gửi mã OTP**. Thư chỉ được gửi ở bước này.
+4. Nhập mã 6 số trong 5 phút và đặt mật khẩu đầu tiên. Đăng nhập bằng email và mật khẩu vừa đặt.
+
+Đăng ký công khai luôn tạo thành viên. Thêm quản trị viên không thay đổi vai trò của tài khoản đã có. Đừng chia sẻ mã OTP hoặc mật khẩu.
+
+Chọn một quản trị viên trong danh sách để **Xem chi tiết** hoặc **Chỉnh sửa** tên hiển thị và giới thiệu. Chỉ chủ tài khoản đổi email đăng nhập từ Cài đặt bằng OTP.
+
+**Xóa** yêu cầu xác nhận và chỉ áp dụng cho quản trị viên khác. Xóa mềm sẽ thu hồi quyền, ngắt phiên, vô hiệu hóa mã khôi phục, đóng hoạt động và ẩn tài khoản khỏi danh sách. Hệ thống giữ lại lịch sử cùng địa chỉ email cũ. Không thể sử dụng lại email đó, mở khóa bằng mục Tài khoản hoặc khôi phục qua Quên mật khẩu. Cần xử lý hết nợ và các hợp đồng còn ký quỹ trước khi xóa.
+
+Ở **Tin nhắn**, chọn một quản trị viên khác rồi gõ nội dung và bấm **Gửi** hoặc Enter. Khi chỉ có một admin, danh sách sẽ trống. Đoạn chat riêng được cập nhật mỗi 3 giây và lưu trên PostgreSQL. Chọn **Tin cũ hơn** khi có nhiều hơn một trang. Trò chuyện công việc của thành viên được giữ riêng.
 
 ## Thanh điều hướng và bản đồ
 
-- Bấm tên một nhóm ở sidebar để mở hoặc thu gọn các chức năng con. Nút ba gạch ẩn hoặc hiện sidebar. Trên cùng có số dư, thông báo và menu tài khoản. Trang quản trị dành riêng cho ADMIN.
+- **Hồ sơ cá nhân → Công việc** mở thẻ **Việc đã làm** trong cửa sổ chính. **Về tổng quan** quay lại hồ sơ cá nhân. Khi xem hồ sơ từ tin đăng hoặc tin nhắn, cùng một `MemberForm` được đặt trong hộp thoại.
+- Với cửa sổ thấp, đặt chuột trong sidebar và lăn bánh xe hoặc kéo thanh cuộn dọc. Có thể dùng phím Tab để chuyển đến các mục khuất.
+
+- Bấm tên một nhóm ở sidebar để mở hoặc thu gọn các chức năng con. Nút ba gạch ẩn hoặc hiện sidebar. Thành viên thấy số dư, thông báo và menu tài khoản ở thanh trên. Các mục của ADMIN hiện trực tiếp trên thanh bên.
 - **Việc làm → Tìm việc / Hợp với tôi / Việc ở gần / Tin của tôi / Đơn đã gửi**. Nút **Đăng nhu cầu** ở phía trên bên phải. Từ chi tiết tin có thể ứng tuyển, thương lượng hoặc tố cáo. Gửi tin nhắn đầu tiên khi chưa có phòng sẽ dùng một lượt ứng tuyển. Trong **Tin của tôi** chọn tin đang mở rồi chọn **Ca dự kiến**.
 - **Việc ở gần → Vị trí của tôi** mở một thẻ trên trình duyệt mặc định. Chọn **Cho phép** để trình duyệt gửi vị trí về Swing. Thẻ này dùng cổng ngẫu nhiên trên 127.0.0.1, hết hạn sau 65 giây. Không gửi mã đăng nhập tới thẻ định vị. Khi bị từ chối, bật quyền vị trí cho Windows và trình duyệt rồi bấm **Thử lại**. Nếu thiết bị chỉ định vị gần đúng, bấm trên bản đồ để chỉnh.
 - Có thể dán tọa độ như `21.0285, 105.8342` rồi nhấn Enter. Bản đồ khởi đầu ở Hà Nội để định hướng, chưa có điểm tìm kiếm cho đến khi bạn chọn. Kéo bản đồ để di chuyển, lăn chuột để phóng to hoặc thu nhỏ. Chọn điểm việc làm để đánh dấu dòng tương ứng. Nhấp đúp vào dòng để xem chi tiết.
@@ -58,7 +87,7 @@ Mọi tài khoản mẫu có mật khẩu `TrangThai123`.
 
 Lệnh **Run Maven → Chạy lại từ dữ liệu mẫu** xóa và tạo lại dữ liệu của bản mẫu độc lập. Không dùng lệnh đó để khởi động thường ngày.
 
-Tài khoản mới đăng ký phải xác minh email mới có 50 TimeCoin. Liên kết xác minh nằm ở dòng `[DEV MAIL]` trong cửa sổ **Output**, chép vào nút **Xác minh email** ở form đăng nhập.
+Tài khoản mới đăng ký phải xác minh email mới có 50 TimeCoin. Riêng chế độ phát triển dùng console, mã OTP nằm ở dòng `[DEV MAIL]` trong cửa sổ máy chủ.
 
 ## Sửa form
 
@@ -71,14 +100,14 @@ Mở **Source Packages → vn.edu.timebank.desktop**, chọn lớp cần sửa v
 - **f01.SettingsForm** chứa năm tab. Trong Design, chọn từng tab để chỉnh các ô và nút bên trong.
 - **f14.CodeForm** hiển thị mã cho người tạo. Người xác nhận có thể nhập 6 chữ số, quét QR hoặc chọn ảnh bằng trình duyệt. Ảnh được đọc tại thiết bị. Sau khi Swing nhận mã, kiểm tra thông tin rồi nhấn **Xác nhận**.
 
-Các dòng như "Tên công việc" hay "Mô tả công việc hiện ở đây." trong Design là chữ mẫu, khi chạy được thay bằng dữ liệu thật. Design dùng màu và phông chữ của chế độ sáng. Dữ liệu API, ảnh hồ sơ, quyền người dùng, trạng thái menu và giao diện tối chỉ áp dụng khi chạy. Kiểu viền và khoảng cách có thể khác nhẹ theo giao diện NetBeans, FlatLaf và tỉ lệ màn hình.
+Design dùng màu và phông chữ của chế độ sáng. Dữ liệu API, ảnh hồ sơ, quyền người dùng, trạng thái menu và giao diện tối chỉ áp dụng khi chạy. Kiểu viền và khoảng cách có thể khác nhẹ theo giao diện NetBeans, FlatLaf và tỉ lệ màn hình.
 
 | Lớp | Việc |
 | --- | --- |
 | `DesktopApp` | Hàm `main`, mở form đăng nhập |
-| `LocalServer` | Kết nối máy chủ web dùng chung hoặc chạy bản mẫu độc lập |
+| `LocalServer`, `WebBackend` | Kết nối, khởi động máy chủ web và chờ API sẵn sàng. Bản mẫu có tùy chọn chạy riêng |
 | `Workspace`, `Style` | Điều hướng, màu và phông chữ, giao diện sáng và tối |
-| `Mark` | Biểu tượng vẽ bằng nét vector. Tab Design cần tệp ảnh nên form dùng PNG trong `src/main/resources/desktop/icons`, khi chạy `Style.sharp` thay PNG bằng `Mark` cùng tên để không mờ ở màn hình 125%, 150% |
+| `Mark` | Biểu tượng vẽ bằng nét vector. Tab Design dùng PNG trong `src/main/resources/desktop/icons`. Khi chạy, `Style.sharp` thay PNG bằng `Mark` cùng tên để giữ nét ở 125% và 150% |
 | `PlacePicker`, `BrowserLocation`, `PlaceMap`, `BrowserInput` | Chọn tọa độ, bản đồ và kết nối cục bộ để nhận vị trí hoặc mã QR |
 | `Api` | Gọi REST API, giữ token đăng nhập |
 | `Ui` | Hàm dùng chung: chạy nền, báo lỗi, đổ bảng, định dạng ngày giờ |
@@ -93,11 +122,11 @@ Form chỉ hiển thị và gọi API. Luật nghiệp vụ nằm ở máy chủ
 | Chung | `MainForm` | Cửa sổ chính với thanh trên, sidebar và vùng nội dung scrPage |
 | Chung | `HomeForm` | Trang chủ: số liệu của tôi, việc gợi ý và thông báo mới |
 | F01 | `AccountAdminForm` | Quản trị viên xem danh sách tài khoản và mở khóa |
-| F01 | `ForgotPasswordForm` | Quên mật khẩu: gửi liên kết rồi đặt mật khẩu mới |
+| F01 | `ForgotPasswordForm` | Nhập email, OTP và mật khẩu mới hai lần |
 | F01 | `LoginForm` | Đăng nhập. Form đầu tiên khi chạy chương trình |
 | F01 | `RegisterForm` | Đăng ký tài khoản, lưu luôn hồ sơ ban đầu |
 | F01 | `SettingsForm` | Email, mật khẩu, hiển thị, tùy chọn gợi ý và hủy tài khoản |
-| F01 | `VerifyEmailForm` | Nhập liên kết xác minh trong thư, xong thì được tặng 50 TimeCoin |
+| F01 | `VerifyEmailForm` | Xác minh email hiện tại hoặc xác nhận đổi địa chỉ bằng OTP |
 | F02 | `MatchJobForm` | Tìm kiếm và ghép cặp: việc hợp với tôi, xếp theo điểm |
 | F02 | `MatchWorkerForm` | Người làm hợp với một tin của tôi, mời ứng tuyển |
 | F03 | `ChatForm` | Đàm phán qua chat: nhắn tin, ra giá, chốt giá. Tự tải lại mỗi 3 giây |
@@ -157,7 +186,8 @@ Form chỉ hiển thị và gọi API. Luật nghiệp vụ nằm ở máy chủ
 | Tải tệp PDF đầu tiên phải chờ lâu | Máy chủ đang dò phông chữ của Windows, có thể mất hơn 30 giây. Các tệp sau nhanh hơn |
 | Cổng 8080 bận | Chương trình tự chọn cổng khác, form vẫn chạy bình thường |
 | Chữ Việt trong cửa sổ Output bị vỡ | Thêm `-J-Dstdout.encoding=UTF-8` vào `netbeans_default_options` trong `etc/netbeans.conf` của NetBeans. Chữ trên form không bị ảnh hưởng |
-| Đăng ký xong không thấy thư | Xem mục Spam. Vẫn không có thì chạy lại `Cai_Gmail.cmd`, nhập đúng thư mục dự án web rồi mở lại máy chủ |
-| Chưa kết nối được TimeBank | Kiểm tra máy chủ web đã chạy và trình duyệt mở được `http://127.0.0.1:8081/api/v1/skills` rồi chạy lại Swing |
+| Không tìm thấy máy chủ | Kiểm tra thư mục được chọn bởi `timebank.webDir` hoặc `TIMEBANK_WEB_DIR`. |
+| Không khởi động được TimeBank | Kiểm tra dịch vụ `postgresql-x64-17` và nhật ký `.runtime\swing-backend-8081.log` trong dự án máy chủ. |
+| Cổng 8081 đang được sử dụng | Kiểm tra ứng dụng đang nghe trên cổng đó. Swing sẽ không tự dừng tiến trình khác. |
 
 Nút **Build** của project không chạy test cho nhanh. Muốn chạy test thì bấm **Test** (Alt+F6). GitHub Actions kiểm tra bản mẫu độc lập trên Windows bằng `tests/desktop.ps1`.

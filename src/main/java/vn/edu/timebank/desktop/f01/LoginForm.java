@@ -309,11 +309,11 @@ public class LoginForm extends javax.swing.JFrame {
     }//GEN-LAST:event_btnRegisterActionPerformed
 
     private void btnForgotActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnForgotActionPerformed
-        new ForgotPasswordForm(this, api).setVisible(true);
+        new ForgotPasswordForm(this, api, txtEmail.getText().trim()).setVisible(true);
     }//GEN-LAST:event_btnForgotActionPerformed
 
     private void btnVerifyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVerifyActionPerformed
-        new VerifyEmailForm(this, api).setVisible(true);
+        new VerifyEmailForm(this, api, txtEmail.getText().trim(), false, false).setVisible(true);
     }//GEN-LAST:event_btnVerifyActionPerformed
 
     private void btnWindowActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnWindowActionPerformed

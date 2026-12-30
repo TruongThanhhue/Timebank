@@ -14,12 +14,25 @@ public class MyApplicationForm extends javax.swing.JPanel {
     public MyApplicationForm(Api api) {
         this.api = api;
         initComponents();
+        tblApplications.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) updateActions();
+        });
+        updateActions();
         load();
+    }
+
+    private void updateActions() {
+        var selection = Ui.selected(tblApplications);
+        btnChat.setEnabled(selection != null);
+        btnOpen.setEnabled(selection != null);
+        btnWithdraw.setEnabled(selection != null && (selection.path("undoable").asBoolean()
+                || "SUBMITTED".equals(selection.path("status").asText())));
     }
 
     private void load() {
         Ui.run(this, () -> api.get("/me/job-applications?size=20&page=" + page), r -> {
             Ui.fill(tblApplications, r.get("items"), a -> new Object[]{Ui.text(a.get("jobTitle")), Ui.text(a.get("message")), Ui.time(a.get("submittedAt")), Ui.vi(a.get("status"))});
+            updateActions();
             lblPage.setText("Trang " + (page + 1));
             btnPrev.setEnabled(page > 0);
             btnNext.setEnabled(r.get("hasNext").asBoolean());

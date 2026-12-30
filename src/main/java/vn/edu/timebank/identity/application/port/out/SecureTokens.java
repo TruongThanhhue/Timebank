@@ -5,4 +5,8 @@ public interface SecureTokens {
     String newToken();
     /** Băm token để lưu database. */
     String hash(String token);
+
+    String newOtp();
+    String otpProof(String payload);
+    boolean matchesOtp(String payload, String proof);
 }

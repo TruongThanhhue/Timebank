@@ -35,6 +35,7 @@ function toggleAccountMenu(force) {
 }
 
 function navigate(view, options) {
+  if (identity.isAdmin() && ['home','post','jobs','nearby','scheduling','wallet','events','profile','review'].includes(view)) view = 'admin';
   // Guests keep the isolated posting preview. Signed-in members use F12.
   if (view === 'post' && identity.loggedIn()) view = 'jobs';
   if (view === 'chat' && identity.loggedIn()) view = 'negotiation'; // F03 thật, khách xem bản mẫu
@@ -54,13 +55,19 @@ function navigate(view, options) {
   document.getElementById('auth-screen').classList.add('hidden');
   document.getElementById('app-shell').hidden = false;
   document.getElementById('preview-note').hidden = identity.loggedIn(); // đăng nhập rồi thì mọi trang đều là dữ liệu thật
-  document.getElementById('ai-widget-wrapper').hidden = false;
+  document.getElementById('ai-widget-wrapper').hidden = identity.isAdmin();
   document.getElementById('ai-chat-panel').classList.add('hidden');
   document.querySelectorAll('.page-view').forEach(v => v.classList.toggle('hidden',v.id !== 'view-' + view));
   document.getElementById('jb-top').hidden = !identity.loggedIn() || !['jobs','nearby'].includes(view);
   document.querySelectorAll('header [data-click="navigate"]').forEach(b => {
     if (b.dataset.arg === ({jobs:'post',nearby:'post',negotiation:'chat'}[view] || view)) b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
+  });
+  const section = options?.section || 'team';
+  const selected = view === 'admin' ? section : view === 'negotiation' ? 'chat' : view === 'disputes' ? options?.kind : null;
+  document.querySelectorAll('#admin-nav button').forEach(button => {
+    if (button.dataset.arg === selected) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
   });
   switch (view) {
     case 'home': if (identity.loggedIn()) identity.loadHome(); else renderHomeJobs(); break;
@@ -84,8 +91,7 @@ function navigate(view, options) {
     case 'disputes': identity.loadDisputes(options); break;
     case 'review': renderSubmittedReviews(); renderDisputes(); break;
     case 'admin':
-      identity.loadAdmin();
-      if (typeof identity.loadGiftAdmin === 'function') identity.loadGiftAdmin();
+      identity.loadAdmin(section);
       break;
     case 'jobs': if (options?.jobId) identity.openJob(options.jobId); else identity.loadJobs(options?.tab,options?.note); break;
     case 'negotiation': identity.loadNegotiation(options?.room,options?.job); break;
@@ -97,6 +103,9 @@ function navigate(view, options) {
 
 // Các thuộc tính data-* chỉ chọn hành động có trong danh sách, không thực thi mã trong HTML.
 const clicks = {
+  adminSection: section => navigate('admin',{section}),
+  showCreateAdmin: () => identity.showCreateAdmin(true),
+  cancelCreateAdmin: () => identity.showCreateAdmin(false),
   profileTab: name => identity.profileTab(name),
   moreSettings: () => navigate('settings',{tab:'more'}),
   settingsTab: name => identity.settingsTab(name),
@@ -132,6 +141,8 @@ const clicks = {
   closeEditProfileModal: () => document.getElementById('edit-profile-modal').close(),
   handleLogout: () => identity.logout(),
   sendVerification: () => identity.sendVerification(),
+  resendChange: () => identity.resendChange(),
+  editResetOtp: () => identity.forgotStep(2),
   downloadStatement: () => identity.downloadStatement(),
   closeAccount: () => identity.closeAccount(),
   handleMobileAuthClick: () => identity.loggedIn() ? identity.logout() : identity.openAuthScreen(),
@@ -144,8 +155,11 @@ const clicks = {
   }
 };
 const submits = {
+  createAdmin: identity.createAdmin, saveAdmin: identity.saveAdmin,
   handleLoginSubmit: identity.login, handleRegisterSubmit: identity.register,
   requestReset: identity.requestReset, completeForgotPassword: identity.resetPassword,
+  enterResetOtp: () => identity.forgotStep(3),
+  verifyOtp: () => identity.confirmOtp(false), changeOtp: () => identity.confirmOtp(true),
   saveProfileEdit: identity.saveProfile, savePreferences: identity.savePreferences,
   changeEmail: identity.changeEmail, changePassword: identity.changePassword,
   handleAddProfileSkill: identity.addSkill,

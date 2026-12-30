@@ -9,7 +9,11 @@ import vn.edu.timebank.identity.application.port.in.AccountUseCase;
 @RestController
 @RequestMapping("/api/v1")
 public class AccountController {
-    record VerifyRequest(String token) {}
+    // Accept both OTPs and outstanding links without relaxing global JSON validation.
+    public static final class VerifyRequest {
+        public String email, otp, token;
+    }
+    record ChangeCode(String otp) {}
     record EmailRequest(String password, String newEmail) {}
     record PasswordRequest(String oldPassword, String newPassword) {}
     record PresenceRequest(boolean online) {}
@@ -42,8 +46,21 @@ public class AccountController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void close(Principal user) { account.close(actor(user)); }
 
-    /** Mở từ email nên không cần đăng nhập. */
+    @PostMapping("/account/email/resend")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resendChange(Principal user) { account.resendChange(actor(user)); }
+
+    @PostMapping("/account/email/confirm")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void confirmChange(Principal user, @RequestBody ChangeCode body) {
+        account.confirmChange(actor(user), body.otp());
+    }
+
+    /** Xác minh lần đầu cũng dùng được từ màn hình đăng nhập. */
     @PostMapping("/auth/email/verify")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void verify(@RequestBody VerifyRequest body) { account.verify(body.token()); }
+    public void verify(@RequestBody VerifyRequest body) {
+        if (body.token != null && body.otp == null) account.verify(body.token);
+        else account.verifyOtp(body.email, body.otp);
+    }
 }

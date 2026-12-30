@@ -36,20 +36,20 @@ try {
     $user = @{email='jar@example.test';password=[guid]::NewGuid().ToString('N')+'Az1'}
     $id = (Invoke-IdentityRequest 'register' $user).memberId
     $null = Invoke-IdentityRequest 'password/forgot' @{email=$user.email}
-    # The mail is sent on its own thread after the reply, so the link can reach the log a moment later.
-    $link = [regex]::Escape("$url/index.html#reset=") + '([A-Za-z0-9_-]{43})'
+    # Only the isolated console-mail test writes this OTP after commit.
+    $otpPattern = '\[DEV MAIL\][^\r\n]*jar@example\.test: ([0-9]{6})\b'
     for ($i = 0; $i -lt 50; $i++) {
         $log = Get-Content -LiteralPath "$LogDir\jar.out" -Raw -Encoding UTF8
-        if ($log -match $link) { break }
+        if ($log -match $otpPattern) { break }
         Start-Sleep -Milliseconds 100
     }
-    if ($log -notmatch $link) { throw 'Missing demo reset link' }
+    if ($log -notmatch $otpPattern) { throw 'Missing demo reset OTP' }
     $user.password = [guid]::NewGuid().ToString('N')+'By2'
-    $null = Invoke-IdentityRequest 'password/reset' @{token=$Matches[1];password=$user.password}
+    $null = Invoke-IdentityRequest 'password/reset' @{email=$user.email;otp=$Matches[1];password=$user.password}
     $token = (Invoke-IdentityRequest 'login' $user).accessToken
     $profile = Invoke-RestMethod -Uri "$url/api/v1/profile/me" -Headers @{Authorization="Bearer $token"} -TimeoutSec 10
     if (!$id -or $profile.memberId -ne $id) { throw 'Wrong profile' }
-    Write-Output 'PASS packaged JAR, demo password reset link, login and profile'
+    Write-Output 'PASS packaged JAR, demo password reset OTP, login and profile'
     if ($WithBrowser) {
         & node "$project\frontend\verify.cjs" $url
         if ($LASTEXITCODE) { throw 'Frontend checks failed' }

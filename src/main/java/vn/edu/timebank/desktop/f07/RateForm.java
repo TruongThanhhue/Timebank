@@ -20,6 +20,8 @@ public class RateForm extends javax.swing.JDialog {
         lblTitle.setText("Đánh giá " + Ui.text(contract.get("partnerName")));
         Ui.options(cboStars, "5", "★★★★★ Rất hài lòng", "4", "★★★★ Tốt", "3", "★★★ Bình thường", "2", "★★ Chưa đạt yêu cầu", "1", "★ Rất tệ");
         Ui.place(this, owner);
+        if (!cboStars.getFont().canDisplay('★'))
+            cboStars.setFont(new java.awt.Font(java.awt.Font.DIALOG, java.awt.Font.PLAIN, cboStars.getFont().getSize()));
     }
 
     /** Mã trong khối này do NetBeans sinh ra từ tab Design, đừng sửa tay. */

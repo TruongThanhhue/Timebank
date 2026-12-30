@@ -46,16 +46,18 @@ class ResetLinkHttpTest {
         api.get("profile/me", user);
     }
 
-    @Test void reset_whileOthersGuessTokens_stillWorksOnceForTheRealLink() throws Exception {
+    @Test void reset_whileOthersGuessTokens_stillWorksOnceForTheRealOtp() throws Exception {
         var user = api.register("guess");
         api.expect(202, "POST", "auth/password/forgot", null, Map.of("email", user.email()));
         for (int i = 0; i < 50; i++)
             api.refuse(400, "RESET_TOKEN_INVALID", "POST", "auth/password/reset", null, body(UUID.randomUUID().toString()));
-        String link = TestApi.resetMail(user.email());
+        String code = TestApi.resetMail(user.email());
+        assertTrue(code.matches("[0-9]{6}"));
+        var reset = Map.of("email", user.email(), "otp", code, "password", "MatKhauMoi567");
         assertEquals(0, api.db.queryForObject("SELECT count(*) FROM tb.password_reset_token WHERE token_hash=?",
-                Integer.class, link), "Database chỉ được giữ mã băm");
-        api.expect(204, "POST", "auth/password/reset", null, body(link));
-        api.refuse(400, "RESET_TOKEN_INVALID", "POST", "auth/password/reset", null, body(link));
+                Integer.class, code), "Database chỉ được giữ mã băm");
+        api.expect(204, "POST", "auth/password/reset", null, reset);
+        api.refuse(400, "RESET_TOKEN_INVALID", "POST", "auth/password/reset", null, reset);
         api.expect(401, "GET", "profile/me", user, null);
         api.login(user.email(), "MatKhauMoi567");
     }

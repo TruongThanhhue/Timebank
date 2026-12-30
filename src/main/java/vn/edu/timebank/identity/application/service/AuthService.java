@@ -15,6 +15,8 @@ import vn.edu.timebank.identity.application.port.out.SecureTokens;
 import vn.edu.timebank.identity.application.port.out.SessionIssuer;
 import vn.edu.timebank.identity.domain.Member;
 import vn.edu.timebank.identity.domain.PasswordPolicy;
+import vn.edu.timebank.identity.domain.Profile;
+import vn.edu.timebank.identity.domain.Role;
 import vn.edu.timebank.identity.domain.PasswordResetToken;
 import vn.edu.timebank.identity.domain.PasswordResetToken.Kind;
 import vn.edu.timebank.shared.domain.AttemptLimiter;
@@ -36,6 +38,7 @@ public final class AuthService implements AuthUseCase {
     private final ProfileInitializer profiles;
     private final PasswordHasher hasher;
     private final SecureTokens secureTokens;
+    private final EmailOtp otp;
     private final MailPort mail;
     private final SessionIssuer sessions;
     private final Clock clock;
@@ -52,6 +55,7 @@ public final class AuthService implements AuthUseCase {
         this.profiles = profiles;
         this.hasher = hasher;
         this.secureTokens = secureTokens;
+        this.otp = new EmailOtp(resetTokens, clock, secureTokens);
         this.mail = mail;
         this.sessions = sessions;
         this.clock = clock;
@@ -63,6 +67,30 @@ public final class AuthService implements AuthUseCase {
     @Override
     public UUID register(String email, String password) {
         return save(newMember(email, password));
+    }
+
+    @Override
+    public UUID createAdmin(UUID actorId, String email, String displayName) {
+        if (actorId == null || members.findById(actorId)
+                .filter(m -> m.isActive() && m.role() == Role.ADMIN).isEmpty()) {
+            throw adminRequired();
+        }
+        String address = Member.normalizeEmail(email);
+        String name = Profile.validateDisplayName(displayName);
+        if (members.findByEmail(address).isPresent()) {
+            throw DomainException.conflict("EMAIL_TAKEN", "Email đã có tài khoản. Hãy dùng một email khác.");
+        }
+        UUID id = UUID.randomUUID();
+        // Không cấp mật khẩu dùng chung. Chỉ chủ hộp thư mới đặt được mật khẩu qua Quên mật khẩu.
+        if (!members.insertAdmin(actorId, id, address, hasher.encode(secureTokens.newToken()))) {
+            throw adminRequired();
+        }
+        profiles.createDefault(id, name, clock.instant());
+        return id;
+    }
+
+    private static DomainException adminRequired() {
+        return DomainException.forbidden("ADMIN_REQUIRED", "Chỉ quản trị viên đang hoạt động được tạo quản trị viên mới.");
     }
 
     /** Băm mật khẩu rất chậm nên bước này chạy trước khi mở giao dịch, không giữ kết nối database. */
@@ -143,14 +171,21 @@ public final class AuthService implements AuthUseCase {
             return; // chống spam email
         }
         resetTokens.invalidate(member.id(), Kind.RESET, now);
-        String raw = secureTokens.newToken();
-        resetTokens.insert(PasswordResetToken.issue(
-                Kind.RESET, UUID.randomUUID(), member.id(), secureTokens.hash(raw), now));
+        String raw = otp.issue(member.id(), Kind.RESET, member.email());
         try {
             mail.sendPasswordReset(member.email(), raw);
         } catch (RuntimeException e) {
             LOG.log(System.Logger.Level.WARNING, "Không gửi được email đặt lại mật khẩu");
         }
+    }
+
+    @Override
+    public void resetOtp(String email, String code, String newPassword) {
+        PasswordPolicy.validate(newPassword);
+        String address = Member.normalizeEmail(email);
+        Member member = members.lockByEmail(address).filter(this::canReset)
+                .orElseThrow(() -> EmailOtp.invalid(Kind.RESET));
+        finishReset(member, otp.check(member.id(), Kind.RESET, address, code), newPassword);
     }
 
     @Override
@@ -166,6 +201,10 @@ public final class AuthService implements AuthUseCase {
         PasswordResetToken stored = resetTokens.lockByHash(hash)
                 .filter(t -> t.kind() == Kind.RESET && member.id().equals(t.memberId())) // mã xác minh email không đổi được mật khẩu
                 .orElseThrow(AuthService::invalidResetToken);
+        finishReset(member, stored, newPassword);
+    }
+
+    private void finishReset(Member member, PasswordResetToken stored, String newPassword) {
         Instant now = clock.instant();
         stored.consume(now);
         member.changePassword(hasher.encode(newPassword));

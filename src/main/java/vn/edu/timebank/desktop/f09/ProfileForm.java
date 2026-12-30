@@ -307,7 +307,7 @@ public class ProfileForm extends javax.swing.JPanel {
     }//GEN-LAST:event_btnRemoveCvActionPerformed
 
     private void btnPublicActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPublicActionPerformed
-        new MemberForm(this, api, api.memberId()).setVisible(true);
+        MemberForm.showDialog(this, api, api.memberId());
     }//GEN-LAST:event_btnPublicActionPerformed
 
     private void btnAddSkillActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddSkillActionPerformed

@@ -34,7 +34,10 @@ GRANT INSERT (id) ON tb.member TO tb_backend;
 GRANT SELECT, INSERT (id,email,password_hash,created_at),
     UPDATE (password_hash) ON tb.account TO tb_backend;
 -- Vai trò (PR07): ứng dụng chỉ ĐỌC tb.account.role (SELECT cả bảng). Không có INSERT/UPDATE cột role
--- và không có UPDATE session_stamp nên ứng dụng không tự cấp được quyền ADMIN. Dùng ops/promote-admin.sql.
+-- hay UPDATE session_stamp. V51 chỉ tạo tài khoản mới khi người thực hiện là ADMIN đang hoạt động.
+GRANT EXECUTE ON FUNCTION tb.create_admin_account(uuid,uuid,text,text) TO tb_backend;
+GRANT EXECUTE ON FUNCTION tb.remove_admin(uuid,uuid) TO tb_backend;
+GRANT SELECT, INSERT(sender_id,recipient_id,body) ON tb.admin_message TO tb_backend;
 GRANT SELECT, INSERT, UPDATE (used_at) ON tb.password_reset_token TO tb_backend;
 GRANT SELECT, INSERT (member_id,display_name),
     UPDATE (display_name,bio,preferred_mode,preferred_skill,show_employer,updated_at)

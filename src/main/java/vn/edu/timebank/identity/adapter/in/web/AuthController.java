@@ -19,7 +19,10 @@ public class AuthController {
     record RegisterRequest(String email, String password) {}
     record LoginRequest(String email, String password) {}
     record ForgotRequest(String email) {}
-    record ResetRequest(String token, String password) {}
+    // OTP requests omit token. Previously issued links omit email and otp.
+    public static final class ResetRequest {
+        public String email, otp, token, password;
+    }
     record LoginResponse(UUID memberId, String accessToken, String tokenType, Instant expiresAt) {}
 
     private final AuthUseCase auth;
@@ -45,12 +48,13 @@ public class AuthController {
     public ResponseEntity<Map<String, String>> forgot(@RequestBody ForgotRequest body) {
         auth.requestReset(body.email());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(Map.of("message",
-                "Nếu email tồn tại, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu"));
+                "Nếu tài khoản tồn tại, hãy kiểm tra email để lấy mã OTP 6 số."));
     }
 
     @PostMapping("/password/reset")
     public ResponseEntity<Void> reset(@RequestBody ResetRequest body) {
-        auth.reset(body.token(), body.password());
+        if (body.token != null && body.otp == null) auth.reset(body.token, body.password);
+        else auth.resetOtp(body.email, body.otp, body.password);
         return ResponseEntity.noContent().build();
     }
 }

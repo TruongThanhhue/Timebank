@@ -212,7 +212,7 @@
           <div class="flex items-center gap-2 text-xs font-semibold">
             <div id="fp-badge-1" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-500 text-white">1. Nhập Email</div>
             <div class="h-px flex-1 bg-slate-200"></div>
-            <div id="fp-badge-2" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">2. Mở liên kết</div>
+            <div id="fp-badge-2" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">2. Nhập OTP</div>
             <div class="h-px flex-1 bg-slate-200"></div>
             <div id="fp-badge-3" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">3. Mật khẩu mới</div>
           </div>
@@ -222,13 +222,17 @@
               <label for="fp-email" class="block text-sm font-medium text-slate-700 mb-1.5">Email đã đăng ký</label>
               <input type="email" id="fp-email" required autocomplete="email" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="tenban@email.com" />
             </div>
-              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">Gửi liên kết đặt lại</button>
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition">Gửi mã OTP</button>
             </form>
-            <div id="fp-step-2" class="hidden space-y-3">
-              <p class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-sm text-brand-800">Nếu email đã đăng ký, hãy mở liên kết trong thư để đặt lại mật khẩu. Liên kết có hiệu lực trong 30 phút.</p>
-              <button type="button" class="text-sm font-semibold text-brand-700" data-click="switchAuthMode" data-arg="forgot">Nhập lại email</button>
-            </div>
+            <form id="fp-step-2" data-submit="enterResetOtp" class="hidden space-y-3">
+              <p class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-sm text-brand-800">Nếu tài khoản tồn tại, bạn sẽ nhận được OTP qua email. Mã có hiệu lực 5 phút.</p>
+              <label for="fp-otp" class="block text-sm font-medium text-slate-700">Mã OTP 6 chữ số</label>
+              <input type="text" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" id="fp-otp" autocomplete="one-time-code" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300" />
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold">Tiếp tục</button>
+              <button type="button" class="text-sm font-semibold text-brand-700" data-click="switchAuthMode" data-arg="forgot">Nhập lại email hoặc gửi lại sau 60 giây</button>
+            </form>
             <form id="fp-step-3" data-submit="completeForgotPassword" class="hidden space-y-3">
+              <button type="button" id="edit-reset-otp" data-click="editResetOtp" class="text-sm font-semibold text-brand-700">Nhập lại mã OTP</button>
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1.5" for="fp-newpass">Mật khẩu mới</label>
               <input type="password" required autocomplete="new-password" minlength="8" id="fp-newpass" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Ít nhất 8 ký tự, có chữ và số" />
@@ -343,6 +347,16 @@
 
     <!-- MAIN CONTENT VIEWS -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
+      <nav id="admin-nav" aria-label="Điều hướng quản trị" hidden>
+        <button type="button" data-click="adminSection" data-arg="team"><i data-lucide="layout-dashboard"></i>Trang quản trị</button>
+        <button type="button" data-click="adminSection" data-arg="accounts"><i data-lucide="users"></i>Tài khoản</button>
+        <button type="button" id="admin-doc-open" data-click="adminSection" data-arg="docs" aria-controls="admin-doc-panel"><i data-lucide="file-check"></i>Duyệt chứng chỉ</button>
+        <button type="button" data-click="reviewCases" data-arg="REPORT"><i data-lucide="flag"></i>Xử lý tố cáo</button>
+        <button type="button" data-click="reviewCases" data-arg="DISPUTE"><i data-lucide="scale"></i>Tranh chấp</button>
+        <button type="button" id="risk-open" data-click="adminSection" data-arg="risk" aria-controls="risk-panel"><i data-lucide="shield-check"></i>Giám sát gian lận</button>
+        <button type="button" data-click="adminSection" data-arg="gifts"><i data-lucide="gift"></i>Quản lý quà tặng</button>
+        <button type="button" data-click="navigate" data-arg="chat"><i data-lucide="message-square"></i>Tin nhắn</button>
+      </nav>
       <div id="preview-note" class="mb-4 flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-2.5 text-xs text-amber-900 border border-amber-200">
         <i data-lucide="info" class="h-4 w-4 shrink-0"></i>
         <span><strong>Bản xem trước.</strong> Các số liệu và giao dịch trên trang này là dữ liệu mẫu. Thao tác chỉ có hiệu lực trong lần xem này.</span>
@@ -1042,46 +1056,7 @@
 
       <!-- ==================== 9. TRANG QUẢN TRỊ (ADMIN) ==================== -->
       <div id="view-admin" class="page-view hidden space-y-6 fade-in">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Trang quản trị</h1>
-            <p class="text-sm text-slate-500">Dành cho Quản trị viên. Máy chủ kiểm tra lại quyền ở mọi thao tác.</p>
-          </div>
-          <span class="rounded-full bg-brand-600 px-3 py-1 text-xs font-bold text-white">Quản trị viên</span>
-        </div>
         <p id="admin-message" role="status" class="text-sm"></p>
-        <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Chức năng quản trị">
-          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 class="font-bold text-slate-900">Quản lý người dùng</h2>
-            <p class="mt-1 text-sm text-slate-600">Xem ai đang trực tuyến, trạng thái tài khoản và mở khóa. Cấp quyền quản trị làm bằng script cơ sở dữ liệu.</p>
-            <a href="#admin-accounts-title" class="doc-button secondary mt-3">Xem tài khoản <i data-lucide="arrow-down"></i></a>
-          </article>
-          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 class="font-bold text-slate-900">Quản lý chứng chỉ</h2>
-            <p class="mt-1 text-sm text-slate-600">Tra cứu hồ sơ riêng tư. Mỗi lần xem bản gốc đều được ghi lại.</p>
-            <button type="button" id="admin-doc-open" class="doc-button secondary mt-3" aria-controls="admin-doc-panel" aria-expanded="false">Xem chứng chỉ <i data-lucide="arrow-down"></i></button>
-          </article>
-          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 class="font-bold text-slate-900">Xử lý tố cáo</h2>
-            <p class="mt-1 text-sm text-slate-600">Tiếp nhận và xử lý tố cáo từ thành viên.</p>
-            <button type="button" class="doc-button secondary mt-3" data-click="reviewCases" data-arg="REPORT">Xem tố cáo</button>
-          </article>
-          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 class="font-bold text-slate-900">Quản lý tranh chấp</h2>
-            <p class="mt-1 text-sm text-slate-600">Xem bằng chứng và xử lý tranh chấp, kể cả tranh chấp ký quỹ.</p>
-            <button type="button" class="doc-button secondary mt-3" data-click="reviewCases" data-arg="DISPUTE">Xem tranh chấp</button>
-          </article>
-          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 class="font-bold text-slate-900">Giám sát gian lận</h2>
-            <p class="mt-1 text-sm text-slate-600">Rà soát người thuê qua lại, thuê vòng tròn, dồn xu cho một người và tài khoản chung hộp thư.</p>
-            <button type="button" id="risk-open" class="doc-button secondary mt-3" aria-controls="risk-panel" aria-expanded="false">Xem cảnh báo <i data-lucide="arrow-down"></i></button>
-          </article>
-          <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 class="font-bold text-slate-900">Quản lý quà tặng</h2>
-            <p class="mt-1 text-sm text-slate-600">Thêm quà, thêm hàng và trao quà theo mã phiếu.</p>
-            <a href="#gift-admin" class="doc-button secondary mt-3">Xem quà tặng <i data-lucide="arrow-down"></i></a>
-          </article>
-        </section>
         <section hidden class="doc-card" id="risk-panel" aria-labelledby="risk-title">
           <div class="nt-top">
             <h2 id="risk-title" tabindex="-1">Giám sát giao dịch và tài khoản</h2>
@@ -1103,7 +1078,7 @@
           <p class="doc-note">Chỉ quản trị viên và chủ tài liệu được xem bản gốc. Bạn chỉ được duyệt hồ sơ do người khác gửi.</p>
           <div id="admin-doc-list" aria-live="polite"></div>
         </section>
-        <section class="doc-card" id="gift-admin" aria-labelledby="gift-admin-title">
+        <section class="doc-card" hidden id="gift-admin" aria-labelledby="gift-admin-title">
           <h2 id="gift-admin-title">Quà tặng</h2>
           <p class="doc-note">Tên và giá không sửa được, để giá thành viên đang xem luôn là giá bị trừ. Muốn đổi thì ẩn quà cũ rồi thêm quà mới.</p>
           <p id="gift-admin-status" role="status" class="doc-note"></p>
@@ -1118,7 +1093,7 @@
           </form>
           <div id="gift-admin-list" aria-live="polite"></div>
         </section>
-        <section class="doc-card" aria-labelledby="gift-find-title">
+        <section class="doc-card" id="gift-lookup" hidden aria-labelledby="gift-find-title">
           <h2 id="gift-find-title">Phiếu quà</h2>
           <p class="doc-note">Tìm theo mã thành viên đọc. Để trống thì hiện mọi phiếu đang chờ trao quà.</p>
           <form id="gift-find" class="doc-fields mt-3 grid-cols-1 md:grid-cols-3">
@@ -1127,8 +1102,39 @@
           </form>
           <div id="gift-admin-vouchers" aria-live="polite"></div>
         </section>
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="admin-accounts-title">
-          <h2 id="admin-accounts-title" class="font-bold text-slate-900">Tài khoản (20 mới nhất)</h2>
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" id="admin-team-panel" aria-labelledby="admin-team-title">
+          <div class="nt-top">
+            <h1 id="admin-team-title" class="text-xl font-bold text-slate-900">Quản trị viên</h1>
+            <button type="button" class="doc-button" data-click="showCreateAdmin" aria-expanded="false" aria-controls="admin-create" id="add-admin"><i data-lucide="plus"></i>Thêm quản trị viên</button>
+          </div>
+          <form id="admin-create" data-submit="createAdmin" class="set-card" hidden>
+            <h2>Thêm quản trị viên</h2>
+            <label>Tên hiển thị<input name="displayName" required minlength="2" maxlength="80" autocomplete="off"></label>
+            <label>Email chưa đăng ký<input type="email" name="email" required maxlength="254" autocomplete="off"></label>
+            <p class="doc-note">Chủ email chọn “Quên mật khẩu” ở màn hình đăng nhập để nhận OTP và tự đặt mật khẩu.</p>
+            <div class="flex gap-2">
+              <button type="button" class="doc-button secondary" data-click="cancelCreateAdmin">Hủy</button>
+              <button type="submit" class="doc-button">Tạo tài khoản</button>
+            </div>
+          </form>
+          <form id="admin-edit" data-submit="saveAdmin" class="set-card" hidden>
+            <h2></h2>
+            <p class="doc-note" id="team-summary"></p>
+            <label>Tên hiển thị<input name="displayName" required minlength="2" maxlength="80" autocomplete="off"></label>
+            <label>Giới thiệu<textarea name="bio" rows="3" maxlength="500"></textarea></label>
+            <p class="doc-note">Chủ tài khoản có thể đổi email trong Cài đặt bằng OTP.</p>
+            <div class="flex gap-2">
+              <button type="button" class="doc-button secondary" data-click="cancelCreateAdmin">Đóng</button>
+              <button type="submit" class="doc-button">Lưu thay đổi</button>
+            </div>
+          </form>
+          <div id="team-list"></div>
+        </section>
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" id="admin-accounts-panel" hidden aria-labelledby="admin-accounts-title">
+          <div class="nt-top">
+            <h1 id="admin-accounts-title" class="text-xl font-bold text-slate-900">Quản lý tài khoản</h1>
+          </div>
+          <p class="doc-note">20 tài khoản mới nhất</p>
           <p class="doc-note">Trực tuyến nghĩa là đang mở TimeBank và đã đăng nhập. Đóng trang hoặc đăng xuất thì chuyển thành ngoại tuyến ngay, mất mạng thì sau tối đa 2 phút.</p>
           <div class="mt-3 overflow-x-auto">
             <table class="w-full text-left text-sm">
@@ -1365,12 +1371,25 @@
               <h2>Email</h2>
               <p><strong id="email-now"></strong> <span id="email-state"></span></p>
               <p id="email-wait" hidden></p>
-              <button type="button" id="verify-email" data-click="sendVerification" hidden>Gửi email xác minh</button>
+              <button type="button" id="verify-email" data-click="sendVerification" hidden>Gửi mã xác minh</button>
+              <form id="verify-otp-form" data-submit="verifyOtp" hidden>
+                <label>OTP xác minh email hiện tại
+                  <input id="verify-otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" placeholder="6 chữ số">
+                </label>
+                <button type="submit">Xác minh email</button>
+              </form>
+              <form id="change-otp-form" data-submit="changeOtp" hidden>
+                <label>OTP gửi tới email mới
+                  <input id="change-otp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code" placeholder="6 chữ số">
+                </label>
+                <button type="submit">Xác nhận đổi email</button>
+                <button type="button" data-click="resendChange">Gửi lại mã sau 60 giây</button>
+              </form>
               <form id="email-form" data-submit="changeEmail">
                 <label>Email mới <input type="email" name="email" required maxlength="254" autocomplete="email"></label>
                 <label>Mật khẩu hiện tại <input type="password" name="password" required autocomplete="current-password"></label>
                 <button type="submit">Đổi email</button>
-                <p>Email chỉ đổi sau khi bạn bấm liên kết gửi tới hộp thư mới. Quà 50 TimeCoin chỉ nhận một lần.</p>
+                <p>Email chỉ đổi sau khi bạn nhập OTP gửi tới hộp thư mới. Quà 50 TimeCoin chỉ nhận một lần.</p>
               </form>
             </section>
             <section class="set-card" id="set-password" aria-label="Mật khẩu" hidden>

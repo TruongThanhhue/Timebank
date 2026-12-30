@@ -10,7 +10,7 @@ public class DesktopApp {
         EventQueue.invokeLater(() -> {
             var start = new StartForm();
             start.setVisible(true);
-            Ui.quiet(LocalServer::start, url -> {
+            Ui.quiet(() -> LocalServer.start(start::showStatus), url -> {
                 Api.server = url;
                 start.dispose();
                 new LoginForm().setVisible(true);

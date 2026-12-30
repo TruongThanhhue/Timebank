@@ -134,7 +134,7 @@ class RegressionTest {
         accounts.sendVerification(id);
         clock.advance(Duration.ofSeconds(61));
         auth.requestReset("a@example.com");
-        assertDoesNotThrow(() -> accounts.verify(verifyToken));
+        assertDoesNotThrow(() -> accounts.verifyOtp("a@example.com", verifyToken));
     }
 
     /** B05. Trước đây API trả 202 nhưng không gửi thư, vì dùng chung thời gian chờ với thư xác minh. */
@@ -362,10 +362,10 @@ class RegressionTest {
         accounts.sendVerification(id);
         auth.requestReset("a@example.com");
         String resetToken = mail.sent.getFirst().token();
-        rejected(() -> auth.reset(verifyToken, "matkhauMoi456"));
-        rejected(() -> accounts.verify(resetToken));
-        assertDoesNotThrow(() -> accounts.verify(verifyToken));
-        assertDoesNotThrow(() -> auth.reset(resetToken, "matkhauMoi456"));
+        rejected(() -> auth.resetOtp("a@example.com", verifyToken, "matkhauMoi456"));
+        rejected(() -> accounts.verifyOtp("a@example.com", resetToken));
+        assertDoesNotThrow(() -> accounts.verifyOtp("a@example.com", verifyToken));
+        assertDoesNotThrow(() -> auth.resetOtp("a@example.com", resetToken, "matkhauMoi456"));
     }
 
     /** Giao dịch không cần database, đủ để biết việc nào chạy trong, việc nào chạy sau giao dịch. */

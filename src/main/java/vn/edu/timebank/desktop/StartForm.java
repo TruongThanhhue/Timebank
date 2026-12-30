@@ -9,6 +9,10 @@ public class StartForm extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
+    void showStatus(String message) {
+        javax.swing.SwingUtilities.invokeLater(() -> lblStatus.setText(message));
+    }
+
     public void fail(Throwable error) {
         error.printStackTrace();
         lblStatus.setText("Không mở được TimeBank.");

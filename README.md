@@ -6,7 +6,7 @@
 
 Các màn hình dùng 56 cặp tệp Java và `.form` của GUI Builder. Mở `MainForm` để sửa sidebar, `HomeForm` để sửa trang chủ. [Xem trước 56 form](docs/Xem-56-form.html) · [Hướng dẫn kéo thả](docs/netbeans.md#sửa-form).
 
-Khởi động máy chủ web TimeBank ở cổng 8081 trước. Mở thư mục này bằng NetBeans 29 rồi bấm **Run** (F6) hoặc mở [Run_Swing.cmd](Run_Swing.cmd) trên Windows. Swing dùng cùng tài khoản và dữ liệu với web. Xem [cách chạy, định vị và các màn hình](docs/netbeans.md).
+Trên Windows, mở dự án trong NetBeans 29 rồi nhấn **F6** hoặc mở [Run_Swing.cmd](Run_Swing.cmd). Swing kết nối tới máy chủ trên cổng 8081. Nếu cổng đang trống, Swing tự khởi động máy chủ từ `E:\Timebank\TimeBank` và chờ API sẵn sàng. Dữ liệu PostgreSQL 17 và Gmail OTP dùng chung với web. Xem [cách đổi đường dẫn và kiểm tra kết nối](docs/netbeans.md#dùng-chung-postgresql-với-web).
 
 ## F04 · Đặt lịch thông minh
 

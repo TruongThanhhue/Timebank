@@ -6,21 +6,44 @@ import vn.edu.timebank.desktop.Api;
 import vn.edu.timebank.desktop.Ui;
 import vn.edu.timebank.desktop.f09.MemberForm;
 
-/** F03 · Đàm phán qua chat: nhắn tin, ra giá, chốt giá. Tự tải lại mỗi 3 giây. */
+/** F03 · Thành viên trao đổi về công việc. Quản trị viên nhắn riêng theo cặp tài khoản. */
 public class ChatForm extends javax.swing.JPanel {
     private final Api api;
     private final Timer timer = new Timer(3000, e -> load());
     private String room, shown = "";
     private JsonNode current, messages;
 
+    private static final String TEAM = "/admin/accounts/admins";
+    private final java.util.TreeMap<Long,JsonNode> history = new java.util.TreeMap<>();
+    private final java.util.Map<String,String> drafts = new java.util.HashMap<>();
+    private int request;
+    private boolean more, sending;
+
     /** room: phòng mở sẵn, null thì để người dùng tự chọn. */
     public ChatForm(Api api, String room) {
         this.api = api;
         this.room = room;
         initComponents();
+        if (api.isAdmin()) {
+            btnOffer.setVisible(false);
+            btnAccept.setVisible(false);
+            btnProfile.setVisible(false);
+            btnCv.setVisible(false);
+            this.room = null;
+            ((javax.swing.table.DefaultTableModel)tblRooms.getModel()).setColumnIdentifiers(
+                    new String[]{"Quản trị viên", "Trạng thái"});
+            btnMember.setText("Tin cũ hơn");
+            resetThread("Đang tải quản trị viên…");
+        }
         Ui.onSelect(tblRooms, r -> {
-            if (r.get("id").asText().equals(this.room)) return;
-            this.room = r.get("id").asText();
+            String next = r.get(api.isAdmin() ? "memberId" : "id").asText();
+            if (next.equals(this.room)) return;
+            if (api.isAdmin() && this.room != null) drafts.put(this.room, txtMessage.getText());
+            this.room = next;
+            if (api.isAdmin()) {
+                resetThread("Đang tải tin nhắn…");
+                txtMessage.setText(drafts.getOrDefault(next, ""));
+            }
             load();
         });
         txtMessage.addActionListener(e -> btnSend.doClick());
@@ -28,11 +51,81 @@ public class ChatForm extends javax.swing.JPanel {
         timer.start();
     }
     @Override public void removeNotify() { // chuyển sang form khác thì ngừng tự tải
+        request++;
         timer.stop();
         super.removeNotify();
     }
 
+    private void resetThread(String hint) {
+        current = null;
+        shown = "";
+        history.clear();
+        more = false;
+        txtMessages.setText("");
+        txtMessage.setText("");
+        txtMessage.setEnabled(false);
+        btnSend.setEnabled(false);
+        btnMember.setVisible(false);
+        lblRoom.setText(hint);
+    }
+
+    private void loadAdmins() {
+        String id = room;
+        int turn = ++request;
+        Ui.quiet(() -> {
+            var list = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
+            for (JsonNode a : api.get(TEAM)) if (!api.isMe(a.get("memberId"))) list.add(a);
+            boolean found = false;
+            for (JsonNode a : list) if (a.get("memberId").asText().equals(id)) found = true;
+            return new JsonNode[]{list, found ? api.get(TEAM + "/" + id + "/messages") : null};
+        }, result -> {
+            if (turn != request) return;
+            Ui.fill(tblRooms, result[0], a -> new Object[]{Ui.text(a.get("displayName")),
+                    a.path("online").asBoolean() ? "Trực tuyến" : "Ngoại tuyến"});
+            if (result[1] == null) {
+                room = null;
+                resetThread(result[0].isEmpty() ? "Chưa có quản trị viên khác để nhắn tin." : "Chọn một quản trị viên để nhắn tin.");
+                return;
+            }
+            for (int i = 0; i < result[0].size(); i++) {
+                JsonNode a = result[0].get(i);
+                if (!a.get("memberId").asText().equals(id)) continue;
+                current = a;
+                tblRooms.setRowSelectionInterval(i, i);
+                break;
+            }
+            lblRoom.setText(Ui.text(current.get("displayName")) + "   ·   " + Ui.text(current.get("email")));
+            txtMessage.setEnabled(true);
+            btnSend.setEnabled(!sending);
+            merge(result[1],false);
+        }, error -> {
+            if (turn == request) {
+                lblRoom.setText(error.getMessage());
+                btnSend.setEnabled(false);
+            }
+        });
+    }
+
+    private void merge(JsonNode page, boolean older) {
+        if (older || history.isEmpty()) more = page.size() == 100;
+        for (JsonNode m : page) history.put(m.get("id").asLong(),m);
+        btnMember.setVisible(more);
+        var html = new StringBuilder("<html><body style='font-family:Segoe UI'>");
+        if (history.isEmpty()) html.append("<p align='center'>Hãy gửi tin nhắn đầu tiên.</p>");
+        for (JsonNode m : history.values()) {
+            html.append(line(!api.isMe(m.get("senderId")),Ui.text(m.get("text")),Ui.time(m.get("sentAt"))));
+        }
+        if (shown.equals(html.toString())) return;
+        shown = html.toString();
+        txtMessages.setText(shown);
+        txtMessages.setCaretPosition(older ? 0 : txtMessages.getDocument().getLength());
+    }
+
     private void load() {
+        if (api.isAdmin()) {
+            loadAdmins();
+            return;
+        }
         String id = room;
         Ui.quiet(() -> new JsonNode[]{api.get("/negotiations"), id == null ? null : api.get("/negotiations/" + id + "/messages")}, r -> {
             if (!java.util.Objects.equals(id, room)) return; // vừa đổi phòng, bỏ kết quả cũ
@@ -70,7 +163,7 @@ public class ChatForm extends javax.swing.JPanel {
         txtMessages.setCaretPosition(txtMessages.getDocument().getLength());
     }
     private String line(boolean partner, String text, String note) {
-        return "<p align='" + (partner ? "left" : "right") + "'><b>" + (partner ? Ui.html(Ui.text(current.get("partnerName"))) : "Bạn") + "</b><br>" + Ui.html(text) + "<br><font color='#64748b' size='2'>" + note + "</font></p>";
+        return "<p align='" + (partner ? "left" : "right") + "'><b>" + (partner ? Ui.html(Ui.text(current.get(api.isAdmin() ? "displayName" : "partnerName"))) : "Bạn") + "</b><br>" + Ui.html(text) + "<br><font color='#64748b' size='2'>" + note + "</font></p>";
     }
     /** Đề xuất mới nhất của đối tác còn chờ trả lời, hoặc null. */
     private JsonNode offer() {
@@ -292,6 +385,19 @@ public class ChatForm extends javax.swing.JPanel {
     private void btnSendActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendActionPerformed
         String text = txtMessage.getText().trim(), id = room;
         if (text.isEmpty()) return;
+        if (api.isAdmin()) {
+            if (id == null || current == null || sending) return;
+            sending = true;
+            btnSend.setEnabled(false);
+            Ui.run(this, () -> api.post(TEAM + "/" + id + "/messages", Api.body("text",text)), ok -> {
+                sending = false;
+                if (id.equals(room) && text.equals(txtMessage.getText().trim())) txtMessage.setText("");
+                if (text.equals(drafts.getOrDefault(id,"").trim())) drafts.remove(id);
+                load();
+                txtMessage.requestFocusInWindow();
+            }, error -> { sending = false; btnSend.setEnabled(current != null); });
+            return;
+        }
         Ui.act(this, () -> api.post("/negotiations/" + id + "/messages", Api.body("text", text)), () -> {
             txtMessage.setText("");
             load();
@@ -321,7 +427,16 @@ public class ChatForm extends javax.swing.JPanel {
     }//GEN-LAST:event_btnCvActionPerformed
 
     private void btnMemberActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMemberActionPerformed
-        new MemberForm(this, api, current.get("partnerId").asText()).setVisible(true);
+        if (api.isAdmin()) {
+            if (history.isEmpty()) return;
+            String id = room;
+            long before = history.firstKey();
+            Ui.run(this, () -> api.get(TEAM + "/" + id + "/messages?before=" + before), rows -> {
+                if (id.equals(room) && current != null) merge(rows,true);
+            });
+            return;
+        }
+        MemberForm.showDialog(this, api, current.get("partnerId").asText());
     }//GEN-LAST:event_btnMemberActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

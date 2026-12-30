@@ -36,6 +36,13 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
         if (findByEmail(m.email()).isPresent()) throw DomainException.conflict("EMAIL_TAKEN", "dup");
         members.put(m.id(), copy(m));
     }
+    @Override public boolean insertAdmin(UUID actorId, UUID id, String email, String hash) {
+        if (findById(actorId).filter(m -> m.isActive() && m.role() == vn.edu.timebank.identity.domain.Role.ADMIN).isEmpty()) {
+            return false;
+        }
+        insert(Member.restore(id, email, hash, true, Instant.now(), vn.edu.timebank.identity.domain.Role.ADMIN));
+        return true;
+    }
     @Override public void update(Member m) { members.put(m.id(), copy(m)); }
     private final java.util.Set<UUID> verified = new java.util.HashSet<>(), closed = new java.util.HashSet<>();
     @Override public boolean emailVerified(UUID id) { return verified.contains(id); }
@@ -84,6 +91,10 @@ public final class InMemoryMembers implements MemberRepository, ResetTokenReposi
     }
 
     @Override public void insert(PasswordResetToken t) { tokens.put(t.id(), copy(t)); }
+    @Override public Optional<PasswordResetToken> lockActive(UUID memberId, PasswordResetToken.Kind kind) {
+        return tokens.values().stream().filter(t -> t.memberId().equals(memberId) && t.kind()==kind && t.usedAt()==null)
+                .max(java.util.Comparator.comparing(PasswordResetToken::createdAt)).map(InMemoryMembers::copy);
+    }
     @Override public Optional<UUID> findOwner(String h) {
         return lockByHash(h).map(PasswordResetToken::memberId);
     }

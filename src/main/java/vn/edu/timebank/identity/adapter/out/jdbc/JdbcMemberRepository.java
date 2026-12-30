@@ -96,6 +96,19 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
         }
     }
 
+    @Override
+    public boolean insertAdmin(UUID actorId, UUID id, String email, String passwordHash) {
+        try {
+            return Boolean.TRUE.equals(jdbc.queryForObject("select tb.create_admin_account(?,?,?,?)",
+                    Boolean.class, actorId, id, email, passwordHash));
+        } catch (DuplicateKeyException e) {
+            if (isEmailViolation(e)) {
+                throw DomainException.conflict("EMAIL_TAKEN", "Email đã có tài khoản. Hãy dùng một email khác.");
+            }
+            throw e;
+        }
+    }
+
     /** Chỉ coi là trùng email khi đúng ràng buộc duy nhất của cột email. */
     static boolean isEmailViolation(DuplicateKeyException e) {
         return String.valueOf(e.getMostSpecificCause().getMessage()).contains("account_email_key");
@@ -169,7 +182,7 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
         return jdbc.query("select a.*, a.closed_at is not null as closed, p.seen_at, "
                         + "a.active and p.online and p.seen_at > now() - interval '2 minutes' as online "
                         + "from tb.account a left join tb.presence p on p.member_id = a.id "
-                        + "order by a.created_at desc, a.id desc limit ? offset ?",
+                        + "where a.admin_removed_at is null order by a.created_at desc, a.id desc limit ? offset ?",
                 (rs, n) -> new Account(MEMBER.mapRow(rs, n), rs.getBoolean("closed"), rs.getBoolean("online"),
                         JdbcTime.fromDb(rs, "seen_at")), limit, offset);
     }
@@ -199,6 +212,12 @@ public class JdbcMemberRepository implements MemberRepository, ResetTokenReposit
     public Optional<PasswordResetToken> lockByHash(String tokenHash) {
         return jdbc.query(TOKEN_COLUMNS + "where token_hash = ? for update", TOKEN, tokenHash)
                 .stream().findFirst();
+    }
+
+    @Override
+    public Optional<PasswordResetToken> lockActive(UUID memberId, Kind kind) {
+        return jdbc.query(TOKEN_COLUMNS + "where member_id = ? and kind = ? and used_at is null "
+                + "order by created_at desc limit 1 for update", TOKEN, memberId, kind.name()).stream().findFirst();
     }
 
     @Override

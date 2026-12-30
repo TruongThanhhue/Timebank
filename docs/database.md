@@ -175,6 +175,24 @@ V40 là hai mốc Check-in và Check-out của [F14](contract.md): mỗi mã OTP
 
 Kiểm tra bằng tài khoản ứng dụng: `GET /api/v1/escrows` phải trả 200.
 
+### Tạo thêm quản trị viên từ V51
+
+Hàm `tb.create_admin_account` kiểm tra và khóa dòng của người tạo, thêm thành viên cùng tài khoản mới rồi gán ADMIN cho đúng dòng vừa tạo. Bảng `tb.admin_creation` lưu người tạo, người được thêm và thời điểm tạo. Hồ sơ được lưu cùng giao dịch. Quyền ghi trực tiếp vào cột `role` vẫn bị giới hạn. Đăng ký công khai và tài khoản đã có giữ nguyên.
+
+Với database Windows dùng `timebank_owner` đang ở V50, chạy một lần từ thư mục backend bằng tài khoản quản trị PostgreSQL trước khi khởi động JAR mới. Bản cài mới đã gồm cả V51 và V52.
+
+    psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d timebank -v ON_ERROR_STOP=1 -1 -c "SET LOCAL ROLE timebank_owner" -f src/main/resources/db/migration/V51__create_admin_account.sql -c "GRANT EXECUTE ON FUNCTION tb.create_admin_account(uuid,uuid,text,text) TO tb_backend"
+
+### Trang quản trị và tin nhắn từ V52
+
+Kiểm tra phiên bản bằng 'SELECT max(version) FROM tb.schema_version'. Nếu đã có V52 thì bỏ qua bước này. Nếu còn ở V50, áp dụng V51 ở trên trước.
+
+Với bản Windows đang ở V51, sao lưu database rồi chạy đúng một lần từ thư mục backend. Tệp V52 bổ sung bảng tin nhắn và các cột theo dõi xóa mềm, không tạo tài khoản mẫu.
+
+    psql -X -w -h 127.0.0.1 -p 5432 -U postgres -d timebank -v ON_ERROR_STOP=1 -1 -c "SET LOCAL ROLE timebank_owner" -f src/main/resources/db/migration/V52__admin_team.sql -c "GRANT EXECUTE ON FUNCTION tb.remove_admin(uuid,uuid) TO tb_backend; GRANT SELECT, INSERT(sender_id,recipient_id,body) ON tb.admin_message TO tb_backend"
+
+Hàm tb.remove_admin kiểm tra người gọi và đối tượng trong cùng giao dịch, chặn tự xóa và lưu người thực hiện cùng thời điểm. Mỗi cuộc chat trong tb.admin_message được truy vấn theo cặp người gửi và người nhận, độc lập với phòng thương lượng.
+
 ### Tạo admin đầu tiên và đổi vai trò
 
 Tài khoản phải đã đăng ký và đang hoạt động. Chạy bằng tài khoản quản trị CSDL. Không ghi email vào mã nguồn.

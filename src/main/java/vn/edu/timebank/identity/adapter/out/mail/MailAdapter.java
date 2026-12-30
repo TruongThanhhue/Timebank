@@ -15,29 +15,29 @@ public class MailAdapter implements MailPort, VerificationMailPort {
 
     private final JavaMailSender sender;
     private final String from;
-    private final String baseUrl;
-
     public MailAdapter(JavaMailSender sender,
-                       @Value("${timebank.mail.from:no-reply@timebank.local}") String from,
-                       @Value("${timebank.app.base-url}") String baseUrl) {
+                       @Value("${timebank.mail.from:no-reply@timebank.local}") String from) {
         this.sender = sender;
         this.from = from;
-        this.baseUrl = baseUrl;
     }
 
-    @Override
-    public void sendPasswordReset(String email, String rawToken) {
-        send(email, "TimeBank - Đặt lại mật khẩu", "Bạn vừa yêu cầu đặt lại mật khẩu TimeBank.\n\n"
-                + "Mở liên kết sau trong 30 phút để đặt mật khẩu mới:\n"
-                + baseUrl + "/index.html#reset=" + rawToken + "\n\n"
-                + "Nếu không phải bạn yêu cầu, hãy bỏ qua email này.");
+    @Override public void sendPasswordReset(String email, String code) {
+        sendCode(email, "Đặt lại mật khẩu", code);
     }
 
-    @Override
-    public void sendVerification(String email, String rawToken) {
-        send(email, "TimeBank - Xác minh email", "Mở liên kết sau trong 30 phút để xác minh email TimeBank:\n"
-                + baseUrl + "/index.html#verify=" + rawToken + "\n\n"
-                + "Nếu không phải bạn yêu cầu, hãy bỏ qua email này.");
+    @Override public void sendVerification(String email, String code) {
+        sendCode(email, "Xác minh email", code);
+    }
+
+    @Override public void sendEmailChange(String email, String code) {
+        sendCode(email, "Xác nhận đổi email", code);
+    }
+
+    private void sendCode(String email, String purpose, String code) {
+        send(email, "TimeBank - " + purpose,
+                purpose + " trên TimeBank\n\nMã OTP của bạn là " + code
+                + "\n\nNhập 6 chữ số này trong TimeBank trên máy tính. Mã có hiệu lực 5 phút và chỉ dùng được một lần."
+                + "\nKhông chia sẻ mã với bất kỳ ai. Nếu bạn không yêu cầu, hãy bỏ qua thư này.");
     }
 
     private void send(String email, String subject, String text) {

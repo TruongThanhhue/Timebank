@@ -22,6 +22,7 @@ public final class AccountService implements AccountUseCase {
     private final MemberRepository members;
     private final ResetTokenRepository tokens;
     private final SecureTokens secure;
+    private final EmailOtp otp;
     private final VerificationMailPort mail;
     private final PasswordHasher hasher;
     private final Clock clock;
@@ -32,6 +33,7 @@ public final class AccountService implements AccountUseCase {
         this.members = members;
         this.tokens = tokens;
         this.secure = secure;
+        this.otp = new EmailOtp(tokens, clock, secure);
         this.mail = mail;
         this.hasher = hasher;
         this.clock = clock;
@@ -50,7 +52,7 @@ public final class AccountService implements AccountUseCase {
     public void sendVerification(UUID id) { send(newCode(id)); }
 
     /** Thư chờ gửi. Mã gốc chỉ nằm ở đây và trong thư, database chỉ giữ mã băm. */
-    public record Letter(String email, String token) {}
+    public record Letter(String email, String code, Kind kind) {}
 
     public Letter newCode(UUID id) {
         Member member = members.lockById(id).filter(Member::isActive).orElseThrow(AccountService::invalidToken);
@@ -66,9 +68,7 @@ public final class AccountService implements AccountUseCase {
             throw DomainException.tooManyAttempts("MAIL_COOLDOWN", "Vừa gửi email. Hãy đợi 60 giây rồi thử lại.");
         }
         tokens.invalidate(id, kind, now);
-        String raw = secure.newToken();
-        tokens.insert(PasswordResetToken.issue(kind, UUID.randomUUID(), id, secure.hash(raw), now));
-        return new Letter(email, raw);
+        return new Letter(email, otp.issue(id, kind, email), kind);
     }
 
     @Override
@@ -129,11 +129,36 @@ public final class AccountService implements AccountUseCase {
     /** Gọi khi giao dịch đã xong, để máy chủ thư chậm không giữ kết nối database và khóa dòng tài khoản. */
     public void send(Letter letter) {
         try {
-            mail.sendVerification(letter.email(), letter.token());
+            if (letter.kind() == Kind.EMAIL) mail.sendEmailChange(letter.email(), letter.code());
+            else mail.sendVerification(letter.email(), letter.code());
         } catch (RuntimeException e) {
             LOG.log(System.Logger.Level.WARNING, "Không gửi được email xác minh (" + e.getClass().getSimpleName() + ")");
             throw DomainException.conflict("MAIL_FAILED", "Chưa gửi được email. Hãy thử lại sau 60 giây.");
         }
+    }
+
+    @Override
+    public void verifyOtp(String email, String code) {
+        String address = Member.normalizeEmail(email);
+        Member member = members.lockByEmail(address).filter(Member::isActive)
+                .orElseThrow(() -> EmailOtp.invalid(Kind.VERIFY));
+        finishVerification(member, otp.check(member.id(), Kind.VERIFY, address, code));
+    }
+
+    @Override
+    public void confirmChange(UUID id, String code) {
+        Member member = members.lockById(id).filter(Member::isActive)
+                .orElseThrow(() -> EmailOtp.invalid(Kind.EMAIL));
+        finishVerification(member, otp.check(id, Kind.EMAIL, members.newEmail(id), code));
+    }
+
+    @Override public void resendChange(UUID id) { send(reissueChange(id)); }
+
+    public Letter reissueChange(UUID id) {
+        members.lockById(id).filter(Member::isActive).orElseThrow(AccountService::invalidToken);
+        String pending = members.newEmail(id);
+        if (pending == null) throw DomainException.invalid("NO_NEW_EMAIL", "Hãy nhập địa chỉ email mới trước.");
+        return issue(id, Kind.EMAIL, pending);
     }
 
     @Override
@@ -146,6 +171,10 @@ public final class AccountService implements AccountUseCase {
                 .filter(Member::isActive).orElseThrow(AccountService::invalidToken);
         PasswordResetToken stored = tokens.lockByHash(hash)
                 .filter(t -> t.kind() != Kind.RESET && t.isValid(clock.instant())).orElseThrow(AccountService::invalidToken);
+        finishVerification(member, stored);
+    }
+
+    private void finishVerification(Member member, PasswordResetToken stored) {
         stored.consume(clock.instant());
         tokens.update(stored);
         if (stored.kind() == Kind.VERIFY) {
@@ -158,6 +187,9 @@ public final class AccountService implements AccountUseCase {
 
     @Override
     public void close(UUID id) {
+        if (members.lockById(id).filter(m -> m.role() == vn.edu.timebank.identity.domain.Role.ADMIN).isPresent()) {
+            throw DomainException.forbidden("ADMIN_SELF_DELETE", "Hãy nhờ một quản trị viên khác xóa tài khoản quản trị.");
+        }
         members.close(id);
         tokens.invalidateAllFor(id, clock.instant());
     }

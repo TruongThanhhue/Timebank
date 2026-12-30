@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** Trang quản trị, tài khoản mới nhất trước. Khóa tài khoản làm ở phần Gian lận và Tố cáo, vì phải kèm lý do. Cấp hoặc thu hồi quyền ADMIN làm bằng ops/promote-admin.sql. */
+/** Trang quản trị, tài khoản mới nhất trước. Khóa tài khoản làm ở phần Gian lận và Tố cáo, vì phải kèm lý do. Tạo ADMIN mới qua AuthUseCase. Chỉ chủ CSDL được đổi vai trò tài khoản hiện có. */
 public interface AdminAccountUseCase {
 
     /** accountStatus: ACTIVE, LOCKED (quản trị viên khóa) hoặc CLOSED (chủ tự hủy). online: đang mở trang web. */

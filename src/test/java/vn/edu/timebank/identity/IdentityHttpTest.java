@@ -28,7 +28,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import vn.edu.timebank.TimeBankApplication;
 import vn.edu.timebank.identity.application.port.in.MemberQuery;
 import vn.edu.timebank.identity.application.port.out.MailPort;
-import vn.edu.timebank.identity.application.port.out.SecureTokens;
 import vn.edu.timebank.identity.application.port.out.VerificationMailPort;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -48,13 +47,14 @@ class IdentityHttpTest {
     @TestConfiguration
     static class TestMail {
         @Bean @Primary
-        MailPort capture(SecureTokens tokens, javax.sql.DataSource source) {
+        MailPort capture(javax.sql.DataSource source) {
             return (email, token) -> {
                 // Đọc bằng kết nối khác để xác nhận commit đã hoàn tất.
                 try (var connection = source.getConnection();
                      var stmt = connection.prepareStatement(
-                             "select count(*) from tb.password_reset_token where token_hash=? and used_at is null")) {
-                    stmt.setString(1, tokens.hash(token));
+                             "select count(*) from tb.password_reset_token t join tb.account a on t.member_id=a.id where a.email=? and t.kind='RESET' and t.used_at is null")) {
+                    assertTrue(token.matches("[0-9]{6}"));
+                    stmt.setString(1, email);
                     try (var rows = stmt.executeQuery()) {
                         assertTrue(rows.next());
                         assertEquals(1, rows.getInt(1));
@@ -184,7 +184,7 @@ class IdentityHttpTest {
         for (int i=0; i<2; i++) {
             assertEquals(unknown, expect(202,"POST","auth/password/forgot",null,Map.of("email",email)));
         }
-        var reset = Map.of("token",resetMail(),"password","NewPassword567");
+        var reset = Map.of("email",email,"otp",resetMail(),"password","NewPassword567");
         assertNull(RESET_MAILS.poll(500, TimeUnit.MILLISECONDS), "Email lạ và lần gửi lại trong 60 giây không có thư");
         Callable<Integer> attempt = () -> call("POST","auth/password/reset",null,reset).statusCode();
         assertEquals(List.of(204,400), race(attempt, attempt));
@@ -202,8 +202,8 @@ class IdentityHttpTest {
         expect(204,"POST","account/verification",jwt,null);
         assertEquals("MAIL_COOLDOWN", expect(429,"POST","account/verification",jwt,null).get("code").asText());
         expect(400,"POST","auth/email/verify",null,Map.of("token","sai"));
-        expect(204,"POST","auth/email/verify",null,Map.of("token",verifyToken));
-        expect(400,"POST","auth/email/verify",null,Map.of("token",verifyToken));
+        expect(204,"POST","auth/email/verify",null,Map.of("email",email,"otp",verifyToken));
+        expect(400,"POST","auth/email/verify",null,Map.of("email",email,"otp",verifyToken));
         assertTrue(expect(200,"GET","account",jwt,null).get("emailVerified").asBoolean());
         assertEquals(50, expect(200,"GET","me/wallet",jwt,null).get("balance").asInt());
         assertEquals("ALREADY_VERIFIED", expect(409,"POST","account/verification",jwt,null).get("code").asText());
@@ -219,7 +219,7 @@ class IdentityHttpTest {
         assertEquals("EMAIL_TAKEN", expect(409,"POST","auth/register",null,account(email)).get("code").asText());
 
         expect(202,"POST","auth/password/forgot",null,Map.of("email",email));
-        expect(204,"POST","auth/password/reset",null,Map.of("token",resetMail(),"password","QuayLai12345"));
+        expect(204,"POST","auth/password/reset",null,Map.of("email",email,"otp",resetMail(),"password","QuayLai12345"));
         var back = expect(200,"POST","auth/login",null,Map.of("email",email,"password","QuayLai12345"));
         assertEquals(id, back.get("memberId").asText());
         // Mã trong thư cũng là bằng chứng đọc được email.
@@ -424,6 +424,91 @@ class IdentityHttpTest {
         String forged = signedJwt(id, stamp, "ADMIN", now + 600);
         expect(403, "GET", "admin/accounts", forged, null);
         assertEquals("USER", expect(200, "GET", "profile/me", forged, null).get("role").asText());
+    }
+
+    @Test void adminCanCreateOnlyNewAccountsAndOwnerSetsPasswordWithOtp() throws Exception {
+        String path = "admin/accounts/admins";
+        String existing = "kept-member@example.test";
+        register(existing);
+        String user = login(existing), admin = login("admin1@example.test");
+        String email = "added-admin@example.test";
+        var body = Map.of("email", "  ADDED-admin@example.test ", "displayName", "  Quản trị mới ");
+        expect(401, "POST", path, null, body);
+        expect(403, "POST", path, user, body);
+        expect(400, "POST", path, admin, Map.of("email", email, "displayName", " "));
+        expect(400, "POST", path, admin, Map.of("email", "invalid", "displayName", "An"));
+        expect(409, "POST", path, admin, Map.of("email", existing, "displayName", "An"));
+        assertEquals("USER", expect(200, "GET", "profile/me", user, null).get("role").asText());
+        assertEquals(List.of(201, 409), race(() -> call("POST", path, admin, body).statusCode(),
+                () -> call("POST", path, admin, body).statusCode()));
+        assertEquals(1, db.queryForObject("select count(*) from tb.account where email=? and role='ADMIN'",
+                Integer.class, email));
+        expect(401, "POST", "auth/login", null, account(email));
+        expect(202, "POST", "auth/password/forgot", null, Map.of("email", email));
+        var reset = Map.of("email", email, "otp", resetMail(), "password", PASSWORD);
+        expect(204, "POST", "auth/password/reset", null, reset);
+        expect(400, "POST", "auth/password/reset", null, reset);
+        String jwt = login(email);
+        var me = expect(200, "GET", "profile/me", jwt, null);
+        assertEquals("Quản trị mới", me.get("displayName").asText());
+        assertEquals("ADMIN", me.get("role").asText());
+        expect(200, "GET", "admin/accounts", jwt, null);
+    }
+
+    @Test void adminDirectoryAndPrivateMessages() throws Exception {
+        String root = "admin/accounts/admins", alice = login("admin1@example.test"), bob = login("admin2@example.test");
+        String a = expect(200,"GET","profile/me",alice,null).get("memberId").asText();
+        String b = expect(200,"GET","profile/me",bob,null).get("memberId").asText();
+        String uid = register("regular-team@example.test"), user = login("regular-team@example.test");
+        String path = root + "/" + b + "/messages", reverse = root + "/" + a + "/messages";
+        var msg = Map.of("text","  Lịch trực hôm nay  ");
+        expect(401,"GET",root,null,null);
+        expect(403,"GET",root,user,null);
+        expect(403,"POST",path,user,msg);
+        expect(403,"GET",path,user,null);
+        expect(400,"POST",reverse,alice,msg);
+        expect(400,"POST",path,alice,Map.of("text","  "));
+        expect(400,"POST",path,alice,Map.of("text","x".repeat(2001)));
+        expect(404,"POST",root+"/"+uid+"/messages",alice,msg);
+        expect(404,"GET",root+"/"+uid+"/messages",alice,null);
+        expect(204,"POST",path,alice,msg);
+        expect(204,"POST",reverse,bob,Map.of("text","Đã nhận"));
+        JsonNode history = expect(200,"GET",reverse,bob,null);
+        assertEquals(2,history.size());
+        assertEquals("Lịch trực hôm nay",history.get(0).get("text").asText());
+        assertEquals(a,history.get(0).get("senderId").asText());
+        assertEquals(b,history.get(1).get("senderId").asText());
+        assertEquals(history,expect(200,"GET",path,alice,null));
+        assertEquals(1,expect(200,"GET",path+"?before="+history.get(1).get("id"),alice,null).size());
+        assertTrue(expect(200,"GET",path,login("admin3@example.test"),null).isEmpty());
+        assertFalse(expect(200,"GET",root,alice,null).toString().contains(uid));
+        String email = "remove-team@example.test";
+        String id = expect(201,"POST",root,alice,Map.of("email",email,"displayName","Admin mới")).get("memberId").asText();
+        String one = root+"/"+id;
+        var change = Map.of("displayName","Hà Anh","bio","Phụ trách duyệt chứng chỉ");
+        expect(403,"PUT",one,user,change);
+        expect(404,"PUT",root+"/"+uid,alice,change);
+        expect(400,"PUT",one,alice,Map.of("displayName"," ","bio",""));
+        expect(204,"PUT",one,alice,change);
+        JsonNode info = expect(200,"GET",one,alice,null);
+        assertEquals(change.get("displayName"),info.get("displayName").asText());
+        assertEquals(change.get("bio"),info.get("bio").asText());
+        assertEquals(email,info.get("email").asText());
+        assertFalse(info.has("passwordHash"));
+        expect(403,"DELETE",one,user,null);
+        expect(409,"DELETE",root+"/"+a,alice,null);
+        expect(404,"DELETE",root+"/"+uid,alice,null);
+        expect(202,"POST","auth/password/forgot",null,Map.of("email",email));
+        expect(204,"POST","auth/password/reset",null,Map.of("email",email,"otp",resetMail(),"password",PASSWORD));
+        String previous = login(email);
+        expect(204,"POST",one+"/messages",bob,msg);
+        expect(204,"DELETE",one,alice,null);
+        expect(401,"GET",root,previous,null);
+        expect(404,"GET",one,alice,null);
+        expect(404,"POST",one+"/messages",bob,msg);
+        expect(409,"POST","admin/accounts/"+id+"/unlock",alice,null);
+        assertFalse(expect(200,"GET",root,alice,null).toString().contains(id));
+        assertFalse(expect(200,"GET","admin/accounts?size=100",alice,null).toString().contains(id));
     }
 
     @Test void adminListShowsNewestFirst() throws Exception {

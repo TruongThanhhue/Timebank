@@ -26,18 +26,31 @@ class SwingFlowTest {
     private LoginForm login;
     private JobDetailForm detail;
     private volatile boolean admin;
+    private volatile String direct, edited;
+    private volatile boolean adminUsedNegotiations;
     private String response(String path){
         return switch(path) {
             case "/auth/login" -> "{\"accessToken\":\"test\"}";
             case "/profile/me" -> "{\"memberId\":\"user\",\"displayName\":\"Minh Anh\",\"role\":\""+(admin?"ADMIN":"USER")+"\",\"skills\":[]}";
             case "/jobs/j" -> """
                 {"id":"j","revision":1,"ownerId":"other","ownerName":"Bảo","skillName":"Java","pending":0,"state":"OPEN",
-                "terms":{"title":"Hướng dẫn Java","description":"Học Swing","price":30,"workMode":"OFFLINE","maxApplicants":10,"requiredLevel":0}}
+                "terms":{"title":"Hướng dẫn Java","description":"Học Swing","price":30,"workMode":"OFFLINE","maxApplicants":10,"requiredLevel":0,"deadline":"2027-01-17T12:00:00Z"}}
                 """;
             case "/account" -> "{\"emailVerified\":true}";
             case "/me/wallet" -> "{\"balance\":180}";
             case "/me/summary" -> "{\"held\":30,\"earned\":210,\"hours\":12}";
-            case "/members/user/reputation" -> "[{\"stars\":4.8}]";
+            case "/members/user/reputation" -> "[{\"stars\":4.8,\"role\":\"WORKER\",\"ratings\":3}]";
+            case "/profiles/user" -> "{\"displayName\":\"Minh Anh\",\"preferredMode\":\"EITHER\",\"skills\":[]}";
+            case "/profiles/user/credentials" -> "{\"items\":[],\"hasNext\":false}";
+            case "/members/user/work" -> """
+                [{"title":"Hướng dẫn Java","skill":"Java","workMode":"ONLINE","price":30,"state":"COMPLETED","at":"2026-12-12T07:00:00Z"}]
+                """;
+            case "/members/user/ratings", "/members/user/ratings/given" -> "[]";
+            case "/me/job-applications" -> """
+                {"items":[{"jobTitle":"Luyện giao tiếp tiếng Anh","status":"SUBMITTED"},
+                          {"jobTitle":"Thiết kế poster","status":"WITHDRAWN"},
+                          {"jobTitle":"Học Java","status":"ACCEPTED","undoable":true}],"hasNext":false}
+                """;
             case "/me/notifications/status" -> "{\"unread\":2}";
             case "/me/notifications" -> """
                 [{"body":"Bạn có lời mời ứng tuyển công việc Thiết kế poster.","at":"2026-12-10T08:00:00Z"},
@@ -54,6 +67,24 @@ class SwingFlowTest {
                 """;
             case "/jobs" -> "{\"items\":[],\"hasNext\":false}";
             case "/me/job-quota" -> "{\"dailyLimit\":10,\"used\":2}";
+            case "/admin/accounts/admins" -> """
+                [{"memberId":"user","displayName":"Minh Anh","email":"minhanh@example.test","online":true,"emailVerified":true,"createdAt":"2026-11-21T08:30:00Z"},
+                 {"memberId":"peer","displayName":"Bảo Ngọc","email":"ngoc@example.test","online":true,"emailVerified":true,"createdAt":"2026-10-08T02:10:00Z"}]
+                """;
+            case "/admin/accounts/admins/peer" -> """
+                {"memberId":"peer","displayName":"Bảo Ngọc","email":"ngoc@example.test","bio":"Phụ trách duyệt chứng chỉ và hỗ trợ thành viên.","emailVerified":true,"createdAt":"2026-10-08T02:10:00Z"}
+                """;
+            case "/admin/accounts/admins/peer/messages" -> """
+                [{"id":1,"senderId":"peer","text":"Chiều nay bạn trực cùng mình nhé?","sentAt":"2026-12-29T02:00:00Z"},
+                 {"id":2,"senderId":"user","text":"Được nhé. Mình sẽ xem các chứng chỉ mới.","sentAt":"2026-12-29T02:01:00Z"}]
+                """;
+            case "/admin/accounts" -> """
+                [{"memberId":"user","email":"minhanh@example.test","role":"ADMIN","accountStatus":"ACTIVE",
+                "online":true,"createdAt":"2026-12-08T09:00:00Z"},
+                {"memberId":"other","email":"bao@example.test","role":"USER","accountStatus":"ACTIVE",
+                "online":false,"createdAt":"2026-12-01T10:00:00Z"}]
+                """;
+            case "/negotiations" -> "[]";
             default -> "{}";
         };
     }
@@ -98,6 +129,11 @@ class SwingFlowTest {
                 if(path.equals("/jobs") && request.getRequestMethod().equals("POST"))
                     posted.set(new String(request.getRequestBody().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8));
                 if(path.equals("/jobs") && request.getRequestMethod().equals("GET"))search.set(request.getRequestURI().getQuery());
+                if(admin && path.startsWith("/negotiations"))adminUsedNegotiations=true;
+                if(path.equals("/admin/accounts/admins/peer/messages") && request.getRequestMethod().equals("POST"))
+                    direct=new String(request.getRequestBody().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+                if(path.equals("/admin/accounts/admins/peer") && request.getRequestMethod().equals("PUT"))
+                    edited=new String(request.getRequestBody().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
                 byte[] data=response(path).getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 request.sendResponseHeaders(200,data.length);request.getResponseBody().write(data);
             }
@@ -116,6 +152,44 @@ class SwingFlowTest {
             settle();
             SwingUtilities.invokeAndWait(()->{
                 capture(main,"home");
+                assertFalse(find(main,"Duyệt chứng chỉ").isVisible());
+                assertTrue(find(main,"Trang chủ").isVisible());
+                assertInstanceOf(Mark.class,find(main,"Trang chủ").getIcon());
+                main.setSize(1260,600);
+                find(main,"Hồ sơ cá nhân").doClick();
+                main.validate();
+                var menu=(JScrollPane) SwingUtilities.getAncestorOfClass(JScrollPane.class,find(main,"Công việc"));
+                var bar=menu.getVerticalScrollBar();
+                assertTrue(bar.isVisible());
+                assertTrue(bar.getWidth()>=14);
+                menu.dispatchEvent(new java.awt.event.MouseWheelEvent(menu,java.awt.event.MouseEvent.MOUSE_WHEEL,
+                        System.currentTimeMillis(),0,5,5,0,false,java.awt.event.MouseWheelEvent.WHEEL_UNIT_SCROLL,3,1));
+                assertTrue(bar.getValue()>0);
+                find(main,"Công việc").doClick();
+            });
+            settle();
+            SwingUtilities.invokeAndWait(()->{
+                var panel = component(main,vn.edu.timebank.desktop.f09.MemberForm.class);
+                var tabs = component(panel,JTabbedPane.class);
+                assertEquals("Việc đã làm",tabs.getTitleAt(tabs.getSelectedIndex()));
+                capture(main,"work");
+                assertTrue(component(tabs.getSelectedComponent(),JScrollPane.class).getViewport().getHeight() >= 76);
+                main.setSize(1260,667);
+                capture(main,"work-667");
+                assertFalse(Arrays.stream(main.getOwnedWindows()).anyMatch(Window::isShowing));
+                main.open(new MyApplicationForm(api));
+            });
+            settle();
+            SwingUtilities.invokeAndWait(()->{
+                var table=component(main,JTable.class);
+                assertFalse(find(main,"Xem tin").isEnabled());
+                for (int i=0;i<3;i++){
+                    table.setRowSelectionInterval(i,i);
+                    assertTrue(find(main,"Xem tin").isEnabled());
+                    assertEquals(i!=1, find(main,"Rút đơn").isEnabled());
+                }
+                main.setSize(1320,840);
+                main.open(new HomeForm(api));
                 assertFalse(find(main,"Trang quản trị").isVisible());
                 var jobs=find(main,"Việc làm");
                 var item=find(main,"Việc ở gần");
@@ -183,9 +257,13 @@ class SwingFlowTest {
             SwingUtilities.invokeAndWait(()->{
                 find(main,"Cài đặt").doClick();find(main,"Hiển thị").doClick();capture(main,"settings");
                 detail=new JobDetailForm(main,api,"j");
+                assertFalse(find(detail,"Ứng tuyển").isEnabled());
             });
             settle();
             SwingUtilities.invokeAndWait(()->{
+                assertTrue(find(detail,"Ứng tuyển").isEnabled());
+                assertEquals("Học Swing",component(detail,JTextArea.class).getText());
+                capture(detail,"job-detail");
                 assertTrue(find(detail,"Thương lượng").isVisible());
                 assertTrue(find(detail,"Tố cáo tin").isVisible());
                 assertTrue(find(detail,"Ứng tuyển").isVisible());
@@ -199,10 +277,81 @@ class SwingFlowTest {
             SwingUtilities.invokeAndWait(()->{
                 close(main);
                 main=new MainForm(adminApi);
-                main.open(new HomeForm(adminApi));
-                find(main,"Trang quản trị").doClick();
-                assertTrue(find(main,"Duyệt chứng chỉ").getParent().isVisible());
-                assertTrue(find(main,"Giám sát gian lận").getParent().isVisible());
+                main.setSize(1200,740);
+            });
+            settle();
+            SwingUtilities.invokeAndWait(()->{
+                var menu = find(main,"Tin nhắn").getParent();
+                assertEquals(java.util.List.of("Trang quản trị","Tài khoản","Duyệt chứng chỉ","Xử lý tố cáo","Giám sát gian lận",
+                        "Quản lý quà tặng","Tin nhắn"), Arrays.stream(menu.getComponents())
+                        .filter(Component::isVisible).map(c -> ((JButton)c).getText()).toList());
+                assertTrue(find(main,"Tin nhắn").getParent().isVisible());
+                assertFalse(find(main,"Trợ lý").isVisible());
+                assertFalse(find(main,"0 TimeCoin").isVisible());
+                assertEquals(2,component(main,JTable.class).getRowCount());
+                var table = component(main,JTable.class);
+                assertFalse(find(main,"Xóa").isEnabled());
+                table.setRowSelectionInterval(1,1);
+                assertTrue(find(main,"Xóa").isEnabled());
+                capture(main,"admin-team");
+                find(main,"Thêm quản trị viên").doClick();
+                var inputs=tree(main).filter(c -> c instanceof JTextField).map(JTextField.class::cast).toList();
+                assertEquals(2,inputs.size());
+                inputs.get(0).setText("Hà An");
+                inputs.get(1).setText("haan@example.test");
+                capture(main,"admin-create");
+                find(main,"Hủy").doClick();
+                assertTrue(inputs.stream().allMatch(c -> c.getText().isEmpty()));
+                find(main,"Xem chi tiết").doClick();
+            });
+            settle();
+            SwingUtilities.invokeAndWait(()->{
+                assertFalse(component(main,JTextArea.class).isEditable());
+                assertTrue(component(main,JTextArea.class).getText().contains("chứng chỉ"));
+                capture(main,"admin-view");
+                find(main,"Đóng").doClick();
+                find(main,"Chỉnh sửa").doClick();
+            });
+            settle();
+            SwingUtilities.invokeAndWait(()->{
+                var bio=component(main,JTextArea.class);
+                assertTrue(bio.isEditable());
+                bio.setText("Duyệt chứng chỉ");
+                capture(main,"admin-edit");
+                find(main,"Lưu thay đổi").doClick();
+            });
+            settle();
+            SwingUtilities.invokeAndWait(()->{
+                assertTrue(edited.contains("Duyệt chứng chỉ"));
+                assertFalse(edited.contains("email"));
+                find(main,"Tài khoản").doClick();
+            });
+            settle();
+            SwingUtilities.invokeAndWait(()->{
+                assertFalse(find(main,"Thêm quản trị viên").isVisible());
+                capture(main,"admin-accounts");
+                find(main,"Tin nhắn").doClick();
+            });
+            settle();
+            SwingUtilities.invokeAndWait(()->{
+                assertEquals(1,component(main,JTable.class).getRowCount());
+                component(main,JTable.class).setRowSelectionInterval(0,0);
+            });
+            settle();
+            SwingUtilities.invokeAndWait(()->{
+                assertTrue(find(main,"Gửi").isEnabled());
+                capture(main,"admin-messages");
+                component(main,JTextField.class).setText("Tin nhắn riêng");
+                find(main,"Gửi").doClick();
+            });
+            settle();
+            SwingUtilities.invokeAndWait(()->{
+                assertFalse(adminUsedNegotiations);
+                assertTrue(direct.contains("Tin nhắn riêng"));
+                assertTrue(find(main,"Gửi").isVisible());
+                assertFalse(find(main,"Đề xuất giá, giờ").isVisible());
+                main.open(new vn.edu.timebank.desktop.f01.SettingsForm(adminApi));
+                assertEquals(3,component(main,JTabbedPane.class).getTabCount());
             });
         } finally {
             SwingUtilities.invokeAndWait(()->{close(detail);close(edit);close(main);close(login);});

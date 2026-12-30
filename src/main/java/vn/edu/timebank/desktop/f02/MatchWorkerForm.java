@@ -169,7 +169,7 @@ public class MatchWorkerForm extends javax.swing.JDialog {
 
     private void btnProfileActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProfileActionPerformed
         JsonNode worker = Ui.need(tblWorkers);
-        if (worker != null) new MemberForm(this, api, worker.get("id").asText()).setVisible(true);
+        if (worker != null) MemberForm.showDialog(this, api, worker.get("id").asText());
     }//GEN-LAST:event_btnProfileActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed

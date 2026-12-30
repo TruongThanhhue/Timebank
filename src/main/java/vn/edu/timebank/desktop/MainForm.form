@@ -171,6 +171,12 @@
                       <Component id="btnHome" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
                       <Component id="btnGroupJobs" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
                       <Component id="pnlJobs" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
+                      <Component id="btnTeam" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
+                      <Component id="btnAccountAdmin" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
+                      <Component id="btnCredentialAdmin" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
+                      <Component id="btnReportAdmin" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
+                      <Component id="btnRiskAdmin" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
+                      <Component id="btnRewardAdmin" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
                       <Component id="btnChat" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
                       <Component id="btnGroupSchedule" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
                       <Component id="pnlSchedule" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
@@ -181,28 +187,30 @@
                       <Component id="pnlProfile" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
                       <Component id="btnGroupSettings" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
                       <Component id="pnlSettings" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
-                      <Component id="btnGroupAdmin" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
-                      <Component id="pnlAdmin" alignment="0" min="0" pref="214" max="32767" attributes="0"/>
                   </Group>
                 </DimensionLayout>
                 <DimensionLayout dim="1">
                   <Group type="103" groupAlignment="0" attributes="0">
                       <Group type="102" attributes="0">
-                          <Component id="btnHome" min="-2" pref="43" max="-2" attributes="0"/>
-                          <Component id="btnGroupJobs" min="-2" pref="43" max="-2" attributes="0"/>
+                          <Component id="btnHome" min="-2" pref="40" max="-2" attributes="0"/>
+                          <Component id="btnGroupJobs" min="-2" pref="40" max="-2" attributes="0"/>
                           <Component id="pnlJobs" min="-2" max="-2" attributes="0"/>
-                          <Component id="btnChat" min="-2" pref="43" max="-2" attributes="0"/>
-                          <Component id="btnGroupSchedule" min="-2" pref="43" max="-2" attributes="0"/>
+                          <Component id="btnTeam" min="-2" pref="40" max="-2" attributes="0"/>
+                          <Component id="btnAccountAdmin" min="-2" pref="40" max="-2" attributes="0"/>
+                          <Component id="btnCredentialAdmin" min="-2" pref="40" max="-2" attributes="0"/>
+                          <Component id="btnReportAdmin" min="-2" pref="40" max="-2" attributes="0"/>
+                          <Component id="btnRiskAdmin" min="-2" pref="40" max="-2" attributes="0"/>
+                          <Component id="btnRewardAdmin" min="-2" pref="40" max="-2" attributes="0"/>
+                          <Component id="btnChat" min="-2" pref="40" max="-2" attributes="0"/>
+                          <Component id="btnGroupSchedule" min="-2" pref="40" max="-2" attributes="0"/>
                           <Component id="pnlSchedule" min="-2" max="-2" attributes="0"/>
-                          <Component id="btnGroupWallet" min="-2" pref="43" max="-2" attributes="0"/>
+                          <Component id="btnGroupWallet" min="-2" pref="40" max="-2" attributes="0"/>
                           <Component id="pnlWallet" min="-2" max="-2" attributes="0"/>
-                          <Component id="btnReward" min="-2" pref="43" max="-2" attributes="0"/>
-                          <Component id="btnGroupProfile" min="-2" pref="43" max="-2" attributes="0"/>
+                          <Component id="btnReward" min="-2" pref="40" max="-2" attributes="0"/>
+                          <Component id="btnGroupProfile" min="-2" pref="40" max="-2" attributes="0"/>
                           <Component id="pnlProfile" min="-2" max="-2" attributes="0"/>
-                          <Component id="btnGroupSettings" min="-2" pref="43" max="-2" attributes="0"/>
+                          <Component id="btnGroupSettings" min="-2" pref="40" max="-2" attributes="0"/>
                           <Component id="pnlSettings" min="-2" max="-2" attributes="0"/>
-                          <Component id="btnGroupAdmin" min="-2" pref="43" max="-2" attributes="0"/>
-                          <Component id="pnlAdmin" min="-2" max="-2" attributes="0"/>
                           <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
                       </Group>
                   </Group>
@@ -277,11 +285,11 @@
                     <DimensionLayout dim="1">
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Group type="102" attributes="0">
-                              <Component id="btnJobs" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnMatch" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnNearby" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnMyJobs" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnApplications" min="-2" pref="36" max="-2" attributes="0"/>
+                              <Component id="btnJobs" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnMatch" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnNearby" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnMyJobs" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnApplications" min="-2" pref="34" max="-2" attributes="0"/>
                           </Group>
                       </Group>
                     </DimensionLayout>
@@ -470,9 +478,9 @@
                     <DimensionLayout dim="1">
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Group type="102" attributes="0">
-                              <Component id="btnSchedule" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnBooking" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnAvailability" min="-2" pref="36" max="-2" attributes="0"/>
+                              <Component id="btnSchedule" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnBooking" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnAvailability" min="-2" pref="34" max="-2" attributes="0"/>
                           </Group>
                       </Group>
                     </DimensionLayout>
@@ -591,8 +599,8 @@
                     <DimensionLayout dim="1">
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Group type="102" attributes="0">
-                              <Component id="btnEscrow" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnStatement" min="-2" pref="36" max="-2" attributes="0"/>
+                              <Component id="btnEscrow" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnStatement" min="-2" pref="34" max="-2" attributes="0"/>
                           </Group>
                       </Group>
                     </DimensionLayout>
@@ -714,11 +722,11 @@
                     <DimensionLayout dim="1">
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Group type="102" attributes="0">
-                              <Component id="btnProfile" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnWork" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnRating" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnCredential" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnReport" min="-2" pref="36" max="-2" attributes="0"/>
+                              <Component id="btnProfile" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnWork" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnRating" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnCredential" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnReport" min="-2" pref="34" max="-2" attributes="0"/>
                           </Group>
                       </Group>
                     </DimensionLayout>
@@ -886,11 +894,11 @@
                     <DimensionLayout dim="1">
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Group type="102" attributes="0">
-                              <Component id="btnSettings" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnPassword" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnDisplay" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnPreferences" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnCloseAccount" min="-2" pref="36" max="-2" attributes="0"/>
+                              <Component id="btnSettings" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnPassword" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnDisplay" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnPreferences" min="-2" pref="34" max="-2" attributes="0"/>
+                              <Component id="btnCloseAccount" min="-2" pref="34" max="-2" attributes="0"/>
                           </Group>
                       </Group>
                     </DimensionLayout>
@@ -1013,7 +1021,99 @@
                     </Component>
                   </SubComponents>
                 </Container>
-                <Component class="javax.swing.JButton" name="btnGroupAdmin">
+                <Component class="javax.swing.JButton" name="btnTeam">
+                  <Properties>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="38" green="2d" red="10" type="rgb"/>
+                    </Property>
+                    <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                      <Font name="Segoe UI" size="14" style="1"/>
+                    </Property>
+                    <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="df" green="d9" red="c6" type="rgb"/>
+                    </Property>
+                    <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+                      <Image iconType="3" name="/desktop/icons/home-p.png"/>
+                    </Property>
+                    <Property name="text" type="java.lang.String" value="Trang quản trị"/>
+                    <Property name="borderPainted" type="boolean" value="false"/>
+                    <Property name="horizontalAlignment" type="int" value="2"/>
+                    <Property name="iconTextGap" type="int" value="10"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTeamActionPerformed"/>
+                  </Events>
+                </Component>
+                <Component class="javax.swing.JButton" name="btnAccountAdmin">
+                  <Properties>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="38" green="2d" red="10" type="rgb"/>
+                    </Property>
+                    <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                      <Font name="Segoe UI" size="14" style="1"/>
+                    </Property>
+                    <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="df" green="d9" red="c6" type="rgb"/>
+                    </Property>
+                    <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+                      <Image iconType="3" name="/desktop/icons/user-p.png"/>
+                    </Property>
+                    <Property name="text" type="java.lang.String" value="T&#xe0;i kho&#x1ea3;n"/>
+                    <Property name="borderPainted" type="boolean" value="false"/>
+                    <Property name="horizontalAlignment" type="int" value="2"/>
+                    <Property name="iconTextGap" type="int" value="10"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAccountAdminActionPerformed"/>
+                  </Events>
+                </Component>
+                <Component class="javax.swing.JButton" name="btnCredentialAdmin">
+                  <Properties>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="38" green="2d" red="10" type="rgb"/>
+                    </Property>
+                    <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                      <Font name="Segoe UI" size="14" style="1"/>
+                    </Property>
+                    <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="df" green="d9" red="c6" type="rgb"/>
+                    </Property>
+                    <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+                      <Image iconType="3" name="/desktop/icons/file-w.png"/>
+                    </Property>
+                    <Property name="text" type="java.lang.String" value="Duy&#x1ec7;t ch&#x1ee9;ng ch&#x1ec9;"/>
+                    <Property name="borderPainted" type="boolean" value="false"/>
+                    <Property name="horizontalAlignment" type="int" value="2"/>
+                    <Property name="iconTextGap" type="int" value="10"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnCredentialAdminActionPerformed"/>
+                  </Events>
+                </Component>
+                <Component class="javax.swing.JButton" name="btnReportAdmin">
+                  <Properties>
+                    <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="38" green="2d" red="10" type="rgb"/>
+                    </Property>
+                    <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                      <Font name="Segoe UI" size="14" style="1"/>
+                    </Property>
+                    <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="df" green="d9" red="c6" type="rgb"/>
+                    </Property>
+                    <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+                      <Image iconType="3" name="/desktop/icons/bell-t.png"/>
+                    </Property>
+                    <Property name="text" type="java.lang.String" value="X&#x1eed; l&#xfd; t&#x1ed1; c&#xe1;o"/>
+                    <Property name="borderPainted" type="boolean" value="false"/>
+                    <Property name="horizontalAlignment" type="int" value="2"/>
+                    <Property name="iconTextGap" type="int" value="10"/>
+                  </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnReportAdminActionPerformed"/>
+                  </Events>
+                </Component>
+                <Component class="javax.swing.JButton" name="btnRiskAdmin">
                   <Properties>
                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="38" green="2d" red="10" type="rgb"/>
@@ -1027,164 +1127,38 @@
                     <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
                       <Image iconType="3" name="/desktop/icons/shield-p.png"/>
                     </Property>
-                    <Property name="text" type="java.lang.String" value="Trang qu&#x1ea3;n tr&#x1ecb;"/>
+                    <Property name="text" type="java.lang.String" value="Gi&#xe1;m s&#xe1;t gian l&#x1ead;n"/>
                     <Property name="borderPainted" type="boolean" value="false"/>
                     <Property name="horizontalAlignment" type="int" value="2"/>
                     <Property name="iconTextGap" type="int" value="10"/>
                   </Properties>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRiskAdminActionPerformed"/>
+                  </Events>
                 </Component>
-                <Container class="javax.swing.JPanel" name="pnlAdmin">
+                <Component class="javax.swing.JButton" name="btnRewardAdmin">
                   <Properties>
                     <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="38" green="2d" red="10" type="rgb"/>
                     </Property>
+                    <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                      <Font name="Segoe UI" size="14" style="1"/>
+                    </Property>
+                    <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                      <Color blue="df" green="d9" red="c6" type="rgb"/>
+                    </Property>
+                    <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
+                      <Image iconType="3" name="/desktop/icons/gift-p.png"/>
+                    </Property>
+                    <Property name="text" type="java.lang.String" value="Qu&#x1ea3;n l&#xfd; qu&#xe0; t&#x1eb7;ng"/>
+                    <Property name="borderPainted" type="boolean" value="false"/>
+                    <Property name="horizontalAlignment" type="int" value="2"/>
+                    <Property name="iconTextGap" type="int" value="10"/>
                   </Properties>
-
-                  <Layout>
-                    <DimensionLayout dim="0">
-                      <Group type="103" groupAlignment="0" attributes="0">
-                          <Group type="102" attributes="0">
-                              <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
-                              <Group type="103" groupAlignment="0" attributes="0">
-                                  <Component id="btnAccountAdmin" alignment="0" min="0" pref="191" max="32767" attributes="0"/>
-                                  <Component id="btnCredentialAdmin" alignment="0" min="0" pref="191" max="32767" attributes="0"/>
-                                  <Component id="btnReportAdmin" alignment="0" min="0" pref="191" max="32767" attributes="0"/>
-                                  <Component id="btnRiskAdmin" alignment="0" min="0" pref="191" max="32767" attributes="0"/>
-                                  <Component id="btnRewardAdmin" alignment="0" min="0" pref="191" max="32767" attributes="0"/>
-                              </Group>
-                          </Group>
-                      </Group>
-                    </DimensionLayout>
-                    <DimensionLayout dim="1">
-                      <Group type="103" groupAlignment="0" attributes="0">
-                          <Group type="102" attributes="0">
-                              <Component id="btnAccountAdmin" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnCredentialAdmin" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnReportAdmin" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnRiskAdmin" min="-2" pref="36" max="-2" attributes="0"/>
-                              <Component id="btnRewardAdmin" min="-2" pref="36" max="-2" attributes="0"/>
-                          </Group>
-                      </Group>
-                    </DimensionLayout>
-                  </Layout>
-                  <SubComponents>
-                    <Component class="javax.swing.JButton" name="btnAccountAdmin">
-                      <Properties>
-                        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color blue="38" green="2d" red="10" type="rgb"/>
-                        </Property>
-                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                          <Font name="Segoe UI" size="13" style="0"/>
-                        </Property>
-                        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color blue="df" green="d9" red="c6" type="rgb"/>
-                        </Property>
-                        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                          <Image iconType="3" name="/desktop/icons/dot-p.png"/>
-                        </Property>
-                        <Property name="text" type="java.lang.String" value="T&#xe0;i kho&#x1ea3;n"/>
-                        <Property name="borderPainted" type="boolean" value="false"/>
-                        <Property name="horizontalAlignment" type="int" value="2"/>
-                        <Property name="iconTextGap" type="int" value="10"/>
-                      </Properties>
-                      <Events>
-                        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAccountAdminActionPerformed"/>
-                      </Events>
-                    </Component>
-                    <Component class="javax.swing.JButton" name="btnCredentialAdmin">
-                      <Properties>
-                        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color blue="38" green="2d" red="10" type="rgb"/>
-                        </Property>
-                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                          <Font name="Segoe UI" size="13" style="0"/>
-                        </Property>
-                        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color blue="df" green="d9" red="c6" type="rgb"/>
-                        </Property>
-                        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                          <Image iconType="3" name="/desktop/icons/dot-p.png"/>
-                        </Property>
-                        <Property name="text" type="java.lang.String" value="Duy&#x1ec7;t ch&#x1ee9;ng ch&#x1ec9;"/>
-                        <Property name="borderPainted" type="boolean" value="false"/>
-                        <Property name="horizontalAlignment" type="int" value="2"/>
-                        <Property name="iconTextGap" type="int" value="10"/>
-                      </Properties>
-                      <Events>
-                        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnCredentialAdminActionPerformed"/>
-                      </Events>
-                    </Component>
-                    <Component class="javax.swing.JButton" name="btnReportAdmin">
-                      <Properties>
-                        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color blue="38" green="2d" red="10" type="rgb"/>
-                        </Property>
-                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                          <Font name="Segoe UI" size="13" style="0"/>
-                        </Property>
-                        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color blue="df" green="d9" red="c6" type="rgb"/>
-                        </Property>
-                        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                          <Image iconType="3" name="/desktop/icons/dot-p.png"/>
-                        </Property>
-                        <Property name="text" type="java.lang.String" value="X&#x1eed; l&#xfd; t&#x1ed1; c&#xe1;o"/>
-                        <Property name="borderPainted" type="boolean" value="false"/>
-                        <Property name="horizontalAlignment" type="int" value="2"/>
-                        <Property name="iconTextGap" type="int" value="10"/>
-                      </Properties>
-                      <Events>
-                        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnReportAdminActionPerformed"/>
-                      </Events>
-                    </Component>
-                    <Component class="javax.swing.JButton" name="btnRiskAdmin">
-                      <Properties>
-                        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color blue="38" green="2d" red="10" type="rgb"/>
-                        </Property>
-                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                          <Font name="Segoe UI" size="13" style="0"/>
-                        </Property>
-                        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color blue="df" green="d9" red="c6" type="rgb"/>
-                        </Property>
-                        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                          <Image iconType="3" name="/desktop/icons/dot-p.png"/>
-                        </Property>
-                        <Property name="text" type="java.lang.String" value="Gi&#xe1;m s&#xe1;t gian l&#x1ead;n"/>
-                        <Property name="borderPainted" type="boolean" value="false"/>
-                        <Property name="horizontalAlignment" type="int" value="2"/>
-                        <Property name="iconTextGap" type="int" value="10"/>
-                      </Properties>
-                      <Events>
-                        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRiskAdminActionPerformed"/>
-                      </Events>
-                    </Component>
-                    <Component class="javax.swing.JButton" name="btnRewardAdmin">
-                      <Properties>
-                        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color blue="38" green="2d" red="10" type="rgb"/>
-                        </Property>
-                        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                          <Font name="Segoe UI" size="13" style="0"/>
-                        </Property>
-                        <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-                          <Color blue="df" green="d9" red="c6" type="rgb"/>
-                        </Property>
-                        <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                          <Image iconType="3" name="/desktop/icons/dot-p.png"/>
-                        </Property>
-                        <Property name="text" type="java.lang.String" value="Qu&#x1ea3;n l&#xfd; qu&#xe0; t&#x1eb7;ng"/>
-                        <Property name="borderPainted" type="boolean" value="false"/>
-                        <Property name="horizontalAlignment" type="int" value="2"/>
-                        <Property name="iconTextGap" type="int" value="10"/>
-                      </Properties>
-                      <Events>
-                        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRewardAdminActionPerformed"/>
-                      </Events>
-                    </Component>
-                  </SubComponents>
-                </Container>
+                  <Events>
+                    <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRewardAdminActionPerformed"/>
+                  </Events>
+                </Component>
               </SubComponents>
             </Container>
           </SubComponents>

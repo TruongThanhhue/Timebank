@@ -20,6 +20,9 @@ public interface MemberRepository {
     /** Ném DomainException.conflict("EMAIL_TAKEN") nếu email đã tồn tại. */
     void insert(Member member);
 
+    /** Chỉ thêm mới, không đổi vai trò tài khoản có sẵn. False nếu người tạo đã mất quyền. */
+    boolean insertAdmin(UUID actorId, UUID id, String email, String passwordHash);
+
     void update(Member member);
 
     boolean emailVerified(UUID id);

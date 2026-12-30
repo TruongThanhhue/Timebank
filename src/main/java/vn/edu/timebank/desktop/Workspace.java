@@ -22,11 +22,16 @@ final class Workspace {
         this.path=path;
         this.jobHeading=jobHeading;
         this.page=page;
-        sidebar.getVerticalScrollBar().setUnitIncrement(22);
+        sidebar.getViewport().setBackground(Style.NAVY);
+        var bar = sidebar.getVerticalScrollBar();
+        bar.setUnitIncrement(34);
+        bar.setBlockIncrement(136);
+        bar.setPreferredSize(new Dimension(15, 0));
         sidebar.setBackground(Style.NAVY);
-        sidebar.getVerticalScrollBar().setBackground(Style.NAVY);
-        sidebar.getVerticalScrollBar().putClientProperty("FlatLaf.style",
-                "track: #102D38; hoverTrackColor: #102D38; thumb: #6F96A2; hoverThumbColor: #A9C6CE; pressedThumbColor: #D3E5E8");
+        bar.setBackground(Style.NAVY);
+        bar.putClientProperty("FlatLaf.style",
+                "track: #102D38; hoverTrackColor: #193D48; thumbInsets: 2,2,2,2; thumbArc: 8; "
+                + "thumb: #90B8C4; hoverThumbColor: #BDDDE5; pressedThumbColor: #FFFFFF");
         page.getVerticalScrollBar().setUnitIncrement(24);
         page.getHorizontalScrollBar().setUnitIncrement(24);
     }
@@ -34,6 +39,11 @@ final class Workspace {
     private void navigationButton(JButton button) {
         button.putClientProperty("JButton.buttonType",null); // kiểu borderless tự pha màu, bấm vào mục đang chọn bị lóe xanh
         button.setMargin(new Insets(0,11,0,4));
+        button.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override public void focusGained(java.awt.event.FocusEvent e) {
+                button.scrollRectToVisible(new Rectangle(button.getSize()));
+            }
+        });
         paintSelection(button,false);
     }
 
@@ -88,7 +98,7 @@ final class Workspace {
         active=routes.get(key);
         var group=parents.get(active);
         paintSelection(active,true);
-        expand(group);
+        if (expanded != group) expand(group);
         path.setText((group!=null ? group.getText()+"   /   " : "")+(active==null ? "Thông báo" : active.getText()));
         jobHeading.setVisible(group!=null && group==parents.get(routes.get("JobForm")));
     }

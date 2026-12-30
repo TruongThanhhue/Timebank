@@ -30,11 +30,16 @@ class DesignerFormsTest {
                 String outside=source.substring(0,begin)+source.substring(end);
                 assertFalse(outside.contains("setContentPane(")||outside.contains("removeAll()")||outside.contains("setLayout("),name);
                 var xml=builder.parse(path.toFile());
+                String type = xml.getDocumentElement().getAttribute("type").replaceFirst(".*\\.", "").replace("FormInfo", "");
+                assertTrue(source.contains("extends javax.swing." + type) || source.contains("extends " + type), name);
                 var nodes=xml.getElementsByTagName("*");
                 var actions=new HashSet<String>();
                 var components=new HashSet<String>();
                 for(int i=0;i<nodes.getLength();i++){
                     var element=(Element)nodes.item(i);
+                    if (element.getAttribute("name").equals("text")) {
+                        assertFalse(java.util.Set.of("...", "…").contains(element.getAttribute("value").strip()), name);
+                    }
                     if(element.hasAttribute("class") && element.hasAttribute("name")){
                         String id=element.getAttribute("name");
                         assertTrue(components.add(id),name+" duplicate "+id);

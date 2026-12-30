@@ -14,6 +14,8 @@ public interface ResetTokenRepository {
 
     Optional<PasswordResetToken> lockByHash(String tokenHash);
 
+    Optional<PasswordResetToken> lockActive(UUID memberId, Kind kind);
+
     void update(PasswordResetToken token);
 
     /** Vô hiệu hóa mọi mã chưa dùng của thành viên, cả hai loại. */

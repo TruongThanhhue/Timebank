@@ -4,156 +4,92 @@ import java.awt.Component;
 import vn.edu.timebank.desktop.Api;
 import vn.edu.timebank.desktop.Ui;
 
-/** F01 · Quên mật khẩu: gửi liên kết rồi đặt mật khẩu mới. */
+/** F01 · Nhập OTP và mật khẩu mới ngay trong Swing. */
 public class ForgotPasswordForm extends javax.swing.JDialog {
     private final Api api;
 
-    public ForgotPasswordForm(Component owner, Api api) {
+    public ForgotPasswordForm(Component owner, Api api, String email) {
         super(Ui.window(owner), ModalityType.APPLICATION_MODAL);
         this.api = api;
         initComponents();
+        txtEmail.setText(email);
+        OtpInput.bind(txtOtp);
+        getRootPane().setDefaultButton(btnSend);
         Ui.place(this, owner);
     }
 
-    /** Mã trong khối này do NetBeans sinh ra từ tab Design, đừng sửa tay. */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlBody = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
-        pnlAsk = new javax.swing.JPanel();
+        lblHint = new javax.swing.JLabel();
         lblEmail = new javax.swing.JLabel();
         txtEmail = new javax.swing.JTextField();
-        btnSend = new javax.swing.JButton();
-        pnlReset = new javax.swing.JPanel();
-        lblToken = new javax.swing.JLabel();
-        txtToken = new javax.swing.JTextField();
+        lblOtp = new javax.swing.JLabel();
+        txtOtp = new javax.swing.JTextField();
         lblPassword = new javax.swing.JLabel();
         txtPassword = new javax.swing.JPasswordField();
-        btnReset = new javax.swing.JButton();
-        lblHint = new javax.swing.JLabel();
+        lblAgain = new javax.swing.JLabel();
+        txtAgain = new javax.swing.JPasswordField();
+        btnSend = new javax.swing.JButton();
         btnClose = new javax.swing.JButton();
+        btnReset = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Quên mật khẩu");
 
         pnlBody.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22));
         lblTitle.setForeground(new java.awt.Color(23, 47, 60));
         lblTitle.setText("Quên mật khẩu");
 
-        pnlAsk.setBackground(new java.awt.Color(255, 255, 255));
-        pnlAsk.setBorder(javax.swing.BorderFactory.createTitledBorder("Bước 1. Nhận liên kết qua email"));
+        lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        lblHint.setForeground(new java.awt.Color(83, 104, 118));
+        lblHint.setText("Nhập email và bấm Gửi mã OTP. Mã có hiệu lực trong 5 phút.");
 
-        lblEmail.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblEmail.setFont(new java.awt.Font("Segoe UI", 1, 14));
         lblEmail.setForeground(new java.awt.Color(23, 47, 60));
-        lblEmail.setText("Email");
+        lblEmail.setText("Email đã đăng ký");
 
-        txtEmail.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtEmail.setFont(new java.awt.Font("Segoe UI", 0, 14));
         txtEmail.setForeground(new java.awt.Color(23, 47, 60));
 
-        btnSend.setBackground(new java.awt.Color(8, 126, 115));
-        btnSend.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnSend.setForeground(new java.awt.Color(255, 255, 255));
-        btnSend.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/send-w.png"))); // NOI18N
-        btnSend.setText("Gửi liên kết");
+        lblOtp.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        lblOtp.setForeground(new java.awt.Color(23, 47, 60));
+        lblOtp.setText("Mã OTP 6 số");
+
+        txtOtp.setFont(new java.awt.Font("Consolas", 1, 21));
+        txtOtp.setForeground(new java.awt.Color(7, 111, 101));
+        txtOtp.setHorizontalAlignment(javax.swing.JTextField.CENTER);
+
+        lblPassword.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        lblPassword.setForeground(new java.awt.Color(23, 47, 60));
+        lblPassword.setText("Mật khẩu mới");
+
+        txtPassword.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        txtPassword.setForeground(new java.awt.Color(23, 47, 60));
+
+        lblAgain.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        lblAgain.setForeground(new java.awt.Color(23, 47, 60));
+        lblAgain.setText("Nhập lại mật khẩu");
+
+        txtAgain.setFont(new java.awt.Font("Segoe UI", 0, 14));
+        txtAgain.setForeground(new java.awt.Color(23, 47, 60));
+
+        btnSend.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        btnSend.setForeground(new java.awt.Color(7, 111, 101));
+        btnSend.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/send-t.png")));
+        btnSend.setText("Gửi mã OTP");
         btnSend.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSendActionPerformed(evt);
             }
         });
 
-        javax.swing.GroupLayout pnlAskLayout = new javax.swing.GroupLayout(pnlAsk);
-        pnlAsk.setLayout(pnlAskLayout);
-        pnlAskLayout.setHorizontalGroup(
-            pnlAskLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlAskLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addComponent(lblEmail)
-                .addGap(9, 9, 9)
-                .addComponent(txtEmail, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(9, 9, 9)
-                .addComponent(btnSend)
-                .addGap(16, 16, 16))
-        );
-        pnlAskLayout.setVerticalGroup(
-            pnlAskLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlAskLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(pnlAskLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblEmail)
-                    .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnSend, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(16, 16, 16))
-        );
-
-        pnlReset.setBackground(new java.awt.Color(255, 255, 255));
-        pnlReset.setBorder(javax.swing.BorderFactory.createTitledBorder("Bước 2. Đặt mật khẩu mới"));
-
-        lblToken.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblToken.setForeground(new java.awt.Color(23, 47, 60));
-        lblToken.setText("Liên kết hoặc mã trong thư");
-
-        txtToken.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        txtToken.setForeground(new java.awt.Color(23, 47, 60));
-
-        lblPassword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblPassword.setForeground(new java.awt.Color(23, 47, 60));
-        lblPassword.setText("Mật khẩu mới");
-
-        txtPassword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        txtPassword.setForeground(new java.awt.Color(23, 47, 60));
-
-        btnReset.setBackground(new java.awt.Color(8, 126, 115));
-        btnReset.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        btnReset.setForeground(new java.awt.Color(255, 255, 255));
-        btnReset.setText("Đổi mật khẩu");
-        btnReset.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnResetActionPerformed(evt);
-            }
-        });
-
-        javax.swing.GroupLayout pnlResetLayout = new javax.swing.GroupLayout(pnlReset);
-        pnlReset.setLayout(pnlResetLayout);
-        pnlResetLayout.setHorizontalGroup(
-            pnlResetLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlResetLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(pnlResetLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblToken)
-                    .addComponent(lblPassword))
-                .addGap(9, 9, 9)
-                .addGroup(pnlResetLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtToken, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(pnlResetLayout.createSequentialGroup()
-                        .addComponent(txtPassword, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGap(9, 9, 9)
-                        .addComponent(btnReset)))
-                .addGap(16, 16, 16))
-        );
-        pnlResetLayout.setVerticalGroup(
-            pnlResetLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlResetLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(pnlResetLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblToken)
-                    .addComponent(txtToken, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(10, 10, 10)
-                .addGroup(pnlResetLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblPassword)
-                    .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnReset, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(16, 16, 16))
-        );
-
-        lblHint.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        lblHint.setForeground(new java.awt.Color(83, 104, 118));
-        lblHint.setText("Không thấy thư thì xem mục Spam, hoặc dòng [DEV MAIL] ở máy chủ nếu chưa cài Gmail.");
-
-        btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClose.setFont(new java.awt.Font("Segoe UI", 1, 14));
         btnClose.setForeground(new java.awt.Color(7, 111, 101));
         btnClose.setText("Đóng");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
@@ -162,36 +98,74 @@ public class ForgotPasswordForm extends javax.swing.JDialog {
             }
         });
 
+        btnReset.setBackground(new java.awt.Color(8, 126, 115));
+        btnReset.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        btnReset.setForeground(new java.awt.Color(255, 255, 255));
+        btnReset.setText("Đổi mật khẩu");
+        btnReset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnResetActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout pnlBodyLayout = new javax.swing.GroupLayout(pnlBody);
         pnlBody.setLayout(pnlBodyLayout);
         pnlBodyLayout.setHorizontalGroup(
             pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlBodyLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(pnlAsk, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(pnlReset, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(lblHint, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(pnlBodyLayout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnClose)))
-                .addGap(20, 20, 20))
+                .addGroup(pnlBodyLayout.createSequentialGroup()
+                    .addGap(24, 24, 24)
+                    .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(lblTitle, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblHint, 0, 478, Short.MAX_VALUE)
+                        .addGroup(pnlBodyLayout.createSequentialGroup()
+                            .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(lblEmail)
+                                .addComponent(lblOtp)
+                                .addComponent(lblPassword)
+                                .addComponent(lblAgain))
+                            .addGap(18, 18, 18)
+                            .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(txtEmail, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(txtOtp, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(txtPassword, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(txtAgain, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                        .addGroup(pnlBodyLayout.createSequentialGroup()
+                            .addComponent(btnSend)
+                            .addGap(0, 0, Short.MAX_VALUE)
+                            .addComponent(btnClose)
+                            .addGap(10, 10, 10)
+                            .addComponent(btnReset)))
+                    .addGap(24, 24, 24))
         );
         pnlBodyLayout.setVerticalGroup(
             pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlBodyLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addComponent(lblTitle)
-                .addGap(10, 10, 10)
-                .addComponent(pnlAsk, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(pnlReset, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(lblHint)
-                .addGap(10, 10, 10)
-                .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(20, 20, 20))
+                .addGroup(pnlBodyLayout.createSequentialGroup()
+                    .addGap(22, 22, 22)
+                    .addComponent(lblTitle)
+                    .addGap(6, 6, 6)
+                    .addComponent(lblHint)
+                    .addGap(20, 20, 20)
+                    .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblEmail)
+                        .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(12, 12, 12)
+                    .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblOtp)
+                        .addComponent(txtOtp, javax.swing.GroupLayout.PREFERRED_SIZE, 42, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(12, 12, 12)
+                    .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblPassword)
+                        .addComponent(txtPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(12, 12, 12)
+                    .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(lblAgain)
+                        .addComponent(txtAgain, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(22, 22, 22)
+                    .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(btnSend, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnReset, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGap(22, 22, 22))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -210,35 +184,50 @@ public class ForgotPasswordForm extends javax.swing.JDialog {
 
     private void btnSendActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendActionPerformed
         String email = txtEmail.getText().trim();
-        Ui.run(this, () -> api.post("/auth/password/forgot", Api.body("email", email)), r -> Ui.info(this, Ui.text(r.get("message"))));
-    }//GEN-LAST:event_btnSendActionPerformed
-
-    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
-        String token = txtToken.getText().trim().replaceAll(".*=", ""), password = new String(txtPassword.getPassword()); // dán cả liên kết cũng được
-        Ui.act(this, () -> api.post("/auth/password/reset", Api.body("token", token, "password", password)), () -> {
-            Ui.info(this, "Đã đổi mật khẩu. Hãy đăng nhập lại.");
-            dispose();
+        if (email.isBlank()) { Ui.info(this, "Hãy nhập địa chỉ email đã đăng ký."); return; }
+        Ui.run(this, () -> api.post("/auth/password/forgot", Api.body("email", email)), result -> {
+            lblHint.setText("Nếu tài khoản tồn tại, hãy nhập OTP từ email mới nhất trong 5 phút.");
+            txtOtp.setText("");
+            OtpInput.cooldown(btnSend);
+            getRootPane().setDefaultButton(btnReset);
+            txtOtp.requestFocusInWindow();
         });
-    }//GEN-LAST:event_btnResetActionPerformed
+    }//GEN-LAST:event_btnSendActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
         dispose();
     }//GEN-LAST:event_btnCloseActionPerformed
 
+    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
+        String email = txtEmail.getText().trim();
+        if (email.isBlank()) { Ui.info(this, "Hãy nhập địa chỉ email đã đăng ký."); return; }
+        if (!OtpInput.complete(txtOtp)) return;
+        String otp = txtOtp.getText(), password = new String(txtPassword.getPassword());
+        if (!password.equals(new String(txtAgain.getPassword()))) {
+            Ui.info(this, "Hai mật khẩu chưa giống nhau.");
+            txtAgain.requestFocusInWindow();
+            return;
+        }
+        Ui.act(this, () -> api.post("/auth/password/reset", Api.body("email", email, "otp", otp, "password", password)), () -> {
+            Ui.info(this, "Đã đổi mật khẩu. Hãy đăng nhập lại.");
+            dispose();
+        });
+    }//GEN-LAST:event_btnResetActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnClose;
     private javax.swing.JButton btnReset;
     private javax.swing.JButton btnSend;
+    private javax.swing.JLabel lblAgain;
     private javax.swing.JLabel lblEmail;
     private javax.swing.JLabel lblHint;
+    private javax.swing.JLabel lblOtp;
     private javax.swing.JLabel lblPassword;
     private javax.swing.JLabel lblTitle;
-    private javax.swing.JLabel lblToken;
-    private javax.swing.JPanel pnlAsk;
     private javax.swing.JPanel pnlBody;
-    private javax.swing.JPanel pnlReset;
-    private javax.swing.JTextField txtEmail;
+    private javax.swing.JPasswordField txtAgain;
     private javax.swing.JPasswordField txtPassword;
-    private javax.swing.JTextField txtToken;
+    private javax.swing.JTextField txtEmail;
+    private javax.swing.JTextField txtOtp;
     // End of variables declaration//GEN-END:variables
 }

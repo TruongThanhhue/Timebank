@@ -248,7 +248,7 @@ public class ApplicantForm extends javax.swing.JDialog {
 
     private void btnProfileActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProfileActionPerformed
         JsonNode a = Ui.need(tblApplications);
-        if (a != null) new MemberForm(this, api, a.get("workerId").asText()).setVisible(true);
+        if (a != null) MemberForm.showDialog(this, api, a.get("workerId").asText());
     }//GEN-LAST:event_btnProfileActionPerformed
 
     private void btnPrevActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPrevActionPerformed

@@ -11,7 +11,7 @@ public final class PasswordResetToken {
     /** Thư nào: đặt lại mật khẩu, xác minh email hay đổi sang email mới. Mã mới chỉ thay mã cũ cùng loại. */
     public enum Kind { RESET, VERIFY, EMAIL }
 
-    public static final Duration TTL = Duration.ofMinutes(30);
+    public static final Duration TTL = Duration.ofMinutes(5);
 
     private final Kind kind;
     private final UUID id;

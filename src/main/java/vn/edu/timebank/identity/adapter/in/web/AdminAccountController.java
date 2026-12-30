@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import vn.edu.timebank.identity.application.port.in.AdminAccountUseCase;
+import vn.edu.timebank.identity.application.port.in.AuthUseCase;
 import vn.edu.timebank.identity.application.port.in.AdminAccountUseCase.AccountSummary;
 
 /** Chỉ ADMIN. Hai lớp bảo vệ: luật đường dẫn trong SecurityConfig và @PreAuthorize ở đây. */
@@ -17,8 +18,20 @@ public class AdminAccountController {
 
     private final AdminAccountUseCase accounts;
 
-    public AdminAccountController(AdminAccountUseCase accounts) {
+    private final AuthUseCase auth;
+
+    public AdminAccountController(AdminAccountUseCase accounts, AuthUseCase auth) {
         this.accounts = accounts;
+        this.auth = auth;
+    }
+
+    record CreateAdmin(String email, String displayName) {}
+    record CreatedAdmin(UUID memberId) {}
+
+    @PostMapping("/accounts/admins")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CreatedAdmin createAdmin(Principal principal, @RequestBody CreateAdmin body) {
+        return new CreatedAdmin(auth.createAdmin(UUID.fromString(principal.getName()), body.email(), body.displayName()));
     }
 
     @GetMapping("/accounts")

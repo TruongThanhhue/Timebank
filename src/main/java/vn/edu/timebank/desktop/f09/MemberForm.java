@@ -5,18 +5,27 @@ import java.awt.Component;
 import java.util.StringJoiner;
 import vn.edu.timebank.desktop.Api;
 import vn.edu.timebank.desktop.Ui;
+import vn.edu.timebank.desktop.MainForm;
 import vn.edu.timebank.desktop.f04.BookingForm;
 import vn.edu.timebank.desktop.f07.RatingForm;
 import vn.edu.timebank.desktop.f08.ReportCreateForm;
 
 /** F09 · Hồ sơ công khai: kỹ năng, việc đã làm, đã đăng, đánh giá, chứng chỉ. */
-public class MemberForm extends javax.swing.JDialog {
+public class MemberForm extends javax.swing.JPanel {
     private final Api api;
     private final String member;
     private int page;
 
-    public MemberForm(Component owner, Api api, String member) {
-        super(Ui.window(owner), ModalityType.APPLICATION_MODAL);
+    public static void showDialog(Component owner, Api api, String member) {
+        var dialog = new javax.swing.JDialog(Ui.window(owner), "Hồ sơ thành viên", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        dialog.add(new MemberForm(api, member));
+        dialog.pack();
+        Ui.place(dialog, owner);
+        dialog.setVisible(true);
+    }
+
+    public MemberForm(Api api, String member) {
         this.api = api;
         this.member = member;
         initComponents();
@@ -24,16 +33,16 @@ public class MemberForm extends javax.swing.JDialog {
         btnBook.setVisible(!me);
         btnReport.setVisible(!me);
         btnHide.setVisible(api.isAdmin());
-        Ui.place(this, owner);
         Ui.run(this, () -> new Object[]{api.get("/profiles/" + member), api.get("/members/" + member + "/reputation"), api.bytes("/members/" + member + "/media/avatar"), api.bytes("/members/" + member + "/media/cover")}, r -> {
             var profile = (JsonNode) r[0];
             var info = new StringJoiner(" · ").add("Hình thức ưu tiên: " + Ui.vi(profile.get("preferredMode")));
-            for (JsonNode s : (JsonNode) r[1]) info.add(Ui.vi(s.get("role")) + " " + s.get("stars").asText() + " ★ (" + s.get("ratings").asText() + " đánh giá)");
+            for (JsonNode s : (JsonNode) r[1]) info.add(Ui.vi(s.get("role")) + " " + s.get("stars").asText() + "/5 (" + s.get("ratings").asText() + " đánh giá)");
             lblName.setText(Ui.text(profile.get("displayName")));
             lblInfo.setText(info.toString());
             txtBio.setText(Ui.blank(profile.get("bio")) ? "Chưa có phần giới thiệu." : Ui.text(profile.get("bio")));
             Ui.image(lblAvatar, (byte[]) r[2], 110, 110);
             Ui.image(lblCover, (byte[]) r[3], 760, 110);
+            lblCover.setVisible(lblCover.getIcon() != null);
             Ui.fill(tblSkills, profile.get("skills"), ProfileForm::skill);
         });
         load();
@@ -41,6 +50,7 @@ public class MemberForm extends javax.swing.JDialog {
 
     public MemberForm work() {
         tabMember.setSelectedComponent(pnlDone);
+        btnClose.setText("Về tổng quan");
         return this;
     }
 
@@ -105,8 +115,7 @@ public class MemberForm extends javax.swing.JDialog {
         btnNext = new javax.swing.JButton();
         btnClose = new javax.swing.JButton();
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        setTitle("Hồ sơ thành viên");
+        setBackground(new java.awt.Color(255, 255, 255));
 
         pnlBody.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -536,7 +545,7 @@ public class MemberForm extends javax.swing.JDialog {
             pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlBodyLayout.createSequentialGroup()
                 .addGap(20, 20, 20)
-                .addComponent(lblCover, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(lblCover, 0, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(10, 10, 10)
                 .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblAvatar, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -547,7 +556,7 @@ public class MemberForm extends javax.swing.JDialog {
                         .addGap(10, 10, 10)
                         .addComponent(scrBio, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(10, 10, 10)
-                .addComponent(tabMember, 0, 290, Short.MAX_VALUE)
+                .addComponent(tabMember, 200, 290, Short.MAX_VALUE)
                 .addGap(10, 10, 10)
                 .addGroup(pnlBodyLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnBook, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -560,8 +569,8 @@ public class MemberForm extends javax.swing.JDialog {
                 .addGap(20, 20, 20))
         );
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
+        setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -571,7 +580,6 @@ public class MemberForm extends javax.swing.JDialog {
             .addComponent(pnlBody, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
-        pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnImageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnImageActionPerformed
@@ -606,7 +614,8 @@ public class MemberForm extends javax.swing.JDialog {
     }//GEN-LAST:event_btnNextActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
-        dispose();
+        if (Ui.window(this) instanceof javax.swing.JDialog dialog) dialog.dispose();
+        else MainForm.of(this).open(new ProfileForm(api));
     }//GEN-LAST:event_btnCloseActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

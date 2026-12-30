@@ -1,114 +1,59 @@
-Waiting for NetBeans
-Loading AccountAdminForm.form
+Apache NetBeans 29 | JDK 25 | FormEditor.loadForm | OTP
+56 forms, zero persistence errors.
+
 OK AccountAdminForm.form 9
-Loading ForgotPasswordForm.form
 OK ForgotPasswordForm.form 15
-Loading LoginForm.form
 OK LoginForm.form 21
-Loading RegisterForm.form
 OK RegisterForm.form 19
-Loading SettingsForm.form
-OK SettingsForm.form 36
-Loading VerifyEmailForm.form
-OK VerifyEmailForm.form 8
-Loading MatchJobForm.form
+OK SettingsForm.form 37
+OK VerifyEmailForm.form 11
 OK MatchJobForm.form 9
-Loading MatchWorkerForm.form
 OK MatchWorkerForm.form 9
-Loading ChatForm.form
 OK ChatForm.form 16
-Loading OfferForm.form
 OK OfferForm.form 12
-Loading AvailabilityForm.form
 OK AvailabilityForm.form 14
-Loading BookingForm.form
 OK BookingForm.form 23
-Loading ScheduleForm.form
 OK ScheduleForm.form 18
-Loading RewardAdminForm.form
 OK RewardAdminForm.form 17
-Loading RewardEditForm.form
 OK RewardEditForm.form 17
-Loading RewardForm.form
 OK RewardForm.form 9
-Loading StatementForm.form
 OK StatementForm.form 25
-Loading RateForm.form
 OK RateForm.form 16
-Loading RatingForm.form
 OK RatingForm.form 17
-Loading EvidenceForm.form
 OK EvidenceForm.form 12
-Loading ReportAdminForm.form
 OK ReportAdminForm.form 12
-Loading ReportCreateForm.form
 OK ReportCreateForm.form 20
-Loading ReportDecideForm.form
 OK ReportDecideForm.form 18
-Loading ReportDetailForm.form
 OK ReportDetailForm.form 18
-Loading ReportForm.form
 OK ReportForm.form 11
-Loading MemberForm.form
 OK MemberForm.form 35
-Loading ProfileEditForm.form
 OK ProfileEditForm.form 15
-Loading ProfileForm.form
 OK ProfileForm.form 19
-Loading SkillForm.form
 OK SkillForm.form 10
-Loading AssistantForm.form
 OK AssistantForm.form 17
-Loading ServiceForm.form
 OK ServiceForm.form 18
-Loading SlotForm.form
 OK SlotForm.form 14
-Loading CredentialAdminForm.form
 OK CredentialAdminForm.form 9
-Loading CredentialForm.form
 OK CredentialForm.form 12
-Loading CredentialReviewForm.form
 OK CredentialReviewForm.form 23
-Loading CredentialUploadForm.form
 OK CredentialUploadForm.form 15
-Loading ProofForm.form
 OK ProofForm.form 12
-Loading RedactForm.form
 OK RedactForm.form 16
-Loading ApplicantForm.form
 OK ApplicantForm.form 13
-Loading ApplyForm.form
 OK ApplyForm.form 10
-Loading JobDetailForm.form
 OK JobDetailForm.form 12
-Loading JobEditForm.form
 OK JobEditForm.form 32
-Loading JobForm.form
 OK JobForm.form 17
-Loading MyApplicationForm.form
 OK MyApplicationForm.form 10
-Loading MyJobForm.form
 OK MyJobForm.form 12
-Loading NearbyForm.form
 OK NearbyForm.form 20
-Loading EscrowForm.form
 OK EscrowForm.form 14
-Loading HoldForm.form
 OK HoldForm.form 9
-Loading CodeForm.form
 OK CodeForm.form 10
-Loading ContractForm.form
 OK ContractForm.form 12
-Loading NotificationForm.form
 OK NotificationForm.form 9
-Loading PenaltyForm.form
 OK PenaltyForm.form 15
-Loading RiskForm.form
 OK RiskForm.form 18
-Loading HomeForm.form
 OK HomeForm.form 38
-Loading MainForm.form
 OK MainForm.form 65
-Loading StartForm.form
 OK StartForm.form 5
-FINISHED

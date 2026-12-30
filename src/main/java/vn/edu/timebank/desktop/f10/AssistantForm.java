@@ -291,7 +291,7 @@ public class AssistantForm extends javax.swing.JPanel {
         String kind = card.get("kind").asText(), id = Ui.text(card.get("id"));
         switch (kind) {
             case "JOBS" -> new JobDetailForm(this, api, id).setVisible(true);
-            case "PERSON" -> new MemberForm(this, api, id).setVisible(true);
+            case "PERSON" -> MemberForm.showDialog(this, api, id);
             case "WALLET" -> MainForm.of(this).open(new StatementForm(api));
             case "CONTRACTS" -> MainForm.of(this).open(new EscrowForm(api));
             case "GIFTS" -> MainForm.of(this).open(new RewardForm(api));

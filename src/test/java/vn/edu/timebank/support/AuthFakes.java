@@ -8,7 +8,7 @@ import java.util.UUID;
 import vn.edu.timebank.identity.application.port.out.MailPort;
 import vn.edu.timebank.identity.application.port.out.PasswordHasher;
 import vn.edu.timebank.identity.application.port.out.ProfileInitializer;
-import vn.edu.timebank.identity.application.port.out.SecureTokens;
+import vn.edu.timebank.identity.adapter.out.security.SecureTokenAdapter;
 import vn.edu.timebank.identity.application.port.out.SessionIssuer;
 
 /** Các cổng ra đơn giản cho test xác thực. */
@@ -20,7 +20,7 @@ public final class AuthFakes {
         @Override public boolean matches(String raw, String hash) { return hash.equals("hash:" + raw); }
     }
 
-    public static final class Tokens implements SecureTokens {
+    public static final class Tokens extends SecureTokenAdapter {
         private int counter = 0;
         @Override public String newToken() { return "token-" + (++counter); }
         @Override public String hash(String token) { return "sha(" + token + ")"; }

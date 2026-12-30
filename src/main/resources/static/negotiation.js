@@ -1,7 +1,7 @@
 'use strict';
 
 // F03. Phòng chat thật của hai bên một đơn ứng tuyển. Tự tải lại mỗi 3 giây khi đang mở.
-function createNegotiationWorkspace(api, memberId, avatar, showMember) {
+function createNegotiationWorkspace(api, memberId, avatar, showMember, isAdmin) {
   const el = id => document.getElementById('ng-' + id);
   const labels = {PENDING:'Đang chờ trả lời', COUNTERED:'Đã có đề xuất mới', ACCEPTED:'✓ Hai bên đã chốt', EXPIRED:'Đã hết hạn 24 giờ', PAST:'Đã qua giờ bắt đầu', NO_START:'Chưa có giờ bắt đầu, hãy gửi đề xuất mới'};
   const time = new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short'});
@@ -35,6 +35,7 @@ function createNegotiationWorkspace(api, memberId, avatar, showMember) {
 
   // ---------- Gợi ý tin nhắn: bấm để điền sẵn vào ô soạn, người dùng sửa rồi mới gửi ----------
   function drawTips() {
+    if (isAdmin()) return el('tips').replaceChildren();
     const room = rooms.find(r => r.id === roomId), price = begin ? begin.terms.price : room?.jobPrice;
     const employer = !begin && room?.employer;
     const tips = employer ? [
@@ -92,12 +93,12 @@ function createNegotiationWorkspace(api, memberId, avatar, showMember) {
       b.type = 'button';
       avatar(face,room.partnerId,room.partnerName);
       text.append(node('div',room.partnerName,'text-sm font-bold text-slate-900 truncate'),
-        node('div',(room.employer ? 'Bạn thuê' : 'Bạn nhận việc') + ' • ' + room.jobTitle,'text-xs text-slate-500 truncate'));
+        node('div',isAdmin() ? room.jobTitle : (room.employer ? 'Bạn thuê' : 'Bạn nhận việc') + ' • ' + room.jobTitle,'text-xs text-slate-500 truncate'));
       b.append(face,text);
       b.onclick = () => run(() => open(room.id));
       return b;
     }));
-    if (!rooms.length) el('rooms').append(node('p','Chưa có cuộc trao đổi. Bấm Thương lượng ở một việc làm để bắt đầu.','p-4'));
+    if (!rooms.length) el('rooms').append(node('p',isAdmin() ? 'Chưa có quản trị viên khác để nhắn tin.' : 'Chưa có cuộc trao đổi. Bấm Thương lượng ở một việc làm để bắt đầu.','p-4'));
     if (begin) {
       el('head').textContent = begin.ownerName + ' • ' + begin.terms.title + ' • Giá đăng ' + begin.terms.price + ' TimeCoin';
       el('chat').hidden = false;
@@ -105,9 +106,14 @@ function createNegotiationWorkspace(api, memberId, avatar, showMember) {
       return;
     }
     const room = rooms.find(r => r.id === roomId);
+    el('chat').hidden = !room?.open;
+    if (isAdmin()) {
+      el('head').textContent = room ? room.partnerName + ' • ' + room.email : 'Chọn một quản trị viên để nhắn tin';
+      el('offer').hidden = true;
+      return;
+    }
     el('head').textContent = room ? room.partnerName + ' • ' + room.jobTitle + ' • Giá đăng ' + room.jobPrice + ' TimeCoin' +
       (room.agreedPrice ? ' • ✓ Đã chốt ' + room.agreedHours + ' giờ, ' + room.agreedPrice + ' TimeCoin' + (room.agreedStartsAt ? ', bắt đầu ' + time.format(new Date(room.agreedStartsAt)) : room.canOffer ? '. Hãy chốt lại kèm giờ bắt đầu' : '') : room.open && !room.canOffer ? ' • Giá đã khóa' : '') : 'Chọn một cuộc trao đổi';
-    el('chat').hidden = !room?.open;
     el('offer').hidden = !room?.canOffer;
   }
 
@@ -168,7 +174,62 @@ function createNegotiationWorkspace(api, memberId, avatar, showMember) {
     for (const k in form) form[k].value = draft[k];
   }
 
+  const teamPath = 'admin/accounts/admins';
+  const history = new Map();
+  let hasOlder = false;
+
+  function renderTeamMessages(page,older) {
+    if (!history.size || older) hasOlder = page.length === 100;
+    for (const m of page) history.set(m.id,m);
+    const rows = [...history.values()].sort((a,b) => a.id - b.id);
+    const key = [roomId,rows.length,rows.at(-1)?.id,hasOlder].join('/');
+    if (shown === key) return;
+    shown = key;
+    const box = el('messages'), height = box.scrollHeight;
+    box.replaceChildren(...rows.map(drawMessage));
+    if (roomId && !rows.length) box.append(hint('Hãy gửi tin nhắn đầu tiên.'));
+    if (hasOlder) {
+      const peer = roomId, before = rows[0].id;
+      box.prepend(chip('Tin cũ hơn',() => run(async () => {
+        const previous = await api(teamPath + '/' + peer + '/messages?before=' + before);
+        if (peer === roomId && isAdmin()) renderTeamMessages(previous,true);
+      })));
+    }
+    box.scrollTop = older ? Math.max(0,box.scrollHeight - height) : box.scrollHeight;
+  }
+
+  async function refreshTeam() {
+    const turn = ++runs, peer = target;
+    try {
+      const admins = await api(teamPath);
+      if (turn !== runs || !isAdmin()) return;
+      const peers = admins.filter(a => a.memberId !== memberId()).map(a => ({
+        id:a.memberId,partnerId:a.memberId,partnerName:a.displayName,email:a.email,open:true,
+        jobTitle:a.online ? 'Trực tuyến' : 'Ngoại tuyến'
+      }));
+      const selected = peers.some(a => a.id === peer) ? peer : null;
+      const messages = selected ? await api(teamPath + '/' + selected + '/messages') : [];
+      if (turn !== runs || !isAdmin()) return;
+      rooms = peers;
+      target = selected;
+      if (roomId !== selected) {
+        history.clear();
+        if (selected) show(selected);
+        else { drafts.delete(roomId); roomId = null; fields().text.value = ''; }
+      }
+      el('more').hidden = true;
+      drawRooms();
+      drawTips();
+      renderTeamMessages(messages,false);
+    } catch (error) {
+      if (turn !== runs) return;
+      target = roomId;
+      throw error;
+    } finally { lock(); }
+  }
+
   async function refresh() {
+    if (isAdmin()) return refreshTeam();
     const run = ++runs, id = target;
     try {
       const [list, messages] = await Promise.all([loadPages(api,'negotiations',pages,'id',id),
@@ -206,7 +267,10 @@ function createNegotiationWorkspace(api, memberId, avatar, showMember) {
     sending = true;
     lock();
     try {
-      await api('negotiations/' + room + suffix,'POST',body);
+      if (isAdmin()) {
+        if (!room || suffix !== '/messages' || room !== target) throw new Error('Chọn một quản trị viên để gửi tin.');
+        await api(teamPath + '/' + room + suffix,'POST',body);
+      } else await api('negotiations/' + room + suffix,'POST',body);
       sent();
     } catch (error) {
       throw error instanceof TypeError ? new Error('Mất kết nối, chưa rõ đã gửi được chưa. Hãy xem lịch sử trước khi gửi lại.') : error;
@@ -253,7 +317,12 @@ function createNegotiationWorkspace(api, memberId, avatar, showMember) {
   function load(room, job) {
     clearInterval(timer);
     begin = null;
-    if (job) {
+    document.querySelector('#view-negotiation h2').textContent = isAdmin() ? 'Tin nhắn' : 'Trao đổi & Thương lượng';
+    fields().text.maxLength = isAdmin() ? 2000 : 1000;
+    el('chat').querySelector('p').textContent = isAdmin()
+      ? 'Cuộc trò chuyện riêng giữa hai quản trị viên.'
+      : 'Khi có tranh chấp, quản trị viên đọc được đoạn chat này để phân xử.';
+    if (job && !isAdmin()) {
       keep();
       begin = job;
       roomId = target = null;
@@ -261,7 +330,7 @@ function createNegotiationWorkspace(api, memberId, avatar, showMember) {
       share = false;
       fields().text.value = 'Chào ' + job.ownerName + ', mình quan tâm tới việc “' + job.terms.title.slice(0,120) + '”.';
       lock();
-    } else if (room) { target = room; lock(); }
+    } else if (room && !isAdmin()) { target = room; lock(); }
     timer = setInterval(() => visible() ? run(refresh,true) : clearInterval(timer),3000);
     return run(refresh);
   }
@@ -273,6 +342,8 @@ function createNegotiationWorkspace(api, memberId, avatar, showMember) {
     runs++;
     pages = 1;
     drafts.clear();
+    history.clear();
+    hasOlder = false;
     el('more').hidden = true;
     shown = '';
     for (const id of ['rooms','head','messages','status','tips']) el(id).replaceChildren();

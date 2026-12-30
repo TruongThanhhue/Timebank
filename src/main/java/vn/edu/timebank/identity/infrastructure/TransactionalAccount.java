@@ -38,6 +38,9 @@ public class TransactionalAccount implements AccountUseCase {
         tx.executeWithoutResult(status -> core.savePassword(checked, hash));
     }
     @Override public void sendVerification(UUID id) { core.send(tx.execute(status -> core.newCode(id))); }
+    @Override public void verifyOtp(String email, String otp) { tx.executeWithoutResult(status -> core.verifyOtp(email, otp)); }
+    @Override public void confirmChange(UUID id, String otp) { tx.executeWithoutResult(status -> core.confirmChange(id, otp)); }
+    @Override public void resendChange(UUID id) { core.send(tx.execute(status -> core.reissueChange(id))); }
     @Override public void verify(String token) { tx.executeWithoutResult(status -> core.verify(token)); }
     @Override public void close(UUID id) { tx.executeWithoutResult(status -> core.close(id)); }
 }

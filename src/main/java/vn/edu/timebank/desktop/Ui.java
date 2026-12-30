@@ -49,6 +49,8 @@ public final class Ui {
     private static final DefaultTableCellRenderer CELL = new DefaultTableCellRenderer() {
         @Override public Component getTableCellRendererComponent(JTable table, Object value, boolean selected, boolean focused, int row, int column) {
             super.getTableCellRendererComponent(table, value, selected, focused, row, column);
+            if (getText().contains("★") || getText().contains("☆"))
+                setFont(new java.awt.Font(java.awt.Font.DIALOG, getFont().getStyle(), getFont().getSize()));
             setToolTipText(getText().isEmpty() ? null : getText());
             return this;
         }
@@ -81,8 +83,20 @@ public final class Ui {
     // ---------- Gọi máy chủ ----------
     /** Chạy work ở luồng phụ để form không bị đơ, xong thì gọi done ở luồng giao diện. Trong lúc chờ không bấm được gì thêm. */
     public static <T> void run(Component owner, Callable<T> work, Consumer<T> done) {
-        block(owner, true);
-        quiet(work, result -> { block(owner, false); done.accept(result); }, error -> { block(owner, false); fail(owner, error); });
+        run(owner, work, done, error -> {});
+    }
+    public static <T> void run(Component owner, Callable<T> work, Consumer<T> done, Consumer<Throwable> onFailure) {
+        // A page being constructed may not belong to a window yet.
+        var root = SwingUtilities.getRootPane(owner);
+        if (root != null) block(root, true);
+        quiet(work, result -> {
+            if (root != null) block(root, false);
+            done.accept(result);
+        }, error -> {
+            if (root != null) block(root, false);
+            onFailure.accept(error);
+            fail(owner, error);
+        });
     }
     /** Một việc gửi lên máy chủ, có thể báo lỗi. */
     public interface Action { void go() throws Exception; }
@@ -102,9 +116,7 @@ public final class Ui {
             }
         }.execute();
     }
-    private static void block(Component owner, boolean on) {
-        var root = SwingUtilities.getRootPane(owner);
-        if (root == null) return;
+    private static void block(javax.swing.JRootPane root, boolean on) {
         var glass = (JComponent) root.getGlassPane();
         if (glass.getMouseListeners().length == 0) glass.addMouseListener(new MouseAdapter() {}); // nuốt mọi cú bấm trong lúc chờ
         Integer waiting = (Integer) glass.getClientProperty("waiting");

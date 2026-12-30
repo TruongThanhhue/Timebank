@@ -10,6 +10,7 @@ import static vn.edu.timebank.desktop.Style.*;
 /** F01 · Cài đặt: email, mật khẩu, hủy tài khoản. */
 public class SettingsForm extends javax.swing.JPanel {
     private final Api api;
+    private String address, pending;
 
     public SettingsForm(Api api) {this(api,"SettingsForm");}
 
@@ -17,11 +18,20 @@ public class SettingsForm extends javax.swing.JPanel {
         this.api=api;
         initComponents();
         String[] pages={"SettingsForm","password","DisplaySettings","preferences","close"};
+        if (api.isAdmin()) {
+            tabs.remove(pnlClose);
+            tabs.remove(pnlPreferences);
+            lblStart.setVisible(false);
+            start.setVisible(false);
+            lblRadius.setVisible(false);
+            radius.setVisible(false);
+        }
         int index=Math.max(0,java.util.Arrays.asList(pages).indexOf(page));
-        putClientProperty("route",pages[index]);
+        if (index >= tabs.getTabCount()) index=0;
+        putClientProperty("route",api.isAdmin() ? "SettingsForm" : pages[index]);
         tabs.setSelectedIndex(index);
         tabs.addChangeListener(e -> {
-            putClientProperty("route",pages[tabs.getSelectedIndex()]);
+            putClientProperty("route",api.isAdmin() ? "SettingsForm" : pages[tabs.getSelectedIndex()]);
             var main=MainForm.of(this);
             if(main!=null)main.syncMenu(this);
         });
@@ -29,6 +39,10 @@ public class SettingsForm extends javax.swing.JPanel {
         Ui.choose(theme,PREF.getBoolean("dark",false)?"dark":"light");
         Ui.options(size,"90","Nhỏ","100","Vừa","112","Lớn","125","Rất lớn");
         Ui.choose(size,PREF.get("size","100"));
+        if (api.isAdmin()) {
+            load();
+            return;
+        }
         Ui.options(start,"home","Trang chủ","profile","Hồ sơ","jobs","Việc làm","chat","Tin nhắn","schedule","Đặt lịch");
         Ui.choose(start,PREF.get("start","home"));
         Ui.options(radius,"3","3 km","8","8 km","15","15 km","30","30 km","50","50 km");
@@ -44,11 +58,19 @@ public class SettingsForm extends javax.swing.JPanel {
     }
 
     private void load() {
+        btnVerify.setEnabled(false);
+        btnChangeOtp.setEnabled(false);
+        btnSend.setEnabled(false);
         Ui.run(this, () -> api.get("/account"), a -> {
+            address = Ui.text(a.get("email"));
+            pending = Ui.text(a.get("newEmail"));
             boolean verified = a.get("emailVerified").asBoolean();
             lblEmail.setText(Ui.text(a.get("email")) + (verified ? " · đã xác minh" : " · chưa xác minh")
                     + (Ui.blank(a.get("newEmail")) ? "" : " · đang chờ xác nhận " + Ui.text(a.get("newEmail"))));
-            btnSend.setEnabled(!verified || !Ui.blank(a.get("newEmail")));
+            btnSend.setEnabled(!verified);
+            btnVerify.setEnabled(!verified);
+            btnChangeOtp.setEnabled(!pending.isBlank());
+            lblEmail.setToolTipText(lblEmail.getText());
         });
     }
 
@@ -69,6 +91,7 @@ public class SettingsForm extends javax.swing.JPanel {
         lblEmail = new javax.swing.JLabel();
         btnSend = new javax.swing.JButton();
         btnVerify = new javax.swing.JButton();
+        btnChangeOtp = new javax.swing.JButton();
         lblNewEmail = new javax.swing.JLabel();
         txtNewEmail = new javax.swing.JTextField();
         lblCheck = new javax.swing.JLabel();
@@ -116,7 +139,7 @@ public class SettingsForm extends javax.swing.JPanel {
         btnSend.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnSend.setForeground(new java.awt.Color(7, 111, 101));
         btnSend.setIcon(new javax.swing.ImageIcon(getClass().getResource("/desktop/icons/send-t.png"))); // NOI18N
-        btnSend.setText("Gửi lại thư xác minh");
+        btnSend.setText("Gửi OTP xác minh");
         btnSend.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSendActionPerformed(evt);
@@ -125,10 +148,19 @@ public class SettingsForm extends javax.swing.JPanel {
 
         btnVerify.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnVerify.setForeground(new java.awt.Color(7, 111, 101));
-        btnVerify.setText("Nhập liên kết xác minh");
+        btnVerify.setText("Nhập OTP xác minh");
         btnVerify.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnVerifyActionPerformed(evt);
+            }
+        });
+
+        btnChangeOtp.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnChangeOtp.setForeground(new java.awt.Color(7, 111, 101));
+        btnChangeOtp.setText("Nhập OTP đổi email");
+        btnChangeOtp.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnChangeOtpActionPerformed(evt);
             }
         });
 
@@ -149,7 +181,7 @@ public class SettingsForm extends javax.swing.JPanel {
         btnEmail.setBackground(new java.awt.Color(8, 126, 115));
         btnEmail.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnEmail.setForeground(new java.awt.Color(255, 255, 255));
-        btnEmail.setText("Đổi email");
+        btnEmail.setText("Gửi OTP đổi email");
         btnEmail.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnEmailActionPerformed(evt);
@@ -176,7 +208,10 @@ public class SettingsForm extends javax.swing.JPanel {
                         .addGroup(pnlEmailLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(txtNewEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(txtCheck, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addComponent(btnEmail))
+                    .addGroup(pnlEmailLayout.createSequentialGroup()
+                        .addComponent(btnEmail)
+                        .addGap(9, 9, 9)
+                        .addComponent(btnChangeOtp)))
                 .addGap(16, 16, 16))
         );
         pnlEmailLayout.setVerticalGroup(
@@ -197,7 +232,9 @@ public class SettingsForm extends javax.swing.JPanel {
                     .addComponent(lblCheck)
                     .addComponent(txtCheck, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(10, 10, 10)
-                .addComponent(btnEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(pnlEmailLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnChangeOtp, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(16, 16, 16))
         );
 
@@ -472,19 +509,33 @@ public class SettingsForm extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSendActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSendActionPerformed
-        Ui.act(this, () -> api.post("/account/verification", null), () -> Ui.info(this, "Đã gửi thư xác minh."));
+        Ui.act(this, () -> api.post("/account/verification", null), () -> enterOtp(address, false, true));
     }//GEN-LAST:event_btnSendActionPerformed
 
     private void btnVerifyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVerifyActionPerformed
-        new VerifyEmailForm(this, api).setVisible(true);
-        load();
+        enterOtp(address, false, false);
     }//GEN-LAST:event_btnVerifyActionPerformed
+
+    private void btnChangeOtpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnChangeOtpActionPerformed
+        enterOtp(pending, true, false);
+    }//GEN-LAST:event_btnChangeOtpActionPerformed
+
+    private void enterOtp(String email, boolean change, boolean sent) {
+        var dialog = new VerifyEmailForm(this, api, email, change, sent);
+        dialog.setVisible(true);
+        if (dialog.verified()) {
+            if (change) Ui.info(this, "Đã đổi email đăng nhập thành " + email + ".");
+            MainForm.of(this).refresh();
+        }
+        load();
+    }
 
     private void btnEmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEmailActionPerformed
         String email = txtNewEmail.getText().trim(), password = new String(txtCheck.getPassword());
         Ui.act(this, () -> api.post("/account/email", Api.body("password", password, "newEmail", email)), () -> {
-            Ui.info(this, "Đã gửi liên kết tới email mới. Mở liên kết đó thì email mới đổi.");
-            load();
+            txtCheck.setText("");
+            txtNewEmail.setText("");
+            enterOtp(email, true, true);
         });
     }//GEN-LAST:event_btnEmailActionPerformed
 
@@ -501,8 +552,10 @@ public class SettingsForm extends javax.swing.JPanel {
     private void btnSaveDisplayActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveDisplayActionPerformed
         PREF.putBoolean("dark", Ui.code(theme).equals("dark"));
         PREF.put("size",Ui.code(size));
-        PREF.put("start",Ui.code(start));
-        PREF.put("radius",Ui.code(radius));
+        if (!api.isAdmin()) {
+            PREF.put("start",Ui.code(start));
+            PREF.put("radius",Ui.code(radius));
+        }
         Ui.info(this,"Đã lưu trên máy này. Mở lại ứng dụng để đổi giao diện và cỡ chữ.");
     }//GEN-LAST:event_btnSaveDisplayActionPerformed
 
@@ -519,6 +572,7 @@ public class SettingsForm extends javax.swing.JPanel {
     private javax.swing.JButton btnSaveDisplay;
     private javax.swing.JButton btnSavePreferences;
     private javax.swing.JButton btnSend;
+    private javax.swing.JButton btnChangeOtp;
     private javax.swing.JButton btnVerify;
     private javax.swing.JCheckBox employer;
     private javax.swing.JLabel lblCheck;

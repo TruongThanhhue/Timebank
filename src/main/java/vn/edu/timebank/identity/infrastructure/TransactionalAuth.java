@@ -58,6 +58,12 @@ public class TransactionalAuth implements AuthUseCase {
     }
 
     @Override
+    @Transactional(transactionManager = "businessTx")
+    public UUID createAdmin(UUID actorId, String email, String displayName) {
+        return core.createAdmin(actorId, email, displayName);
+    }
+
+    @Override
     public Session login(String email, String password, String ip) {
         var member = core.checkPassword(email, password, ip);
         return tx.execute(status -> core.finishLogin(member));
@@ -67,6 +73,12 @@ public class TransactionalAuth implements AuthUseCase {
     @Transactional(transactionManager = "businessTx")
     public void requestReset(String email) {
         core.requestReset(email);
+    }
+
+    @Override
+    @Transactional(transactionManager = "businessTx")
+    public void resetOtp(String email, String otp, String newPassword) {
+        core.resetOtp(email, otp, newPassword);
     }
 
     @Override

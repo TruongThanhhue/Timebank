@@ -186,7 +186,7 @@ class RegressionHttpTest {
                 .replace(":'member'", "'" + id + "'").replace(":'email'", "'" + email.toUpperCase() + "'"));
         api.refuse(401, "INVALID_CREDENTIALS", "POST", "auth/login", null, Map.of("email", email, "password", "!"));
         api.expect(202, "POST", "auth/password/forgot", null, Map.of("email", email));
-        api.expect(204, "POST", "auth/password/reset", null, Map.of("token", TestApi.resetMail(email), "password", TestApi.PASSWORD));
+        api.expect(204, "POST", "auth/password/reset", null, Map.of("email", email, "otp", TestApi.resetMail(email), "password", TestApi.PASSWORD));
         assertEquals(id, api.login(email, TestApi.PASSWORD).id());
     }
 
@@ -198,7 +198,7 @@ class RegressionHttpTest {
         assertEquals(1, api.get(publicList, admin).get("items").size());
         api.expect(204, "POST", "account/close", owner, null);
         api.expect(202, "POST", "auth/password/forgot", null, Map.of("email", owner.email()));
-        api.expect(204, "POST", "auth/password/reset", null, Map.of("token", TestApi.resetMail(owner.email()), "password", TestApi.PASSWORD));
+        api.expect(204, "POST", "auth/password/reset", null, Map.of("email", owner.email(), "otp", TestApi.resetMail(owner.email()), "password", TestApi.PASSWORD));
         owner = api.login(owner.email(), TestApi.PASSWORD);
         assertEquals(0, api.get(publicList, admin).get("items").size());
         assertFalse(api.get(path, owner).get("visible").asBoolean());

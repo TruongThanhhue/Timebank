@@ -10,7 +10,7 @@ public interface AccountUseCase {
 
     Status status(UUID memberId);
 
-    /** Gửi thư tới email mới. Email chỉ đổi khi liên kết trong thư đó được mở. */
+    /** Gửi thư tới email mới. Email chỉ đổi khi mã OTP được xác nhận. */
     void changeEmail(UUID memberId, String password, String newEmail);
 
     /** Đổi xong thì mọi phiên đăng nhập cũ hết hiệu lực. */
@@ -21,6 +21,13 @@ public interface AccountUseCase {
 
     void sendVerification(UUID memberId);
 
+    void verifyOtp(String email, String otp);
+
+    void confirmChange(UUID memberId, String otp);
+
+    void resendChange(UUID memberId);
+
+    /** Existing links only, until their original expiry. */
     void verify(String token);
 
     void close(UUID memberId);

@@ -345,13 +345,6 @@ function createInbox(api, isAdmin, subscribe, showMember) {
     el('nt-mark').onclick=()=>mark();
     el('nt-sync').onclick=()=>refresh();
     el('nt-more').onclick=()=>refresh(true);
-    el('risk-open').onclick=()=>{
-      if(!el('risk-panel').hidden) return closeRisk();
-      el('risk-panel').hidden=false;
-      el('risk-open').setAttribute('aria-expanded','true');
-      el('risk-title').focus();
-      loadRisk();
-    };
     el('risk-refresh').onclick=()=>loadRisk();
     for(const [state,name] of Object.entries(states)) el('risk-'+name).onclick=()=>{shown=state;limit=10;riskList();};
     el('risk-more').onclick=()=>{limit+=10;riskList();};
@@ -359,5 +352,11 @@ function createInbox(api, isAdmin, subscribe, showMember) {
     connect(session);
   }
   document.addEventListener('visibilitychange',()=>{if(enabled) { connect(session); if(!document.hidden) queue(); }});
-  return {start,reset,closeRisk};
+  function openRisk() {
+    el('risk-panel').hidden=false;
+    el('risk-open').setAttribute('aria-expanded','true');
+    el('risk-title').focus();
+    loadRisk();
+  }
+  return {start,reset,closeRisk,openRisk};
 }

@@ -88,7 +88,7 @@ class FeedbackHttpTest {
         assertEquals("Tôi nhận", api.get("negotiations", worker).at("/0/letter").asText());
     }
 
-    /** 3. Đổi email chỉ xong khi mở liên kết ở hộp thư mới, đổi mật khẩu thì phiên cũ hết hiệu lực. */
+    /** 3. Đổi email chỉ xong khi nhập OTP từ hộp thư mới, đổi mật khẩu thì phiên cũ hết hiệu lực. */
     @Test void emailAndPasswordCanBeChanged() throws Exception {
         var me = api.register("old"); String mail = "new-" + UUID.randomUUID() + "@example.test";
         api.expect(400, "POST", "account/email", me, Map.of("password", "SaiMatKhau1", "newEmail", mail));
@@ -97,9 +97,9 @@ class FeedbackHttpTest {
         assertEquals(mail, api.get("account", me).get("newEmail").asText());
         assertEquals(me.email(), api.get("account", me).get("email").asText(), "chưa xác nhận thì email cũ còn nguyên");
         assertEquals(0, coins(me));
-        String token = TestApi.VERIFY.get(mail);
-        api.expect(204, "POST", "auth/email/verify", null, Map.of("token", token));
-        api.expect(400, "POST", "auth/email/verify", null, Map.of("token", token));
+        var change = Map.of("otp", TestApi.VERIFY.get(mail));
+        api.expect(204, "POST", "account/email/confirm", me, change);
+        api.expect(400, "POST", "account/email/confirm", api.login(mail, TestApi.PASSWORD), change);
         api.expect(401, "POST", "auth/login", null, Map.of("email", me.email(), "password", TestApi.PASSWORD));
         me = api.login(mail, TestApi.PASSWORD);
         assertTrue(api.get("account", me).get("emailVerified").asBoolean());
@@ -193,7 +193,7 @@ class FeedbackHttpTest {
         assertEquals(0, coins(me));
         api.refuse(409, "NOT_ENOUGH_COINS", "POST", "jobs", me, post("ONLINE", null, null));
         api.expect(204, "POST", "account/verification", me, null);
-        api.expect(204, "POST", "auth/email/verify", null, Map.of("token", TestApi.VERIFY.get(me.email())));
+        api.expect(204, "POST", "auth/email/verify", null, Map.of("email", me.email(), "otp", TestApi.VERIFY.get(me.email())));
         assertEquals(50, coins(me));
         String job = job(me);
         var dear = post("ONLINE", null, null);

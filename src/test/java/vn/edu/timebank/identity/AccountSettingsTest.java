@@ -39,12 +39,12 @@ class AccountSettingsTest {
         assertEquals("cu@example.com", email());
         assertEquals("moi@example.com", account.status(me).newEmail());
         String link = token;
-        account.verify(link);
+        account.confirmChange(me, link);
         assertEquals("moi@example.com", email());
         assertTrue(account.status(me).emailVerified());
         assertNull(account.status(me).newEmail());
-        fails("VERIFY_TOKEN_INVALID", () -> account.verify(link));    // dùng một lần
-        fails("VERIFY_TOKEN_INVALID", () -> account.verify(oldLink)); // thư ở hộp thư cũ hết hiệu lực
+        fails("VERIFY_TOKEN_INVALID", () -> account.confirmChange(me, link));    // dùng một lần
+        fails("VERIFY_TOKEN_INVALID", () -> account.verifyOtp("cu@example.com", oldLink)); // thư ở hộp thư cũ hết hiệu lực
     }
 
     @Test void emailChangeRefusesWrongPasswordAndTakenAddress() {
@@ -58,7 +58,7 @@ class AccountSettingsTest {
         fails("MAIL_COOLDOWN", () -> account.changeEmail(me, OLD, "khac@example.com"));
         // Có người đăng ký email đó trước khi liên kết được mở.
         members.insert(Member.register(UUID.randomUUID(), "moi@example.com", "h", clock.instant()));
-        fails("EMAIL_TAKEN", () -> account.verify(token));
+        fails("EMAIL_TAKEN", () -> account.confirmChange(me, token));
         assertEquals("cu@example.com", email());
     }
 
@@ -68,8 +68,8 @@ class AccountSettingsTest {
         String first = token;
         clock.advance(java.time.Duration.ofSeconds(61));
         account.changeEmail(me, OLD, "hai@example.com");
-        fails("VERIFY_TOKEN_INVALID", () -> account.verify(first));
-        account.verify(token);
+        fails("VERIFY_TOKEN_INVALID", () -> account.confirmChange(me, first));
+        account.confirmChange(me, token);
         assertEquals("hai@example.com", email());
     }
 

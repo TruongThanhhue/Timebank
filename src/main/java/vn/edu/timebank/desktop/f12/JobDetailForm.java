@@ -21,6 +21,13 @@ public class JobDetailForm extends javax.swing.JDialog {
         this.id = id;
         initComponents();
         report.setVisible(false);
+        btnOwner.setEnabled(false);
+        btnApply.setEnabled(false);
+        btnChat.setEnabled(false);
+        lblTitle.setText("Đang tải chi tiết công việc…");
+        lblInfo.setText(" ");
+        lblInfo2.setText(" ");
+        txtDescription.setText("");
         Ui.place(this, owner);
         load();
     }
@@ -36,7 +43,8 @@ public class JobDetailForm extends javax.swing.JDialog {
             lblInfo.setText(Ui.text(j.get("ownerName")) + " · " + Ui.text(j.get("skillName")) + " · " + Ui.vi(t.get("workMode")) + " · " + t.get("price").asText() + " TimeCoin · " + Ui.vi(j.get("state")));
             lblInfo2.setText("Hạn nộp " + Ui.time(t.get("deadline")) + " · " + (level == 0 ? "không cần chứng thực" : "cần chứng thực cấp " + level) + " · " + j.get("pending").asText() + "/" + t.get("maxApplicants").asText() + " đơn đang chờ"
                     + (Ui.blank(j.get("myStatus")) ? "" : " · đơn của bạn: " + Ui.vi(j.get("myStatus"))));
-            txtDescription.setText(Ui.text(t.get("description")));
+            lblTitle.setToolTipText(lblTitle.getText());
+            txtDescription.setText(Ui.blank(t.get("description")) ? "Chưa có mô tả công việc." : Ui.text(t.get("description")));
             txtDescription.setCaretPosition(0);
             boolean mine = api.isMe(j.get("ownerId"));
             boolean eligible=!mine && Ui.blank(j.get("myStatus")) && j.path("state").asText().equals("OPEN");
@@ -46,6 +54,14 @@ public class JobDetailForm extends javax.swing.JDialog {
             btnChat.setVisible(!Ui.blank(j.get("myRoom")) || eligible&&quota);
             btnOwner.setVisible(!mine);
             report.setVisible(!mine);
+            btnOwner.setEnabled(true);
+            btnApply.setEnabled(true);
+            btnChat.setEnabled(true);
+            lblInfo.setToolTipText(lblInfo.getText());
+            lblInfo2.setToolTipText(lblInfo2.getText());
+        }, error -> {
+            lblTitle.setText("Không tải được chi tiết công việc");
+            txtDescription.setText("Đóng cửa sổ và mở lại tin để thử lại.");
         });
     }
 
@@ -216,7 +232,7 @@ public class JobDetailForm extends javax.swing.JDialog {
     }//GEN-LAST:event_btnChatActionPerformed
 
     private void btnOwnerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOwnerActionPerformed
-        new MemberForm(this, api, job.get("ownerId").asText()).setVisible(true);
+        MemberForm.showDialog(this, api, job.get("ownerId").asText());
     }//GEN-LAST:event_btnOwnerActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
