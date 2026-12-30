@@ -9,7 +9,7 @@ Say 'dựng JAR máy chủ cũ'
 powershell -NoProfile -ExecutionPolicy RemoteSigned -File "$web\build.ps1" > old-build.log; Say "build cũ: $LASTEXITCODE"
 Get-FileHash "$web\target\timebank.jar" | ForEach-Object { Say "JAR cũ $($_.Hash.Substring(0,12))" }
 function Start-Web($log) {
-    $p = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','RemoteSigned','-File',"$web\tools\identity.ps1",'-DemoF10','-Port','8081' -RedirectStandardOutput "$here\$log" -RedirectStandardError "$here\$log.err"
+    $p = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','RemoteSigned','-File',"$web\tools\identity.ps1",'-DemoF10','-Port','8081','-PgBin',"`"$env:PGBIN`"" -RedirectStandardOutput "$here\$log" -RedirectStandardError "$here\$log.err"
     foreach ($i in 1..120) { try { $null = Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:8081/api/v1/skills'; Say "$log sẵn sàng"; return } catch { Start-Sleep 1 } }
     Get-Content "$here\$log","$here\$log.err" | Select-Object -Last 30; throw 'máy chủ không lên'
 }
